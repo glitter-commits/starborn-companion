@@ -1,0 +1,24 @@
+{
+  "name": "star-born-companion",
+  "private": true,
+  "version": "0.1.0",
+  "description": "A static companion hatchery. Each companion is born with a real natal chart.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@fontsource/cinzel": "^5.3.1",
+    "@fontsource/inter": "^5.3.1",
+    "astronomy-engine": "2.1.19"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.66.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  }
+}

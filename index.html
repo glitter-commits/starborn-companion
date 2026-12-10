@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Star-Born Companion</title>
+  <meta name="description" content="Hatch a companion born under the real sky. Their chart, mood, and the text they send come from the actual planets.">
+  <meta name="theme-color" content="#07110c">
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <script>
+    (function () {
+      try {
+        var stored = localStorage.getItem("starborn.theme");
+        var theme = stored === "light" || stored === "dark"
+          ? stored
+          : (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+        document.documentElement.setAttribute("data-theme", theme);
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute("content", theme === "light" ? "#eef1ea" : "#07110c");
+      } catch (error) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+    })();
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="brand">
+      <p class="mark">Star-Born</p>
+      <p class="sub">Companion</p>
+    </div>
+    <nav id="roster" class="roster" aria-label="Saved companions" hidden></nav>
+    <button type="button" class="button" id="themeToggle">Light mode</button>
+  </header>
+  <p id="status" class="visually-hidden" aria-live="polite"></p>
+  <noscript class="noscript">
+    <p>Star-Born Companion casts the chart in this browser, so it needs JavaScript switched on.</p>
+  </noscript>
+  <main id="main" hidden>
+    <section id="hatch" class="hatch" aria-labelledby="hatchTitle">
+      <div class="egg" aria-hidden="true">
+        <svg viewBox="0 0 200 200">
+          <defs>
+            <radialGradient id="eggGlow" cx="40%" cy="35%">
+              <stop offset="0" stop-color="#2a5340"/>
+              <stop offset="1" stop-color="#07110c"/>
+            </radialGradient>
+          </defs>
+          <circle cx="100" cy="100" r="96" fill="none" stroke="var(--gold)" stroke-opacity="0.45"/>
+          <circle cx="100" cy="100" r="78" fill="none" stroke="var(--line)"/>
+          <ellipse cx="100" cy="108" rx="48" ry="62" fill="url(#eggGlow)" stroke="var(--gold)" stroke-width="1.5"/>
+          <path d="M64 108 l10 -8 l9 8 l10 -9 l9 8 l10 -8 l10 8" fill="none" stroke="var(--gold)" stroke-width="1.4"/>
+          <circle class="twinkle" cx="36" cy="40" r="1.8" fill="var(--gold)"/>
+          <circle class="twinkle" cx="164" cy="56" r="1.5" fill="var(--gold)" style="animation-delay: 1s"/>
+          <circle class="twinkle" cx="152" cy="162" r="1.8" fill="var(--gold)" style="animation-delay: 1.8s"/>
+          <circle class="twinkle" cx="32" cy="150" r="1.4" fill="var(--gold)" style="animation-delay: 0.6s"/>
+        </svg>
+      </div>
+      <div class="hatch-copy">
+        <p class="kicker">The hatchery</p>
+        <h1 id="hatchTitle">Hatch a star-born companion</h1>
+        <p class="lede">Name them and pick a place. The minute you hatch them, their chart is cast from the real sky. That chart decides who they are, how they keep house, and the goal they are already chasing.</p>
+        <form id="hatchForm" class="form" novalidate>
+          <label class="field" for="fName">Name
+            <input id="fName" name="name" maxlength="24" autocomplete="off" spellcheck="false" placeholder="For example, Nyx" required>
+          </label>
+          <div id="cityBlock">
+            <label class="field" for="city">City
+              <input id="city" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="cityList" autocomplete="off" spellcheck="false" placeholder="Search for a city">
+            </label>
+            <ul id="cityList" class="city-list" role="listbox" aria-label="Cities" hidden></ul>
+            <p id="cityChosen" class="chosen" hidden></p>
+            <button type="button" class="button" id="useCoords">Use latitude and longitude instead</button>
+          </div>
+          <div id="coordBlock" hidden>
+            <div class="coord-grid">
+              <label class="field" for="lat">Latitude
+                <input id="lat" inputmode="decimal" autocomplete="off" placeholder="For example, -37.81">
+              </label>
+              <label class="field" for="lon">Longitude
+                <input id="lon" inputmode="decimal" autocomplete="off" placeholder="For example, 144.96">
+              </label>
+            </div>
+            <label class="field" for="tz">Timezone
+              <select id="tz"></select>
+            </label>
+            <button type="button" class="button" id="useCity">Search for a city instead</button>
+          </div>
+          <fieldset class="choice">
+            <legend class="hint">Birth moment</legend>
+            <label><input type="radio" name="when" value="now" checked> Right now</label>
+            <label><input type="radio" name="when" value="custom"> Pick a moment</label>
+          </fieldset>
+          <div id="customFields" class="when-fields" hidden>
+            <label class="field" for="fDate">Date
+              <input id="fDate" type="date">
+            </label>
+            <label class="field" for="fTime">Local time
+              <input id="fTime" type="time">
+            </label>
+          </div>
+          <p id="whenHint" class="hint"></p>
+          <p id="formError" class="error" role="alert"></p>
+          <div class="form-actions">
+            <button type="submit" class="button primary">Hatch</button>
+            <button type="button" class="button" id="cancelHatch" hidden>Back</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section id="companion" class="layout" hidden>
+      <article class="card who">
+        <div class="who-top">
+          <div id="sigil" class="sigil"></div>
+          <div>
+            <h1 id="cName" tabindex="-1"></h1>
+            <p id="cBorn" class="born hint"></p>
+          </div>
+        </div>
+        <p id="portrait" class="portrait"></p>
+        <div id="big3" class="big3"></div>
+      </article>
+
+      <article class="card sky">
+        <h2 class="section-title">Today's sky</h2>
+        <div class="daybar">
+          <button type="button" class="icon-button" id="prevDay" aria-label="Previous day">‹</button>
+          <label class="field" for="skyDate">Sky day
+            <input id="skyDate" type="date" aria-describedby="skyHint">
+          </label>
+          <button type="button" class="icon-button" id="nextDay" aria-label="Next day">›</button>
+          <button type="button" class="button" id="todayBtn">Today</button>
+        </div>
+        <p id="skyHint" class="hint">Another date changes the sky, not who they are. It is read at noon where they were born.</p>
+        <p class="hint">Mood</p>
+        <p id="mood" class="mood"></p>
+        <p id="moodWhy"></p>
+        <p id="event" class="event"></p>
+      </article>
+
+      <article class="letter">
+        <h2 class="section-title" id="letterTitle">A text</h2>
+        <p id="retroNote" class="retro" hidden>Mercury retrograde</p>
+        <p id="message" class="bubble"></p>
+        <p id="why" class="why"></p>
+        <p id="character" class="character"></p>
+      </article>
+
+      <article class="card traits-card">
+        <h2 class="section-title">From the chart</h2>
+        <ul id="traits" class="traits"></ul>
+      </article>
+
+      <article class="card wheel-card">
+        <h2 id="wheelTitle" class="section-title">Natal chart</h2>
+        <div id="wheel" class="wheel" role="img" aria-labelledby="wheelTitle" aria-describedby="positions"></div>
+        <p id="positions" class="positions"></p>
+      </article>
+
+      <div class="actions">
+        <button type="button" class="button" id="newBtn">Hatch another</button>
+        <button type="button" class="button" id="letGo">Let them go</button>
+      </div>
+      <div id="confirm" class="confirm" hidden>
+        <p id="confirmText"></p>
+        <div class="form-actions">
+          <button type="button" class="button" id="confirmNo">Keep them</button>
+          <button type="button" class="button" id="confirmYes">Let them go</button>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer">Kept in this browser only. Nothing spoils if you close the book.</footer>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
