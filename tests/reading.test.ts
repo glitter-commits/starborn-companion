@@ -54,6 +54,9 @@ describe("daily text", () => {
     name: "Nyx",
     born: "2000-01-01T12:00:00.000Z",
     place: { label: "London, United Kingdom", lat: 51.5072, lon: -0.1276, tz: "Europe/London" },
+    hatchedAt: "2024-01-01T00:00:00.000Z",
+    lastSeen: "2024-01-01T00:00:00.000Z",
+    cheeredDates: [],
   };
 
   it("scrambles longer words without changing the line on a second pass", () => {
@@ -89,6 +92,9 @@ describe("daily text", () => {
       name: "Quoll",
       born: "2000-01-01T00:00:00.000Z",
       place: { label: "Perth, Australia", lat: -31.9505, lon: 115.8605, tz: "Australia/Perth" },
+      hatchedAt: "2024-01-01T00:00:00.000Z",
+      lastSeen: "2024-01-01T00:00:00.000Z",
+      cheeredDates: [],
     };
     const natal = castChart(new Date(perth.born), perth.place.lat, perth.place.lon);
     const morning = zonedToUtc(2024, 6, 15, 8, 0, "Australia/Perth");

@@ -1,0 +1,103 @@
+import { findAspect } from "./aspects";
+import type { BodyName, NatalChart } from "./chart";
+import { goalLine } from "./copy";
+import { signIndex } from "./format";
+
+type GoalPlanet = "Mars" | "Sun" | "Venus" | "Mercury" | "Moon" | "Jupiter" | "Saturn";
+
+/** First goal is Mars, as before. The next goals follow the other planets in this order. */
+export const GOAL_PLANETS: readonly GoalPlanet[] = ["Mars", "Sun", "Venus", "Mercury", "Moon", "Jupiter", "Saturn"];
+
+export const MILESTONES: readonly (readonly [string, string, string, string])[] = [
+  ["The first stretch of the path is marked", "The steep bit has a rope now", "The point is a habit, not a dare", "They beat the tide and know the path by heart"],
+  ["A bed is dug and the salt is argued with", "The first stubborn green shows", "The garden feeds a week", "The garden outlasts a storm and still looks like theirs"],
+  ["The first note is nailed to the pier", "An issue actually leaves the house", "People ask for the next one", "The newsletter has a name and a second reader"],
+  ["A lamp is in the window", "A stray stays for soup", "The shelter has a roof that means it", "The lamp is lit and the strays know the way"],
+  ["A song is practised for the gulls", "The night market gives them a corner", "The corner fills", "They headline, and the applause is earned"],
+  ["The first tray of shells is labelled", "The odd ones get a drawer", "The catalogue has a system", "Every shell has a name, including the difficult ones"],
+  ["The table is set for an argument", "One cove agrees to come", "The other cove agrees too", "Both rival coves sit down and stay through pudding"],
+  ["The locked question is written down", "The first clue is kept, not shown", "The lighthouse gives up a secret", "They know what the old light was hiding"],
+  ["A blank map gets its first line", "The near reef has names", "The far reef is no longer a rumour", "The unmapped reef is a map someone else can follow"],
+  ["A price is written in the ledger", "The door opens for a day", "A regular comes back", "The shop is still open, and the ledger agrees"],
+  ["A sketch of the tide-reader exists", "The first reading is almost right", "The cove checks it before the boats go", "The tide-reader works, and it is not only theirs"],
+  ["One forgotten line is written down", "A second song returns", "Someone else remembers the chorus", "The island's songs are on paper and still sound like themselves"],
+];
+
+export const DAY_FLOOR = 0.037;
+export const TRANSIT_BONUS = 0.045;
+export const CHEER_BONUS = 0.02;
+export const MAX_DAY_CREDIT = DAY_FLOOR + TRANSIT_BONUS + CHEER_BONUS;
+export const REPLAY_CAP = 120;
+
+const FAVOURABLE = ["Sun", "Mars", "Jupiter"] as const;
+
+export function favourableTightness(sky: Record<BodyName, number>, natal: NatalChart): number {
+  let best = 0;
+  const targets = [natal.planets.Sun.lon, natal.planets.Mars.lon];
+  for (const planet of FAVOURABLE) {
+    const allowance = planet === "Jupiter" ? 1.5 : 3;
+    for (const target of targets) {
+      const found = findAspect(sky[planet], target, allowance);
+      if (!found || (found.name !== "sextile" && found.name !== "trine")) continue;
+      const tightness = 1 - found.orb / allowance;
+      if (tightness > best) best = tightness;
+    }
+  }
+  return best;
+}
+
+export function dayCredit(tightness: number, cheered: boolean): number {
+  const transit = tightness > 0 ? TRANSIT_BONUS * tightness : 0;
+  return DAY_FLOOR + transit + (cheered ? CHEER_BONUS : 0);
+}
+
+export type GoalView = {
+  planet: GoalPlanet;
+  goal: string;
+  milestones: readonly [string, string, string, string];
+  step: number;
+  stepLabel: string;
+  completedGoal: string | null;
+  done: boolean;
+};
+
+function goalSequence(natal: NatalChart): { planet: GoalPlanet; longitude: number }[] {
+  const sequence: { planet: GoalPlanet; longitude: number }[] = [];
+  const seen = new Set<number>();
+  for (const planet of GOAL_PLANETS) {
+    const longitude = natal.planets[planet].lon;
+    const index = signIndex(longitude);
+    if (seen.has(index)) continue;
+    seen.add(index);
+    sequence.push({ planet, longitude });
+  }
+  return sequence.length > 0 ? sequence : [{ planet: "Mars", longitude: natal.planets.Mars.lon }];
+}
+
+export function goalView(natal: NatalChart, progress: number, justFinished: string | null): GoalView {
+  const sequence = goalSequence(natal);
+  const slot = Math.min(sequence.length - 1, Math.floor(Math.max(0, progress) / 4));
+  const chosen = sequence[slot] ?? sequence[0];
+  const milestones = MILESTONES[signIndex(chosen?.longitude ?? 0)] ?? MILESTONES[0];
+  const within = progress - Math.floor(progress / 4) * 4;
+  const step = Math.min(3, Math.floor(within));
+  return {
+    planet: chosen?.planet ?? "Mars",
+    goal: goalLine(chosen?.longitude ?? 0),
+    milestones,
+    step,
+    stepLabel: milestones[step] ?? milestones[0],
+    completedGoal: justFinished,
+    done: progress >= 4 * sequence.length,
+  };
+}
+
+export function milestoneSignIndex(natal: NatalChart, progress: number): number {
+  const slot = Math.min(GOAL_PLANETS.length - 1, Math.floor(Math.max(0, progress) / 4));
+  const planet = GOAL_PLANETS[slot] ?? "Mars";
+  return signIndex(natal.planets[planet].lon);
+}
+
+export function allMilestoneLines(): string[] {
+  return MILESTONES.flatMap((row) => [...row]);
+}

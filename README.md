@@ -25,22 +25,25 @@ Screenshots in this README were taken from the built site. To take them again, r
 
 ## Is it fun before anything unlocks?
 
-Yes. The first visit is the whole of phase 1. Nothing is behind a lock, a currency, or a streak.
+Yes. Nothing is behind a lock, a currency, or a streak, and staying away does not punish anyone.
 
-You name them, leave the birth moment on **Right now** or pick another clock time, and choose a city or type a latitude and longitude. Hatch. Straight away you get:
+**Day 1.** You name them, leave the birth moment on **Right now** or pick another clock time, and choose a city or type a latitude and longitude. Hatch. Straight away you get a natal chart, a portrait, a house style, a life goal with its first milestone, a status line for this hour, today's mood, a text that says why they wrote, and one diary line for the day. A quiet "Cheer them on" is there if you want it. Skipping it changes nothing.
 
-- a natal chart for that exact minute and place
-- a portrait, a texting style, a way of keeping house, and a life goal, each tied to a planet in the chart
-- today's mood from the real Moon, and one sky event when a transit is actually close
-- a text from them, with a line that says why they wrote
+**Day 3.** Open the page again. The diary, folded under their name and the week, has the days between visits: what they did on the island, and a goal note when the sky actually pushed the work. If you have two companions, some of those days include a bit of gossip. The status line is whatever this hour is. Progress has moved a little. There is no count of how long you were gone.
 
-You can hatch more than one. They stay on this device. You can turn the sky to another day. When Mercury is retrograde, the text arrives scrambled, and the page says so. Leaving the page does not punish anyone: there is no decay, no sad face, and no "we missed you". The page says they are a character, and that island life goes on either way.
+**Day 14.** The week shows the latest days in full and folds the earlier ones into one ordinary line. The milestone card is further along the same goal. Cheer is still optional, still once a day, still not a nag. When the fourth milestone lands, that goal is done, there is a small celebration, and they pick up the next goal. No streak.
+
+You can hatch more than one. They stay on this device. You can turn the sky to another day. When Mercury is retrograde, the text arrives scrambled, and the page says so. The page says they are a character, and that island life goes on either way.
+
+## How the island lives without a server
+
+Every day is worked out on the device. The chart engine reads the real sky for noon in the companion's birth timezone. A seeded number from the companion's id and that local date picks which sentence is used, so opening the same day twice shows the same story. Nothing about the week is stored on a server. The browser only keeps the hatch time (separate from the birth moment), the last time you opened them, and the dates you chose to cheer. A returning save never replays more than 120 exact days; anything older is one quiet summary line. Old charts migrated from the first save start their story at the moment of migration, not at a birth year in the past.
 
 ## Phase 1
 
 In scope: hatching, an accurate in-browser chart, personality and home style and a life goal from that chart, today's mood and one text from real transits, a roster in `localStorage`, and the engagement rules above. Light and dark, phones first.
 
-Out of scope, with the data already shaped so they can be added later: chat with a language model, accounts, visiting and synastry, a shop, 3D, and family mode.
+Phase 2 adds the week they live without you: a diary, a status line, gossip between companions on this device, and goal milestones. Still out of scope: chat with a language model, accounts, visiting other players' islands, a shop, 3D, and family mode. The voice brief now carries status, the last three diary lines, relationships, and milestone progress for that later chat.
 
 ## The chart
 
@@ -93,6 +96,38 @@ Desktop, dark and light:
 Mercury retrograde, desktop, dark. The natal chart is unchanged. The text is scrambled because the sky that day has Mercury moving backwards:
 
 ![Mood screen during Mercury retrograde](docs/screenshots/mood-retrograde-desktop-dark.png)
+
+### A week on the island
+
+Two companions, with the clock moved four days ahead so the diary has several days and some gossip. Phone and desktop, dark and light:
+
+![Diary on a phone in dark mode](docs/screenshots/diary-phone-dark.png)
+
+![Diary on a phone in light mode](docs/screenshots/diary-phone-light.png)
+
+![Diary on a desktop in dark mode](docs/screenshots/diary-desktop-dark.png)
+
+![Diary on a desktop in light mode](docs/screenshots/diary-desktop-light.png)
+
+The status line sits under the name in those shots. The milestone card part-way through a goal:
+
+![Milestone card on a phone in dark mode](docs/screenshots/milestone-phone-dark.png)
+
+![Milestone card on a phone in light mode](docs/screenshots/milestone-phone-light.png)
+
+![Milestone card on a desktop in dark mode](docs/screenshots/milestone-desktop-dark.png)
+
+![Milestone card on a desktop in light mode](docs/screenshots/milestone-desktop-light.png)
+
+And just after a goal is finished, with the next one begun:
+
+![Finished goal on a phone in dark mode](docs/screenshots/goal-done-phone-dark.png)
+
+![Finished goal on a phone in light mode](docs/screenshots/goal-done-phone-light.png)
+
+![Finished goal on a desktop in dark mode](docs/screenshots/goal-done-desktop-dark.png)
+
+![Finished goal on a desktop in light mode](docs/screenshots/goal-done-desktop-light.png)
 
 ## Notices
 

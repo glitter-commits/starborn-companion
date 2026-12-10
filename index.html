@@ -116,6 +116,7 @@
           <div id="sigil" class="sigil"></div>
           <div>
             <h1 id="cName" tabindex="-1"></h1>
+            <p id="statusLine" class="status-line"></p>
             <p id="cBorn" class="born hint"></p>
           </div>
         </div>
@@ -136,6 +137,8 @@
         <p id="skyHint" class="hint">Another date changes the sky, not who they are. It is read at noon where they were born.</p>
         <p class="hint">Mood</p>
         <p id="mood" class="mood"></p>
+        <p id="moodNote" class="mood-note" hidden></p>
+        <p id="skyCivil" class="hint"></p>
         <p id="moodWhy"></p>
         <p id="event" class="event"></p>
       </article>
@@ -146,6 +149,24 @@
         <p id="message" class="bubble"></p>
         <p id="why" class="why"></p>
         <p id="character" class="character"></p>
+      </article>
+
+      <article class="card diary">
+        <details id="diary">
+          <summary id="diarySummary">This week</summary>
+          <p id="diaryFold" class="fold" hidden></p>
+          <div id="diaryEntries"></div>
+        </details>
+      </article>
+
+      <article class="card" id="goalCard">
+        <h2 class="section-title">The goal</h2>
+        <p id="goalTitle"></p>
+        <ol id="milestones" class="milestone-list"></ol>
+        <p id="celebration" class="celebration" hidden></p>
+        <div class="form-actions">
+          <button type="button" class="button" id="cheer">Cheer them on</button>
+        </div>
       </article>
 
       <article class="card traits-card">

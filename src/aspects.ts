@@ -10,6 +10,25 @@ export const ASPECTS = [
 
 export type AspectName = (typeof ASPECTS)[number]["name"];
 
+export type AspectFamily = "easy" | "hard" | "conjunct";
+
+export function aspectFamily(name: AspectName): AspectFamily {
+  switch (name) {
+    case "sextile":
+    case "trine":
+      return "easy";
+    case "square":
+    case "opposite":
+      return "hard";
+    case "conjunct":
+      return "conjunct";
+    default: {
+      const unexpected: never = name;
+      throw new Error(`Unknown aspect ${String(unexpected)}`);
+    }
+  }
+}
+
 export function shortestArc(a: number, b: number): number {
   const delta = Math.abs(wrap360(a) - wrap360(b));
   return delta > 180 ? 360 - delta : delta;

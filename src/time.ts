@@ -79,6 +79,10 @@ export const TIME_ZONES = [
   "Pacific/Fiji",
 ] as const;
 
+export function zonedClock(date: Date, timeZone: string): CivilClock {
+  return partsInZone(date, timeZone);
+}
+
 function partsInZone(date: Date, timeZone: string): CivilClock {
   let formatter: Intl.DateTimeFormat;
   try {

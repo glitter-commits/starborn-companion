@@ -1,9 +1,13 @@
 /**
- * Phase 1 keeps companions on this device only.
+ * Companions stay on this device only.
  * A later accounts phase can replace this module. Callers use loadRoster and saveRoster.
+ *
+ * v2 keeps the real hatch time separate from the birth moment, plus lastSeen
+ * and the dates the player chose to cheer. v1 saves migrate on first load.
  */
 
-export const ROSTER_KEY = "starborn.companions.v1";
+export const ROSTER_KEY_V1 = "starborn.companions.v1";
+export const ROSTER_KEY = "starborn.companions.v2";
 export const THEME_KEY = "starborn.theme";
 
 export type BirthPlace = {
@@ -16,8 +20,14 @@ export type BirthPlace = {
 export type Companion = {
   id: string;
   name: string;
+  /** Natal instant. May be years before the player hatched them. */
   born: string;
   place: BirthPlace;
+  /** When the player pressed Hatch. Replay starts here, not at born. */
+  hatchedAt: string;
+  lastSeen: string;
+  /** Local dates (YYYY-MM-DD in the companion's zone) the player cheered. */
+  cheeredDates: string[];
 };
 
 export type Roster = {
@@ -30,19 +40,12 @@ export type KeyValueStore = {
   setItem(key: string, value: string): void;
 };
 
-function isCompanion(value: unknown): value is Companion {
+const DATE_KEY = /^\d{4}-\d{2}-\d{2}$/;
+
+function isPlace(value: unknown): value is BirthPlace {
   if (!value || typeof value !== "object") return false;
-  const record = value as Record<string, unknown>;
-  const place = record.place;
-  if (!place || typeof place !== "object") return false;
-  const spot = place as Record<string, unknown>;
+  const spot = value as Record<string, unknown>;
   return (
-    typeof record.id === "string" &&
-    record.id.length > 0 &&
-    typeof record.name === "string" &&
-    record.name.length > 0 &&
-    typeof record.born === "string" &&
-    !Number.isNaN(Date.parse(record.born)) &&
     typeof spot.label === "string" &&
     typeof spot.lat === "number" &&
     Number.isFinite(spot.lat) &&
@@ -53,22 +56,48 @@ function isCompanion(value: unknown): value is Companion {
   );
 }
 
+function isIso(value: unknown): value is string {
+  return typeof value === "string" && !Number.isNaN(Date.parse(value));
+}
+
+function isCompanion(value: unknown, migratedAt: string): value is Companion {
+  if (!value || typeof value !== "object") return false;
+  const record = value as Record<string, unknown>;
+  if (typeof record.id !== "string" || record.id.length === 0) return false;
+  if (typeof record.name !== "string" || record.name.length === 0) return false;
+  if (!isIso(record.born) || !isPlace(record.place)) return false;
+  if (!isIso(record.hatchedAt)) record.hatchedAt = migratedAt;
+  if (!isIso(record.lastSeen)) record.lastSeen = migratedAt;
+  const dates: unknown[] = Array.isArray(record.cheeredDates) ? record.cheeredDates : [];
+  record.cheeredDates = dates.filter((date): date is string => typeof date === "string" && DATE_KEY.test(date));
+  return true;
+}
+
 export function emptyRoster(): Roster {
   return { list: [], currentId: null };
 }
 
-export function loadRoster(store: KeyValueStore): Roster {
+function readList(raw: string | null, migratedAt: string): Roster | null {
+  if (!raw) return null;
+  const parsed: unknown = JSON.parse(raw);
+  if (!parsed || typeof parsed !== "object") return null;
+  const record = parsed as Record<string, unknown>;
+  if (!Array.isArray(record.list)) return null;
+  const list = record.list.filter((item) => isCompanion(item, migratedAt));
+  const requested = typeof record.currentId === "string" ? record.currentId : null;
+  const currentId = list.some((companion) => companion.id === requested) ? requested : (list[list.length - 1]?.id ?? null);
+  return { list, currentId };
+}
+
+export function loadRoster(store: KeyValueStore, migratedAt = new Date()): Roster {
+  const stamp = migratedAt.toISOString();
   try {
-    const raw = store.getItem(ROSTER_KEY);
-    if (!raw) return emptyRoster();
-    const parsed: unknown = JSON.parse(raw);
-    if (!parsed || typeof parsed !== "object") return emptyRoster();
-    const record = parsed as Record<string, unknown>;
-    if (!Array.isArray(record.list)) return emptyRoster();
-    const list = record.list.filter(isCompanion);
-    const requested = typeof record.currentId === "string" ? record.currentId : null;
-    const currentId = list.some((companion) => companion.id === requested) ? requested : (list[list.length - 1]?.id ?? null);
-    return { list, currentId };
+    const current = readList(store.getItem(ROSTER_KEY), stamp);
+    if (current) return current;
+    const legacy = readList(store.getItem(ROSTER_KEY_V1), stamp);
+    if (!legacy) return emptyRoster();
+    saveRoster(store, legacy);
+    return legacy;
   } catch {
     return emptyRoster();
   }

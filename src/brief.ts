@@ -7,10 +7,12 @@
  * - `src/storage.ts` is the only save path. Accounts can replace that module.
  * - A companion stores the birth instant and place, which a visit scene can
  *   compare once synastry exists. The chart engine is pure and has no UI.
- * - Decor and the life goal are already on the brief, for a later room.
- * - Shop, 3D, and family mode are not started.
+ * - Decor, the life goal, status, the last three diary lines, relationships,
+ *   and milestone progress are on the brief for a later chat voice.
+ * - Shop, 3D, and family mode are not started. Visiting other players' islands
+ *   is not started; gossip here is only among companions on this device.
  */
-export type VoiceBrief = {
+export type SkyFacts = {
   name: string;
   bornIso: string;
   placeLabel: string;
@@ -33,8 +35,21 @@ export type VoiceBrief = {
   characterLine: string;
 };
 
+export type VoiceBrief = SkyFacts & {
+  status: string;
+  recentDiary: { date: string; text: string }[];
+  relationships: { withName: string; tags: string[] }[];
+  milestone: {
+    goal: string;
+    step: number;
+    stepCount: number;
+    stepLabel: string;
+    completedGoal: string | null;
+  };
+};
+
 export function createVoiceBrief(facts: VoiceBrief): VoiceBrief {
-  const required: (keyof VoiceBrief)[] = [
+  const required: (keyof SkyFacts | "status")[] = [
     "name",
     "bornIso",
     "placeLabel",
@@ -53,12 +68,16 @@ export function createVoiceBrief(facts: VoiceBrief): VoiceBrief {
     "moodReason",
     "why",
     "characterLine",
+    "status",
   ];
   for (const key of required) {
     const value = facts[key];
     if (typeof value !== "string" || value.trim() === "") {
       throw new Error(`Voice brief missing ${key}`);
     }
+  }
+  if (facts.milestone.goal.trim() === "" || facts.milestone.stepLabel.trim() === "") {
+    throw new Error("Voice brief missing milestone");
   }
   return facts;
 }

@@ -1,4 +1,5 @@
 import { castChart, type NatalChart } from "./chart";
+import { now } from "./clock";
 import {
   cleanName,
   describeChart,
@@ -10,7 +11,9 @@ import {
   signIndex,
 } from "./format";
 import { cityLabel, searchCities, type City } from "./places";
+import { islandLife, voiceBrief, type IslandLife } from "./island";
 import { composeDaily } from "./reading";
+import { statusLine } from "./status";
 import { loadRoster, saveRoster, THEME_KEY, type Companion, type KeyValueStore } from "./storage";
 import { civilDateInput, noonInZone, parseCivilDate, shiftCivilDay, skyInstant, TIME_ZONES, zonedToUtc } from "./time";
 import { sigilSvg, wheelSvg } from "./wheel";
@@ -29,6 +32,17 @@ function browserZone(): string {
   return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
 }
 
+function headingDate(value: string): string {
+  const parsed = parseCivilDate(value);
+  if (!parsed) return value;
+  return new Intl.DateTimeFormat("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(Date.UTC(parsed.year, parsed.month - 1, parsed.day)));
+}
+
 export function startApp(): void {
   const main = qs<HTMLElement>("#main");
   try {
@@ -43,14 +57,15 @@ export function startApp(): void {
 
 function mount(): void {
   const store = safeStore();
-  let roster = loadRoster(store);
+  let roster = loadRoster(store, now());
+  const lifeById = new Map<string, { life: IslandLife; seenAt: string }>();
   let view: View = roster.currentId ? "companion" : "hatch";
   let placeMode: PlaceMode = "city";
   let selectedCity: City | null = null;
   let visibleCities: City[] = [];
   let activeOption = 0;
   const opening = roster.list.find((companion) => companion.id === roster.currentId);
-  let skyDay = skyInstant(new Date(), opening?.place.tz ?? browserZone());
+  let skyDay = skyInstant(now(), opening?.place.tz ?? browserZone());
   let activeChart: NatalChart | null = null;
 
   const themeButton = qs<HTMLButtonElement>("#themeToggle");
@@ -210,7 +225,7 @@ function mount(): void {
       button.addEventListener("click", () => {
         roster.currentId = companion.id;
         view = "companion";
-        skyDay = skyInstant(new Date(), companion.place.tz);
+        skyDay = skyInstant(now(), companion.place.tz);
         persist();
         render();
         qs<HTMLElement>("#cName").focus();
@@ -244,10 +259,13 @@ function mount(): void {
       const caption = document.createElement("span");
       caption.className = "hint";
       caption.textContent = label;
+      const glyph = document.createElement("span");
+      glyph.className = "glyph";
+      glyph.setAttribute("aria-hidden", "true");
+      glyph.textContent = SIGN_GLYPH[signIndex(longitude)] ?? "";
       const value = document.createElement("b");
-      const glyph = SIGN_GLYPH[signIndex(longitude)] ?? "";
-      value.textContent = `${glyph} ${signOf(longitude)}`;
-      cell.append(caption, value);
+      value.textContent = signOf(longitude);
+      cell.append(caption, glyph, value);
       big3.append(cell);
     }
 
@@ -278,13 +296,99 @@ function mount(): void {
     qs<HTMLElement>("#wheel").innerHTML = wheelSvg(natal);
     qs<HTMLElement>("#positions").textContent = describeChart(natal);
     paintSky(companion, natal);
+    paintLife(companion, natal);
     document.title = `${companion.name} · Star-Born Companion`;
+  }
+
+  function lifeFor(companion: Companion, refresh = false): IslandLife {
+    const cached = lifeById.get(companion.id);
+    if (cached && !refresh) return cached.life;
+    const seenAt = cached?.seenAt ?? companion.lastSeen;
+    const life = islandLife({ ...companion, lastSeen: seenAt }, roster.list, now());
+    lifeById.set(companion.id, { life, seenAt });
+    if (!cached) {
+      companion.lastSeen = now().toISOString();
+      persist();
+    }
+    return life;
+  }
+
+  function paintLife(companion: Companion, natal: NatalChart): void {
+    const life = lifeFor(companion);
+    const daily = composeDaily(companion, natal, skyDay);
+    const status = statusLine(now(), companion.place.tz);
+    voiceBrief(daily.brief, life, status);
+    qs<HTMLElement>("#statusLine").textContent = status;
+    qs<HTMLElement>("#diarySummary").textContent = `${companion.name}'s week`;
+    const fold = qs<HTMLElement>("#diaryFold");
+    fold.hidden = !life.folded;
+    fold.textContent = life.folded ?? "";
+    const entries = qs<HTMLElement>("#diaryEntries");
+    entries.replaceChildren();
+    for (const entry of life.entries) {
+      const block = document.createElement("article");
+      block.className = "diary-entry";
+      const title = document.createElement("h3");
+      title.textContent = headingDate(entry.date);
+      const body = document.createElement("p");
+      body.textContent = entry.text;
+      block.append(title, body);
+      if (entry.goalNote) {
+        const note = document.createElement("p");
+        note.className = "hint";
+        note.textContent = entry.goalNote;
+        block.append(note);
+      }
+      if (entry.gossip) {
+        const gossip = document.createElement("p");
+        gossip.className = "gossip";
+        gossip.textContent = entry.gossip;
+        block.append(gossip);
+      }
+      entries.append(block);
+    }
+    qs<HTMLElement>("#goalTitle").textContent = life.goal.goal;
+    const list = qs<HTMLElement>("#milestones");
+    list.replaceChildren();
+    life.goal.milestones.forEach((label, index) => {
+      const item = document.createElement("li");
+      const state = index < life.goal.step ? "done" : index === life.goal.step ? "now" : "ahead";
+      item.dataset.state = state;
+      if (state === "now") item.setAttribute("aria-current", "step");
+      item.textContent = label;
+      list.append(item);
+    });
+    const celebration = qs<HTMLElement>("#celebration");
+    if (life.goal.completedGoal) {
+      celebration.hidden = false;
+      celebration.textContent = `That's done: ${life.goal.completedGoal}. Next, they are onto a new goal.`;
+    } else {
+      celebration.hidden = true;
+      celebration.textContent = "";
+    }
+    const cheer = qs<HTMLButtonElement>("#cheer");
+    const today = civilDateInput(now(), companion.place.tz);
+    const cheered = companion.cheeredDates.includes(today);
+    cheer.disabled = cheered;
+    cheer.textContent = cheered ? "Cheered today" : "Cheer them on";
+    const message = qs<HTMLElement>("#message");
+    const extra = [life.memoryLine ? `Still thinking about ${life.memoryLine}.` : "", todayGossip(life)].filter((line) => line.length > 0);
+    message.textContent = [daily.message, ...extra].join(" ");
+  }
+
+  function todayGossip(life: IslandLife): string {
+    const latest = life.entries[life.entries.length - 1];
+    return latest?.gossip ?? "";
   }
 
   function paintSky(companion: Companion, natal: NatalChart): void {
     const daily = composeDaily(companion, natal, skyDay);
     qs<HTMLInputElement>("#skyDate").value = civilDateInput(skyDay, companion.place.tz);
     qs<HTMLElement>("#mood").textContent = daily.mood;
+    const moodNote = qs<HTMLElement>("#moodNote");
+    moodNote.hidden = daily.moodNote.length === 0;
+    moodNote.textContent = daily.moodNote;
+    qs<HTMLElement>("#skyCivil").textContent = `${formatBirth(daily.brief.skyIso, companion.place.tz).replace(/,.*/, "")}, noon where they were born`;
     qs<HTMLElement>("#moodWhy").textContent = daily.moodReason;
     qs<HTMLElement>("#event").textContent = daily.eventSentence ?? "No sharp transit to the chart today.";
     qs<HTMLElement>("#letterTitle").textContent = `A text from ${companion.name}`;
@@ -370,9 +474,9 @@ function mount(): void {
     }
   });
 
-  const now = new Date();
-  dateInput.value = civilDateInput(now, browserZone());
-  timeInput.value = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+  const clock = now();
+  dateInput.value = civilDateInput(clock, browserZone());
+  timeInput.value = `${String(clock.getHours()).padStart(2, "0")}:${String(clock.getMinutes()).padStart(2, "0")}`;
   fillTimeZones(tzSelect);
   applyTheme(themeName(), false);
   updateWhenHint();
@@ -387,7 +491,7 @@ function mount(): void {
     }
     const place = readPlace();
     if (!place) return;
-    let born = new Date();
+    let born = now();
     if (birthMode() === "custom") {
       const picked = parseCivilDate(dateInput.value);
       const time = /^(\d{2}):(\d{2})$/.exec(timeInput.value);
@@ -412,16 +516,20 @@ function mount(): void {
       fail(error instanceof RangeError ? error.message : "That moment and place did not make a chart.", placeMode === "city" ? cityInput : latInput);
       return;
     }
+    const stamped = now().toISOString();
     const companion: Companion = {
       id: crypto.randomUUID(),
       name,
       born: born.toISOString(),
       place,
+      hatchedAt: stamped,
+      lastSeen: stamped,
+      cheeredDates: [],
     };
     roster = { list: [...roster.list, companion], currentId: companion.id };
     persist();
     nameInput.value = "";
-    skyDay = skyInstant(new Date(), place.tz);
+    skyDay = skyInstant(now(), place.tz);
     view = "companion";
     render();
     const natal = activeChart;
@@ -495,7 +603,7 @@ function mount(): void {
       nameInput.focus();
     } else {
       const staying = roster.list.find((companion) => companion.id === roster.currentId);
-      skyDay = skyInstant(new Date(), staying?.place.tz ?? browserZone());
+      skyDay = skyInstant(now(), staying?.place.tz ?? browserZone());
       view = "companion";
       render();
     }
@@ -512,7 +620,7 @@ function mount(): void {
   });
   qs<HTMLButtonElement>("#todayBtn").addEventListener("click", () => {
     const companion = current();
-    if (companion) changeSky(skyInstant(new Date(), companion.place.tz));
+    if (companion) changeSky(skyInstant(now(), companion.place.tz));
   });
   qs<HTMLInputElement>("#skyDate").addEventListener("change", () => {
     const input = qs<HTMLInputElement>("#skyDate");
@@ -527,8 +635,44 @@ function mount(): void {
     if (!companion || !activeChart) return;
     skyDay = next;
     paintSky(companion, activeChart);
-    announce(`${qs<HTMLElement>("#mood").textContent ?? ""} ${qs<HTMLElement>("#why").textContent ?? ""}`.trim());
+    paintLife(companion, activeChart);
+    announce(`${qs<HTMLElement>("#mood").textContent ?? ""} ${qs<HTMLElement>("#moodNote").textContent ?? ""} ${qs<HTMLElement>("#why").textContent ?? ""}`.trim());
   }
+
+  function paintStatus(): void {
+    const companion = current();
+    if (!companion || view !== "companion") return;
+    qs<HTMLElement>("#statusLine").textContent = statusLine(now(), companion.place.tz);
+  }
+
+  qs<HTMLButtonElement>("#cheer").addEventListener("click", () => {
+    const companion = current();
+    if (!companion) return;
+    const today = civilDateInput(now(), companion.place.tz);
+    if (companion.cheeredDates.includes(today)) return;
+    companion.cheeredDates = [...companion.cheeredDates, today];
+    persist();
+    const natal = activeChart;
+    if (natal) {
+      lifeFor(companion, true);
+      paintLife(companion, natal);
+    }
+  });
+
+  let statusTimer = 0;
+  const armStatusTimer = () => {
+    window.clearInterval(statusTimer);
+    if (document.visibilityState === "hidden") return;
+    statusTimer = window.setInterval(() => paintStatus(), 5 * 60 * 1000);
+  };
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") window.clearInterval(statusTimer);
+    else {
+      paintStatus();
+      armStatusTimer();
+    }
+  });
+  armStatusTimer();
 
   render();
 }

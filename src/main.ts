@@ -12,3 +12,10 @@ import "./style.css";
 import { startApp } from "./app";
 
 startApp();
+
+// Dev-only preview clock. Vite drops this branch from the production bundle.
+if (import.meta.env.DEV && new URLSearchParams(window.location.search).get("dev") === "1") {
+  void import("./devclock").then((mod) => {
+    mod.mountDevClock();
+  });
+}

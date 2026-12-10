@@ -1,5 +1,5 @@
 import { findAspect, type AspectName } from "./aspects";
-import { createVoiceBrief, type VoiceBrief } from "./brief";
+import type { SkyFacts } from "./brief";
 import { BODIES, isRetrograde, tropicalLongitude, type BodyName, type NatalChart } from "./chart";
 import {
   REACTION,
@@ -73,19 +73,20 @@ const TEXTURE: Record<AspectName, string> = {
   opposite: "from across the sky",
 };
 
-const MOOD_MOD: Record<AspectName, string> = {
-  conjunct: "and reset",
-  sextile: "and easy in their skin",
-  square: "and a little prickly",
-  trine: "and easy in their skin",
-  opposite: "and wanting the room",
+const MOOD_NOTE: Record<AspectName, string> = {
+  conjunct: "Reset",
+  sextile: "Easy in their skin",
+  square: "A little prickly",
+  trine: "Easy in their skin",
+  opposite: "Wanting the room",
 };
 
 const NATAL_POINTS: readonly NatalPoint[] = ["Sun", "Moon", "Ascendant"];
 
 export type Daily = {
-  brief: VoiceBrief;
+  brief: SkyFacts;
   mood: string;
+  moodNote: string;
   moodReason: string;
   eventSentence: string | null;
   message: string;
@@ -156,7 +157,8 @@ export function composeDaily(companion: Companion, natal: NatalChart, when: Date
   const moonSign = signOf(sky.Moon);
   const moonAspect = findAspect(sky.Moon, natal.planets.Moon.lon, 6);
   const phrase = dayPhrase(sky.Moon);
-  const mood = sentenceCase(moonAspect ? `${phrase} ${MOOD_MOD[moonAspect.name]}` : phrase);
+  const mood = sentenceCase(phrase);
+  const moodNote = moonAspect ? MOOD_NOTE[moonAspect.name] : "";
   let moodReason = `The Moon is in ${moonSign} today.`;
   if (moonAspect) {
     moodReason += ` It is ${moonAspect.name} their natal Moon, ${TEXTURE[moonAspect.name]}.`;
@@ -169,7 +171,7 @@ export function composeDaily(companion: Companion, natal: NatalChart, when: Date
     : `Why they wrote: the Moon is in ${moonSign}, and that was reason enough.`;
   const event = hit ? eventSentence(hit) : null;
   const voice = characterLine(companion.name);
-  const brief = createVoiceBrief({
+  const brief: SkyFacts = {
     name: companion.name,
     bornIso: companion.born,
     placeLabel: companion.place.label,
@@ -190,10 +192,11 @@ export function composeDaily(companion: Companion, natal: NatalChart, when: Date
     eventSentence: event,
     why,
     characterLine: voice,
-  });
+  };
   return {
     brief,
     mood,
+    moodNote,
     moodReason,
     eventSentence: event,
     message: presentMessage(plain, mercuryRetrograde),

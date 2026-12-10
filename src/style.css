@@ -310,17 +310,30 @@ input, select {
 .big3 div {
   border: 1px solid var(--line);
   border-radius: 12px;
-  padding: 10px 6px;
+  padding: 10px 4px;
   text-align: center;
+}
+
+.big3 .glyph {
+  display: block;
+  font-size: 18px;
+  line-height: 1;
 }
 
 .big3 b {
   display: block;
-  margin-top: 2px;
+  margin-top: 4px;
   font-family: Cinzel, Georgia, serif;
-  font-size: clamp(14px, 3.2vw, 18px);
+  font-size: 12px;
   font-weight: 700;
-  overflow-wrap: anywhere;
+  line-height: 1.15;
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: none;
+}
+
+@media (min-width: 420px) {
+  .big3 b { font-size: clamp(14px, 1.5vw, 18px); }
 }
 
 .traits { list-style: none; margin: 12px 0 0; padding: 0; }
@@ -346,11 +359,69 @@ input, select {
 .daybar .field { flex: 1 1 150px; }
 
 .mood {
-  margin: 12px 0 8px;
+  margin: 12px 0 0;
   font-family: Cinzel, Georgia, serif;
   font-size: clamp(26px, 4vw, 36px);
   line-height: 1.15;
   color: var(--ember);
+}
+
+.mood-note {
+  margin: 4px 0 8px;
+  font-family: Cinzel, Georgia, serif;
+  font-size: 18px;
+  line-height: 1.2;
+  color: var(--ember);
+}
+
+.status-line {
+  margin: 6px 0 0;
+  color: var(--gold);
+  font-size: 15px;
+}
+
+.diary { margin: 0; }
+
+.diary summary {
+  cursor: pointer;
+  font-family: Cinzel, Georgia, serif;
+  font-size: 20px;
+  color: var(--gold);
+}
+
+.diary summary:focus-visible {
+  outline: 2px solid var(--ember);
+  outline-offset: 2px;
+}
+
+.diary-entry {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.diary-entry h3 { font-size: 16px; }
+
+.fold {
+  margin-top: 12px;
+  color: var(--dim);
+}
+
+.milestone-list {
+  margin: 12px 0 0;
+  padding-left: 1.2em;
+  display: grid;
+  gap: 6px;
+}
+
+.milestone-list li[data-state="done"] { color: var(--dim); }
+
+.milestone-list li[data-state="now"] { font-weight: 600; }
+
+.celebration {
+  margin-top: 12px;
+  color: var(--ember);
+  font-family: Cinzel, Georgia, serif;
 }
 
 .event {
@@ -417,7 +488,10 @@ input, select {
   .wheel-card { grid-column: 2; grid-row: 1 / span 2; }
   .sky { grid-column: 1; grid-row: 3; }
   .letter { grid-column: 2; grid-row: 3; }
-  .actions, .confirm { grid-column: 1 / -1; }
+  .diary { grid-column: 1 / -1; grid-row: 4; }
+  #goalCard { grid-column: 1 / -1; grid-row: 5; }
+  .actions { grid-column: 1 / -1; grid-row: 6; }
+  .confirm { grid-column: 1 / -1; grid-row: 7; }
 }
 
 @media (max-width: 420px) {
