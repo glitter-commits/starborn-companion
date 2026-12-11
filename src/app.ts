@@ -12,6 +12,8 @@ import {
 import { cityLabel, searchCities, type City } from "./places";
 import { goalCardTitle, goalChartRow, milestoneStates } from "./goals";
 import { islandLife, voiceBrief, type IslandLife } from "./island";
+import { withPhoneLine } from "./phone/phoneCopy";
+import { mountPhone } from "./phone/phoneUi";
 import { composeDaily } from "./reading";
 import { statusLine } from "./status";
 import { loadRoster, saveRoster, THEME_KEY, type Companion, type KeyValueStore } from "./storage";
@@ -94,6 +96,33 @@ function mount(): void {
     status.textContent = "";
     status.textContent = text;
   }
+
+  const phone = mountPhone({
+    current: () => current(),
+    roster: () => roster.list,
+    lifeFor: (companion) => lifeFor(companion),
+    now,
+    store,
+    announce,
+    showSkyDay: (date) => {
+      const companion = current();
+      const picked = parseCivilDate(date);
+      if (companion && picked) changeSky(noonInZone(picked.year, picked.month, picked.day, companion.place.tz));
+      qs<HTMLInputElement>("#skyDate").focus();
+    },
+    openDiary: (date) => {
+      const diary = qs<HTMLDetailsElement>("#diary");
+      diary.open = true;
+      const target = date ? diary.querySelector<HTMLElement>(`[data-date="${date}"]`) : null;
+      (target ?? qs<HTMLElement>("#diarySummary")).scrollIntoView({ block: "start" });
+      qs<HTMLElement>("#diarySummary").focus();
+    },
+    openGoal: () => {
+      const title = qs<HTMLElement>("#goalTitle");
+      title.scrollIntoView({ block: "start" });
+      qs<HTMLButtonElement>("#cheer").focus();
+    },
+  });
 
   function persist(): void {
     if (!saveRoster(store, roster)) {
@@ -324,11 +353,13 @@ function mount(): void {
     const fold = qs<HTMLElement>("#diaryFold");
     fold.hidden = !life.folded;
     fold.textContent = life.folded ?? "";
+    const phoneDay = phone.lifeFor(companion);
     const entries = qs<HTMLElement>("#diaryEntries");
     entries.replaceChildren();
     for (const entry of life.entries) {
       const block = document.createElement("article");
       block.className = "diary-entry";
+      block.dataset.date = entry.date;
       const title = document.createElement("h3");
       title.textContent = headingDate(entry.date);
       const body = document.createElement("p");
@@ -345,6 +376,13 @@ function mount(): void {
         gossip.className = "gossip";
         gossip.textContent = entry.gossip;
         block.append(gossip);
+      }
+      for (const feedNote of phoneDay?.diaryNotes ?? []) {
+        if (feedNote.date !== entry.date) continue;
+        const note = document.createElement("p");
+        note.className = "hint feed-note";
+        note.textContent = feedNote.text;
+        block.append(note);
       }
       entries.append(block);
     }
@@ -375,7 +413,8 @@ function mount(): void {
     cheer.textContent = cheered ? "Cheered today" : "Cheer them on";
     const message = qs<HTMLElement>("#message");
     const extra = [life.memoryLine ? `Still thinking about ${life.memoryLine}.` : "", todayGossip(life)].filter((line) => line.length > 0);
-    message.textContent = [daily.message, ...extra].join(" ");
+    message.textContent = [withPhoneLine(daily.message, phoneDay?.messageLine ?? null, daily.mercuryRetrograde), ...extra].join(" ");
+    phone.refresh();
   }
 
   function todayGossip(life: IslandLife): string {
@@ -609,7 +648,10 @@ function mount(): void {
       view = "companion";
       render();
     }
-    if (leaving) announce(`${leaving.name} has left this browser.`);
+    if (leaving) {
+      phone.forget(leaving.id);
+      announce(`${leaving.name} has left this browser.`);
+    }
   });
 
   qs<HTMLButtonElement>("#prevDay").addEventListener("click", () => {
