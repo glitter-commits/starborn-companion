@@ -1,10 +1,10 @@
 import { castChart, type NatalChart } from "../chart";
 import { decorLine } from "../copy";
 import { elementOf, signIndex, type ElementName } from "../format";
-import { awayLineFor, presenceOfLine, type DayBand, type Presence } from "../status";
+import { awayLineFor, presenceOfLine, statusEntryOfLine, type DayBand, type Presence } from "../status";
 import type { Companion } from "../storage";
 import { synastryTags } from "../synastry";
-import { AWAY_LINE, BORN_IN, fillRoom, PIN_ARIA, POSE_LINES, POSTURE_LINES, ROOM_RIGHT_NOW } from "./roomCopy";
+import { AWAY_LINE, BORN_IN, fillRoom, PIN_ARIA, POSE_BUSY_EMPTY, POSE_LINES, POSTURE_LINES, ROOM_RIGHT_NOW } from "./roomCopy";
 
 /** Colours are CSS variable names only (DESIGN.md: no new colours). */
 export type ColorVar = "--fire" | "--earth" | "--air" | "--water" | "--gold" | "--ember" | "--line" | "--panel" | "--field" | "--ink" | "--dim";
@@ -90,19 +90,20 @@ export function propKit(venusLongitude: number): PlacedProp[] {
 export type Pose = "asleep" | "late" | "standing" | "busy";
 export type Posture = "bouncy" | "relaxed" | "folded" | "window";
 export type HeldProp = "notebook" | null;
-/** `held` is the prop in the avatar's hands: the busy pose always holds a notebook. */
+/** `held` is the prop in the avatar's hands. It comes from the status line, so a busy avatar may hold nothing. */
 export type AvatarState = { pose: Pose; posture: Posture; idleSpeed: number; held: HeldProp };
+const POSTURE_SPEED: Record<Posture, number> = { bouncy: 2.2, relaxed: 1, folded: 0.6, window: 0.8 };
 export const MOOD_NOTES = ["", "Reset", "Easy in their skin", "A little prickly", "Wanting the room"] as const;
 
 /**
- * dayBand + the status line's Moon element (night: air stays up late, as the status line says)
- * and Daily.moodNote → posture and idle speed.
+ * Posture and idle speed from Daily.moodNote. Pose and held are fallbacks only: roomScene takes
+ * them from the status line (status.ts) whenever the line is known. The fallback keeps the old
+ * dayBand rule (night: air stays up late, otherwise asleep; afternoon: busy; else standing).
  */
 export function avatarState(band: DayBand, statusElement: ElementName, moodNote: string): AvatarState {
   const pose: Pose = band === "night" ? (statusElement === "air" ? "late" : "asleep") : band === "afternoon" ? "busy" : "standing";
   const posture: Posture = moodNote === "Reset" ? "bouncy" : moodNote === "A little prickly" ? "folded" : moodNote === "Wanting the room" ? "window" : "relaxed";
-  const base = { bouncy: 2.2, relaxed: 1, folded: 0.6, window: 0.8 }[posture];
-  return { pose, posture, idleSpeed: pose === "asleep" ? 0.4 : base, held: pose === "busy" ? "notebook" : null };
+  return { pose, posture, idleSpeed: pose === "asleep" ? 0.4 : POSTURE_SPEED[posture], held: pose === "busy" ? "notebook" : null };
 }
 
 export type RoomInput = {
@@ -143,12 +144,22 @@ export type RoomScene = {
 
 /** Room wording for the pose line, shared by the visible list and the aria label. */
 export function poseLineFor(name: string, avatar: AvatarState): string {
-  return `${fillRoom(POSE_LINES[avatar.pose], { name })} ${avatar.pose === "asleep" ? "" : POSTURE_LINES[avatar.posture]}`.trim();
+  const template = avatar.pose === "busy" && avatar.held !== "notebook" ? POSE_BUSY_EMPTY : POSE_LINES[avatar.pose];
+  return `${fillRoom(template, { name })} ${avatar.pose === "asleep" ? "" : POSTURE_LINES[avatar.posture]}`.trim();
 }
 
 export function roomScene(input: RoomInput): RoomScene {
   const venus = input.natal.planets.Venus.lon;
-  const avatar = avatarState(input.band, input.statusElement, input.moodNote);
+  const base = avatarState(input.band, input.statusElement, input.moodNote);
+  // The status line decides the pose and what is held, the same way it decides home or away.
+  const entry = statusEntryOfLine(input.status);
+  const pose = entry ? entry.pose : base.pose;
+  const avatar: AvatarState = {
+    ...base,
+    pose,
+    held: entry ? entry.held : null,
+    idleSpeed: pose === "asleep" ? 0.4 : POSTURE_SPEED[base.posture],
+  };
   const presence: Presence = input.presence ?? presenceOfLine(input.status);
   const awayNow = presence === "away";
   const listLine = awayNow

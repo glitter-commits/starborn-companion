@@ -34,6 +34,8 @@ export const POSE_LINES = {
   standing: "{name} is standing about the room.",
   busy: "{name} is busy with a notebook in their hands.",
 } as const;
+/** Busy pose when the status line gives the avatar nothing to hold (e.g. "Arguing with the kettle, gently"). */
+export const POSE_BUSY_EMPTY = "{name} is busy around the room.";
 export const POSTURE_LINES = {
   bouncy: "Light on their feet.",
   relaxed: "Easy and loose.",
@@ -50,6 +52,6 @@ export function allRoomLines(): string[] {
     ...HUB_LABELS, HUB_TITLE, GLOBE_TITLE, HUB_SUB, ROOM_TAB, SHOW_HOME, FLAT_VIEW, DEPTH_VIEW, LOADING_3D,
     BIRTH_PLACES, BIRTH_NOTE, BORN_IN, PIN_ARIA, VISIT, SHOWING_NOW, CONNECTIONS, NO_CONNECTIONS,
     FALLBACK_NO_3D, FALLBACK_LOST, FALLBACK_CHOSEN, ROOM_RIGHT_NOW, AWAY_LINE, AWAY_ROOM, ROOM_HOME, ROOM_GOAL, ROOM_LETTER,
-    ROOM_ARIA, GLOBE_ARIA, ...Object.values(POSE_LINES), ...Object.values(POSTURE_LINES),
+    ROOM_ARIA, GLOBE_ARIA, ...Object.values(POSE_LINES), POSE_BUSY_EMPTY, ...Object.values(POSTURE_LINES),
   ];
 }
