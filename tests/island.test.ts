@@ -88,7 +88,7 @@ describe("words and relationships", () => {
     const lines = [...allDiaryLines(), ...allStatusLines(), ...allGossipLines(), ...allMilestoneLines()];
     for (const line of lines) expect(line, line).not.toMatch(BANNED);
     for (const tag of gossipTagIds()) {
-      for (const line of [gossipLine(tag, "a", "2026-04-01"), gossipLine(tag, "b", "2026-04-02"), gossipLine(tag, "c", "2026-04-03")]) {
+      for (const line of [gossipLine(tag, "a", "2026-04-01", "Sol"), gossipLine(tag, "b", "2026-04-02", "Sol"), gossipLine(tag, "c", "2026-04-03", "Sol")]) {
         expect(line, tag).not.toMatch(BANNED);
       }
     }
@@ -103,7 +103,7 @@ describe("words and relationships", () => {
     let differed = false;
     for (let day = 1; day <= 40; day += 1) {
       const date = `2026-05-${String(day).padStart(2, "0")}`;
-      if (gossipLine("rivals", "speaker-a", date) !== gossipLine("rivals", "speaker-b", date)) differed = true;
+      if (gossipLine("rivals", "speaker-a", date, "Sol") !== gossipLine("rivals", "speaker-b", date, "Sol")) differed = true;
     }
     expect(differed).toBe(true);
   });

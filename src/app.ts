@@ -5,12 +5,12 @@ import {
   describeChart,
   formatBirth,
   formatCoords,
-  sentenceCase,
   signOf,
   SIGN_GLYPH,
   signIndex,
 } from "./format";
 import { cityLabel, searchCities, type City } from "./places";
+import { goalCardTitle, goalChartRow, milestoneStates } from "./goals";
 import { islandLife, voiceBrief, type IslandLife } from "./island";
 import { composeDaily } from "./reading";
 import { statusLine } from "./status";
@@ -235,7 +235,8 @@ function mount(): void {
   }
 
   function paintChart(companion: Companion, natal: NatalChart): void {
-    const daily = composeDaily(companion, natal, skyDay);
+    const life = lifeFor(companion);
+    const daily = composeDaily(companion, natal, skyDay, life.goal.goal);
     qs<HTMLElement>("#cName").textContent = companion.name;
     let born = companion.born;
     try {
@@ -277,7 +278,7 @@ function mount(): void {
       ["Vibe", daily.brief.vibe, `Rising ${daily.brief.risingSign}`],
       ["Texts", daily.brief.texting, `Mercury in ${signOf(natal.planets.Mercury.lon)}`],
       ["Home", daily.brief.decor, `Venus in ${signOf(natal.planets.Venus.lon)}`],
-      ["Goal", sentenceCase(daily.brief.goal), `Mars in ${signOf(natal.planets.Mars.lon)}`],
+      goalChartRow(life.goal, natal),
     ];
     for (const [label, text, source] of rows) {
       const item = document.createElement("li");
@@ -315,7 +316,7 @@ function mount(): void {
 
   function paintLife(companion: Companion, natal: NatalChart): void {
     const life = lifeFor(companion);
-    const daily = composeDaily(companion, natal, skyDay);
+    const daily = composeDaily(companion, natal, skyDay, life.goal.goal);
     const status = statusLine(now(), companion.place.tz);
     voiceBrief(daily.brief, life, status);
     qs<HTMLElement>("#statusLine").textContent = status;
@@ -347,12 +348,13 @@ function mount(): void {
       }
       entries.append(block);
     }
-    qs<HTMLElement>("#goalTitle").textContent = life.goal.goal;
+    qs<HTMLElement>("#goalTitle").textContent = goalCardTitle(life.goal);
     const list = qs<HTMLElement>("#milestones");
     list.replaceChildren();
+    const states = milestoneStates(life.goal);
     life.goal.milestones.forEach((label, index) => {
       const item = document.createElement("li");
-      const state = index < life.goal.step ? "done" : index === life.goal.step ? "now" : "ahead";
+      const state = states[index] ?? "ahead";
       item.dataset.state = state;
       if (state === "now") item.setAttribute("aria-current", "step");
       item.textContent = label;
@@ -382,7 +384,7 @@ function mount(): void {
   }
 
   function paintSky(companion: Companion, natal: NatalChart): void {
-    const daily = composeDaily(companion, natal, skyDay);
+    const daily = composeDaily(companion, natal, skyDay, lifeFor(companion).goal.goal);
     qs<HTMLInputElement>("#skyDate").value = civilDateInput(skyDay, companion.place.tz);
     qs<HTMLElement>("#mood").textContent = daily.mood;
     const moodNote = qs<HTMLElement>("#moodNote");

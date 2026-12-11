@@ -1,7 +1,7 @@
 import { aspectFamily } from "./aspects";
 import { createVoiceBrief, type SkyFacts, type VoiceBrief } from "./brief";
 import { castChart, isRetrograde, tropicalLongitude, BODIES, type BodyName, type NatalChart } from "./chart";
-import { eventLine, fillerLine, stretchLine } from "./diaryCopy";
+import { eventLine, fillerLine, goalNoteLine, stretchLine } from "./diaryCopy";
 import { signOf } from "./format";
 import {
   MAX_DAY_CREDIT,
@@ -143,6 +143,8 @@ export function islandLife(companion: Companion, roster: readonly Companion[], n
       const finished = goalView(natal, before, null);
       justFinished = { date, goal: finished.goal };
       memory.push({ date, line: `finishing the goal to ${finished.goal}` });
+      const next = goalView(natal, progress, null);
+      if (next.goal !== finished.goal) memory.push({ date, line: `starting on the goal to ${next.goal}` });
     } else if (Math.floor(progress) > Math.floor(before)) {
       memory.push({ date, line: `a milestone on the goal to ${goalView(natal, progress, null).goal}` });
     }
@@ -163,7 +165,7 @@ export function islandLife(companion: Companion, roster: readonly Companion[], n
   const shown = diaryDays.slice(-7);
   const hidden = diaryDays.length - shown.length;
   const showFold = hidden > 0 || olderDates.length > 0;
-  const folded = showFold ? stretchLine(pickIndex(`${companion.id}|fold|${today}`, 3)) : null;
+  const folded = showFold ? stretchLine(companion.id, today) : null;
 
   const memoryLine = memory.length > 0 && pickIndex(`${companion.id}|memory|${today}`, 5) === 0
     ? memory[pickIndex(`${companion.id}|which|${today}`, memory.length)]?.line ?? null
@@ -201,7 +203,7 @@ function gossipPartner(companion: Companion, relationships: Relationship[], date
     const tag = relation.tags[pickIndex(`${companion.id}|${relation.withId}|${date}`, relation.tags.length)] ?? relation.tags[0];
     if (!tag) continue;
     if (!seen.has(tag)) seen.add(tag);
-    return { name: relation.withName, line: gossipLine(tag, companion.id, date) };
+    return { name: relation.withName, line: gossipLine(tag, companion.id, date, relation.withName) };
   }
   return null;
 }
@@ -216,14 +218,15 @@ function entryFor(
   after: number,
   partner: { name: string; line: string } | null,
 ): DiaryEntry {
-  const index = pickIndex(`${companion.id}|${date}|diary`, 3);
-  const text = hit ? eventLine(eventPlanet(hit), aspectFamily(hit.aspect), index) : fillerLine(signOf(sky.longitudes.Moon), index);
+  const text = hit
+    ? eventLine(eventPlanet(hit), aspectFamily(hit.aspect), companion.id, date)
+    : fillerLine(signOf(sky.longitudes.Moon), companion.id, date);
   const moved = tightness > 0 || Math.floor(after) > Math.floor(before);
   return {
     date,
     text,
-    goalNote: moved ? "A little further along the goal." : null,
-    gossip: partner ? `${partner.name}: ${partner.line}` : null,
+    goalNote: moved ? goalNoteLine(companion.id, date) : null,
+    gossip: partner ? partner.line : null,
   };
 }
 

@@ -145,7 +145,12 @@ export function characterLine(name: string): string {
   return `${name} is a character in this story. They live on the island either way.`;
 }
 
-export function composeDaily(companion: Companion, natal: NatalChart, when: Date): Daily {
+/**
+ * `goal` is the goal showing on the goal card today. Pass it so the text, the chart row and the voice
+ * brief all follow the same goal, including after one is finished and the next begins. Without it,
+ * the first goal (Mars) is used.
+ */
+export function composeDaily(companion: Companion, natal: NatalChart, when: Date, goal = goalLine(natal.planets.Mars.lon)): Daily {
   const atNoon = skyInstant(when, companion.place.tz);
   const sky = skyLongitudes(atNoon);
   const natalPoints: Record<NatalPoint, number> = {
@@ -163,7 +168,6 @@ export function composeDaily(companion: Companion, natal: NatalChart, when: Date
   if (moonAspect) {
     moodReason += ` It is ${moonAspect.name} their natal Moon, ${TEXTURE[moonAspect.name]}.`;
   }
-  const goal = goalLine(natal.planets.Mars.lon);
   const plain = `${helloFor(natal.planets.Mercury.lon)}Moon's in ${moonSign}, so today feels ${phrase}. ${hit ? REACTION[hit.planet] : "Nothing sharp in the sky, so the ordinary work continues."} Still working to ${goal}.`;
   const mercuryRetrograde = isRetrograde("Mercury", atNoon);
   const why = hit
