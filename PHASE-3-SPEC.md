@@ -2,11 +2,12 @@
 
 | | |
 | --- | --- |
-| **Status** | Draft for review by Kimi and Claude. Nothing in this PR changes app code. |
+| **Status** | **Decisions D1–D7 locked by Kimi (with Claude's review) on 12 Dec 2026.** See section 6. Nothing in this PR changes app code. Still not to be merged by anyone but Kimi. |
 | **Baseline** | `main` at `8449348` ("Add phase 2 screenshots"), which is the Phase 2 source. It is byte-identical to `/workspace/star-companion/starborn-phase2-source.zip`. |
 | **Chosen scope** | Kimi picked **#1 Companion's Own Phone**, **#2 3D Virtual Home, Avatar & Globe** and **#4 Live Voice Call** on 12 Dec 2026. **#3 Mixed Human + AI Group Chats** needs more information first, so it only appears in the appendix. |
 | **Design reference** | `DESIGN.md`. It is not on `main` yet; it is on the `design-md` branch in open PR #1, "Add DESIGN.md for Star-Born Companion". |
-| **How to review** | Comment on the decision boxes in section 6, or reply inline. Please don't merge until Kimi decides. |
+| **How to review** | The decisions are recorded in section 6. Comment inline on anything that still looks wrong. Only Kimi merges. |
+| **Order of work** | (1) Phase 2 review fixes as their own PR, (2) Kimi merges it, then Phase 2 is deployed (D6), (3) Phase 3A starts on a new branch from `main`. |
 
 Every existing file, function and key named below was checked against the Phase 2 source. Anything marked **(new)** is proposed and does not exist yet.
 
@@ -44,7 +45,7 @@ It is a static Vite + TypeScript site with no framework and no runtime UI librar
 - `DESIGN.md` names the live site as **https://starborn-companion.pages.dev**. It returned HTTP 200 on 12 Dec 2026.
 - **The live bundle is the Phase 1 build, not Phase 2.** The live `assets/index--cGlnpcu.js` is byte-identical to a fresh production build of the Phase 1 commit `c76574a`, and it contains no diary, gossip or cheer code. It also matches `/workspace/star-companion/dist`, which is dated 10 Dec 2026 21:15 (Perth).
 - The repo has no `wrangler.toml`, no `_worker.js` and no `functions/` folder. The Pages project is not in the Cloudflare account that the box's `wrangler` is logged into, so it was probably deployed by direct upload from another account.
-- **What this means for Phase 3:** "don't break the live site" covers Phase 1 saves (`starborn.companions.v1`) as well as Phase 2 saves (`v2`). `loadRoster` already migrates v1. Before Phase 3A merges, Kimi should decide whether Phase 2 gets deployed first (see decision D6).
+- **What this means for Phase 3:** "don't break the live site" covers Phase 1 saves (`starborn.companions.v1`) as well as Phase 2 saves (`v2`). `loadRoster` already migrates v1. **Decided (D6): yes, Phase 2 is deployed first, but only after the four Phase 2 review fixes land in their own PR** (diary repetition, owner-voice gossip, goal handover, sentence-case goal title; see section 6). Phase 3A does not start before that.
 
 ### 1.3 Principles carried over from Phase 2
 
@@ -67,7 +68,7 @@ It is a static Vite + TypeScript site with no framework and no runtime UI librar
 | Sub-phase | MVP (ships alone) | Stretch (later, same sub-phase or after) |
 | --- | --- | --- |
 | 3A | Phone overlay with lock and home screens; Notes, Calendar, Photos (procedural SVG cards), Wallet (star-shards), StarFeed; deterministic generation; one new `localStorage` key; feed interests surface in the text bubble and diary | Procedural "photo" variety packs; player can leave a note on the companion's phone; export or share a photo card as PNG |
-| 3B | Procedural low-poly room themed by `decorLine`; stylised avatar with idle, mood and activity poses; "Where Worlds Meet" hub with Goal / Capabilities / Data / Phone; 2D fallback | Globe "StarMap" with pins for the roster and gossip arcs; tap a room object to read its note; day/night room lighting from `dayBand` |
+| 3B | Procedural low-poly room themed by `decorLine`; stylised avatar with idle, mood and activity poses; "Sky & Room" hub with The goal / From the chart / Natal chart / Their phone; 2D fallback | Globe "StarMap / Shared Sky" with pins for the roster and gossip arcs; tap a room object to read its note; day/night room lighting from `dayBand` |
 | 3C | Full-screen call UI with the 3B avatar or 2D portrait; Option A browser speech; scripted reply engine built on `VoiceBrief`; transcript drawer; call summary saved to memory and diary | Option B studio voice through a Worker proxy; barge-in; ElevenLabs voices per companion |
 
 ---
@@ -92,7 +93,7 @@ It is a static Vite + TypeScript site with no framework and no runtime UI librar
 │   Saturday 12 December    │
 │                           │
 │   ┌───────────────────┐   │
-│   │ ◉ Nyx · 2 new     │   │  ← notification: diary line
+│   │ ◉ Nyx · 2 new*    │   │  ← notification: diary line
 │   │ "Walked the reef…" │   │
 │   └───────────────────┘   │
 │   ┌───────────────────┐   │
@@ -102,9 +103,11 @@ It is a static Vite + TypeScript site with no framework and no runtime UI librar
 │      [ Unlock ]           │  ← a button, not a swipe (keyboard/AT friendly)
 └───────────────────────────┘
 ```
+\* The count is always spoken and shown as "2 new since you last looked" (see Notifications below), never as missed items.
 - **Clock:** the user's timezone, meaning the browser zone from `Intl.DateTimeFormat().resolvedOptions().timeZone`, as the brief asks. Format with `zonedClock(now(), browserZone)` from `src/time.ts`. It updates every minute while the lock screen is visible and the tab is not hidden, reusing the visibility pattern of the status timer in `app.ts`. The companion's own island hour (its `place.tz`) can be shown as a small caption, e.g. "On the island it is morning", from `dayBand`.
 - **Wallpaper:** procedural SVG drawn from the companion's chart. It reuses the sigil idea in `sigilSvg` (`src/wheel.ts`): a dark radial glow tinted by the Sun element's colour (`--fire` / `--earth` / `--air` / `--water`), with the planet dots placed by longitude. It needs no image files.
-- **Notifications:** built from the latest `IslandLife.entries` since the phone was last opened: the diary `text`, a `goalNote`, `gossip`, and new StarFeed bookmarks. "Unread" means items dated after `phoneOpenedAt[companionId]` (see 2.5). Opening the phone marks them read. There is no badge count on the outside button beyond "new", and no nagging.
+- **Notifications:** built from the latest `IslandLife.entries` since the phone was last opened: the diary `text`, a `goalNote`, `gossip`, and new StarFeed bookmarks. "New" means items dated after `phoneOpenedAt[companionId]` (see 2.5). Opening the phone marks them seen.
+- **"New" count wording (locked):** the lock screen's "new" count is always framed as **"since you last looked"**, for example "2 new since you last looked". It is never framed as missed, unread-and-waiting, overdue or "you missed" items, and it never builds up as pressure. If there is nothing new, the lock screen simply shows the latest line, or "Nothing new since you last looked". The first time the phone is ever opened there is no count at all. There is no badge count on the outside button beyond a calm "new", and no nagging. All of this copy goes through the `BANNED` regex test.
 
 **Home screen**
 ```
@@ -135,7 +138,7 @@ All content is **generated, not stored**, apart from small user-action records (
 | **StarFeed** | `life.relationships`, diary, mood, `decorLine`, element | An in-world feed of island posts and "clippings" (tides, markets, songs, maps, stars). Each day the companion **scrolls** 3–5 items, **bookmarks** 0–2, and slowly builds an **interest profile**. A new interest is "discovered" when a topic passes a threshold. Gossip partners can post too. | New interests surface in the text bubble and diary (2.4). |
 
 **Bringing interests into chat and diary.** Phase 2 has no chat. The companion's "voice" to the player is the text bubble `#message`, which `paintLife()` already extends with `life.memoryLine` and `todayGossip(life)`. So in 3A:
-- The text gains at most **one** extra sentence on days when a new interest was discovered or a bookmark is fresh, e.g. "I saved a clipping about the old lighthouse songs." It is added in `paintLife()` next to the existing extras, and retrograde scrambling is applied consistently (see D3).
+- The text gains at most **one** extra sentence on days when a new interest was discovered or a bookmark is fresh, e.g. "I saved a clipping about the old lighthouse songs." It is added in `paintLife()` next to the existing extras, and retrograde scrambling is applied consistently (**D3: yes, the sentence is scrambled during Mercury retrograde like the rest of the text**).
 - One diary day in a while gets a feed note, rendered like the existing `goalNote` / `gossip` lines inside `.diary-entry`. This changes `DiaryEntry` or adds a parallel list; the proposal is a parallel list from the phone module so `island.ts` stays untouched.
 - When a real chat phase arrives, `VoiceBrief` gets an optional `interests: string[]` and `recentBookmarks`.
 
@@ -174,7 +177,7 @@ export const PHONE_KEY = "starborn.phone.v1";
 
 export type PhoneSave = {
   version: 1;
-  /** ISO instant the phone was last opened, per companion id. Drives "unread". */
+  /** ISO instant the phone was last opened, per companion id. Drives the "new since you last looked" count (never shown as missed items). */
   openedAt: Record<string, string>;
   /** StarFeed bookmarks the PLAYER pinned or hid, per companion id (optional MVP+). */
   hiddenFeedIds: Record<string, string[]>;
@@ -205,7 +208,7 @@ export type CallSummary = { id: string; startedAt: string; endedAt: string; summ
 
 ### 2.6 UI styling (matching `DESIGN.md`)
 
-- The phone frame is a `.card`-like surface: `var(--panel)`, 1px `var(--line)`, and a larger radius. `DESIGN.md` defines radii up to 16px for cards; a phone-corner radius of about 28px would be **new**, so it needs Kimi's OK (D2). The alternative is to keep 16px.
+- The phone frame is a `.card`-like surface: `var(--panel)`, 1px `var(--line)`, and a **28px** radius. `DESIGN.md` defines radii up to 16px for cards; the phone frame uses a **28px corner radius** (**D2: A, approved**). This is a new radius used only by the phone frame; cards elsewhere keep 16px. Add the radius to `DESIGN.md` when 3A ships.
 - Screen backgrounds use `var(--field)`. App titles use the `section-title` style (Cinzel 20px/700). The lock clock uses Cinzel at the `mood` size, in gold.
 - Icons are gold SVG line-work, in the same spirit as the wheel.
 - Buttons are at least 44px. The focus ring is 2px `var(--ember)`, offset 2px.
@@ -264,25 +267,25 @@ Manual and browser checks:
 - **Render loop:** runs only while visible (`IntersectionObserver`) and the tab is shown. Target 30 fps on phones. With reduced motion, render a single still frame and re-render only when state changes.
 - **WebGL context loss:** listen for `webglcontextlost` and swap to the 2D fallback.
 
-### 3.3 "Where Worlds Meet" profile hub
+### 3.3 "Sky & Room" hub
 
-Under the room, a row of four buttons in `button-outline` style:
+Under the room, a row of four buttons in `button-outline` style. **D4: B.** The buttons use the app's own existing card names, not generic profile-page labels:
 
 | Button | Opens | Backed by (existing) |
 | --- | --- | --- |
-| **Goal** | Scrolls to and highlights `#goalCard` | `life.goal`, `#milestones` |
-| **Capabilities** | Scrolls to `.traits-card` ("From the chart") | `core`, `moods`, `vibe`, `texting`, `decor`, `goal` in `SkyFacts` |
-| **Data** | Scrolls to `.wheel-card` (natal chart) and the big three | `wheelSvg`, `describeChart` |
-| **Phone** | Opens the 3A phone dialog | `mountPhone` |
+| **The goal** | Scrolls to and highlights `#goalCard` | `life.goal`, `#milestones` |
+| **From the chart** | Scrolls to `.traits-card` ("From the chart") | `core`, `moods`, `vibe`, `texting`, `decor`, `goal` in `SkyFacts` |
+| **Natal chart** | Scrolls to `.wheel-card` (natal chart) and the big three | `wheelSvg`, `describeChart` |
+| **Their phone** | Opens the 3A phone dialog | `mountPhone` |
 
-These labels come from the iLands ad. Kimi may prefer plainer names that match the existing card titles (D4).
+The hub's own heading is **"Sky & Room"** (the sky they were born under and the room they live in). This replaces an earlier working title taken from another product's marketing wording. Kimi asked that no wording from that source remain, so use only the Starborn names in this section.
 
-### 3.4 3D globe: "StarMap / World We Share"
+### 3.4 3D globe: "StarMap / Shared Sky"
 
 - A low-poly globe: an icosahedron or a sphere with 32×16 segments, flat-shaded in `--panel` / `--seal` tones with gold graticule lines. It can be dragged to rotate, with pinch or wheel zoom within limits.
 - **Pins:** one per companion in this browser's roster, placed at its birth `place.lat` / `place.lon`. Tapping a pin shows a small card with the name, sigil, status line and relationship tags from `synastryTags`, plus a "Visit" button that selects that companion in the roster.
 - **Gossip connections:** gold arcs between pairs that have relationship tags. Arc style can hint at the tag family, but only with existing colours.
-- **Honest scope:** Phase 2 has no other players and no shared world. The globe shows this device's companions at their birth places. "Where they live" on the island is fictional, so pins use birth places. Label it that way (D5).
+- **Honest scope:** Phase 2 has no other players and no shared world. The globe shows this device's companions at their birth places. "Where they live" on the island is fictional, so pins use birth places. Label it that way, for example "Where they were born" (**D5: yes, pins are labelled as birth places**). The globe's heading is **"Shared Sky"**: one sky over every companion on this device, not a shared online world.
 - A list view of the same pins sits next to the canvas for keyboard and screen-reader users.
 
 ### 3.5 Asset and performance budget
@@ -328,7 +331,7 @@ These labels come from the iLands ad. Kimi may prefer plainer names that match t
 - The avatar comes from 3B if it is loaded and WebGL works; otherwise the `sigilSvg` portrait with a simple speaking pulse (disabled under reduced motion).
 - The transcript drawer lists both sides as text, like the `.bubble` style for the companion.
 - States are announced through the existing `#status` live region.
-- The microphone starts only after the player taps Call. A clear permission prompt explains why. Audio is not recorded or stored; only text transcripts are kept, and only on this device.
+- The microphone starts only after the player taps Call. A clear permission notice, shown **before** the browser's own mic prompt, explains why the mic is needed. **Locked wording requirement (D7):** the notice must say that some browsers (for example Chrome) send speech audio to a cloud service to turn it into text. Suggested copy: "Your microphone listens only while the call is on. Some browsers, such as Chrome, send what you say to a cloud service to turn it into text. If you'd rather not, choose Type instead." It offers **Allow microphone** and **Type instead** with equal weight. Starborn itself does not record or store audio; only text transcripts are kept, and only on this device. The notice text goes through the `BANNED` regex test and has a unit test asserting that it mentions the cloud service.
 
 ### 4.2 There is no conversation engine yet
 
@@ -354,7 +357,9 @@ Phase 2 explicitly leaves out "chat with a language model" (README, Phase 2). `V
 
 **Fallback for every option:** a typed call mode, where the player types and the companion answers in text and, if available, speech. This keeps the feature usable everywhere.
 
-**Recommendation:** start 3C with **Option A + R1** plus typed fallback, fully static and free. Add Option B only if Kimi wants studio voices and accepts a Worker and provider costs.
+**Decision (D7, locked): Option A + R1 + typed fallback.** 3C is built with free browser speech (`SpeechRecognition` / `speechSynthesis`), the scripted R1 reply engine built on `VoiceBrief`, and the typed call mode as a fallback that is always available. It is fully static and free. Option B and R2 are **not** part of 3C; they stay a later option and would need a new decision, a Worker and provider costs.
+
+**Mic permission notice (required):** before the first microphone request, 3C must tell the player that some browsers (for example Chrome) send speech audio to a cloud service for transcription, and offer "Type instead" (see 4.1). Where `SpeechRecognition` is missing, 3C goes straight to typed mode with no mic prompt.
 
 ### 4.4 Memory integration
 
@@ -366,8 +371,8 @@ Phase 2 explicitly leaves out "chat with a language model" (README, Phase 2). `V
 
 ### 4.5 Phase 3C test plan
 
-- Unit: intent matching → reply selection is deterministic per companion and date; summaries never contain `BANNED` wording; the call cap works; transcripts are trimmed.
-- Browser: typed fallback works with no microphone; permission denied shows a kind message and typed mode; mute and end work; focus returns to the Call button.
+- Unit: the mic notice text contains the cloud-service disclosure; intent matching → reply selection is deterministic per companion and date; summaries never contain `BANNED` wording; the call cap works; transcripts are trimmed.
+- Browser: typed fallback works with no microphone; the mic notice mentions that some browsers (for example Chrome) send speech to a cloud service, and appears before the browser prompt; permission denied shows a kind message and typed mode; mute and end work; focus returns to the Call button.
 - Option B only: the Worker rejects other origins, rate-limits, never returns the key, and the static bundle contains no secret (grep the build output, as `tests/dev-bundle.test.ts` does for the dev clock).
 
 ---
@@ -391,19 +396,31 @@ Not in Phase 3 scope. Kimi asked for more information; here is what it would tak
 
 ---
 
-## 6. Review checklist for Kimi and Claude
+## 6. Decisions (locked by Kimi, with Claude's review, 12 Dec 2026)
 
-Mark each one in the PR review.
+| # | Decision | Locked answer | Where it applies |
+| --- | --- | --- | --- |
+| **D1** | Build order | **Yes.** 3A Phone → 3B 3D → 3C Voice, each merged and shipped separately. | 1.4 |
+| **D2** | Phone look | **A.** 28px phone corners (new radius, phone frame only). | 2.6 |
+| **D3** | Interests in the text | **Yes, scrambled.** A fresh StarFeed interest adds one sentence to the daily text, and it is scrambled during Mercury retrograde like the rest of the text. | 2.3, 2.4 |
+| **D4** | Hub labels | **B.** The app's own names: **The goal / From the chart / Natal chart / Their phone**. Kimi also asked to replace the two working titles for the hub and the globe because that wording belongs to iLands. They are now **"Sky & Room"** (hub) and **"Shared Sky"** (globe). | 3.3, 3.4 |
+| **D5** | Globe pins | **Yes**, at birth places, labelled as birth places. | 3.4 |
+| **D6** | Live site | **Yes, but AFTER the Phase 2 review fixes.** The four fixes go in their own PR, then Phase 2 is deployed (only after Kimi merges that PR), then 3A starts on a new branch from `main`. | 1.2 |
+| **D7** | Voice stack for 3C | **A + R1 + typed fallback.** The mic permission text must mention that some browsers (for example Chrome) send speech to a cloud service. | 4.1, 4.3, 4.5 |
 
-- [ ] **D1. Build order:** agree 3A Phone → 3B 3D → 3C Voice, each merged and shipped separately? **Yes / No**
-- [ ] **D2. Phone look:** (A) phone frame with larger ~28px corners, a new radius, or (B) keep the existing 16px card radius?
-- [ ] **D3. Interests in the text:** should a fresh StarFeed interest add one sentence to the daily text bubble, and should it be scrambled during Mercury retrograde like the rest of the text? **Yes / No**, and **scrambled / not scrambled**
-- [ ] **D4. Hub labels:** (A) keep the ad's **Goal / Capabilities / Data / Phone**, or (B) use the app's own names **The goal / From the chart / Natal chart / Their phone**?
-- [ ] **D5. Globe pins:** place companions at their **birth place** (real coordinates we have), and say so in the label? **Yes / No**
-- [ ] **D6. Live site:** the live https://starborn-companion.pages.dev currently serves **Phase 1**. Deploy Phase 2 before starting Phase 3A? **Yes / No**
-- [ ] **D7. Voice stack for 3C:** (A) free browser speech + scripted replies + typed fallback, or (B) studio voice through a Worker proxy with provider costs?
+**Also locked:** the lock screen's "new" count is framed as **"since you last looked"**, never as missed items (2.2).
+
+### Phase 2 review fixes required before deploying Phase 2 or starting 3A
+
+These were missing from `main` at `8449348` and ship as their own PR:
+
+1. **Diary repetition:** no template reused within any 7-day window (tested over 30 replayed days); 6 or more templates per family.
+2. **Gossip in the diary owner's voice** ("Nyx and I…"), never "Name: quote".
+3. **Goal handover:** after a goal completes, the "From the chart" Goal row, daily text, `VoiceBrief` and memory all use the new goal; the new goal starts at milestone 1 with nothing ticked; with a test.
+4. **Sentence-case** the goal title on the goal card.
 
 ### Notes for the coding agent (after review)
+- Do the Phase 2 review fixes first, as their own PR. Don't start 3A until Kimi has merged it and Phase 2 is deployed.
 - Branch each sub-phase from `main` and open a PR. Don't merge; Kimi merges.
 - Don't change `starborn.companions.v2` or the `Companion` shape in 3A or 3B.
 - Keep new copy inside the Phase 2 tone: kind, no guilt, no streaks.
