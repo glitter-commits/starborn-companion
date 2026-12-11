@@ -48,11 +48,17 @@ export function roomSvg(scene: RoomScene, sigil: string): string {
   const size = asleep ? 64 : 70;
   const portrait = sigil.replace("<svg ", `<svg x="${f(ax - size / 2)}" y="${f(ay - size / 2)}" width="${size}" height="${size}" `);
   const floorY = project(-0.2, 0, 0.6)[1];
+  const present = scene.avatarVisible;
   const bed = asleep ? partSvg({ shape: "box", size: [1.5, 0.3, 0.8], pos: [0, 0.15, 0], color: "--panel" }, [-0.6, 0, 1.05]) : "";
   const body = asleep
     ? ""
     : `<path d="M${f(ax - 30)} ${f(floorY)} L${f(ax - 16)} ${f(ay + 28)} H${f(ax + 16)} L${f(ax + 30)} ${f(floorY)}z" fill="var(${scene.body})" stroke="var(--gold)" stroke-opacity="0.6"/><rect x="${f(ax - 22)}" y="${f(ay + 28)}" width="44" height="9" rx="4" fill="var(${scene.accent})"/>`;
-  return `<svg class="room-flat" viewBox="0 0 400 400" role="presentation" focusable="false">
+  // Busy pose: a notebook in their hands, matching the 3D held prop.
+  const held = present && !asleep && scene.avatar.held === "notebook"
+    ? `<g class="held-prop" data-held="notebook"><rect x="${f(ax + 14)}" y="${f(ay + 30)}" width="20" height="26" rx="2" fill="var(--ink)" stroke="var(--gold)" stroke-width="1"/><path d="M${f(ax + 24)} ${f(ay + 31)} V${f(ay + 55)}" stroke="var(--gold)" stroke-opacity="0.7"/></g>`
+    : "";
+  const figure = present ? `${bed}${body}${portrait}${held}` : "";
+  return `<svg class="room-flat" viewBox="0 0 400 400" role="presentation" focusable="false" data-avatar="${present ? "home" : "away"}">
     <rect width="400" height="400" fill="var(--field)"/>
     <path d="M40 30 H380 V318 H40z" fill="var(--panel)" stroke="var(--line)"/>
     <path d="M40 318 H380 L400 400 H0z" fill="var(--line)" fill-opacity="0.55" stroke="var(--line)"/>
@@ -61,7 +67,7 @@ export function roomSvg(scene: RoomScene, sigil: string): string {
     ${moon}
     <path d="M${f(wx + 8)} ${f(wy - 34)} V${f(wy + 42)} M${f(wx - 40)} ${f(wy + 4)} H${f(wx + 56)}" stroke="var(--gold)" stroke-opacity="0.7"/>
     ${parts.map((p) => p.svg).join("")}
-    ${bed}${body}${portrait}
+    ${figure}
   </svg>`;
 }
 

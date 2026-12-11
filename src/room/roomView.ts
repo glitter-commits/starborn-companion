@@ -1,13 +1,13 @@
 import type { NatalChart } from "../chart";
 import { castChart } from "../chart";
-import { statusLine } from "../status";
+import { statusNow } from "../status";
 import type { Companion } from "../storage";
 import { sigilSvg } from "../wheel";
 import { globeSvg, roomSvg } from "./fallback2d";
 import {
-  BIRTH_NOTE, BIRTH_PLACES, CONNECTIONS, FALLBACK_CHOSEN, FALLBACK_LOST, FALLBACK_NO_3D, fillRoom, GLOBE_ARIA,
-  GLOBE_TITLE, LOADING_3D, NO_CONNECTIONS, POSE_LINES, POSTURE_LINES, ROOM_ARIA, ROOM_GOAL, ROOM_HOME,
-  ROOM_LETTER, ROOM_RIGHT_NOW, SHOWING_NOW, VISIT,
+  AWAY_ROOM, BIRTH_NOTE, BIRTH_PLACES, CONNECTIONS, FALLBACK_CHOSEN, FALLBACK_LOST, FALLBACK_NO_3D, fillRoom, GLOBE_ARIA,
+  GLOBE_TITLE, LOADING_3D, NO_CONNECTIONS, ROOM_ARIA, ROOM_GOAL, ROOM_HOME,
+  ROOM_LETTER, SHOWING_NOW, VISIT,
 } from "./roomCopy";
 import { chooseMode, globeArcs, globePins, roomScene, type FallbackReason, type RoomInput } from "./roomData";
 
@@ -67,12 +67,12 @@ function fallBack(stage: HTMLElement, side: HTMLElement, ctx: HomeContext, lost:
 function paintRoom(stage: HTMLElement, side: HTMLElement, ctx: HomeContext, mode: "3d" | "2d", note: HTMLElement): void {
   const scene = roomScene(ctx.input);
   const name = ctx.input.name;
-  const pose = `${fillRoom(POSE_LINES[scene.avatar.pose], { name })} ${scene.avatar.pose === "asleep" ? "" : POSTURE_LINES[scene.avatar.posture]}`.trim();
-  const label = fillRoom(ROOM_ARIA, { name, pose });
+  // Wording comes from roomScene, so the 3D and flat views say the same thing about home or away.
+  const label = scene.avatarVisible ? fillRoom(ROOM_ARIA, { name, pose: scene.poseLine }) : fillRoom(AWAY_ROOM, { name });
   const facts = el("ul", "home-facts");
+  facts.append(el("li", "", scene.listLine));
+  if (scene.avatarVisible) facts.append(el("li", "", scene.poseLine));
   facts.append(
-    el("li", "", fillRoom(ROOM_RIGHT_NOW, { status: ctx.input.status })),
-    el("li", "", pose),
     el("li", "", fillRoom(ROOM_HOME, { decor: scene.decor })),
     el("li", "", fillRoom(ROOM_GOAL, { goal: ctx.input.goal.toLowerCase(), prop: "planter", step: scene.goalPlants })),
   );
@@ -83,6 +83,7 @@ function paintRoom(stage: HTMLElement, side: HTMLElement, ctx: HomeContext, mode
     const flat = el("div", "home-flat");
     flat.setAttribute("role", "img");
     flat.setAttribute("aria-label", label);
+    flat.dataset.avatar = scene.avatarVisible ? "home" : "away";
     flat.innerHTML = roomSvg(scene, sigilSvg(ctx.input.natal));
     stage.append(flat);
     return;
@@ -90,6 +91,7 @@ function paintRoom(stage: HTMLElement, side: HTMLElement, ctx: HomeContext, mode
   const canvas = el("canvas", "home-canvas");
   canvas.setAttribute("role", "img");
   canvas.setAttribute("aria-label", label);
+  canvas.dataset.avatar = scene.avatarVisible ? "home" : "away";
   const loading = el("p", "hint home-loading", LOADING_3D);
   stage.append(canvas, loading);
   let alive = true;
@@ -144,7 +146,7 @@ function paintGlobe(stage: HTMLElement, side: HTMLElement, ctx: HomeContext, mod
     const chart = chartOf(companion);
     if (chart) sigil.innerHTML = sigilSvg(chart);
     const words = el("div");
-    words.append(el("p", "home-pin-name", pin.name), el("p", "hint", pin.label), el("p", "status-line", statusLine(ctx.now, companion.place.tz)));
+    words.append(el("p", "home-pin-name", pin.name), el("p", "hint", pin.label), el("p", "status-line", statusNow(ctx.now, companion.place.tz).line));
     top.append(sigil, words);
     card.append(top);
     const tags = arcs.filter((arc) => arc.from === ctx.current.id && arc.to === id || arc.to === ctx.current.id && arc.from === id).flatMap((arc) => arc.tags);
