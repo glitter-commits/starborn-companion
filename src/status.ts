@@ -84,6 +84,15 @@ export function presenceOfLine(line: string): Presence {
   return "home";
 }
 
+/** The phrase that follows "{name} is" for an away status line that has been written out, or null at home. */
+export function awayPhraseOfLine(line: string): string | null {
+  const trimmed = line.trim().replace(/\.$/, "");
+  for (const entry of allStatusEntries()) {
+    if (entry.presence === "away" && entry.text === trimmed) return entry.awayPhrase ?? null;
+  }
+  return null;
+}
+
 /** Room wording for an away status: "{name} is out on the reef." Falls back to the plain status line. */
 export function awayLineFor(line: string, name: string): string {
   const trimmed = line.trim().replace(/\.$/, "");

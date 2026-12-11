@@ -124,6 +124,7 @@
         <div id="big3" class="big3"></div>
         <div class="form-actions phone-entry">
           <button type="button" class="button" id="phoneBtn" aria-haspopup="dialog" aria-controls="phoneDialog">Their phone<span id="phoneNew" class="phone-new" hidden> · new</span></button>
+          <button type="button" class="button" id="callBtn" aria-haspopup="dialog" aria-controls="callDialog">Call</button>
         </div>
       </article>
 
@@ -231,6 +232,16 @@
       <div class="phone-home-bar">
         <button type="button" class="button" id="phoneHome" hidden>Home</button>
       </div>
+    </div>
+  </dialog>
+  <dialog id="callDialog" class="phone call" aria-labelledby="callTitle">
+    <div class="phone-frame">
+      <div class="phone-bar">
+        <h2 id="callTitle" class="phone-title">Call</h2>
+        <button type="button" class="icon-button" id="callClose" aria-label="End the call and close">✕</button>
+      </div>
+      <div id="callScreen" class="phone-screen call-screen"></div>
+      <div id="callDock" class="call-dock"></div>
     </div>
   </dialog>
   <footer class="site-footer">Kept in this browser only. Nothing spoils if you close the book.</footer>
