@@ -93,6 +93,7 @@ rounded:
   control: 10px
   tile: 12px
   card: 16px
+  phone-frame: 28px  # Phase 3A, phone frame only (D2)
   bubble-tail: 4px   # bottom-left corner of the text bubble
 
 spacing:
@@ -403,6 +404,7 @@ SUGGESTION: if a scale is wanted, 4 / 8 / 12 / 16 / 18 / 24 fits most of these; 
 | 10px | buttons (roster, button, icon-button), inputs, selects, choice labels, city list |
 | 12px | big 3 tiles, confirm box |
 | 16px | cards, letter |
+| 28px | the Phase 3A phone frame (`.phone-frame`) only, approved as D2. Nothing else uses it. |
 
 ## Components
 

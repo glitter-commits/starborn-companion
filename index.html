@@ -122,6 +122,9 @@
         </div>
         <p id="portrait" class="portrait"></p>
         <div id="big3" class="big3"></div>
+        <div class="form-actions phone-entry">
+          <button type="button" class="button" id="phoneBtn" aria-haspopup="dialog" aria-controls="phoneDialog">Their phone<span id="phoneNew" class="phone-new" hidden> · new</span></button>
+        </div>
       </article>
 
       <article class="card sky">
@@ -193,6 +196,19 @@
       </div>
     </section>
   </main>
+  <dialog id="phoneDialog" class="phone" aria-labelledby="phoneTitle">
+    <div class="phone-frame">
+      <div class="phone-bar">
+        <button type="button" class="icon-button" id="phoneBack" aria-label="Back to the home screen" hidden>‹</button>
+        <h2 id="phoneTitle" class="phone-title">Their phone</h2>
+        <button type="button" class="icon-button" id="phoneClose" aria-label="Close their phone">✕</button>
+      </div>
+      <div id="phoneScreen" class="phone-screen"></div>
+      <div class="phone-home-bar">
+        <button type="button" class="button" id="phoneHome" hidden>Home</button>
+      </div>
+    </div>
+  </dialog>
   <footer class="site-footer">Kept in this browser only. Nothing spoils if you close the book.</footer>
   <script type="module" src="/src/main.ts"></script>
 </body>
