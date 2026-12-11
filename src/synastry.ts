@@ -206,6 +206,20 @@ export function gossipLine(tag: string, speakerId: string, date: string, partner
   return fillGossip(template, partnerName);
 }
 
+/**
+ * Today's gossip as the daily text bubble tells it. It uses the same seeded rotation as the
+ * diary's gossipLine, moved on by one place in that rotation, so on any day the text and the
+ * diary never pick the same template, and the text's own line still never repeats inside a
+ * 7-day window.
+ */
+export function gossipTextLine(tag: string, speakerId: string, date: string, partnerName: string): string {
+  const lines = GOSSIP[tag] ?? GOSSIP["easy-company"] ?? [];
+  if (lines.length === 0) return "";
+  const diaryIndex = rotatingIndex(`${speakerId}|gossip|${tag}`, date, lines.length);
+  const textIndex = lines.length > 1 ? (diaryIndex + 1) % lines.length : diaryIndex;
+  return fillGossip(lines[textIndex] ?? lines[0] ?? "", partnerName);
+}
+
 export function gossipDay(idA: string, idB: string, date: string): boolean {
   const pair = [idA, idB].sort((a, b) => a.localeCompare(b)).join("|");
   return hashString(`${pair}|${date}`) % 3 === 0;

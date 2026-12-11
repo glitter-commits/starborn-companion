@@ -61,6 +61,9 @@ export type GoalView = {
   done: boolean;
 };
 
+/** How many progress points one goal takes: one per milestone. */
+export const GOAL_SPAN = 4;
+
 function goalSequence(natal: NatalChart): { planet: GoalPlanet; longitude: number }[] {
   const sequence: { planet: GoalPlanet; longitude: number }[] = [];
   const seen = new Set<number>();
@@ -72,6 +75,25 @@ function goalSequence(natal: NatalChart): { planet: GoalPlanet; longitude: numbe
     sequence.push({ planet, longitude });
   }
   return sequence.length > 0 ? sequence : [{ planet: "Mars", longitude: natal.planets.Mars.lon }];
+}
+
+/**
+ * Drop the leftover credit from the day a goal is finished. If `before` and `after` sit in
+ * different goals, the result is exactly where the new goal begins, so the new goal opens at
+ * milestone 1 with nothing ticked. Otherwise `after` is returned unchanged.
+ */
+export function clampGoalHandover(natal: NatalChart, before: number, after: number): number {
+  const boundaries = goalSequence(natal).map((_, slot) => slot * GOAL_SPAN);
+  const crossed = boundaries.filter((boundary) => boundary > before && boundary <= after);
+  const last = crossed[crossed.length - 1];
+  return last === undefined ? after : last;
+}
+
+/** The progress where the goal showing at `progress` began. */
+export function goalSlotStart(natal: NatalChart, progress: number): number {
+  const sequence = goalSequence(natal);
+  const slot = Math.min(sequence.length - 1, Math.floor(Math.max(0, progress) / GOAL_SPAN));
+  return slot * GOAL_SPAN;
 }
 
 export function goalView(natal: NatalChart, progress: number, justFinished: string | null): GoalView {
