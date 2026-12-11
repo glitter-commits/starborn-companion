@@ -12,10 +12,12 @@ import {
 import { cityLabel, searchCities, type City } from "./places";
 import { goalCardTitle, goalChartRow, milestoneStates } from "./goals";
 import { islandLife, voiceBrief, type IslandLife } from "./island";
-import { withPhoneLine } from "./phone/phoneCopy";
+import { mountCall } from "./call/callEntry";
+import { TOPICS, withPhoneLine } from "./phone/phoneCopy";
 import { mountPhone } from "./phone/phoneUi";
 import { mountRoom } from "./room/roomUi";
 import { composeDaily } from "./reading";
+import { dayNumber } from "./seed";
 import { statusLine } from "./status";
 import { loadRoster, saveRoster, THEME_KEY, type Companion, type KeyValueStore } from "./storage";
 import { civilDateInput, noonInZone, parseCivilDate, shiftCivilDay, skyInstant, TIME_ZONES, zonedToUtc } from "./time";
@@ -122,6 +124,25 @@ function mount(): void {
       const title = qs<HTMLElement>("#goalTitle");
       title.scrollIntoView({ block: "start" });
       qs<HTMLButtonElement>("#cheer").focus();
+    },
+  });
+
+  const call = mountCall({
+    current: () => current(),
+    now,
+    store,
+    announce,
+    recorded: () => {
+      const companion = current();
+      if (companion) paintLife(companion, castChart(new Date(companion.born), companion.place.lat, companion.place.lon));
+    },
+    snapshot: (companion) => {
+      const natal = castChart(new Date(companion.born), companion.place.lat, companion.place.lon);
+      const life = lifeFor(companion);
+      const daily = composeDaily(companion, natal, now(), life.goal.goal);
+      const brief = voiceBrief(daily.brief, life, statusLine(now(), companion.place.tz));
+      const favourite = [...(phone.lifeFor(companion)?.feed.interests ?? [])].filter((item) => item.discoveredOn !== null).sort((a, b) => b.score - a.score)[0];
+      return { brief, natal, interest: favourite ? TOPICS[favourite.topic].clipping : null };
     },
   });
 
@@ -396,13 +417,28 @@ function mount(): void {
         gossip.textContent = entry.gossip;
         block.append(gossip);
       }
-      for (const feedNote of phoneDay?.diaryNotes ?? []) {
+      for (const feedNote of [...(phoneDay?.diaryNotes ?? []), ...call.diaryNotes(companion)]) {
         if (feedNote.date !== entry.date) continue;
         const note = document.createElement("p");
         note.className = "hint feed-note";
         note.textContent = feedNote.text;
         block.append(note);
       }
+      entries.append(block);
+    }
+    // A call on a day with no written entry still gets its line, for the last seven days only.
+    const written = new Set(life.entries.map((entry) => entry.date));
+    const todayKey = civilDateInput(now(), companion.place.tz);
+    for (const note of call.diaryNotes(companion)) {
+      if (written.has(note.date) || dayNumber(todayKey) - dayNumber(note.date) > 6 || note.date > todayKey) continue;
+      const block = document.createElement("article");
+      block.className = "diary-entry";
+      block.dataset.date = note.date;
+      const title = document.createElement("h3");
+      title.textContent = headingDate(note.date);
+      const line = document.createElement("p");
+      line.textContent = note.text;
+      block.append(title, line);
       entries.append(block);
     }
     qs<HTMLElement>("#goalTitle").textContent = goalCardTitle(life.goal);
@@ -669,6 +705,7 @@ function mount(): void {
     }
     if (leaving) {
       phone.forget(leaving.id);
+      call.forget(leaving.id);
       announce(`${leaving.name} has left this browser.`);
     }
   });
