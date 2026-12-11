@@ -44,8 +44,6 @@ describe("PR #7 follow-up 1: status vs room", () => {
     }
     expect(entries.filter((e) => e.presence === "away").map((e) => e.text).sort()).toEqual([
       "Down at the water, following a song",
-      "Halfway through a conversation with the pier",
-      "In the garden with both hands busy",
       "Out on the path before the cove is",
       "Out on the reef",
     ]);
@@ -66,8 +64,6 @@ describe("PR #7 follow-up 1: status vs room", () => {
     expect(awayLineFor("Out on the reef", "Nyx")).toBe("Nyx is out on the reef.");
     expect(awayLineFor("Down at the water, following a song", "Nyx")).toBe("Nyx is down at the water.");
     expect(awayLineFor("Out on the path before the cove is", "Io")).toBe("Io is out on the path.");
-    expect(awayLineFor("In the garden with both hands busy", "Io")).toBe("Io is in the garden.");
-    expect(awayLineFor("Halfway through a conversation with the pier", "Ari")).toBe("Ari is out at the pier.");
   });
 
   it("hides the avatar in both views whenever the status is away, and keeps it when home", () => {
@@ -103,7 +99,8 @@ describe("PR #7 follow-up 1: status vs room", () => {
   });
 
   it("gives the busy pose a held notebook, and the wording says so", () => {
-    const scene = roomScene(input({ band: "afternoon", status: "Lighting the room like it is a stage", presence: "home" }));
+    // The pose now comes from the status line, so use a line that reads with the notebook.
+    const scene = roomScene(input({ band: "morning", status: "Reading the night's notes out loud" }));
     expect(scene.avatar.pose).toBe("busy");
     expect(scene.avatar.held).toBe("notebook");
     expect(scene.avatarVisible).toBe(true);
@@ -113,8 +110,9 @@ describe("PR #7 follow-up 1: status vs room", () => {
     expect(source).toContain('room.avatar.held === "notebook"');
     expect(source).toContain('"held-notebook"');
     for (const line of Object.values(POSE_LINES)) expect(line).not.toContain("something in their hands");
-    for (const band of ["night", "morning", "evening"]) {
-      expect(roomScene(input({ band, statusElement: "earth" })).avatar.held).toBeNull();
+    // Lines that do not mention reading or writing hold nothing, whatever the time of day.
+    for (const status of ["Asleep under the heavy blanket", "Arguing with the kettle, gently", "On the step, watching the tide come in", "Lighting the room like it is a stage"]) {
+      expect(roomScene(input({ status })).avatar.held, status).toBeNull();
     }
   });
 });

@@ -7,39 +7,47 @@ export type DayBand = "night" | "morning" | "afternoon" | "evening";
 /** Where the companion is while this status line is showing. The room hides the avatar when "away". */
 export type Presence = "home" | "away";
 
-/**
- * Every status line, with where it puts the companion. `away` lines also carry the phrase that
- * follows "{name} is" in the room, e.g. "out on the reef" -> "Nyx is out on the reef."
- */
-export type StatusEntry = { text: string; presence: Presence; awayPhrase?: string };
+/** What the avatar is doing in the room. */
+export type StatusPose = "asleep" | "late" | "standing" | "busy";
+/** What the avatar holds. The notebook is only drawn when a line says so. */
+export type StatusHeld = "notebook" | null;
 
-const home = (text: string): StatusEntry => ({ text, presence: "home" });
-const away = (text: string, awayPhrase: string): StatusEntry => ({ text, presence: "away", awayPhrase });
+/**
+ * Every status line, with where it puts the companion and how the avatar looks while it shows.
+ * The line drives presence, pose AND held, so the status text and the room always agree.
+ * `away` lines also carry the phrase that follows "{name} is" in the room,
+ * e.g. "out on the reef" -> "Nyx is out on the reef." Away entries still carry a valid pose
+ * (the avatar is hidden while away).
+ */
+export type StatusEntry = { text: string; presence: Presence; pose: StatusPose; held: StatusHeld; awayPhrase?: string };
+
+const home = (text: string, pose: StatusPose, held: StatusHeld = null): StatusEntry => ({ text, presence: "home", pose, held });
+const away = (text: string, awayPhrase: string, pose: StatusPose = "standing"): StatusEntry => ({ text, presence: "away", pose, held: null, awayPhrase });
 
 const LINES: Record<DayBand, Record<ElementName, StatusEntry>> = {
   night: {
-    fire: home("Asleep with the lamp still warm"),
-    earth: home("Asleep under the heavy blanket"),
-    air: home("Up too late, rearranging one sentence"),
-    water: home("Asleep, the Moon's in {sign}"),
+    fire: home("Asleep with the lamp still warm", "asleep"),
+    earth: home("Asleep under the heavy blanket", "asleep"),
+    air: home("Up too late, rearranging one sentence", "late"),
+    water: home("Asleep, the Moon's in {sign}", "asleep"),
   },
   morning: {
     fire: away("Out on the path before the cove is", "out on the path"),
-    earth: home("Arguing with the kettle, gently"),
-    air: home("Reading the night's notes out loud"),
-    water: home("On the step, watching the tide come in"),
+    earth: home("Arguing with the kettle, gently", "busy"),
+    air: home("Reading the night's notes out loud", "busy", "notebook"),
+    water: home("On the step, watching the tide come in", "standing"),
   },
   afternoon: {
     fire: away("Out on the reef", "out on the reef"),
-    earth: away("In the garden with both hands busy", "in the garden"),
-    air: away("Halfway through a conversation with the pier", "out at the pier"),
+    earth: home("Writing at the window, pausing for the gulls", "busy", "notebook"),
+    air: home("Mending something small at the table", "busy"),
     water: away("Down at the water, following a song", "down at the water"),
   },
   evening: {
-    fire: home("Lighting the room like it is a stage"),
-    earth: home("Bread in the oven, boots by the door"),
-    air: home("Telling the day back to the window"),
-    water: home("Lamp low, listening to the weather"),
+    fire: home("Lighting the room like it is a stage", "standing"),
+    earth: home("Bread in the oven, boots by the door", "busy"),
+    air: home("Telling the day back to the window", "standing"),
+    water: home("Lamp low, listening to the weather", "standing"),
   },
 };
 
@@ -76,12 +84,27 @@ export function statusNow(when: Date, timeZone: string): { line: string; presenc
  * Moon-sign line matches any sign. Unknown lines count as home.
  */
 export function presenceOfLine(line: string): Presence {
+  return statusEntryOfLine(line)?.presence ?? "home";
+}
+
+/** The status entry behind a written status line, or null when the line is unknown. */
+export function statusEntryOfLine(line: string): StatusEntry | null {
   const trimmed = line.trim().replace(/\.$/, "");
   for (const entry of allStatusEntries()) {
     const pattern = new RegExp(`^${entry.text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace("\\{sign\\}", ".+")}$`);
-    if (pattern.test(trimmed)) return entry.presence;
+    if (pattern.test(trimmed)) return entry;
   }
-  return "home";
+  return null;
+}
+
+/** Status entries grouped by day band, for checks that every band keeps the companion home often enough. */
+export function statusEntriesByBand(): Record<DayBand, StatusEntry[]> {
+  return {
+    night: Object.values(LINES.night),
+    morning: Object.values(LINES.morning),
+    afternoon: Object.values(LINES.afternoon),
+    evening: Object.values(LINES.evening),
+  };
 }
 
 /** Room wording for an away status: "{name} is out on the reef." Falls back to the plain status line. */
