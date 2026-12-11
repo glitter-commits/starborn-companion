@@ -184,6 +184,10 @@ export const DIARY_BOOKMARK = "Saved a clipping about {clipping} to read again."
 export const LOCK_NEW_ONE = "1 new since you last looked";
 export const LOCK_NEW_MANY = "{count} new since you last looked";
 export const LOCK_NOTHING_NEW = "Nothing new since you last looked";
+export const LOCK_MORE = "And {count} more inside.";
+export const HOME_LATEST = "Latest";
+export const HOME_PHOTO = "Newest photo";
+export const LOCK_SHOWN = 3;
 export const LOCK_FIRST = "Their phone, open for the first time.";
 export const PHONE_BUTTON_NEW = "new";
 
@@ -197,6 +201,15 @@ export function newCountLine(count: number, firstTime: boolean): string | null {
   if (count <= 0) return LOCK_NOTHING_NEW;
   if (count === 1) return LOCK_NEW_ONE;
   return fill(LOCK_NEW_MANY, { count });
+}
+
+/**
+ * Claude's 3A follow-up 1: the lock screen shows the newest LOCK_SHOWN cards, so when more are new
+ * than are shown, say how many more are inside. Never framed as missed.
+ */
+export function lockMoreLine(freshCount: number, shown = LOCK_SHOWN): string | null {
+  const extra = freshCount - Math.min(freshCount, shown);
+  return extra > 0 ? fill(LOCK_MORE, { count: extra }) : null;
 }
 
 const RETRO_SUFFIX = " Spelling slipped. Mercury is walking backwards.";
@@ -221,6 +234,6 @@ export function allPhoneLines(): string[] {
   for (const list of Object.values(RECEIPT_ITEMS)) lines.push(...list);
   lines.push(...RECEIPT_REASONS, RECEIPT_SHARED, EARN_LINE, EARN_MILESTONE, EARN_EARLY, EARN_REASON, WALLET_NOTE);
   lines.push(...Object.values(PHOTO_CAPTIONS), MESSAGE_INTEREST, MESSAGE_BOOKMARK, DIARY_INTEREST, DIARY_BOOKMARK);
-  lines.push(LOCK_NEW_ONE, LOCK_NEW_MANY, LOCK_NOTHING_NEW, LOCK_FIRST, PHONE_BUTTON_NEW);
+  lines.push(LOCK_NEW_ONE, LOCK_NEW_MANY, LOCK_NOTHING_NEW, LOCK_FIRST, PHONE_BUTTON_NEW, LOCK_MORE, HOME_LATEST, HOME_PHOTO);
   return lines;
 }

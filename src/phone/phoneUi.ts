@@ -4,7 +4,7 @@ import type { IslandLife } from "../island";
 import { dayBand, statusLine } from "../status";
 import type { Companion, KeyValueStore } from "../storage";
 import { zonedClock } from "../time";
-import { LOCK_FIRST, newCountLine, TOPICS, WALLET_NOTE } from "./phoneCopy";
+import { HOME_LATEST, HOME_PHOTO, LOCK_FIRST, LOCK_SHOWN, lockMoreLine, newCountLine, TOPICS, WALLET_NOTE } from "./phoneCopy";
 import { newSince, phoneLife, type PhoneLife } from "./phoneLife";
 import { forgetCompanion, loadPhone, markOpened, savePhone, type PhoneSave } from "./phoneStore";
 
@@ -175,7 +175,7 @@ export function mountPhone(deps: PhoneDeps): PhoneHandle {
     inner.append(count);
     const list = el("ul", "phone-notes-list");
     list.setAttribute("aria-label", "Notifications");
-    for (const item of life.notifications.slice(0, 3)) {
+    for (const item of life.notifications.slice(0, LOCK_SHOWN)) {
       const row = el("li", "phone-notice");
       const head = el("p", "phone-notice-head", `${companion.name} · ${item.source === "gossip" ? "gossip" : item.source === "goal" ? "the goal" : item.source === "feed" ? "StarFeed" : "diary"}`);
       const body = el("p", "phone-notice-body", item.text);
@@ -183,6 +183,12 @@ export function mountPhone(deps: PhoneDeps): PhoneHandle {
       list.append(row);
     }
     if (life.notifications.length > 0) inner.append(list);
+    const more = lockMoreLine(lockSummary.count);
+    if (more) {
+      const line = el("p", "hint phone-more", more);
+      line.id = "phoneMore";
+      inner.append(line);
+    }
     const unlock = el("button", "button primary phone-unlock", "Unlock");
     unlock.type = "button";
     unlock.dataset.autofocus = "true";
@@ -191,7 +197,7 @@ export function mountPhone(deps: PhoneDeps): PhoneHandle {
     host.append(inner);
   }
 
-  function paintHome(host: HTMLElement, companion: Companion): void {
+  function paintHome(host: HTMLElement, companion: Companion, life: PhoneLife): void {
     const top = el("div", "phone-home-top");
     top.append(el("p", "phone-small-clock", clockText().time), el("p", "phone-owner", companion.name));
     const grid = el("ul", "phone-apps");
@@ -209,6 +215,27 @@ export function mountPhone(deps: PhoneDeps): PhoneHandle {
     }
     const status = el("p", "hint phone-status", `Status: ${statusLine(deps.now(), companion.place.tz)}`);
     host.append(top, grid, status);
+    // Claude's 3A follow-up 2: fill the space under the app grid with today's newest item and photo.
+    const newest = life.notifications[0];
+    const photo = life.photos[life.photos.length - 1];
+    if (!newest && !photo) return;
+    const latest = el("section", "phone-latest");
+    latest.id = "phoneLatest";
+    latest.setAttribute("aria-label", HOME_LATEST);
+    latest.append(el("h4", "phone-app-sub", HOME_LATEST));
+    if (newest) latest.append(el("p", "hint", `${shortDate(newest.date)} · ${newest.source === "feed" ? "StarFeed" : newest.source === "goal" ? "the goal" : newest.source}`), el("p", "", newest.text));
+    if (photo) {
+      const thumb = el("button", "phone-latest-thumb");
+      thumb.type = "button";
+      thumb.innerHTML = photoSvg(photo.scene, photo.element, 3 * 37 + photo.date.charCodeAt(9));
+      const words = el("span");
+      words.append(el("span", "hint", HOME_PHOTO), document.createElement("br"), el("span", "", photo.caption));
+      thumb.append(words);
+      thumb.setAttribute("aria-label", `${HOME_PHOTO}: ${photo.caption}. Open Photos.`);
+      thumb.addEventListener("click", () => goTo("photos"));
+      latest.append(thumb);
+    }
+    host.append(latest);
   }
 
   function linkButton(label: string, action: () => void): HTMLButtonElement {
@@ -368,7 +395,7 @@ export function mountPhone(deps: PhoneDeps): PhoneHandle {
     if (homeButton) homeButton.hidden = screen === "lock";
     if (backButton) backButton.hidden = !app;
     if (screen === "lock") paintLock(screenHost, companion, life, natal);
-    else if (screen === "home") paintHome(screenHost, companion);
+    else if (screen === "home") paintHome(screenHost, companion, life);
     else {
       const heading = el("h3", "section-title phone-app-title", app?.label ?? "");
       heading.tabIndex = -1;

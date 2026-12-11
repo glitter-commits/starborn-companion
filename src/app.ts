@@ -14,6 +14,7 @@ import { goalCardTitle, goalChartRow, milestoneStates } from "./goals";
 import { islandLife, voiceBrief, type IslandLife } from "./island";
 import { withPhoneLine } from "./phone/phoneCopy";
 import { mountPhone } from "./phone/phoneUi";
+import { mountRoom } from "./room/roomUi";
 import { composeDaily } from "./reading";
 import { statusLine } from "./status";
 import { loadRoster, saveRoster, THEME_KEY, type Companion, type KeyValueStore } from "./storage";
@@ -121,6 +122,24 @@ function mount(): void {
       const title = qs<HTMLElement>("#goalTitle");
       title.scrollIntoView({ block: "start" });
       qs<HTMLButtonElement>("#cheer").focus();
+    },
+  });
+
+  const room = mountRoom({
+    current: () => current(),
+    roster: () => roster.list,
+    lifeFor: (companion) => lifeFor(companion),
+    now,
+    visit: (id) => {
+      const target = roster.list.find((companion) => companion.id === id);
+      if (!target) return;
+      roster.currentId = id;
+      view = "companion";
+      skyDay = skyInstant(now(), target.place.tz);
+      persist();
+      render();
+      qs<HTMLElement>("#homeTitle").scrollIntoView({ block: "start" });
+      qs<HTMLElement>("#cName").focus({ preventScroll: true });
     },
   });
 
@@ -415,6 +434,7 @@ function mount(): void {
     const extra = [life.memoryLine ? `Still thinking about ${life.memoryLine}.` : "", todayGossip(life)].filter((line) => line.length > 0);
     message.textContent = [withPhoneLine(daily.message, phoneDay?.messageLine ?? null, daily.mercuryRetrograde), ...extra].join(" ");
     phone.refresh();
+    room.refresh();
   }
 
   function todayGossip(life: IslandLife): string {

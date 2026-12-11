@@ -1,0 +1,127 @@
+import { tropicalLongitude, castChart } from "../chart";
+import { elementOf } from "../format";
+import type { IslandLife } from "../island";
+import { composeDaily } from "../reading";
+import { dayBand, statusLine } from "../status";
+import type { Companion } from "../storage";
+import { civilDateInput, zonedClock } from "../time";
+import type { HomeView } from "./roomView";
+
+/**
+ * Sky & Room hub (main bundle, kept tiny). Three.js and the room/globe code load through
+ * dynamic import() only when the player taps "Show their home" or "Shared Sky".
+ * Reads companions; never writes starborn.companions.v2.
+ */
+export type RoomDeps = {
+  current: () => Companion | null;
+  roster: () => readonly Companion[];
+  lifeFor: (companion: Companion) => IslandLife;
+  now: () => Date;
+  visit: (id: string) => void;
+};
+
+export function hasWebGL(): boolean {
+  try {
+    const canvas = document.createElement("canvas");
+    return Boolean(canvas.getContext("webgl2") ?? canvas.getContext("webgl"));
+  } catch {
+    return false;
+  }
+}
+
+function highlight(selector: string, focus: string): void {
+  const card = document.querySelector<HTMLElement>(selector);
+  if (!card) return;
+  card.scrollIntoView({ block: "start" });
+  card.classList.add("is-highlit");
+  window.setTimeout(() => card.classList.remove("is-highlit"), 1600);
+  const target = card.querySelector<HTMLElement>(focus);
+  if (target) {
+    if (!target.hasAttribute("tabindex")) target.tabIndex = -1;
+    target.focus({ preventScroll: true });
+  }
+}
+
+export function mountRoom(deps: RoomDeps): { refresh(): void } {
+  const stage = document.querySelector<HTMLElement>("#homeStage");
+  const side = document.querySelector<HTMLElement>("#homeSide");
+  const show = document.querySelector<HTMLButtonElement>("#homeShow");
+  const tabs = [...document.querySelectorAll<HTMLButtonElement>("[data-home-view]")];
+  const flatButton = document.querySelector<HTMLButtonElement>("#homeFlat");
+  let opened = false;
+  let view: HomeView = "room";
+  let flat = new URLSearchParams(window.location.search).get("flat") === "1";
+  let webgl: boolean | null = null;
+
+  function paint(): void {
+    const companion = deps.current();
+    if (!opened || !companion || !stage || !side) return;
+    let natal;
+    try {
+      natal = castChart(new Date(companion.born), companion.place.lat, companion.place.lon);
+    } catch {
+      return;
+    }
+    const now = deps.now();
+    const life = deps.lifeFor(companion);
+    const daily = composeDaily(companion, natal, now, life.goal.goal);
+    const latest = life.entries[life.entries.length - 1];
+    const today = civilDateInput(now, companion.place.tz);
+    webgl ??= hasWebGL();
+    const ctx = {
+      input: {
+        name: companion.name,
+        natal,
+        band: dayBand(zonedClock(now, companion.place.tz).hour),
+        statusElement: elementOf(tropicalLongitude("Moon", now)),
+        status: statusLine(now, companion.place.tz),
+        moodNote: daily.moodNote,
+        goal: life.goal.goal,
+        goalStep: life.goal.step,
+        gossipToday: Boolean(latest?.gossip && latest.date === today),
+      },
+      current: companion,
+      roster: deps.roster(),
+      now,
+      view,
+      flat,
+      webgl,
+      reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+      onVisit: deps.visit,
+    };
+    import("./roomView")
+      .then((mod) => mod.renderHome(stage, side, ctx))
+      .catch(() => {
+        side.replaceChildren();
+        const note = document.createElement("p");
+        note.className = "hint";
+        note.textContent = "Their home did not load. Reload the page to try again.";
+        stage.replaceChildren(note);
+      });
+  }
+
+  function open(next: HomeView): void {
+    opened = true;
+    view = next;
+    for (const tab of tabs) tab.setAttribute("aria-pressed", tab.dataset.homeView === view ? "true" : "false");
+    if (flatButton) flatButton.hidden = false;
+    paint();
+  }
+
+  show?.addEventListener("click", () => open("room"));
+  for (const tab of tabs) tab.addEventListener("click", () => open(tab.dataset.homeView === "globe" ? "globe" : "room"));
+  flatButton?.addEventListener("click", () => {
+    flat = !flat;
+    flatButton.setAttribute("aria-pressed", flat ? "true" : "false");
+    paint();
+  });
+  if (flatButton) flatButton.setAttribute("aria-pressed", flat ? "true" : "false");
+  new MutationObserver(() => paint()).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
+  document.querySelector("#hubGoal")?.addEventListener("click", () => highlight("#goalCard", ".section-title"));
+  document.querySelector("#hubChart")?.addEventListener("click", () => highlight(".traits-card", ".section-title"));
+  document.querySelector("#hubWheel")?.addEventListener("click", () => highlight(".wheel-card", ".section-title"));
+  document.querySelector("#hubPhone")?.addEventListener("click", () => document.querySelector<HTMLButtonElement>("#phoneBtn")?.click());
+
+  return { refresh: paint };
+}

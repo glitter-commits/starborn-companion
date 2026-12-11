@@ -127,6 +127,30 @@
         </div>
       </article>
 
+      <article class="card home-card" id="homeCard" aria-labelledby="homeTitle">
+        <div class="home-head">
+          <h2 class="section-title" id="homeTitle">Sky &amp; Room</h2>
+          <p class="hint">The sky they were born under and the room they live in.</p>
+        </div>
+        <div class="home-tabs" role="group" aria-label="Show in Sky &amp; Room">
+          <button type="button" class="button" data-home-view="room" id="roomTab" aria-pressed="false">Room</button>
+          <button type="button" class="button" data-home-view="globe" id="globeTab" aria-pressed="false">Shared Sky</button>
+          <button type="button" class="button" id="homeFlat" aria-pressed="false" hidden>Flat view</button>
+        </div>
+        <div class="home-body">
+          <div id="homeStage" class="home-stage">
+            <button type="button" class="button primary" id="homeShow">Show their home</button>
+          </div>
+          <div id="homeSide" class="home-side"></div>
+        </div>
+        <nav class="home-hub" aria-label="Sky &amp; Room">
+          <button type="button" class="button" id="hubGoal">The goal</button>
+          <button type="button" class="button" id="hubChart">From the chart</button>
+          <button type="button" class="button" id="hubWheel">Natal chart</button>
+          <button type="button" class="button" id="hubPhone">Their phone</button>
+        </nav>
+      </article>
+
       <article class="card sky">
         <h2 class="section-title">Today's sky</h2>
         <div class="daybar">
