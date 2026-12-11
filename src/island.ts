@@ -6,15 +6,17 @@ import { signOf } from "./format";
 import {
   MAX_DAY_CREDIT,
   REPLAY_CAP,
+  clampGoalHandover,
   dayCredit,
   favourableTightness,
+  goalSlotStart,
   goalView,
   type GoalView,
 } from "./goals";
 import { pickSkyAspect, type SkyAspect } from "./reading";
 import { pickIndex } from "./seed";
 import type { Companion } from "./storage";
-import { gossipDay, gossipLine, synastryTags } from "./synastry";
+import { gossipDay, gossipLine, gossipTextLine, synastryTags } from "./synastry";
 import { civilDateInput, noonInZone, parseCivilDate, shiftCivilDay, skyInstant } from "./time";
 
 export type DiaryEntry = {
@@ -50,6 +52,8 @@ export type IslandLife = {
   relationships: Relationship[];
   memoryLine: string | null;
   olderDays: number;
+  /** Today's gossip as the daily text tells it. Same partner as today's diary gossip, different line. */
+  textGossip: string | null;
 };
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -120,6 +124,7 @@ export function islandLife(companion: Companion, roster: readonly Companion[], n
   let previousRetro = false;
   let justFinished: { date: string; goal: string } | null = null;
   const seenGossip = new Set<string>();
+  let textGossip: string | null = null;
 
   for (const date of exactDates) {
     const parsed = parseCivilDate(date);
@@ -139,6 +144,8 @@ export function islandLife(companion: Companion, roster: readonly Companion[], n
     progress += credit;
     const beforeSlot = Math.floor(before / 4);
     const afterSlot = Math.floor(progress / 4);
+    // The finishing day's leftover credit does not carry into the new goal.
+    progress = clampGoalHandover(natal, before, progress);
     if (afterSlot > beforeSlot) {
       const finished = goalView(natal, before, null);
       justFinished = { date, goal: finished.goal };
@@ -156,6 +163,7 @@ export function islandLife(companion: Companion, roster: readonly Companion[], n
     noteExact(memory, date, sky, natal);
 
     const partner = gossipPartner(companion, relationships, date, seenGossip);
+    if (date === today) textGossip = partner ? partner.textLine : null;
     const inDiary = date >= seen && date <= today;
     if (inDiary) {
       diaryDays.push(entryFor(companion, date, hit, sky, tightness, before, progress, partner));
@@ -171,15 +179,23 @@ export function islandLife(companion: Companion, roster: readonly Companion[], n
     ? memory[pickIndex(`${companion.id}|which|${today}`, memory.length)]?.line ?? null
     : null;
 
+  // While "That's done" is showing, the new goal is presented as it starts: at the beginning of
+  // its slot, milestone 1, nothing ticked. Days since the finish are not replayed away; once the
+  // player has looked, the next view shows the goal wherever those days have taken it.
+  const celebrated = justFinished && justFinished.date >= seen ? justFinished.goal : null;
+  const finishedNow = celebrated !== null && goalView(natal, progress, null).goal !== celebrated;
+  const shownProgress = finishedNow ? goalSlotStart(natal, progress) : progress;
+
   return {
     entries: shown,
     folded: showFold ? folded : null,
-    progress,
-    goal: goalView(natal, progress, justFinished && justFinished.date >= seen ? justFinished.goal : null),
+    progress: shownProgress,
+    goal: goalView(natal, shownProgress, celebrated),
     memory,
     relationships,
     memoryLine,
     olderDays: olderDates.length,
+    textGossip,
   };
 }
 
@@ -197,13 +213,17 @@ function noteExact(memory: MemoryNote[], date: string, sky: Sky, natal: NatalCha
   }
 }
 
-function gossipPartner(companion: Companion, relationships: Relationship[], date: string, seen: Set<string>): { name: string; line: string } | null {
+function gossipPartner(companion: Companion, relationships: Relationship[], date: string, seen: Set<string>): { name: string; line: string; textLine: string } | null {
   for (const relation of relationships) {
     if (!gossipDay(companion.id, relation.withId, date)) continue;
     const tag = relation.tags[pickIndex(`${companion.id}|${relation.withId}|${date}`, relation.tags.length)] ?? relation.tags[0];
     if (!tag) continue;
     if (!seen.has(tag)) seen.add(tag);
-    return { name: relation.withName, line: gossipLine(tag, companion.id, date, relation.withName) };
+    return {
+      name: relation.withName,
+      line: gossipLine(tag, companion.id, date, relation.withName),
+      textLine: gossipTextLine(tag, companion.id, date, relation.withName),
+    };
   }
   return null;
 }

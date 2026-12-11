@@ -379,8 +379,7 @@ function mount(): void {
   }
 
   function todayGossip(life: IslandLife): string {
-    const latest = life.entries[life.entries.length - 1];
-    return latest?.gossip ?? "";
+    return life.textGossip ?? "";
   }
 
   function paintSky(companion: Companion, natal: NatalChart): void {

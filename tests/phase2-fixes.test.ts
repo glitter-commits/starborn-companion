@@ -245,9 +245,16 @@ describe("fix 3: goal handover", () => {
     const finishedNow = firstHandover();
     const finished = finishedNow.life.goal.completedGoal ?? "";
     let lastStep = 0;
-    for (let day = Math.round((finishedNow.now.getTime() - Date.parse(hatched)) / DAY); day < 118; day += 1) {
+    // Look in on the finish day, then keep visiting daily, as a player would. While "That's done"
+    // is showing the new goal is held at milestone 1 (see phase2-followups tests), so the walk
+    // through milestones 2 to 4 is checked from the visit after the celebration has been seen.
+    const lookedOnFinish = finishedNow.now.toISOString();
+    const finishDay = Math.round((finishedNow.now.getTime() - Date.parse(hatched)) / DAY);
+    for (let day = finishDay; day < 118; day += 1) {
       const now = new Date(Date.parse(hatched) + day * DAY);
-      const life = islandLife(nyx, [nyx], now, cache);
+      const previousVisit = new Date(now.getTime() - DAY).toISOString();
+      const lastSeen = day === finishDay ? nyx.lastSeen : previousVisit > lookedOnFinish ? previousVisit : lookedOnFinish;
+      const life = islandLife({ ...nyx, lastSeen }, [nyx], now, cache);
       if (life.goal.goal === finished) continue;
       expect(life.goal.step).toBeGreaterThanOrEqual(lastStep);
       lastStep = life.goal.step;
