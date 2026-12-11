@@ -1,7 +1,7 @@
 import { findAspect } from "./aspects";
 import type { BodyName, NatalChart } from "./chart";
 import { goalLine } from "./copy";
-import { signIndex } from "./format";
+import { sentenceCase, signIndex, signOf } from "./format";
 
 type GoalPlanet = "Mars" | "Sun" | "Venus" | "Mercury" | "Moon" | "Jupiter" | "Saturn";
 
@@ -79,7 +79,9 @@ export function goalView(natal: NatalChart, progress: number, justFinished: stri
   const slot = Math.min(sequence.length - 1, Math.floor(Math.max(0, progress) / 4));
   const chosen = sequence[slot] ?? sequence[0];
   const milestones = MILESTONES[signIndex(chosen?.longitude ?? 0)] ?? MILESTONES[0];
-  const within = progress - Math.floor(progress / 4) * 4;
+  // Measure from the start of the goal that is showing, so a new goal always opens at
+  // milestone 1 and, once the last goal is reached, the step stays where it is.
+  const within = Math.max(0, progress - slot * 4);
   const step = Math.min(3, Math.floor(within));
   return {
     planet: chosen?.planet ?? "Mars",
@@ -90,6 +92,23 @@ export function goalView(natal: NatalChart, progress: number, justFinished: stri
     completedGoal: justFinished,
     done: progress >= 4 * sequence.length,
   };
+}
+
+export type MilestoneState = "done" | "now" | "ahead";
+
+/** Which milestones are ticked. A goal that just started has nothing ticked and milestone 1 as "now". */
+export function milestoneStates(goal: Pick<GoalView, "step">): MilestoneState[] {
+  return [0, 1, 2, 3].map((index) => (index < goal.step ? "done" : index === goal.step ? "now" : "ahead"));
+}
+
+/** The goal as it reads on the goal card: the first letter is a capital, nothing else is changed. */
+export function goalCardTitle(goal: Pick<GoalView, "goal">): string {
+  return sentenceCase(goal.goal);
+}
+
+/** The "Goal" row under "From the chart". It follows the goal showing now, not the first goal. */
+export function goalChartRow(goal: GoalView, natal: NatalChart): [label: string, text: string, source: string] {
+  return ["Goal", goalCardTitle(goal), `${goal.planet} in ${signOf(natal.planets[goal.planet].lon)}`];
 }
 
 export function milestoneSignIndex(natal: NatalChart, progress: number): number {

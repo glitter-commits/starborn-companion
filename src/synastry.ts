@@ -1,6 +1,6 @@
 import { aspectFamily, findAspect, type AspectFamily, type AspectName } from "./aspects";
 import type { NatalChart } from "./chart";
-import { hashString, pickIndex } from "./seed";
+import { hashString, rotatingIndex } from "./seed";
 
 export const SYN_POINTS = ["Sun", "Moon", "Venus", "Mars", "Ascendant"] as const;
 export type SynPoint = (typeof SYN_POINTS)[number];
@@ -17,59 +17,109 @@ const POINT_ORB: Record<SynPoint, number> = {
   Ascendant: 6,
 };
 
-/** Tag id, then lines a companion might actually say. Speakers pick different lines. */
+/**
+ * Tag id, then what the diary owner writes about the day. Every line is in the owner's
+ * own voice and names the other companion through `{name}`, so a diary reads
+ * "Nyx and I ..." and never "Nyx: ...". Keep at least 7 lines per tag so none repeats
+ * inside a 7-day window.
+ */
 export const GOSSIP: Record<string, readonly string[]> = {
   "same-candles": [
-    "We like the same candles. It is becoming a problem and a hobby.",
-    "Their house smells like mine. I am choosing to be flattered.",
-    "Same taste in candles, different taste in where to put them.",
+    "{name} and I like the same candles. It is becoming a problem and a hobby.",
+    "{name}'s house smells like mine. I am choosing to be flattered.",
+    "{name} and I have the same taste in candles and different ideas about where to put them.",
+    "I swapped a candle with {name} today. We both pretended it was an even trade.",
+    "{name} and I stood in the chandler's for an hour and left with the same two scents.",
+    "I lit the lamp-oil candle {name} gave me, and the whole room agreed with us.",
+    "{name} and I argued kindly about beeswax versus tallow. Beeswax won, narrowly.",
   ],
   rivals: [
-    "We are rivals about the path. I was faster. They will say otherwise.",
-    "A cheerful rivalry. The gate latch is the only neutral party.",
-    "They raced me to the point. The point is tired of both of us.",
+    "{name} and I are rivals about the path. I was faster. They will say otherwise.",
+    "I am in a cheerful rivalry with {name}. The gate latch is the only neutral party.",
+    "{name} raced me to the point. The point is tired of both of us.",
+    "I beat {name} to the pier by one gull. We are both still talking about it.",
+    "{name} and I called a truce for lunch and started again by dessert.",
+    "{name} moved my marker stone and I moved it back, twice. We are very mature.",
+    "I told {name} the old path was quicker. We did not agree on the stopwatch.",
   ],
   "fiercely-loyal": [
-    "Fiercely loyal, the pair of us, which mostly means I saved them the good bread.",
-    "I would take their side in a silly argument. I often do.",
-    "Loyal to a fault, and the fault is that I tell them so.",
+    "{name} and I are fiercely loyal, which mostly means I saved them the good bread.",
+    "I would take {name}'s side in a silly argument. I often do.",
+    "I am loyal to {name} to a fault, and the fault is that I tell them so.",
+    "{name} and I stood on the same side of a very small disagreement and won it.",
+    "I walked {name} home in the rain, and neither of us pretended it was out of my way.",
+    "{name} kept a seat for me at the market tables. I kept one for them. We both sat in the middle.",
+    "{name} and I do not need to say much. I just mended their glove and they knew.",
   ],
   "same-fight": [
-    "We get into the same trouble and then we get each other out.",
-    "Partners in the nonsense. The cove has started to expect it.",
-    "One fight, two people, and somehow a loaf survived.",
+    "{name} and I get into the same trouble and then we get each other out.",
+    "{name} and I are partners in the nonsense. The cove has started to expect it.",
+    "One fight, two of us, and somehow a loaf survived. {name} and I are calling that a win.",
+    "{name} and I took the same side against the same stubborn wheelbarrow.",
+    "I started it, {name} finished it, and the cove is still talking.",
+    "{name} and I were told off in stereo and enjoyed it more than we should have.",
+    "{name} and I agree the other cove started it. We are both right.",
   ],
   "soft-spot": [
-    "I have a soft spot for them and I am not being subtle about the soup.",
-    "They get the gentle version of me. The gulls do not.",
-    "A soft spot. I left the extra blanket where they will pretend not to notice.",
+    "I have a soft spot for {name} and I am not being subtle about the soup.",
+    "{name} gets the gentle version of me. The gulls do not.",
+    "I have a soft spot for {name}. I left the extra blanket where they will pretend not to notice.",
+    "{name} and I sat quietly on the wall and that was the whole plan.",
+    "I saved {name} the warm corner of the loaf, and they saved me the good chair.",
+    "{name} laughed at my terrible joke twice. I am keeping them.",
+    "I knitted half of something for {name}. I will tell them it is for the gulls.",
   ],
   "kitchen-sparks": [
-    "Sparks in the kitchen. The soup took a side and it was not mine.",
-    "We disagree about heat and salt. Dinner still happens.",
-    "A noisy kitchen hour. Nothing thrown. Something delicious.",
+    "{name} and I had sparks in the kitchen. The soup took a side and it was not mine.",
+    "{name} and I disagree about heat and salt. Dinner still happens.",
+    "{name} and I had a noisy kitchen hour. Nothing thrown. Something delicious.",
+    "I stirred, {name} seasoned, and neither of us admitted who was right.",
+    "{name} and I burned one pan, saved one pot, and called it a draw.",
+    "{name} and I are both certain the oven is on our side.",
+    "I handed {name} a spoon and a warning, and they took only one of them.",
   ],
   "in-step": [
-    "We walk in step and it startles both of us.",
-    "Same pace on the path. I did not plan that.",
-    "In step again. The pier thinks we rehearsed.",
+    "{name} and I walk in step and it startles both of us.",
+    "{name} and I kept the same pace on the path. I did not plan that.",
+    "{name} and I are in step again. The pier thinks we rehearsed.",
+    "I turned left, {name} turned left, and we both looked very casual about it.",
+    "{name} and I finished each other's errands without a word.",
+    "{name} and I sat down at the same moment, by chance, and then by choice.",
+    "I picked up the pace and {name} was already there. We laughed about it all the way home.",
   ],
   "weather-twins": [
-    "Same weather in the bones today. We did not even have to compare notes.",
-    "Twins of the weather. I brought the coat they forgot.",
-    "Our days rhymed. I am only a little smug about it.",
+    "{name} and I have the same weather in the bones today. We did not even have to compare notes.",
+    "{name} and I are twins of the weather. I brought the coat they forgot.",
+    "{name} and I had days that rhymed. I am only a little smug about it.",
+    "I said it felt like rain and {name} had already taken the washing in.",
+    "{name} and I both wanted the window open at exactly the same minute.",
+    "{name} and I woke up with the same mood. The cove lowered its voice around us.",
+    "I looked at the sky, {name} looked at the sky, and we both put the kettle on.",
   ],
   "easy-company": [
-    "Easy company. We mended different things at the same table.",
-    "Good to have around. I will deny I said that if asked too directly.",
-    "An easy hour together. The chores went quicker and worse gossip was told.",
+    "{name} and I were easy company. We mended different things at the same table.",
+    "{name} is good to have around. I will deny I said that if asked too directly.",
+    "{name} and I spent an easy hour together. The chores went quicker and worse gossip was told.",
+    "I shared a bench with {name} and neither of us felt the need to fill the quiet.",
+    "{name} and I swapped news over bread, and the news was mostly about bread.",
+    "I walked part of the way with {name}. The walk felt shorter than the path.",
+    "{name} and I mended nets in the sun and solved most of the island's problems.",
   ],
   "spicy-company": [
-    "Spicy company. I teased them and they teased me back, accurately.",
-    "We needle each other and then share the biscuits.",
-    "A petty, fond argument about whose turn it was to fetch water.",
+    "{name} and I were spicy company. I teased them and they teased me back, accurately.",
+    "{name} and I needle each other and then share the biscuits.",
+    "{name} and I had a petty, fond argument about whose turn it was to fetch water.",
+    "I told {name} their hat was ridiculous. They told me mine was worse. We are both wearing them.",
+    "{name} and I sparred over the last pastry and agreed to split it, bitterly.",
+    "I gave {name} a hard time about the tide tables, and they gave it right back.",
+    "{name} and I traded insults like old friends trade recipes.",
   ],
 };
+
+/** Fill the partner's name into a gossip line. The result is always the diary owner talking. */
+export function fillGossip(template: string, name: string): string {
+  return template.replace(/\{name\}/g, name);
+}
 
 type Rule = {
   id: string;
@@ -150,9 +200,10 @@ export function synastryTags(a: NatalChart, b: NatalChart): string[] {
   return tags.sort((one, two) => one.localeCompare(two));
 }
 
-export function gossipLine(tag: string, speakerId: string, date: string): string {
-  const lines = GOSSIP[tag] ?? GOSSIP["easy-company"];
-  return lines[pickIndex(`${speakerId}|${date}|${tag}`, lines.length)] ?? lines[0];
+export function gossipLine(tag: string, speakerId: string, date: string, partnerName: string): string {
+  const lines = GOSSIP[tag] ?? GOSSIP["easy-company"] ?? [];
+  const template = lines[rotatingIndex(`${speakerId}|gossip|${tag}`, date, lines.length)] ?? lines[0] ?? "";
+  return fillGossip(template, partnerName);
 }
 
 export function gossipDay(idA: string, idB: string, date: string): boolean {
