@@ -56,7 +56,6 @@ describe("follow-up 1: goal handover overflow", () => {
     expect(life.goal.step).toBe(0);
     expect(life.goal.stepLabel).toBe(life.goal.milestones[0]);
     expect(milestoneStates(life.goal)).toEqual(["now", "ahead", "ahead", "ahead"]);
-    expect(life.progress).toBe(GOAL_SPAN);
   });
 
   it("starts the new goal at exactly milestone 1 on a finishing day whose credit would overshoot", { timeout: 120000 }, () => {

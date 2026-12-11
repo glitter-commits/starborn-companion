@@ -180,17 +180,18 @@ export function islandLife(companion: Companion, roster: readonly Companion[], n
     : null;
 
   // While "That's done" is showing, the new goal is presented as it starts: at the beginning of
-  // its slot, milestone 1, nothing ticked. Days since the finish are not replayed away; once the
-  // player has looked, the next view shows the goal wherever those days have taken it.
+  // its slot, milestone 1, nothing ticked. `progress` itself keeps the replayed value, so nothing
+  // that reads it (such as the phone) sees the days since the finish disappear. Once the player
+  // has looked, the next view shows the goal wherever those days have taken it.
   const celebrated = justFinished && justFinished.date >= seen ? justFinished.goal : null;
   const finishedNow = celebrated !== null && goalView(natal, progress, null).goal !== celebrated;
-  const shownProgress = finishedNow ? goalSlotStart(natal, progress) : progress;
+  const goalProgress = finishedNow ? goalSlotStart(natal, progress) : progress;
 
   return {
     entries: shown,
     folded: showFold ? folded : null,
-    progress: shownProgress,
-    goal: goalView(natal, shownProgress, celebrated),
+    progress,
+    goal: goalView(natal, goalProgress, celebrated),
     memory,
     relationships,
     memoryLine,
