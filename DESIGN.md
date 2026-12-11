@@ -40,6 +40,16 @@ colors:
   egg-glow-outer: "#07110c"
   sigil-glow-outer: "#10231a"
   sigil-sun-glyph: "#f3e7c4"
+  # Big Three avatar ("Celestial Jewel", avatar only, same in both themes; src/room/bigThreeAvatar.ts). Three shades per element, first is the default.
+  avatar-fire: ["#e86a58", "#f26ca7", "#f59b8e"]      # Coral, Pink, Peach
+  avatar-earth: ["#3db88c", "#3dd18a", "#7dd8b8"]     # Jade, Green, Mint
+  avatar-air: ["#9fa8ff", "#a978ff", "#c9b8ff"]       # Periwinkle, Purple, Lilac
+  avatar-water: ["#38b6e6", "#3fa7f5", "#7fd4f5"]     # Aqua, Blue, Sky
+  avatar-gold: "#f2cb72"
+  avatar-gold-light: "#f7df9c"
+  avatar-ink: "#f4f6ff"
+  avatar-shoe: "#2b3158"
+  avatar-eye: "#0f1326"
 
 typography:
   display-h1:

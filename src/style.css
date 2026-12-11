@@ -786,6 +786,51 @@ span.phone-day[data-marked="true"] { border: 1px dashed var(--line); }
   font-weight: 600;
   white-space: nowrap;
 }
+.shade-picker { display: grid; gap: 8px; border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+.shade-title { margin: 0; font-size: 14px; font-family: Inter, sans-serif; color: var(--dim); text-transform: uppercase; letter-spacing: 0.12em; }
+.shade-group { display: grid; gap: 4px; }
+.shade-caption { font-weight: 600; }
+.shade-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.shade-swatch {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  border: 3px solid var(--field);
+  background: var(--swatch, var(--gold));
+  outline: 2px solid var(--line);
+  outline-offset: 0;
+}
+.shade-swatch[aria-pressed="true"] { outline: 3px solid var(--gold); }
+.mode-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.mode-choice {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  font-weight: 600;
+}
+.mode-choice[aria-pressed="true"] { border: 2px solid var(--gold); background: var(--field); }
+.charm-row, .charm-all-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.charm-choice {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-width: 76px;
+  min-height: 44px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  font-size: 13px;
+}
+.charm-choice[aria-pressed="true"] { border: 2px solid var(--gold); background: var(--field); }
+.charm-icon { display: block; width: 44px; height: 44px; }
+.charm-all > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--gold); font-weight: 600; }
+.charm-all-sign { display: grid; gap: 4px; margin: 6px 0; }
 .home-side { display: grid; gap: 10px; align-content: start; min-width: 0; }
 .home-facts { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
 .home-globe-title { font-size: 18px; color: var(--gold); }

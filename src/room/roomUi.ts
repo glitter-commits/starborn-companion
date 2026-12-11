@@ -5,6 +5,7 @@ import { composeDaily } from "../reading";
 import { dayBand, statusNow } from "../status";
 import type { Companion } from "../storage";
 import { civilDateInput, zonedClock } from "../time";
+import { deviceStore, emptyPrefs, loadAvatarPrefs, saveAvatarPrefs, type AvatarPrefs } from "./avatarStore";
 import type { HomeView } from "./roomView";
 
 /**
@@ -52,6 +53,9 @@ export function mountRoom(deps: RoomDeps): { refresh(): void } {
   let view: HomeView = "room";
   let flat = new URLSearchParams(window.location.search).get("flat") === "1";
   let webgl: boolean | null = null;
+  // The player's shade and charm picks (starborn.avatar.v1). Its own key: the companion, phone and call saves are never touched.
+  const store = deviceStore();
+  let prefs: AvatarPrefs = store ? loadAvatarPrefs(store) : emptyPrefs();
 
   function paint(): void {
     const companion = deps.current();
@@ -80,6 +84,10 @@ export function mountRoom(deps: RoomDeps): { refresh(): void } {
         goal: life.goal.goal,
         goalStep: life.goal.step,
         gossipToday: Boolean(latest?.gossip && latest.date === today),
+        shades: prefs.shades,
+        charms: prefs.charms,
+        headMode: prefs.headMode,
+        bodyMode: prefs.bodyMode,
       },
       current: companion,
       roster: deps.roster(),
@@ -89,6 +97,10 @@ export function mountRoom(deps: RoomDeps): { refresh(): void } {
       webgl,
       reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
       onVisit: deps.visit,
+      onPrefs: (next: AvatarPrefs) => {
+        prefs = next;
+        if (store) saveAvatarPrefs(store, next);
+      },
     };
     import("./roomView")
       .then((mod) => mod.renderHome(stage, side, ctx))
