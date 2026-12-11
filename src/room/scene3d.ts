@@ -147,6 +147,20 @@ function avatar(room: RoomScene): Group {
     if (room.avatar.pose === "busy") armR.rotation.x = -0.9;
   }
   figure.add(body, head, scarf, eyes, armL, armR);
+  // Busy pose: a small open notebook held in front, so "a notebook in their hands" is really there.
+  if (room.avatar.held === "notebook") {
+    const held = new Group();
+    held.name = "held-notebook";
+    const cover = new Mesh(new BoxGeometry(0.3, 0.22, 0.025), mat("--ink"));
+    const pageL = new Mesh(new BoxGeometry(0.13, 0.19, 0.012), mat("--gold"));
+    pageL.position.set(-0.07, 0.005, 0.018);
+    const pageR = pageL.clone();
+    pageR.position.x = 0.07;
+    held.add(cover, pageL, pageR);
+    held.position.set(0.02, 0.7, 0.34);
+    held.rotation.x = -0.55;
+    figure.add(held);
+  }
   return figure;
 }
 
@@ -220,17 +234,20 @@ export function createRoom3d(canvas: HTMLCanvasElement, room: RoomScene, opts: O
   const asleep = room.avatar.pose === "asleep";
   if (asleep) {
     const bed = new Mesh(new BoxGeometry(0.8, 0.3, 1.6), mat("--panel"));
+    bed.name = "bed";
     bed.position.set(-1.35, 0.15, 1.1);
     const cover = new Mesh(new BoxGeometry(0.82, 0.08, 1.0), mat(room.accent));
     cover.position.set(-1.35, 0.33, 1.35);
-    scene.add(bed, cover);
+    if (room.avatarVisible) scene.add(bed, cover);
     figure.rotation.x = -Math.PI / 2;
     figure.position.set(-1.35, 0.45, 0.4);
   } else {
     figure.position.set(-0.35, 0, 0.75);
     figure.rotation.y = room.avatar.posture === "window" ? Math.PI : room.avatar.pose === "late" ? -2.5 : 0.5;
   }
-  scene.add(figure);
+  // Away status: the companion is out, so the avatar (and the bed) stay out of the room.
+  figure.visible = room.avatarVisible;
+  if (room.avatarVisible) scene.add(figure);
   const baseY = figure.position.y;
 
   const loop = runLoop(canvas, renderer, scene, camera, opts, (t) => {

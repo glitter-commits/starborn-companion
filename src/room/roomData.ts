@@ -1,10 +1,10 @@
 import { castChart, type NatalChart } from "../chart";
 import { decorLine } from "../copy";
 import { elementOf, signIndex, type ElementName } from "../format";
-import type { DayBand } from "../status";
+import { awayLineFor, presenceOfLine, type DayBand, type Presence } from "../status";
 import type { Companion } from "../storage";
 import { synastryTags } from "../synastry";
-import { BORN_IN, fillRoom, PIN_ARIA } from "./roomCopy";
+import { AWAY_LINE, BORN_IN, fillRoom, PIN_ARIA, POSE_LINES, POSTURE_LINES, ROOM_RIGHT_NOW } from "./roomCopy";
 
 /** Colours are CSS variable names only (DESIGN.md: no new colours). */
 export type ColorVar = "--fire" | "--earth" | "--air" | "--water" | "--gold" | "--ember" | "--line" | "--panel" | "--field" | "--ink" | "--dim";
@@ -89,7 +89,9 @@ export function propKit(venusLongitude: number): PlacedProp[] {
 
 export type Pose = "asleep" | "late" | "standing" | "busy";
 export type Posture = "bouncy" | "relaxed" | "folded" | "window";
-export type AvatarState = { pose: Pose; posture: Posture; idleSpeed: number };
+export type HeldProp = "notebook" | null;
+/** `held` is the prop in the avatar's hands: the busy pose always holds a notebook. */
+export type AvatarState = { pose: Pose; posture: Posture; idleSpeed: number; held: HeldProp };
 export const MOOD_NOTES = ["", "Reset", "Easy in their skin", "A little prickly", "Wanting the room"] as const;
 
 /**
@@ -100,7 +102,7 @@ export function avatarState(band: DayBand, statusElement: ElementName, moodNote:
   const pose: Pose = band === "night" ? (statusElement === "air" ? "late" : "asleep") : band === "afternoon" ? "busy" : "standing";
   const posture: Posture = moodNote === "Reset" ? "bouncy" : moodNote === "A little prickly" ? "folded" : moodNote === "Wanting the room" ? "window" : "relaxed";
   const base = { bouncy: 2.2, relaxed: 1, folded: 0.6, window: 0.8 }[posture];
-  return { pose, posture, idleSpeed: pose === "asleep" ? 0.4 : base };
+  return { pose, posture, idleSpeed: pose === "asleep" ? 0.4 : base, held: pose === "busy" ? "notebook" : null };
 }
 
 export type RoomInput = {
@@ -109,6 +111,8 @@ export type RoomInput = {
   band: DayBand;
   statusElement: ElementName;
   status: string;
+  /** Optional: presence of the status line. When missing it is looked up from `status`. */
+  presence?: Presence;
   moodNote: string;
   goal: string;
   goalStep: number;
@@ -123,6 +127,13 @@ export type RoomScene = {
   accent: ColorVar;
   rug: ColorVar;
   avatar: AvatarState;
+  /** From the status line (status.ts). "away" hides the avatar in both the 3D and flat views. */
+  presence: Presence;
+  avatarVisible: boolean;
+  /** First room list line: "Right now: {status}." at home, "{name} is out on the reef." when away. */
+  listLine: string;
+  /** Second room list line (pose and posture). Empty when away, since the avatar is not in the room. */
+  poseLine: string;
   band: DayBand;
   night: boolean;
   /** Goal prop: a planter that gains one plant per milestone (1..4). */
@@ -130,16 +141,32 @@ export type RoomScene = {
   letter: boolean;
 };
 
+/** Room wording for the pose line, shared by the visible list and the aria label. */
+export function poseLineFor(name: string, avatar: AvatarState): string {
+  return `${fillRoom(POSE_LINES[avatar.pose], { name })} ${avatar.pose === "asleep" ? "" : POSTURE_LINES[avatar.posture]}`.trim();
+}
+
 export function roomScene(input: RoomInput): RoomScene {
   const venus = input.natal.planets.Venus.lon;
+  const avatar = avatarState(input.band, input.statusElement, input.moodNote);
+  const presence: Presence = input.presence ?? presenceOfLine(input.status);
+  const awayNow = presence === "away";
+  const listLine = awayNow
+    ? (input.status.trim() ? awayLineFor(input.status, input.name) : fillRoom(AWAY_LINE, { name: input.name, away: "out" }))
+    : fillRoom(ROOM_RIGHT_NOW, { status: input.status });
+  const poseLine = awayNow ? "" : poseLineFor(input.name, avatar);
   return {
+    presence,
+    avatarVisible: !awayNow,
+    listLine,
+    poseLine,
     sign: signIndex(venus),
     decor: decorLine(venus),
     props: propKit(venus),
     body: ELEMENT_VAR[elementOf(input.natal.planets.Sun.lon)],
     accent: ELEMENT_VAR[elementOf(input.natal.planets.Moon.lon)],
     rug: ELEMENT_VAR[elementOf(input.natal.ascendant)],
-    avatar: avatarState(input.band, input.statusElement, input.moodNote),
+    avatar,
     band: input.band,
     night: input.band === "night" || input.band === "evening",
     goalPlants: Math.min(4, Math.max(1, Math.floor(input.goalStep) + 1)),
@@ -224,10 +251,53 @@ export function globeArcs(roster: readonly Companion[]): GlobeArc[] {
   return arcs;
 }
 
+const dot3 = (a: Vec3, b: Vec3) => a.x * b.x + a.y * b.y + a.z * b.z;
+const cross3 = (a: Vec3, b: Vec3): Vec3 => ({ x: a.y * b.z - a.z * b.y, y: a.z * b.x - a.x * b.z, z: a.x * b.y - a.y * b.x });
+function unit3(v: Vec3): Vec3 {
+  const len = Math.hypot(v.x, v.y, v.z) || 1;
+  return { x: v.x / len, y: v.y / len, z: v.z / len };
+}
+
+/** A unit vector at right angles to `a`, picked deterministically. */
+export function perpendicularTo(a: Vec3): Vec3 {
+  const u = unit3(a);
+  let c = cross3(u, { x: 0, y: 1, z: 0 });
+  if (Math.hypot(c.x, c.y, c.z) < 1e-6) c = cross3(u, { x: 1, y: 0, z: 0 });
+  return unit3(c);
+}
+
+/** Near-antipodal pins have no single great circle (sin omega is about 0): route through a fixed midpoint. */
+export const ANTIPODAL_DOT = -0.9999;
+
+function antipodalPoints(a: Vec3, b: Vec3, segments: number, lift: number): Vec3[] {
+  const ua = unit3(a);
+  const mid = perpendicularTo(ua);
+  // The far end of a half-turn from `a` through `mid`. Use `b` itself unless it is (almost) exactly -a.
+  const ub = unit3(b);
+  const end = dot3(ua, ub) < -0.999999 ? { x: -ua.x, y: -ua.y, z: -ua.z } : ub;
+  const points: Vec3[] = [];
+  for (let s = 0; s <= segments; s += 1) {
+    const t = s / segments;
+    let v: Vec3;
+    if (t <= 0.5) {
+      const angle = t * Math.PI; // quarter turn at t = 0.5
+      v = { x: Math.cos(angle) * ua.x + Math.sin(angle) * mid.x, y: Math.cos(angle) * ua.y + Math.sin(angle) * mid.y, z: Math.cos(angle) * ua.z + Math.sin(angle) * mid.z };
+    } else {
+      const angle = (t - 0.5) * Math.PI;
+      v = { x: Math.cos(angle) * mid.x + Math.sin(angle) * end.x, y: Math.cos(angle) * mid.y + Math.sin(angle) * end.y, z: Math.cos(angle) * mid.z + Math.sin(angle) * end.z };
+    }
+    const n = unit3(v);
+    const r = 1.02 + Math.sin(Math.PI * t) * lift;
+    points.push({ x: n.x * r, y: n.y * r, z: n.z * r });
+  }
+  return points;
+}
+
 /** Great-circle points between two unit vectors, lifted off the surface in the middle. */
 export function arcPoints(a: Vec3, b: Vec3, segments = 32, lift = 0.18): Vec3[] {
-  const dot = Math.max(-1, Math.min(1, a.x * b.x + a.y * b.y + a.z * b.z));
+  const dot = Math.max(-1, Math.min(1, dot3(a, b)));
   const omega = Math.acos(dot);
+  if (dot < ANTIPODAL_DOT) return antipodalPoints(a, b, segments, lift);
   const points: Vec3[] = [];
   for (let s = 0; s <= segments; s += 1) {
     const t = s / segments;

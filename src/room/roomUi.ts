@@ -2,7 +2,7 @@ import { tropicalLongitude, castChart } from "../chart";
 import { elementOf } from "../format";
 import type { IslandLife } from "../island";
 import { composeDaily } from "../reading";
-import { dayBand, statusLine } from "../status";
+import { dayBand, statusNow } from "../status";
 import type { Companion } from "../storage";
 import { civilDateInput, zonedClock } from "../time";
 import type { HomeView } from "./roomView";
@@ -74,7 +74,8 @@ export function mountRoom(deps: RoomDeps): { refresh(): void } {
         natal,
         band: dayBand(zonedClock(now, companion.place.tz).hour),
         statusElement: elementOf(tropicalLongitude("Moon", now)),
-        status: statusLine(now, companion.place.tz),
+        status: statusNow(now, companion.place.tz).line,
+        presence: statusNow(now, companion.place.tz).presence,
         moodNote: daily.moodNote,
         goal: life.goal.goal,
         goalStep: life.goal.step,

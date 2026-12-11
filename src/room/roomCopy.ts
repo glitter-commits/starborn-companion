@@ -21,6 +21,8 @@ export const FALLBACK_NO_3D = "This browser is drawing the flat view, because 3D
 export const FALLBACK_LOST = "The 3D view stopped, so this is the flat view.";
 export const FALLBACK_CHOSEN = "Flat view, as you chose.";
 export const ROOM_RIGHT_NOW = "Right now: {status}.";
+export const AWAY_LINE = "{name} is {away}.";
+export const AWAY_ROOM = "{name}'s room. {name} is out, so the room is empty for now.";
 export const ROOM_HOME = "Home: {decor}.";
 export const ROOM_GOAL = "The goal: {goal}. The {prop} shows step {step} of 4.";
 export const ROOM_LETTER = "There is a letter on the table from today's gossip.";
@@ -30,7 +32,7 @@ export const POSE_LINES = {
   asleep: "{name} is asleep.",
   late: "{name} is up late, by the lamp.",
   standing: "{name} is standing about the room.",
-  busy: "{name} is busy with something in their hands.",
+  busy: "{name} is busy with a notebook in their hands.",
 } as const;
 export const POSTURE_LINES = {
   bouncy: "Light on their feet.",
@@ -47,7 +49,7 @@ export function allRoomLines(): string[] {
   return [
     ...HUB_LABELS, HUB_TITLE, GLOBE_TITLE, HUB_SUB, ROOM_TAB, SHOW_HOME, FLAT_VIEW, DEPTH_VIEW, LOADING_3D,
     BIRTH_PLACES, BIRTH_NOTE, BORN_IN, PIN_ARIA, VISIT, SHOWING_NOW, CONNECTIONS, NO_CONNECTIONS,
-    FALLBACK_NO_3D, FALLBACK_LOST, FALLBACK_CHOSEN, ROOM_RIGHT_NOW, ROOM_HOME, ROOM_GOAL, ROOM_LETTER,
+    FALLBACK_NO_3D, FALLBACK_LOST, FALLBACK_CHOSEN, ROOM_RIGHT_NOW, AWAY_LINE, AWAY_ROOM, ROOM_HOME, ROOM_GOAL, ROOM_LETTER,
     ROOM_ARIA, GLOBE_ARIA, ...Object.values(POSE_LINES), ...Object.values(POSTURE_LINES),
   ];
 }
