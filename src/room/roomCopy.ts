@@ -1,0 +1,53 @@
+import { GLOBE_TITLE, HUB_LABELS, HUB_TITLE } from "../phone/phoneCopy";
+
+/** Phase 3B wording. D4: the app's own names only. D5: globe pins are birth places, never a live location. */
+export { GLOBE_TITLE, HUB_LABELS, HUB_TITLE };
+
+export const HUB_SUB = "The sky they were born under and the room they live in.";
+export const ROOM_TAB = "Room";
+export const SHOW_HOME = "Show their home";
+export const FLAT_VIEW = "Flat view";
+export const DEPTH_VIEW = "3D view";
+export const LOADING_3D = "Setting up the room…";
+export const BIRTH_PLACES = "Birth places";
+export const BIRTH_NOTE = "Each pin is where a companion was born. It is not where anyone is now.";
+export const BORN_IN = "Born in {place}";
+export const PIN_ARIA = "{name}, born in {place}";
+export const VISIT = "Visit {name}";
+export const SHOWING_NOW = "You are with {name} now.";
+export const CONNECTIONS = "Gold lines join companions whose charts get on.";
+export const NO_CONNECTIONS = "No gold lines yet. Hatch another companion to see who gets on.";
+export const FALLBACK_NO_3D = "This browser is drawing the flat view, because 3D is not available here.";
+export const FALLBACK_LOST = "The 3D view stopped, so this is the flat view.";
+export const FALLBACK_CHOSEN = "Flat view, as you chose.";
+export const ROOM_RIGHT_NOW = "Right now: {status}.";
+export const ROOM_HOME = "Home: {decor}.";
+export const ROOM_GOAL = "The goal: {goal}. The {prop} shows step {step} of 4.";
+export const ROOM_LETTER = "There is a letter on the table from today's gossip.";
+export const ROOM_ARIA = "{name}'s room. {pose}";
+export const GLOBE_ARIA = "Shared Sky globe with birth places for {count} companions on this device.";
+export const POSE_LINES = {
+  asleep: "{name} is asleep.",
+  late: "{name} is up late, by the lamp.",
+  standing: "{name} is standing about the room.",
+  busy: "{name} is busy with something in their hands.",
+} as const;
+export const POSTURE_LINES = {
+  bouncy: "Light on their feet.",
+  relaxed: "Easy and loose.",
+  folded: "Arms folded.",
+  window: "Turned to the window.",
+} as const;
+
+export function fillRoom(template: string, values: Record<string, string | number>): string {
+  return template.replace(/\{(\w+)\}/g, (whole, key: string) => (key in values ? String(values[key]) : whole));
+}
+
+export function allRoomLines(): string[] {
+  return [
+    ...HUB_LABELS, HUB_TITLE, GLOBE_TITLE, HUB_SUB, ROOM_TAB, SHOW_HOME, FLAT_VIEW, DEPTH_VIEW, LOADING_3D,
+    BIRTH_PLACES, BIRTH_NOTE, BORN_IN, PIN_ARIA, VISIT, SHOWING_NOW, CONNECTIONS, NO_CONNECTIONS,
+    FALLBACK_NO_3D, FALLBACK_LOST, FALLBACK_CHOSEN, ROOM_RIGHT_NOW, ROOM_HOME, ROOM_GOAL, ROOM_LETTER,
+    ROOM_ARIA, GLOBE_ARIA, ...Object.values(POSE_LINES), ...Object.values(POSTURE_LINES),
+  ];
+}
