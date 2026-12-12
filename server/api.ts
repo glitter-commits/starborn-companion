@@ -3,7 +3,7 @@
  * The server never receives or stores a birth date, birth time, born_utc, IP address,
  * user agent or request log. Errors are { error: "code" } and never echo user input.
  */
-import { signOfDegree, type ChartPositions } from "../src/share/chartCard";
+import { SIGN_ONLY_FROM_VERSION, SIGN_ONLY_KEYS, signOfDegree, signStartDegree, type ChartPositions } from "../src/share/chartCard";
 import { CIRCLE_NAME_MAX, checkSharedName } from "../src/share/names";
 import { constantTimeEqual, isId, isToken, newId, newInviteCode, newToken, normaliseInviteCode, sha256Hex } from "./crypto";
 import type { D1Database, Env } from "./env";
@@ -132,6 +132,10 @@ async function isMember(db: D1Database, circleId: string, cardId: string): Promi
 /** Friends' view (section 1.2a): never a birth date, a birth time or a token hash. */
 export function friendView(card: CardRow) {
   const chartPositions = JSON.parse(card.chart_positions) as ChartPositions;
+  // v1 rows stored whole-degree Rising and Midheaven: serve them sign only.
+  if (card.chart_version < SIGN_ONLY_FROM_VERSION) {
+    for (const key of SIGN_ONLY_KEYS) if (typeof chartPositions[key] === "number") chartPositions[key] = signStartDegree(chartPositions[key]);
+  }
   const signs: Record<string, string> = {};
   for (const [key, degree] of Object.entries(chartPositions)) signs[key] = signOfDegree(degree);
   return {

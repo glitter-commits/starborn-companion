@@ -31,9 +31,10 @@ function call(method, route, { body, token, cardId, origin, ip, now = NOW, conte
   return handleApi(request, env, now);
 }
 
-const POSITIONS = { sun: 353, moon: 98, mercury: 340, venus: 10, mars: 200, jupiter: 120, saturn: 300, ascendant: 194, midheaven: 105 };
+// chart_version 2: ascendant and midheaven are sign-start degrees (multiples of 30). Only v2 may be written.
+const POSITIONS = { sun: 353, moon: 98, mercury: 340, venus: 10, mars: 200, jupiter: 120, saturn: 300, ascendant: 180, midheaven: 90 };
 function cardBody(overrides = {}) {
-  return { name: "Nyx", chartPositions: { ...POSITIONS }, chartVersion: 1, placeLabel: "Perth, Australia", lat: -32, lon: 115.9, hatchedOn: "2026-12-12", ...overrides };
+  return { name: "Nyx", chartPositions: { ...POSITIONS }, chartVersion: 2, placeLabel: "Perth, Australia", lat: -32, lon: 115.9, hatchedOn: "2026-12-12", ...overrides };
 }
 
 async function newCard(overrides = {}) {
@@ -81,7 +82,7 @@ describe("Phase 4A schema (migrations)", () => {
     const b = await newCard({ name: "Orla" });
     const circle = await newCircle(a);
     raw.prepare("INSERT INTO circle_removals (circle_id, card_id, removed_at) VALUES (?, ?, ?)").run(circle.circleId, b.cardId, NOW.toISOString());
-    expect(raw.prepare("SELECT chart_version FROM shared_cards WHERE id = ?").get(a.cardId).chart_version).toBe(1);
+    expect(raw.prepare("SELECT chart_version FROM shared_cards WHERE id = ?").get(a.cardId).chart_version).toBe(2);
     raw.prepare("DELETE FROM shared_cards WHERE id = ?").run(a.cardId);
     raw.prepare("DELETE FROM shared_cards WHERE id = ?").run(b.cardId);
     expect(count("circle_members")).toBe(0);

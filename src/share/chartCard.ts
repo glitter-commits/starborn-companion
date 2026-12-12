@@ -5,6 +5,8 @@
 
 /** Current chart_version. Raise it when the set of shared placements changes. */
 export const CHART_VERSION = 2;
+/** The only chart_version the server accepts on create and update (older clients must update). */
+export const CURRENT_WRITE_VERSION = 2;
 
 const KEYS = ["sun", "moon", "mercury", "venus", "mars", "jupiter", "saturn", "ascendant", "midheaven"] as const;
 
@@ -19,7 +21,7 @@ export const CHART_KEYS_BY_VERSION: Record<number, readonly string[]> = { 1: KEY
 export const SIGN_ONLY_KEYS = ["ascendant", "midheaven"] as const;
 export const SIGN_ONLY_FROM_VERSION = 2;
 
-/** Floor a whole-degree longitude to the sign's starting degree (Taurus 30..59 becomes 30). */
+/** The sign's starting degree for any longitude, floored from the raw value (59.6 becomes 30, 359.9 becomes 330). */
 export function signStartDegree(degree: number): number {
   return Math.floor((((degree % 360) + 360) % 360) / 30) * 30;
 }
@@ -45,9 +47,15 @@ export function signOfDegree(degree: number): (typeof SIGN_NAMES)[number] {
   return SIGN_NAMES[Math.floor((((degree % 360) + 360) % 360) / 30)];
 }
 
-/** Round an exact longitude to a whole degree in 0..359 (359.6 becomes 0). */
+/**
+ * Floor an exact longitude to a whole degree in 0..359, so a placement never crosses a sign cusp
+ * (29.6 becomes 29, 359.9 stays 359). Values a hair under a whole degree from floating point are kept.
+ */
 export function toWholeDegree(longitude: number): number {
-  return ((Math.round(longitude) % 360) + 360) % 360;
+  const n = ((longitude % 360) + 360) % 360;
+  const nearest = Math.round(n);
+  const floored = Math.abs(n - nearest) < 1e-9 ? nearest % 360 : Math.floor(n);
+  return floored % 360;
 }
 
 /** True when a number has at most one decimal place (checked on the parsed number). */

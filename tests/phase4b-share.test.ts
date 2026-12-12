@@ -131,9 +131,9 @@ describe("buildShareCard: the zero-leak upload payload (P6)", () => {
     const body = buildShareCard(companion()).body;
     const text = describePositions(body.chartPositions);
     expect(text.startsWith("Sun Pisces ")).toBe(true);
-    expect(text).toMatch(/Rising \w+ · Midheaven \w+ \(sign only\)$/);
+    expect(text).toMatch(/Rising \w+ · Midheaven \w+$/);
     expect(text).not.toMatch(/Rising \w+ \d+°|Midheaven \w+ \d+°/);
-    expect(bigThreeSigns(body.chartPositions)).toMatch(/^Sun Pisces · Moon \w+ · Rising \w+ · Midheaven \w+ \(sign only\)$/);
+    expect(bigThreeSigns(body.chartPositions)).toMatch(/^Sun Pisces · Moon \w+ · Rising \w+ · Midheaven \w+$/);
     expect(longDate("2026-12-12")).toBe("12 December 2026");
   });
 });
