@@ -7,7 +7,7 @@ import type { FriendPin } from "../share/friendCache";
 import { sigilSvg } from "../wheel";
 import { charmIconSvg, globeSvg, roomSvg } from "./fallback2d";
 import {
-  AWAY_ROOM, BODY_MINIMAL, BODY_OUTFIT, BODY_TITLE, CHARM_ALL, CHARM_ARIA, HEAD_ANIMAL, HEAD_CREST, HEAD_TITLE, CHARM_GROUP, CHARM_TITLE, SHADE_ARIA, SHADE_AWAY, SHADE_ELEMENT, SHADE_GROUP, SHADE_HINT, SHADE_ROLE, SHADE_TITLE, BIRTH_NOTE, BIRTH_PLACES, FRIEND_PIN, GLOBE_ARIA_FRIENDS, CONNECTIONS, FALLBACK_CHOSEN, FALLBACK_LOST, FALLBACK_NO_3D, fillRoom, GLOBE_ARIA,
+  AWAY_ROOM, BODY_MINIMAL, BODY_OUTFIT, BODY_TITLE, CHARM_ALL, CHARM_ARIA, HEAD_ANIMAL, HEAD_CREST, HEAD_TITLE, CHARM_GROUP, CHARM_TITLE, SHADE_ARIA, SHADE_AWAY, SHADE_ELEMENT, SHADE_GROUP, SHADE_HINT, SHADE_ROLE, SHADE_TITLE, BIRTH_NOTE, BIRTH_PLACES, FRIEND_PIN, GLOBE_ARIA_FRIENDS, LEGEND_SHOWING_NOW, LEGEND_YOUR_COMPANIONS, LEGEND_OTHER_COMPANIONS, LEGEND_FRIENDS, CONNECTIONS, FALLBACK_CHOSEN, FALLBACK_LOST, FALLBACK_NO_3D, fillRoom, GLOBE_ARIA,
   GLOBE_TITLE, LOADING_3D, NO_CONNECTIONS, NO_CONNECTIONS_FRIENDS, ROOM_ARIA, ROOM_GOAL, ROOM_HOME,
   ROOM_LETTER, SHOWING_NOW, VISIT,
 } from "./roomCopy";
@@ -296,10 +296,29 @@ function paintGlobe(stage: HTMLElement, side: HTMLElement, ctx: HomeContext, mod
   const arcs = globeArcs(ctx.roster);
   const facing = { lat: ctx.current.place.lat, lon: ctx.current.place.lon };
   const heading = el("h3", "home-globe-title", GLOBE_TITLE);
-  const legend = el("p", "home-legend");
-  const dot = el("span", "home-legend-dot");
-  dot.setAttribute("aria-hidden", "true");
-  legend.append(dot, document.createTextNode(BIRTH_PLACES));
+  const hasFriends = pins.some((pin) => pin.friend);
+  let legend: HTMLElement;
+  if (hasFriends) {
+    // Friends' pins have their own colour, so the legend names each pin colour.
+    legend = el("ul", "home-legend-list");
+    const own = pins.filter((pin) => !pin.friend);
+    const entries: [string, string][] = [];
+    if (own.some((pin) => pin.current)) entries.push(["home-legend-dot-current", own.length > 1 ? LEGEND_SHOWING_NOW : LEGEND_YOUR_COMPANIONS]);
+    if (own.some((pin) => !pin.current)) entries.push(["home-legend-dot-other", own.some((pin) => pin.current) ? LEGEND_OTHER_COMPANIONS : LEGEND_YOUR_COMPANIONS]);
+    entries.push(["home-legend-dot-friend", LEGEND_FRIENDS]);
+    for (const [cls, text] of entries) {
+      const item = el("li");
+      const d = el("span", "home-legend-dot " + cls);
+      d.setAttribute("aria-hidden", "true");
+      item.append(d, document.createTextNode(text));
+      legend.append(item);
+    }
+  } else {
+    legend = el("p", "home-legend");
+    const dot = el("span", "home-legend-dot");
+    dot.setAttribute("aria-hidden", "true");
+    legend.append(dot, document.createTextNode(BIRTH_PLACES));
+  }
   const birthNote = el("p", "hint", BIRTH_NOTE);
   const lines = el("p", "hint", arcs.length > 0 ? CONNECTIONS : pins.some((pin) => pin.friend) ? NO_CONNECTIONS_FRIENDS : NO_CONNECTIONS);
   const listTitle = el("h4", "home-list-title", BIRTH_PLACES);

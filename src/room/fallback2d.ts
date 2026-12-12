@@ -260,7 +260,7 @@ export function globeSvg(pins: readonly GlobePin[], arcs: readonly GlobeArc[], l
       if (v.z < 0) return "";
       const x = 200 + v.x * R;
       const y = 200 - v.y * R;
-      return `<g class="globe-pin" data-pin="${esc(pin.id)}"><title>${esc(pin.name)} · ${esc(pin.label)}</title><circle cx="${f(x)}" cy="${f(y)}" r="${pin.current ? 8 : 6}" fill="var(${pin.current ? "--ember" : "--gold"})" stroke="var(--field)" stroke-width="2"/><text x="${f(x)}" y="${f(y - 13)}" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ink)">${esc(pin.name)}</text></g>`;
+      return `<g class="globe-pin" data-pin="${esc(pin.id)}"><title>${esc(pin.name)} · ${esc(pin.label)}</title><circle cx="${f(x)}" cy="${f(y)}" r="${pin.current ? 8 : 6}" fill="var(${pin.friend ? "--friend-pin" : pin.current ? "--ember" : "--gold"})" stroke="var(--field)" stroke-width="2"/><text x="${f(x)}" y="${f(y - 13)}" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ink)">${esc(pin.name)}</text></g>`;
     })
     .join("");
   return `<svg class="globe-flat" viewBox="0 0 400 400" role="presentation" focusable="false">

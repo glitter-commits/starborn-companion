@@ -397,7 +397,7 @@ export function createGlobe3d(
 
   const pinMeshes: Mesh[] = [];
   for (const pin of pins) {
-    const head = new Mesh(new SphereGeometry(pin.current ? 0.045 : 0.035, 10, 8), mat(pin.current ? "--ember" : "--gold"));
+    const head = new Mesh(new SphereGeometry(pin.current ? 0.045 : 0.035, 10, 8), mat(pin.friend ? "--friend-pin" : pin.current ? "--ember" : "--gold"));
     const at = v(pin.lat, pin.lon, 1.06);
     head.position.copy(at);
     head.userData.pinId = pin.id;

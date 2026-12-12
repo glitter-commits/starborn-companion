@@ -15,6 +15,8 @@
   --air: #d5e2f2;
   --water: #8ec0e0;
   --seal: #10231a;
+  --danger: #e58a8a;
+  --friend-pin: #8ec0e0;
 }
 
 :root[data-theme="light"] {
@@ -29,6 +31,8 @@
   --ember: #b8431d;
   --on-ember: #fffaf0;
   --field: #f7f5ee;
+  --danger: #9b2c2c;
+  --friend-pin: #0f4c6e;
   --fire: #9a3412;
   --earth: #3f6212;
   --air: #1e3a5f;
@@ -971,3 +975,16 @@ summary.shade-title { min-height: 44px; display: flex; align-items: center; curs
 .share-gossip { margin: 0; }
 .site-footer a { color: var(--gold); }
 @media (max-width: 520px) { .share-form { grid-template-columns: 1fr; } }
+
+/* Delete circle: set apart from Rotate, with a calm danger style. */
+.share-danger-zone { display: flex; justify-content: flex-end; margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--line); }
+.button.share-danger { background: transparent; color: var(--danger); border: 1px solid var(--danger); }
+.button.share-danger:focus-visible { background: color-mix(in srgb, var(--danger) 16%, transparent); }
+.share-danger-confirm { width: 100%; border-color: var(--danger); }
+.share-danger-confirm .form-actions { justify-content: flex-end; }
+/* Shared Sky legend: friend pins use their own colour. */
+.home-legend-list { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0; padding: 0; list-style: none; }
+.home-legend-list li { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.home-legend-dot-current { background: var(--ember); border-color: var(--ember); }
+.home-legend-dot-other { background: var(--gold); border-color: var(--gold); }
+.home-legend-dot-friend { background: var(--friend-pin); border-color: var(--friend-pin); }

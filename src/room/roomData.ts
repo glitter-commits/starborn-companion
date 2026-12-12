@@ -9,7 +9,7 @@ import { parseCharmKey, type AvatarLook } from "./bigThreeAvatar";
 import { AWAY_LINE, BORN_IN, fillRoom, PIN_ARIA, POSE_BUSY_EMPTY, POSE_LINES, POSTURE_LINES, ROOM_RIGHT_NOW } from "./roomCopy";
 
 /** Colours are CSS variable names only (DESIGN.md: no new colours). */
-export type ColorVar = "--fire" | "--earth" | "--air" | "--water" | "--gold" | "--ember" | "--line" | "--panel" | "--field" | "--ink" | "--dim";
+export type ColorVar = "--fire" | "--earth" | "--air" | "--water" | "--gold" | "--ember" | "--friend-pin" | "--line" | "--panel" | "--field" | "--ink" | "--dim";
 export type Shape = "box" | "cyl" | "sphere" | "cone" | "torus";
 /** size: box [w,h,d]; cyl [radius,height]; sphere [radius]; cone [radius,height]; torus [radius,tube]. pos is the centre. */
 export type Part = { shape: Shape; size: readonly number[]; pos: readonly [number, number, number]; color: ColorVar };
