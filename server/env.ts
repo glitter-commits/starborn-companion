@@ -1,0 +1,40 @@
+/**
+ * Minimal Cloudflare D1 and Pages Functions types used by the Phase 4A server.
+ * Kept local so the static site needs no new dependency.
+ */
+
+export interface D1Result<T = Record<string, unknown>> {
+  results: T[];
+  success: boolean;
+  meta: { changes?: number; [key: string]: unknown };
+}
+
+export interface D1PreparedStatement {
+  bind(...values: unknown[]): D1PreparedStatement;
+  first<T = Record<string, unknown>>(): Promise<T | null>;
+  all<T = Record<string, unknown>>(): Promise<D1Result<T>>;
+  run(): Promise<D1Result>;
+}
+
+export interface D1Database {
+  prepare(query: string): D1PreparedStatement;
+  batch(statements: D1PreparedStatement[]): Promise<D1Result[]>;
+}
+
+/** Cloudflare Workers rate limiting binding (Workers only today; used if ever bound). */
+export interface RateLimitBinding {
+  limit(options: { key: string }): Promise<{ success: boolean }>;
+}
+
+export interface Env {
+  DB?: D1Database;
+  /** Extra allowed Origins, comma separated (for example local wrangler dev). */
+  ALLOWED_ORIGINS?: string;
+  /** "false" refuses preview-deployment Origins. Default allows them. */
+  ALLOW_PREVIEW_ORIGINS?: string;
+  /** Optional secret mixed into the salted IP hash (set with wrangler secret). */
+  RATE_LIMIT_PEPPER?: string;
+  RATE_LIMIT_STRICT?: RateLimitBinding;
+  RATE_LIMIT_WRITE?: RateLimitBinding;
+  RATE_LIMIT_READ?: RateLimitBinding;
+}

@@ -60,6 +60,7 @@ A custom birth time is read in the place's timezone, including that zone's dayli
 - Each companion stores a birth instant and a place. A visit scene can cast two charts from those records and compare them.
 - Home style and the life goal are already on the brief, ready for a room and milestones.
 - Shop, 3D models, and family mode are not started.
+- Phase 4A adds the opt-in friends server (Cloudflare D1 + Pages Functions under `functions/api/v1/`). The app does not call it yet; see `docs/PHASE-4A-SERVER.md`.
 
 ## Screenshots
 
