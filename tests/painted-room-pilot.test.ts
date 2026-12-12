@@ -90,11 +90,10 @@ describe("painted room pilot: modular 3D companion", () => {
     expect([...SOCKETS.charm]).toEqual([0.78, 1.42, 0.3]);
   });
 
-  it("locks the isometric camera and softens the lights", () => {
+  it("locks the isometric camera and scales the manifest lights by pi", () => {
     expect(PILOT_CAMERA).toMatchObject({ yawDeg: -28, pitchDeg: 27, zoomMin: 1, zoomMax: 1.28 });
     const key = PILOT_LIGHTS.find((l) => l.name === "candle_key")!;
-    expect(key.intensity).toBeLessThan(2.4 * 0.7);
-    expect(key.intensity).toBeGreaterThan(2.4 * 0.55);
+    expect(key.intensity).toBeCloseTo(1.6 * Math.PI, 2);
   });
 
   it("ships Draco models well under 2 MB with a self-hosted decoder", () => {

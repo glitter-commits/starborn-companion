@@ -154,8 +154,8 @@ export const PILOT_CAMERA = {
 export const PILOT_PX_PER_UNIT = 96;
 
 /** The Blender preview ran 35-40% hot on the face, so the room's lights run this much softer. */
-/** Kojima re-issued the rig (18:06) already softened and neutralised, so the values are used as given. */
-export const LIGHT_SOFTEN = 1;
+/** Kojima's parity note: Three.js no longer multiplies punctual lights by pi, so the manifest intensities are scaled by pi (the 0.22 flat fill stays). */
+export const LIGHT_SOFTEN = Math.PI;
 export type PilotLight = { name: string; color: string; position: V3; intensity: number };
 export const PILOT_LIGHTS: readonly PilotLight[] = socketsJson.lights_threejs
   .filter((light) => light.type !== "HemisphereLight")

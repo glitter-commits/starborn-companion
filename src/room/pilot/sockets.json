@@ -73,5 +73,11 @@
   }
  },
  "interaction": "drag rotates the companion root about Y only; camera and lights never move",
- "notes_pr15": "Pisces head albedo recoloured to 2.5D cyan (koiskin/koifin/koimuz jpg). Lights softened/neutralised: warm candle shifts cyan to green otherwise. Geometry/neck socket unchanged."
+ "notes_pr15": "Pisces head albedo recoloured to 2.5D cyan (koiskin/koifin/koimuz jpg). Lights softened/neutralised: warm candle shifts cyan to green otherwise. Geometry/neck socket unchanged.",
+ "parity_light_scale": {
+  "value": 3.14159,
+  "how": "Three.js >=r155 no longer multiplies punctual lights by pi, so lights_threejs intensities (candle_key, lantern_fill, moon_rim and the hemisphere ambient) rendered ~3x too dark and read blue-grey. Multiply those by pi (in pilot.ts set LIGHT_SOFTEN = Math.PI; the code-side AmbientLight 0.22 flat fill stays as is). Head albedo maps were recalibrated for exactly this rig.",
+  "verified": "head-colour-parity-verify.png"
+ },
+ "notes_head_colour_parity": "head-pisces*.glb / head-taurus*.glb albedo maps recalibrated in linear light against pilot-25d/companion/head-*.png under the PR rig x pi; baseColorFactor [1,1,1,1], metallic 0, roughness unchanged, geometry/neck socket untouched. Originals in src/backup_pre_parity/. KHR_materials_sheen removed from head materials (it washed hair/skin toward white)."
 }
