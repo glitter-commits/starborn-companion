@@ -53,16 +53,12 @@ export const BODY_TITLE = "Body";
 export const BODY_OUTFIT = "Sign outfit";
 export const BODY_MINIMAL = "Element colour";
 export const PILOT_TITLE = "Painted room pilot";
-export const PILOT_HINT = "Try the painted Taurus or Pisces room and the sculpted 3D companion on any companion. Drag the companion to turn them.";
+export const PILOT_HINT = "Try any of the twelve painted rooms and heads on any companion. Taurus and Pisces also have a sculpted 3D companion you can drag to turn.";
 export const PILOT_ROOM_TITLE = "Room";
 export const PILOT_ROOM_AUTO = "Their own";
-export const PILOT_ROOM_TAURUS = "Taurus";
-export const PILOT_ROOM_PISCES = "Pisces";
 export const PILOT_ROOM_CLASSIC = "Classic";
-export const PILOT_HEAD_TITLE = "Sculpted head";
+export const PILOT_HEAD_TITLE = "Head";
 export const PILOT_HEAD_AUTO = "Match the room";
-export const PILOT_HEAD_TAURUS = "Taurus";
-export const PILOT_HEAD_PISCES = "Pisces";
 export const WALL_TITLE = "Wall paint";
 export const WALL_CUSTOM = "Custom colour";
 export const WALL_ARIA = "Wall paint: {paint}";
@@ -97,7 +93,7 @@ export function allRoomLines(): string[] {
     BIRTH_PLACES, BIRTH_NOTE, BORN_IN, PIN_ARIA, VISIT, SHOWING_NOW, CONNECTIONS, NO_CONNECTIONS, NO_CONNECTIONS_FRIENDS, LEGEND_SHOWING_NOW, LEGEND_YOUR_COMPANIONS, LEGEND_OTHER_COMPANIONS, LEGEND_FRIENDS,
     FALLBACK_NO_3D, FALLBACK_LOST, FALLBACK_CHOSEN, ROOM_RIGHT_NOW, AWAY_LINE, AWAY_ROOM, ROOM_HOME, ROOM_GOAL, ROOM_LETTER,
     ROOM_ARIA, GLOBE_ARIA, SHADE_TITLE, SHADE_HINT, SHADE_GROUP, SHADE_ARIA, SHADE_AWAY, CHARM_TITLE, CHARM_GROUP, CHARM_ARIA, CHARM_ALL, HEAD_TITLE, HEAD_CREST, HEAD_ANIMAL, BODY_TITLE, BODY_OUTFIT, BODY_MINIMAL,
-    PILOT_TITLE, PILOT_HINT, PILOT_ROOM_TITLE, PILOT_ROOM_AUTO, PILOT_ROOM_TAURUS, PILOT_ROOM_PISCES, PILOT_ROOM_CLASSIC, PILOT_HEAD_TITLE, PILOT_HEAD_AUTO, PILOT_HEAD_TAURUS, PILOT_HEAD_PISCES,
+    PILOT_TITLE, PILOT_HINT, PILOT_ROOM_TITLE, PILOT_ROOM_AUTO, PILOT_ROOM_CLASSIC, PILOT_HEAD_TITLE, PILOT_HEAD_AUTO,
     WALL_TITLE, WALL_CUSTOM, WALL_ARIA, PAINTED_ROOM_ARIA, PAINTED_ROOM_AWAY, PILOT_TURN_ARIA,
     ROOM_ARIA, GLOBE_ARIA, GLOBE_ARIA_FRIENDS, FRIEND_PIN, SHADE_TITLE, SHADE_HINT, SHADE_GROUP, SHADE_ARIA, SHADE_AWAY, CHARM_TITLE, CHARM_GROUP, CHARM_ARIA, CHARM_ALL, HEAD_TITLE, HEAD_CREST, HEAD_ANIMAL, BODY_TITLE, BODY_OUTFIT, BODY_MINIMAL,
     ...Object.values(SHADE_ROLE), ...Object.values(SHADE_ELEMENT), ...Object.values(POSE_LINES), POSE_BUSY_EMPTY, ...Object.values(POSTURE_LINES),

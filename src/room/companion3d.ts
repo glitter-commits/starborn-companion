@@ -8,7 +8,7 @@ import { addParts } from "./avatarMesh";
 import { avatarParts, CHARM_AT, roleHex, type AvatarLook } from "./bigThreeAvatar";
 import {
   BAKED_CHARM_PREFIX, BODY_GLB, COMPANION_ANCHOR, DRACO_PATH, HEAD_GLB, PILOT_AMBIENT, PILOT_CAMERA, PILOT_LIGHTS, PILOT_PX_PER_UNIT,
-  ROOM_H, ROOM_W, SOCKETS, SPIN_PER_PX, type PilotSign,
+  ROOM_H, ROOM_W, SOCKETS, SPIN_PER_PX, hasSculptedHead, type PilotSign, type SculptedSign,
 } from "./pilot";
 import type { RoomScene } from "./roomData";
 
@@ -126,9 +126,9 @@ function extras(look: AvatarLook): Extras {
   owned.push(haloMat);
   const ground = new Group();
   ground.name = "aura-ground glow-pool";
-  const rising = new Color(roleHex("rising", look));
-  // Soft pool of light on the rug, a warm candle gold centre fading into the Rising colour and out to nothing.
-  const poolMat = new MeshBasicMaterial({ map: softDisc(), color: rising.clone().lerp(new Color("#ffd79a"), 0.45), transparent: true, opacity: 0.8, depthWrite: false });
+  // Soft pool of light on the rug.
+  // Always warm candle gold, never the Rising colour, so the pool cannot stain a rug green or teal (the 2D foot light is the same gold).
+  const poolMat = new MeshBasicMaterial({ map: softDisc(), color: new Color("#ffd79a"), transparent: true, opacity: 0.55, depthWrite: false });
   const pool = new Mesh(new CircleGeometry(0.98, 48), poolMat);
   pool.rotation.x = -Math.PI / 2;
   pool.scale.set(1, 1, 0.72);
@@ -143,7 +143,7 @@ function extras(look: AvatarLook): Extras {
   // Gentle drifting motes: warm candlelight gold and the soft Rising / moonlight colour, floating around the companion.
   const motes: Mote[] = [];
   const gold = new Color("#ffd28a");
-  const cool = rising.clone().lerp(new Color("#bcd0ff"), 0.5);
+  const cool = new Color("#ffe9bd");
   for (let i = 0; i < 10; i += 1) {
     const mat = new SpriteMaterial({ map: softDisc(), color: i % 2 ? gold : cool, transparent: true, opacity: 0.7, depthWrite: false });
     const sprite = new Sprite(mat);
@@ -231,7 +231,7 @@ export function createPaintedCompanion3d(canvas: HTMLCanvasElement, first: RoomS
   let current = first;
   let ex = extras(first.look);
   let headNode: Object3D | null = null;
-  let headSign: PilotSign | null = null;
+  let headSign: SculptedSign | null = null;
   let headToken = 0;
   let disposed = false;
   let readySent = false;
@@ -370,6 +370,8 @@ export function createPaintedCompanion3d(canvas: HTMLCanvasElement, first: RoomS
 
   /* Load the body, then whichever head is wanted. A newer head request cancels an older one still loading. */
   const swapHead = async (sign: PilotSign): Promise<void> => {
+    // Signs without a sculpted head are drawn as 2.5D sprites by the room; never ask for a model that is not shipped.
+    if (!hasSculptedHead(sign)) return;
     if (headSign === sign && headNode) return;
     const mine = ++headToken;
     const part = await loadPart(HEAD_GLB[sign]);

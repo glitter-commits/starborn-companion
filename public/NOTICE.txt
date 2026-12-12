@@ -2,6 +2,8 @@ Star-Born Companion
 
 This static site bundles Astronomy Engine and the Cinzel and Inter fonts.
 
+It also ships Star-Born Companion's own artwork: the painted rooms and 2.5D companion sprites for all twelve signs (public/art/pilot) and the Taurus and Pisces 3D heads and body (public/models/pilot). No Hunyuan3D-2 output is included.
+
 ---------------------------------------------------------------------------
 Astronomy Engine
 https://github.com/cosinekitty/astronomy

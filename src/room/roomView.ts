@@ -7,14 +7,14 @@ import type { FriendPin } from "../share/friendCache";
 import { sigilSvg } from "../wheel";
 import { charmIconSvg, globeSvg, roomSvg } from "./fallback2d";
 import {
-  AWAY_ROOM, BODY_MINIMAL, BODY_OUTFIT, BODY_TITLE, CHARM_ALL, CHARM_ARIA, HEAD_ANIMAL, HEAD_CREST, HEAD_TITLE, PILOT_HEAD_AUTO, PILOT_HEAD_PISCES, PILOT_HEAD_TAURUS, PILOT_HEAD_TITLE, PILOT_HINT, PAINTED_ROOM_ARIA, PAINTED_ROOM_AWAY, PILOT_ROOM_AUTO, PILOT_ROOM_CLASSIC, PILOT_ROOM_PISCES, PILOT_ROOM_TAURUS, PILOT_ROOM_TITLE, PILOT_TITLE, PILOT_TURN_ARIA, WALL_ARIA, WALL_CUSTOM, WALL_TITLE, CHARM_GROUP, CHARM_TITLE, SHADE_ARIA, SHADE_AWAY, SHADE_ELEMENT, SHADE_GROUP, SHADE_HINT, SHADE_ROLE, SHADE_TITLE, BIRTH_NOTE, BIRTH_PLACES, FRIEND_PIN, GLOBE_ARIA_FRIENDS, LEGEND_SHOWING_NOW, LEGEND_YOUR_COMPANIONS, LEGEND_OTHER_COMPANIONS, LEGEND_FRIENDS, CONNECTIONS, FALLBACK_CHOSEN, FALLBACK_LOST, FALLBACK_NO_3D, fillRoom, GLOBE_ARIA,
+  AWAY_ROOM, BODY_MINIMAL, BODY_OUTFIT, BODY_TITLE, CHARM_ALL, CHARM_ARIA, HEAD_ANIMAL, HEAD_CREST, HEAD_TITLE, PILOT_HEAD_AUTO, PILOT_HEAD_TITLE, PILOT_HINT, PAINTED_ROOM_ARIA, PAINTED_ROOM_AWAY, PILOT_ROOM_AUTO, PILOT_ROOM_CLASSIC, PILOT_ROOM_TITLE, PILOT_TITLE, PILOT_TURN_ARIA, WALL_ARIA, WALL_CUSTOM, WALL_TITLE, CHARM_GROUP, CHARM_TITLE, SHADE_ARIA, SHADE_AWAY, SHADE_ELEMENT, SHADE_GROUP, SHADE_HINT, SHADE_ROLE, SHADE_TITLE, BIRTH_NOTE, BIRTH_PLACES, FRIEND_PIN, GLOBE_ARIA_FRIENDS, LEGEND_SHOWING_NOW, LEGEND_YOUR_COMPANIONS, LEGEND_OTHER_COMPANIONS, LEGEND_FRIENDS, CONNECTIONS, FALLBACK_CHOSEN, FALLBACK_LOST, FALLBACK_NO_3D, fillRoom, GLOBE_ARIA,
   GLOBE_TITLE, LOADING_3D, NO_CONNECTIONS, NO_CONNECTIONS_FRIENDS, ROOM_ARIA, ROOM_GOAL, ROOM_HOME,
   ROOM_LETTER, SHOWING_NOW, VISIT,
 } from "./roomCopy";
 import type { AvatarPrefs, BodyMode, HeadMode, ShadeIndex } from "./avatarStore";
 import { charmKey, charmName, charmOf, ELEMENT_SHADES, elementOfSign, parseCharmKey, SIGN_NAMES, type AvatarLook, type CharmRef } from "./bigThreeAvatar";
 import { paintedRoom, type PaintedRoom } from "./pilotRoom";
-import { WALL_PAINTS, type PilotHeadPref, type PilotRoomPref } from "./pilot";
+import { PILOT_SIGNS, WALL_PAINTS, hasSculptedHead, type PilotHeadPref, type PilotRoomPref } from "./pilot";
 import { companionRoute, pilotControlsHere } from "./pilotGate";
 import { chooseMode, friendGlobePins, globeArcs, globePins, roomScene, type FallbackReason, type RoomInput, type RoomScene } from "./roomData";
 
@@ -102,8 +102,9 @@ function appearancePicker(devControls: boolean, scene: RoomScene, saved: Pick<Av
   const pilotBox = el("div", "pilot-group");
   pilotBox.append(el("span", "shade-caption", PILOT_TITLE), el("p", "hint", PILOT_HINT));
   const pilotBefore = box.childElementCount;
-  modeGroup<PilotRoomPref>(PILOT_ROOM_TITLE, [["auto", PILOT_ROOM_AUTO], ["taurus", PILOT_ROOM_TAURUS], ["pisces", PILOT_ROOM_PISCES], ["classic", PILOT_ROOM_CLASSIC]], () => prefs.pilotRoom, (value) => { prefs.pilotRoom = value; }, "pilot-room");
-  modeGroup<PilotHeadPref>(PILOT_HEAD_TITLE, [["auto", PILOT_HEAD_AUTO], ["taurus", PILOT_HEAD_TAURUS], ["pisces", PILOT_HEAD_PISCES]], () => prefs.pilotHead, (value) => { prefs.pilotHead = value; }, "pilot-head");
+  const signLabel = (sign: string): string => sign.charAt(0).toUpperCase() + sign.slice(1);
+  modeGroup<PilotRoomPref>(PILOT_ROOM_TITLE, [["auto", PILOT_ROOM_AUTO], ...PILOT_SIGNS.map((sign): [PilotRoomPref, string] => [sign, signLabel(sign)]), ["classic", PILOT_ROOM_CLASSIC]], () => prefs.pilotRoom, (value) => { prefs.pilotRoom = value; }, "pilot-room");
+  modeGroup<PilotHeadPref>(PILOT_HEAD_TITLE, [["auto", PILOT_HEAD_AUTO], ...PILOT_SIGNS.map((sign): [PilotHeadPref, string] => [sign, signLabel(sign) + (hasSculptedHead(sign) ? " (3D)" : "")])], () => prefs.pilotHead, (value) => { prefs.pilotHead = value; }, "pilot-head");
   const pilotGroups = [...box.children].slice(pilotBefore) as HTMLElement[];
   pilotBox.append(...pilotGroups);
   box.append(pilotBox);
@@ -307,8 +308,8 @@ function paintRoom(stage: HTMLElement, side: HTMLElement, ctx: HomeContext, mode
     ctx.input.pilotHead = prefs.pilotHead;
     ctx.onPrefs?.(prefs);
     const next = roomScene({ ...ctx.input, shades: prefs.shades, charms: prefs.charms, headMode: prefs.headMode, bodyMode: prefs.bodyMode });
-    // Switching between the painted room (Taurus or Pisces) and the classic room, or between the two painted rooms, redraws the stage.
-    if (next.pilot.room !== scene.pilot.room) {
+    // Switching between painted rooms and the classic room, or between a 3D-headed (Taurus, Pisces) and a sprite-only head, redraws the stage.
+    if (next.pilot.room !== scene.pilot.room || hasSculptedHead(next.pilot.head) !== hasSculptedHead(scene.pilot.head)) {
       renderHome(stage, side, ctx);
       return;
     }
@@ -379,9 +380,11 @@ function paintPilot(stage: HTMLElement, side: HTMLElement, ctx: HomeContext, mod
   adopt(view, {});
   let alive = true;
   active = { dispose: () => { alive = false; view.dispose(); } };
-  if (mode === "2d" || !scene.avatarVisible) {
+  // Flat view, away, or a sign with no 3D head (all but Taurus and Pisces): the painted room with the 2.5D sprites, no models requested.
+  if (mode === "2d" || !scene.avatarVisible || !hasSculptedHead(scene.pilot.head)) {
     view.frame.setAttribute("role", "img");
     view.frame.setAttribute("aria-label", label);
+    view.frame.dataset.companion = scene.avatarVisible ? "sprite" : "hidden";
     view.setSpritesVisible(true);
     stage.append(view.frame);
     return;

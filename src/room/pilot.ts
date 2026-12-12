@@ -1,31 +1,38 @@
 import anchorsJson from "./pilot/anchors.json";
 import socketsJson from "./pilot/sockets.json";
-import { PILOT_SIGN_INDEX, isHexColour, type PilotHeadPref, type PilotRoomPref, type PilotSign } from "./pilotPrefs";
+import { PILOT_SIGNS, isHexColour, type PilotHeadPref, type PilotRoomPref, type PilotSign, type SculptedSign } from "./pilotPrefs";
 
 /**
- * Painted Room + Painterly Matte 3D Companion pilot (Taurus and Pisces).
+ * Painted Rooms for all twelve signs, with the Painterly Matte 3D Companion for Taurus and Pisces.
  * Pure data and maths, no DOM, no three.js, so the main bundle and the tests can both use it.
- * The numbers come from Kojima's pilot packs (pilot/anchors.json and pilot/sockets.json, copied as delivered):
- * a shared 1024x768 painted room, four swappable Venus prop layers per sign, 2.5D sprite poses, and the Draco
- * .glb parts (one body, one head per sign) with their neck and charm sockets.
+ * The numbers come from Kojima's packs (pilot/anchors.json and pilot/sockets.json, copied as delivered):
+ * a shared 1024x768 painted room, four swappable Venus prop layers per sign, a 2.5D head sprite per sign, 2.5D body
+ * poses, and the Draco .glb parts (one body, plus a head for Taurus and Pisces only) with their neck and charm sockets.
+ * Signs without a .glb head show their 2.5D head sprite and never request a model.
  */
 
-export { DEFAULT_PILOT_HEAD, DEFAULT_PILOT_ROOM, PILOT_HEADS, PILOT_ROOMS, PILOT_SIGNS, PILOT_SIGN_INDEX, isHexColour } from "./pilotPrefs";
-export type { PilotHeadPref, PilotRoomPref, PilotSign } from "./pilotPrefs";
+export { DEFAULT_PILOT_HEAD, DEFAULT_PILOT_ROOM, PILOT_HEADS, PILOT_ROOMS, PILOT_SIGNS, isHexColour } from "./pilotPrefs";
+export type { PilotHeadPref, PilotRoomPref, PilotSign, SculptedSign } from "./pilotPrefs";
 
 export const ROOM_W = anchorsJson.roomSize[0] as number;
 export const ROOM_H = anchorsJson.roomSize[1] as number;
 
-/** The room a companion lives in, or null for the classic renderer. */
+/** Sign index (0 Aries .. 11 Pisces) of each painted-room sign. */
+export const PILOT_SIGN_INDEX = Object.fromEntries(PILOT_SIGNS.map((sign, index) => [sign, index])) as Record<PilotSign, number>;
+/** Only these two signs have a sculpted 3D head (.glb). Every other sign shows its 2.5D painted head sprite. */
+export const SCULPTED_SIGNS: readonly SculptedSign[] = ["taurus", "pisces"];
+export const hasSculptedHead = (sign: PilotSign): sign is SculptedSign => (SCULPTED_SIGNS as readonly string[]).includes(sign);
+
+/** The room a companion lives in (their Venus sign's, unless one is forced), or null for the classic renderer. */
 export function pilotRoomFor(venusSign: number, pref: PilotRoomPref = "auto"): PilotSign | null {
-  if (pref === "taurus" || pref === "pisces") return pref;
   if (pref === "classic") return null;
-  return venusSign === PILOT_SIGN_INDEX.taurus ? "taurus" : venusSign === PILOT_SIGN_INDEX.pisces ? "pisces" : null;
+  if (pref !== "auto") return pref;
+  return PILOT_SIGNS[venusSign] ?? null;
 }
 
-/** Which head sits on the sculpted body. */
+/** Which head the companion wears: the room's own, unless one is forced. The head is 3D only for Taurus and Pisces. */
 export function pilotHeadFor(room: PilotSign, pref: PilotHeadPref = "auto"): PilotSign {
-  return pref === "taurus" || pref === "pisces" ? pref : room;
+  return pref === "auto" ? room : pref;
 }
 
 /* ---------- Wall paint ---------- */
@@ -40,10 +47,7 @@ export const WALL_PAINTS: readonly WallPaint[] = [
   { id: "terracotta", name: "Warm Terracotta", hex: "#c98d72" },
 ];
 /** Each room's own paint when the player has not picked one (anchors.json wallTintSamples). */
-export const DEFAULT_WALL_PAINT: Record<PilotSign, string> = {
-  taurus: anchorsJson.wallTintSamples.taurus,
-  pisces: anchorsJson.wallTintSamples.pisces,
-};
+export const DEFAULT_WALL_PAINT: Record<PilotSign, string> = anchorsJson.wallTintSamples;
 /** The paint the walls wear: the player's pick, or the room's own colour. Always a lowercase #rrggbb. */
 export function wallPaintFor(room: PilotSign, picked: string | null | undefined): string {
   return (isHexColour(picked) ? picked : DEFAULT_WALL_PAINT[room]).toLowerCase();
@@ -84,20 +88,26 @@ export type SpritePose = "standing" | "busy" | "asleep" | "late";
 export type SpriteBox = { url: string; x: number; y: number; w: number; h: number; rotate: number; originX: number; originY: number };
 type PoseData = { file: string; size: number[]; footAnchor: number[]; headAnchor: number[]; charmAnchor: number[]; headScale: number; headRotationDeg: number };
 type HeadData = { file: string; size: number[]; neckAnchor: number[] };
-type CharmData = { file: string; size: number[]; centerAnchor: number[] };
 
-export type SpriteLayout = { body: SpriteBox; head: SpriteBox; charm: SpriteBox };
+/** The charm is drawn live (the same silhouettes as the picker and the 3D view), so its box has no image url. */
+export type CharmBox = Omit<SpriteBox, "url">;
+export type SpriteLayout = { body: SpriteBox; head: SpriteBox; charm: CharmBox };
+
+/**
+ * The square the live charm icon is drawn in, in room pixels: the icon's viewBox spans 0.72 avatar units, and the 3D
+ * charm is scaled by FIT (0.98 / 1.15) at PILOT_PX_PER_UNIT room pixels per unit, so the flat charm matches its size (59 px by that sum, trimmed to 48 to match what the 3D camera shows).
+ */
+export const CHARM_BOX_PX = 48;
 
 /**
  * Where each sprite goes, in room pixels, following anchors.json: the head's neck anchor sits on the pose's head
- * anchor (scaled by headScale, turned by headRotationDeg about the neck), the charm's centre sits on the charm
+ * anchor (scaled by headScale, turned by headRotationDeg about the neck), the live charm icon's centre sits on the charm
  * anchor, and the pose's foot anchor lands on the room's companion anchor after companionRoomScale.
  */
-export function spriteLayout(pose: SpritePose, head: PilotSign, charm: "sun" | "crescent", base: string = ART_BASE): SpriteLayout {
+export function spriteLayout(pose: SpritePose, head: PilotSign, base: string = ART_BASE): SpriteLayout {
   const k = COMPANION_SPRITE_SCALE;
   const p = (anchorsJson.poses as Record<SpritePose, PoseData>)[pose];
   const h = (anchorsJson.heads as Record<PilotSign, HeadData>)[head];
-  const c = (anchorsJson.charms as Record<"sun" | "crescent", CharmData>)[charm];
   const url = (file: string) => base + file.replace(/\.png$/, ".webp");
   const bodyX = COMPANION_ANCHOR.x - p.footAnchor[0]! * k;
   const bodyY = COMPANION_ANCHOR.y - p.footAnchor[1]! * k;
@@ -107,27 +117,23 @@ export function spriteLayout(pose: SpritePose, head: PilotSign, charm: "sun" | "
   return {
     body: { url: url(p.file), x: bodyX, y: bodyY, w: p.size[0]! * k, h: p.size[1]! * k, rotate: 0, originX: 0, originY: 0 },
     head: { url: url(h.file), x: headX, y: headY, w: h.size[0]! * hs * k, h: h.size[1]! * hs * k, rotate: p.headRotationDeg, originX: h.neckAnchor[0]! * hs * k, originY: h.neckAnchor[1]! * hs * k },
-    charm: { url: url(c.file), x: bodyX + (p.charmAnchor[0]! - c.centerAnchor[0]!) * k, y: bodyY + (p.charmAnchor[1]! - c.centerAnchor[1]!) * k, w: c.size[0]! * k, h: c.size[1]! * k, rotate: 0, originX: 0, originY: 0 },
+    charm: { x: bodyX + p.charmAnchor[0]! * k - CHARM_BOX_PX / 2, y: bodyY + p.charmAnchor[1]! * k - CHARM_BOX_PX / 2, w: CHARM_BOX_PX, h: CHARM_BOX_PX, rotate: 0, originX: 0, originY: 0 },
   };
 }
 
-/** The sun charm for most Rising signs, the crescent for Cancer's. The pilot ships two charm sprites. */
-export function spriteCharmFor(risingSign: number): "sun" | "crescent" {
-  return risingSign === 3 ? "crescent" : "sun";
-}
 
 /* ---------- Painterly matte 3D companion ---------- */
 
 export const MODEL_BASE = "./models/pilot/";
 export const DRACO_PATH = "./draco/";
 export const BODY_GLB = MODEL_BASE + "body-base-draco.glb";
-export const HEAD_GLB: Record<PilotSign, string> = {
+export const HEAD_GLB: Record<SculptedSign, string> = {
   taurus: MODEL_BASE + "head-taurus-draco.glb",
   pisces: MODEL_BASE + "head-pisces-draco.glb",
 };
-/** Every .glb the pilot loads for a given head (the body, and that head). */
+/** Every .glb loaded for a given head: the body and that head for Taurus and Pisces, and nothing for the other ten signs. */
 export function modelUrls(head: PilotSign): string[] {
-  return [BODY_GLB, HEAD_GLB[head]];
+  return hasSculptedHead(head) ? [BODY_GLB, HEAD_GLB[head]] : [];
 }
 
 type V3 = readonly [number, number, number];
@@ -157,9 +163,14 @@ export const PILOT_PX_PER_UNIT = 96;
 /** Kojima's parity note: Three.js no longer multiplies punctual lights by pi, so the manifest intensities are scaled by pi (the 0.22 flat fill stays). */
 export const LIGHT_SOFTEN = Math.PI;
 export type PilotLight = { name: string; color: string; position: V3; intensity: number };
+/**
+ * The moon light stands behind the companion and grazes every silhouette edge. At the manifest's strength (1.8 x pi = 5.7) it
+ * burns the cream face, ears, hair and horns to a pale halo along their edges, so it only gives a faint cool separation here.
+ */
+export const MOON_RIM_SOFTEN = 0.25;
 export const PILOT_LIGHTS: readonly PilotLight[] = socketsJson.lights_threejs
   .filter((light) => light.type !== "HemisphereLight")
-  .map((light) => ({ name: light.name, color: light.color as string, position: light.position as unknown as V3, intensity: Math.round(light.suggested_three_intensity! * LIGHT_SOFTEN * 1000) / 1000 }));
+  .map((light) => ({ name: light.name, color: light.color as string, position: light.position as unknown as V3, intensity: Math.round(light.suggested_three_intensity! * LIGHT_SOFTEN * (light.name === "moon_rim" ? MOON_RIM_SOFTEN : 1) * 1000) / 1000 }));
 const hemi = socketsJson.lights_threejs.find((light) => light.type === "HemisphereLight")!;
 export const PILOT_AMBIENT = { sky: hemi.sky as string, ground: hemi.ground as string, intensity: Math.round(hemi.intensity! * LIGHT_SOFTEN * 1000) / 1000 };
 
