@@ -35,7 +35,7 @@ Only these fields are ever uploaded, and only for a companion whose sharing togg
 | Owner token hash | The SHA-256 hash of a random edit/delete token held only on the owner's device (section 4.3). It is opaque: it identifies nobody. |
 | Server timestamps | `created_at`, `updated_at` and `last_activity_at`, set by the server. |
 
-### 1.2a What friends see
+### 1.2a Your birth date and time are never sent
 
 A circle read (`GET /api/v1/circles/:id/cards`) returns, for each member card, only:
 
@@ -46,7 +46,7 @@ A circle read (`GET /api/v1/circles/:id/cards`) returns, for each member card, o
 
 It **never** returns a birth date, a birth time, coordinates more precise than the city rounding, or any token hash. The server holds no birth date or time at all (P6).
 
-**Your birthday and birth time never leave your device.** The honest wording used with players, in both the pre-share summary and the Privacy page, is:
+So your birth date and time are never sent to the server or to friends. The honest wording used with players, in both the pre-share summary and the Privacy page, is:
 
 > Your birth date and time stay on this device. Friends' devices get your companion's chart (rounded planet positions), which an astrologer could use to estimate roughly when it was born.
 
@@ -264,7 +264,7 @@ CREATE TABLE circle_removals (
 | `POST /api/v1/cards` | Anyone opting in | Creates a shared card from the basic card fields (name, whole-degree `chart_positions`, `chart_version`, city-rounded place, hatch date). Returns `{ cardId, ownerToken }`. |
 | `PUT /api/v1/cards/:id` | Card owner | Updates the card fields (for example after a rename, or a chart refresh after new placements ship), same validation. |
 | `DELETE /api/v1/cards/:id` | Card owner | **Real hard delete.** Deletes the `shared_cards` row; memberships and removals cascade immediately. Returns 204. No soft-delete flag, no tombstone holding card data. |
-| `POST /api/v1/cards/delete-all` | The card owner(s) on this device | **"Delete everything I've shared"**: the body lists each `{ cardId, ownerToken }` held on this device. Hard-deletes every one of that player's shared cards and their memberships. Circles they created are deleted too, unless the creator role was transferred first. |
+| `POST /api/v1/cards/delete-all` | The card owner(s) on this device | **"Delete everything I've shared"**: the body lists each `{ cardId, ownerToken }` held on this device. Hard-deletes every one of that player's shared cards and their memberships. For each circle where one of those cards holds the creator role: if other members remain, the creator role is **automatically handed over to the longest-standing remaining member** (earliest `joined_at`; ties broken by card id) instead of deleting the circle; the circle is deleted only if the player was its sole remaining member. |
 | `POST /api/v1/circles` | Card owner | Creates a private circle with the creator's card as first member. Body `{ name, cardId }`. Returns `{ circleId, inviteCode, creatorToken }`. |
 | `POST /api/v1/circles/join` | Card owner | Body `{ code, cardId }`. Joins the circle for that opted-in card. Refused if the card was removed by the creator (unless the code was rotated since), or if the circle already has 12 companions. |
 | `GET /api/v1/circles/:id/cards` | Any member card owner | Returns the circle's current shared cards in the friends' view shape (section 1.2a): name, whole-degree chart positions, birth city, hatch date, `chart_version` and card id. **Never a birth date or birth time.** The caller proves membership with its own card's owner token (`X-Card-Id` + bearer). |
@@ -283,7 +283,7 @@ Errors use a small, plain shape `{ error: "code" }` with 400 (invalid), 401 (bad
 - **CORS and origin.** The API is same-origin with the site, so no CORS headers are needed for normal use. The Origin check **must allow requests with no `Origin` header**, so direct and same-origin requests, health checks and `curl` are not broken. A request that **does** send an `Origin` is refused unless it is `https://starborn-companion.pages.dev` (or a preview deployment of the same project, if allowed). Responses carry `Cache-Control: no-store`.
 - **Names.** Companion names (1 to 32 characters) and circle names (1 to 40 characters) are trimmed, single-line plain text, and pass the same simple word filter on the client and again on the server (section 5.5).
 - **Rate limits per IP**, applied with Cloudflare's rate limiting binding (counters are not stored in D1): strict limits on circle creation, join and code lookup (proposed 10 per minute per IP), looser limits on reads.
-- **4A must verify the rate limiting binding works on Pages Functions** (including on the free tier) before building on it, and record the result in the 4A PR. If the binding is not available there, 4A uses a fallback: a small D1 counter table keyed by a hashed IP and time window (rows expire quickly and hold no card data), or a per-isolate in-memory counter as a best-effort second choice.
+- **4A must verify the rate limiting binding works on Pages Functions** (including on the free tier) before building on it, and record the result in the 4A PR. If the binding is not available there, 4A uses a fallback: a small D1 counter table keyed by a hashed IP and time window, where **IP addresses are hashed with a daily-rotating salt** and raw IPs are never stored (rows expire quickly and hold no card data), or a per-isolate in-memory counter as a best-effort second choice, which also keeps only salted hashes in memory, never raw IPs.
 - **Circle size cap of 12 companions** (P2, locked) keeps circles small, intimate and easier to look after. A join to a full circle returns 409.
 - **Output is rendered as text only** (`textContent`), never as HTML, as the rest of the app already does.
 - **No secrets in the bundle.** A test greps the production build, as `tests/dev-bundle.test.ts` does.
@@ -305,6 +305,7 @@ Errors use a small, plain shape `{ error: "code" }` with 400 (invalid), 401 (bad
 
 - The Friends panel has a one-tap **"Delete everything I've shared"** button, with one plain confirm step.
 - It hard-deletes **all** of that player's shared cards on the server (and their memberships), and then clears the local share state in `starborn.share.v1`. Local companions, diaries and phone data stay.
+- **Circles the player looks after:** if the player holds the creator role in a circle that still has other members, that role is **automatically handed over to the longest-standing remaining member** (the member with the earliest `joined_at`) instead of deleting the circle, so friends keep their circle. The circle is deleted only if the player was its sole remaining member. The confirm step says this plainly.
 - If offline, the deletes are queued as `pendingDelete` and retried, and the cards are hidden locally straight away.
 - **Recovery code (P4, locked):** when a card is first shared, the player is offered a recovery code (the owner token) to save, so a shared card can still be deleted if browser data is cleared. Cards with no activity for **12 months** are removed automatically by the same scheduled cleanup as inactive circles (section 5.6).
 
@@ -367,7 +368,7 @@ Tests:
 - Coordinates with more than 1 decimal place are rejected; out-of-range values rejected; coordinate-looking labels with 2+ decimals rejected.
 - Tokens are stored only as hashes; a wrong token gets 401.
 - **Hard delete** removes the `shared_cards` row and cascades `circle_members` and `circle_removals`; a later read does not return it.
-- Delete-everything removes all of the owner's cards.
+- Delete-everything removes all of the owner's cards; circles they look after with other members pass to the longest-standing remaining member (earliest `joined_at`), and only circles where they are the sole remaining member are deleted.
 - Creator remove deletes the membership, blocks rejoin with the same code; code rotation invalidates the old code.
 - Creator transfer moves the role to another member and invalidates the old creator token; a non-member card cannot receive it.
 - Leave removes only the caller's membership.
@@ -384,6 +385,8 @@ Tests:
 - A short, **plain-English Privacy page** on the Starborn site itself, linked from the Friends panel and the pre-share summary.
 - It explains: what stays in your browser (companions, birth dates and times, diaries, phone apps, call summaries, exact birth place); what is shared when you opt a companion in (name, whole-degree chart positions, birth city, hatch date), and that friends see signs and birth city only; and how **delete**, **Delete everything I've shared**, **block**, **remove** and **leave** work, plus the 12-month inactivity cleanup.
 - It states: **Your birthday and birth time never leave your device.** It uses this exact sentence: "Your birth date and time stay on this device. Friends' devices get your companion's chart (rounded planet positions), which an astrologer could use to estimate roughly when it was born." It does not claim a birthday cannot be inferred.
+- It says plainly what **Delete everything I've shared** does to circles: if you look after a circle that still has other members, it is handed over to the member who has been in it longest instead of being deleted; a circle is deleted only if you are its only member.
+- If the backup rate-limit counter is used, it says plainly that IP addresses are turned into a scrambled code using a salt that changes every day, and that raw IP addresses are never stored.
 - It includes a clear **"a parent creates the circle"** note for kids.
 - It must be live before 4B is deployed. It can be its own small draft PR or part of the 4B PR, but 4B is not released without it.
 
@@ -402,7 +405,7 @@ Tests:
 - `roundPlace`: city-list places keep the city label; typed coordinates map to the nearest city within 75 km or a 1-decimal grid point; labels never show 2 decimals.
 - Block hides a card from globe, list and gossip immediately and survives reload.
 - Delete clears local share metadata and keeps the local companion.
-- **Delete everything I've shared** removes all shared cards and clears local share state, keeping local companions.
+- **Delete everything I've shared** removes all shared cards and clears local share state, keeping local companions, and the confirm step explains that circles with other members are handed to the longest-standing member.
 - Name inputs enforce the 32 / 40 character limits and the word filter shows a kind message.
 - Offline or server error: app works as today, pending deletes retry.
 - All new copy passes `BANNED`, `PHONE_BANNED` and the wording guard.
@@ -423,7 +426,7 @@ Tests:
 | **P1** | Rounding | **LOCKED (12 Dec 2026):** nearest built-in city within 75 km, otherwise a 0.1° grid. The shared card's Rising and Midheaven are computed from the rounded place. |
 | **P2** | Maximum circle size | **LOCKED (12 Dec 2026):** **12** companions. |
 | **P3** | Invite code expiry | **LOCKED (12 Dec 2026):** permanent until the creator rotates them, with rate-limited lookups. |
-| **P4** | Lost tokens | **LOCKED (12 Dec 2026):** offer a recovery code, and remove cards with no activity for 12 months, **plus** a one-tap **"Delete everything I've shared"** button that hard-deletes all of the player's shared cards on the server and clears local share state. |
+| **P4** | Lost tokens | **LOCKED (12 Dec 2026):** offer a recovery code, and remove cards with no activity for 12 months, **plus** a one-tap **"Delete everything I've shared"** button that hard-deletes all of the player's shared cards on the server and clears local share state. Circles the player looks after that still have other members are automatically handed to the longest-standing remaining member (earliest `joined_at`); a circle is deleted only if the player was its sole remaining member. |
 | **P5** | App name | **LOCKED (12 Dec 2026):** yes. Standardise the UI header, page title and README to **Starborn** (one word). |
 | **P6** | Birth data on the server | **LOCKED (12 Dec 2026): computed chart positions only.** The upload and `shared_cards` store whole-degree chart positions (Sun to Saturn, Ascendant, Midheaven), `chart_version`, the city-rounded place, hatch date, display name and token hashes. `born_utc` and any birth date or time are never uploaded or stored. Conditions: (1) every shared position is rounded to whole degrees before upload and the server rejects fractional or out-of-range values; (2) the pre-share summary and Privacy page use the exact honest sentence in sections 2.2 and 6.3; (3) `chart_version` (integer, starting at 1) lets cards refresh when later placements such as outer planets or Lunar Nodes are added, the next time the owner opens the app. |
 
