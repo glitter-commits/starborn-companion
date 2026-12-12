@@ -1,8 +1,6 @@
 # Starborn Pages project, Phase 4A (PHASE-4-SPEC.md section 4.1).
-# Local development only until Kimi merges. Nothing in this PR creates or deploys
-# Cloudflare resources. Before the first deploy, create the database with
-#   npx wrangler d1 create starborn-friends
-# and replace database_id below (and in workers/cleanup/wrangler.toml).
+# The real database exists (created 12 Dec 2026). Pages Functions bind it as DB.
+# database_id below is the real starborn-friends database (greenxglitter account); the same id is in workers/cleanup/wrangler.toml.
 name = "starborn-companion"
 pages_build_output_dir = "./dist"
 compatibility_date = "2026-12-01"
@@ -10,7 +8,7 @@ compatibility_date = "2026-12-01"
 [[d1_databases]]
 binding = "DB"
 database_name = "starborn-friends"
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "7f2b1e78-448a-472e-bfae-95590326264a"
 migrations_dir = "migrations"
 
 # For local dev (npx wrangler pages dev), put ALLOWED_ORIGINS="http://localhost:8788" in a

@@ -66,13 +66,21 @@ One shared helper, `planCreatorHandover` in `server/handover.ts`, settles the cr
 
 Pages Functions cannot run Cron Triggers, so `workers/cleanup` is a tiny Worker bound to the same D1 database, running daily at 03:17 AWST. It hard-deletes cards and circles with no activity for 12 months (memberships and removals go with them) and prunes rate-limit rows. Activity = create, update, join, circle create, and member reads.
 
-## Deploy steps (deferred: only after Kimi merges)
+## Deploy status
 
-1. **Create the D1 database and set the real `database_id` before the next deploy of anything**, or deploys will fail on the zero placeholder id. In Kimi's Cloudflare account: `npx wrangler d1 create starborn-friends`, then put the id in `wrangler.toml` and `workers/cleanup/wrangler.toml`.
-2. **`RATE_LIMIT_PEPPER` is required.** The API refuses every request with 503 `rate_limit_pepper_missing` (and logs a clear error) if it is missing or empty. Set it before sharing is turned on: `npx wrangler pages secret put RATE_LIMIT_PEPPER` (a long random string). For local dev, put it in the git-ignored `.dev.vars`.
-3. `npx wrangler d1 migrations apply starborn-friends --remote`
-4. Deploy the site as usual; then `cd workers/cleanup && npx wrangler deploy`.
-5. Local dev: `npx wrangler d1 migrations apply starborn-friends --local`, put `ALLOWED_ORIGINS="http://localhost:8788"` and `RATE_LIMIT_PEPPER="..."` in `.dev.vars`, then `npm run build && npx wrangler pages dev`.
+Done on Kimi's greenxglitter Cloudflare account (12 Dec 2026):
+
+1. D1 database `starborn-friends` created; its id (`7f2b1e78-448a-472e-bfae-95590326264a`, not a secret) is in `wrangler.toml` and `workers/cleanup/wrangler.toml`.
+2. Migrations `0001` and `0002` applied with `--remote`; all six tables exist.
+3. `RATE_LIMIT_PEPPER` (required, 32 random bytes as hex) is set as a Pages secret for production and for preview. The values were never printed or committed. The API returns 503 `rate_limit_pepper_missing` without it.
+
+Still to do when the friends feature ships: deploy the cleanup Worker (`cd workers/cleanup && npx wrangler deploy`), which has not been deployed yet.
+
+Local dev: `npx wrangler d1 migrations apply starborn-friends --local`, put `ALLOWED_ORIGINS="http://localhost:8788"` and `RATE_LIMIT_PEPPER="..."` in the git-ignored `.dev.vars`, then `npm run build && npx wrangler pages dev`.
+
+## Cleanup and D1 limits
+
+D1 allows at most 100 bound parameters per query. Every `IN (...)` list (in `server/handover.ts`) is chunked to 90, and cleanup matches cards and circles through subqueries, so a nightly run with 150+ inactive cards completes. Tests run against a D1 stand-in that rejects any query with more than 100 parameters.
 
 ## Phase 4B reminder
 

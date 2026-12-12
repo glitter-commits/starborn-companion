@@ -3,7 +3,8 @@
  * Cards and circles with no activity for 12 months are removed; memberships and
  * removals cascade. A circle whose creator card is removed passes to the
  * longest-standing remaining member through the shared handover (server/handover.ts),
- * and is deleted only if no members remain. Stale rate-limit rows and salts are pruned too.
+ * and is deleted only if no members remain. No query binds more than 90 parameters
+ * (D1 allows 100): card ids are only ever matched through subqueries or chunked lists. Stale rate-limit rows and salts are pruned too.
  */
 import type { D1Database } from "./env";
 import { planCreatorHandover } from "./handover";
@@ -25,11 +26,7 @@ export async function runCleanup(db: D1Database, now: Date): Promise<CleanupResu
 
   // (c) 12-month cleanup: shared handover before the inactive cards go.
   const plan = await planCreatorHandover(db, { deletedCards: inactiveIds });
-  let circlesDeletedByHandover = 0;
-  if (plan.statements.length > 0) {
-    const done = await db.batch(plan.statements);
-    plan.circlesDeleted.forEach((_, i) => (circlesDeletedByHandover += Number(done[i]?.meta.changes ?? 0)));
-  }
+  if (plan.statements.length > 0) await db.batch(plan.statements);
 
   const results = await db.batch([
     db.prepare("DELETE FROM circle_members WHERE card_id IN (SELECT id FROM shared_cards WHERE last_activity_at < ?)").bind(cutoff),
@@ -43,7 +40,7 @@ export async function runCleanup(db: D1Database, now: Date): Promise<CleanupResu
   ]);
   return {
     cardsDeleted: inactiveIds.length,
-    circlesDeleted: circlesDeletedByHandover + Number(results[5].meta.changes ?? 0),
+    circlesDeleted: plan.circlesDeleted.length + Number(results[5].meta.changes ?? 0),
     circlesHandedOver: plan.handedOver.length,
   };
 }
