@@ -4,7 +4,8 @@ This static site bundles Astronomy Engine and the Cinzel and Inter fonts.
 
 The crescent-moon sculpture shown in Shared Sky (public/models/crescent-moon-draco.glb and the matching 2.5D
 cutout, crescent-moon-cutout.webp) is Kimi's own artwork. The 3D model was made with Tripo and compressed
-with Draco; the cutout is a storybook-style rendering of the same sculpture.
+with Draco, with its texture colour-graded (gold and celestial blue) and packed as WebP; the cutout is a storybook-style
+rendering of the same sculpture.
 
 ---------------------------------------------------------------------------
 Astronomy Engine

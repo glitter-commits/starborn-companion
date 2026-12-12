@@ -15,13 +15,14 @@ export const CENTREPIECE_TIMEOUT_MS = 8000;
  * Where the sculpture sits, in globe radii (the globe has radius 1 and its centre is the origin).
  *  - hollow: the middle of the crescent's inner curve, in the sculpture's own units (height 1.9, base on y = 0). It is placed on the globe centre.
  *  - scale: scene units per sculpture unit. depth: how far the crescent sits behind the globe centre.
- *  - frame: the part of the picture that stays in view (half width, top and bottom, in globe radii from the globe centre). The base of the sculpture runs out of the bottom edge like a stand.
+ *  - frame: the part of the picture that stays in view, in globe radii from the globe centre. It is symmetrical, so the globe sits in the middle of the stage.
+ *    The sculpture is cropped cleanly at frame.bottom, above the cluster of stars at its foot, and fades into the background over the last `fade` radii (no star is ever cut mid-shape).
  */
 export const CRADLE = {
   hollow: { x: 0.05, y: 1.45 },
-  scale: 3.3,
+  scale: 3.5,
   depth: -1.35,
-  frame: { halfWidth: 2.05, top: 1.6, bottom: -2.9 },
+  frame: { halfWidth: 2.25, top: 2.4, bottom: -2.4, fade: 0.55 },
 } as const;
 
 /** The 2.5D cutout (cropped from Kimi's storybook art): size in pixels, the crescent's hollow, and pixels per sculpture unit. */

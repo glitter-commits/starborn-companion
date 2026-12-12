@@ -158,6 +158,19 @@ describe("Phase 4C: the 8 second timeout (fake clock)", () => {
 });
 
 describe("Phase 4C: the flat globe", () => {
+  // A phone stage is about 395 px wide and 4:5; the old 400-unit square drawing was width-limited there.
+  const STAGE = { w: 395, h: 494 };
+  const onScreen = (svg: string) => {
+    const [, , w, h] = svg.match(/viewBox="([^"]+)"/)[1].split(" ").map(Number);
+    return Math.min(STAGE.w / w, STAGE.h / h); // px per svg unit
+  };
+  const circles = (svg: string) => [...svg.matchAll(/<circle ([^>]*)\/>/g)].map((m) => m[1]);
+  const attr = (tag: string, name: string) => Number(tag.match(new RegExp(" ?" + name + '="([^"]+)"'))?.[1]);
+  const pinCircles = (svg: string, kind: "hit" | "dot") =>
+    [...svg.matchAll(/<g class="globe-pin"[\s\S]*?<\/g>/g)].map((m) => {
+      const tags = circles(m[0]);
+      return kind === "hit" ? tags.find((t) => t.includes("globe-pin-hit")) : tags.find((t) => !t.includes("globe-pin-hit"));
+    });
   const plain = globeSvg(pins, [], -31.95, 115.86);
   const withArt = globeSvg(pins, [], -31.95, 115.86, { cutout: CENTREPIECE_CUTOUT });
   const pinMarkup = (svg: string) => [...svg.matchAll(/<g class="globe-pin"[\s\S]*?<\/g>/g)].map((m) => m[0]);
@@ -171,12 +184,54 @@ describe("Phase 4C: the flat globe", () => {
     expect(withArt).toContain('role="presentation"');
   });
 
-  it("leaves the pins, their labels and the globe exactly as they were", () => {
-    expect(pinMarkup(withArt)).toEqual(pinMarkup(plain));
+  it("keeps the same pins, names and globe; only the size of pins and labels follows the wider view", () => {
     expect(pinMarkup(withArt)).toHaveLength(2);
+    expect(pinMarkup(plain)).toHaveLength(2);
     for (const name of ["Nyx", "Orla"]) expect(withArt).toContain(">" + name + "</text>");
-    const globe = (svg: string) => svg.slice(svg.indexOf("<circle"));
+    expect(pinMarkup(withArt).map((m) => m.match(/data-pin="([^"]+)"/)[1])).toEqual(pinMarkup(plain).map((m) => m.match(/data-pin="([^"]+)"/)[1]));
+    const globe = (svg: string) => svg.match(/<circle cx="200" cy="200" r="170"[^>]*>/)[0];
     expect(globe(withArt)).toBe(globe(plain));
+    // Pin positions are unchanged.
+    const centres = (svg: string) => pinCircles(svg, "dot").map((t) => [attr(t, "cx"), attr(t, "cy")]);
+    expect(centres(withArt)).toEqual(centres(plain));
+  });
+
+  it("never draws pins or labels smaller on screen than before Phase 4C", () => {
+    const before = 395 / 400; // px per unit of the old 400 x 400 drawing on a phone
+    const now = onScreen(withArt);
+    expect(now).toBeLessThan(before); // the view is wider, so everything is scaled down...
+    const oldDot = pinCircles(plain, "dot").map((t) => attr(t, "r"));
+    const newDot = pinCircles(withArt, "dot").map((t) => attr(t, "r"));
+    newDot.forEach((r, i) => expect(r * now).toBeGreaterThanOrEqual(oldDot[i] * before * 0.99)); // ...so pins are drawn bigger to match
+    const font = (svg: string) => [...svg.matchAll(/font-size="([\d.]+)"/g)].map((m) => Number(m[1]));
+    font(withArt).forEach((size, i) => expect(size * now).toBeGreaterThanOrEqual(font(plain)[i] * before * 0.99));
+    const stroke = (svg: string) => pinCircles(svg, "dot").map((t) => attr(t, "stroke-width"));
+    stroke(withArt).forEach((w, i) => expect(w * now).toBeGreaterThanOrEqual(stroke(plain)[i] * before * 0.99));
+  });
+
+  it("gives every pin a hit area of at least 22 px on screen, with and without the cutout", () => {
+    for (const svg of [withArt, plain]) {
+      const hits = pinCircles(svg, "hit");
+      expect(hits).toHaveLength(2);
+      for (const tag of hits) {
+        expect(tag).toContain('fill-opacity="0"');
+        expect(attr(tag, "r") * 2 * onScreen(svg)).toBeGreaterThanOrEqual(22);
+      }
+    }
+  });
+
+  it("crops the cutout at the bottom of the view and fades it out just above, behind the globe", () => {
+    expect(withArt).toContain('clip-path="url(#globe-cutout-clip)"');
+    expect(withArt).toContain('class="globe-cutout-fade"');
+    expect(withArt.indexOf('class="globe-cutout-fade"')).toBeGreaterThan(withArt.indexOf("<image"));
+    expect(withArt.indexOf('class="globe-cutout-fade"')).toBeLessThan(withArt.indexOf('<circle cx="200" cy="200"'));
+  });
+
+  it("tints the flat globe with --globe-fill (parchment in the light theme), falling back to the panel colour", () => {
+    expect(withArt).toContain('fill="var(--globe-fill, var(--panel))"');
+    const css = readFileSync(path.resolve("src/style.css"), "utf8");
+    expect(css).toMatch(/:root\[data-theme="light"\] \{[^}]*--globe-fill: #[0-9a-f]{6};/);
+    expect(css).not.toMatch(/:root \{[^}]*--globe-fill/);
   });
 
   it("is unchanged when no centrepiece is asked for, and adds no cutout to the plain globe", () => {
@@ -199,7 +254,7 @@ describe("Phase 4C: the sculpture is decoration only", () => {
   it("is never in the pin list, so it cannot take a tap, and it stays fixed when the globe turns", () => {
     expect(scene).toContain("pinMeshes.push(head)");
     expect(scene).not.toMatch(/pinMeshes\.push\((?!head)/);
-    expect(scene).toMatch(/ray\.intersectObjects\(pinMeshes, false\)/);
+    expect(scene).toMatch(/ray\.intersectObjects\(\[\.\.\.pinMeshes, \.\.\.hitMeshes\], false\)/);
     // The stand is a child of the scene, never of the globe group that the drag rotates.
     expect(scene).toMatch(/scene\.add\(stand\)/);
     expect(scene).not.toMatch(/globe\.add\(stand\)/);
@@ -226,8 +281,30 @@ describe("Phase 4C: the sculpture is decoration only", () => {
     expect(hits).toEqual(["room/companion3d.ts"]);
   });
 
+  it("crops the sculpture at a clean line with a veil, and gives pins a larger invisible hit sphere", () => {
+    expect(scene).toContain('className = "globe-veil"');
+    expect(scene).toMatch(/project\(camera\)/);
+    expect(scene).toContain("hitMeshes.push(hit)");
+    expect(scene).toMatch(/hit\.visible = false/);
+    const css = readFileSync(path.resolve("src/style.css"), "utf8");
+    expect(css).toMatch(/\.globe-veil \{[^}]*pointer-events: none/);
+    expect(css).toMatch(/\.home-tabs #homeFlat \{[^}]*border-style: dashed/);
+  });
+
+  it("uses a parchment globe in the light theme and keeps the dark panel colour", () => {
+    expect(scene).toContain('light ? new MeshLambertMaterial({ color: cssColor("--globe-fill"');
+    expect(scene).toContain(': mat("--panel")');
+  });
+
+  it("gives the sculpture its own PBR look (studio reflections, glow), on the sculpture's materials only", () => {
+    expect(scene).toContain("RoomEnvironment");
+    expect(scene).toMatch(/material instanceof MeshStandardMaterial/);
+  });
+
   it("frames the globe and the whole crescent in view, with the globe centre inside the frame", () => {
     expect(CRADLE.frame.top).toBeGreaterThan(0);
+    expect(CRADLE.frame.top).toBe(-CRADLE.frame.bottom); // symmetrical: the globe sits in the middle of the stage
+    expect(CRADLE.frame.fade).toBeGreaterThan(0.3);
     expect(CRADLE.frame.bottom).toBeLessThan(-1);
     expect(CRADLE.frame.halfWidth).toBeGreaterThan(1.5);
     const place = cutoutPlacement();

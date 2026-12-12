@@ -33,6 +33,7 @@
   --field: #f7f5ee;
   --danger: #9b2c2c;
   --friend-pin: #0f4c6e;
+  --globe-fill: #f3e4b9;
   --fire: #9a3412;
   --earth: #3f6212;
   --air: #1e3a5f;
@@ -777,6 +778,45 @@ span.phone-day[data-marked="true"] { border: 1px dashed var(--line); }
 .home-globe-wrap { position: relative; }
 .home-canvas { touch-action: none; }
 .home-loading { position: absolute; inset: auto 0 12px; text-align: center; }
+/* Shared Sky on a phone: nearly square, so the globe and the crescent fill the stage (the frame is symmetrical, 2.25 wide by 2.4 high). */
+@media (max-width: 899px) { .home-stage[data-view="globe"] { aspect-ratio: 1 / 1.04; } }
+/* Phase 4C: the crescent is cropped at a clean line near the bottom and fades into the stage colour above it. */
+.globe-veil {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  top: calc(var(--cut, 100%) - var(--fade, 0px));
+  background: linear-gradient(to bottom, transparent, var(--field) var(--fade, 0px));
+  pointer-events: none;
+}
+/* Flat view is a mode switch beside the two tabs, not a third tab: smaller, dashed, pushed right, with an on/off dot. */
+.home-tabs #homeFlat {
+  margin-left: auto;
+  gap: 8px;
+  padding-inline: 14px;
+  border-style: dashed;
+  background: transparent;
+  color: var(--dim);
+  font-size: 14px;
+  display: inline-flex;
+  align-items: center;
+}
+.home-tabs #homeFlat::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid var(--gold);
+  background: transparent;
+  flex: none;
+}
+.home-tabs #homeFlat[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--gold) 14%, transparent);
+  border-style: solid;
+  color: var(--ink);
+}
+.home-tabs #homeFlat[aria-pressed="true"]::before { background: var(--gold); }
 .globe-labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 .globe-label {
   position: absolute;

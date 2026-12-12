@@ -13,7 +13,7 @@ import { createTestD1 } from "./helpers/d1";
 
 const PORT = 4193;
 const BASE = "http://127.0.0.1:" + PORT + "/";
-const SHOTS = process.env.PHASE4C_SHOTS ?? "/workspace/star-companion/screenshots-phase4c";
+const SHOTS = process.env.PHASE4C_SHOTS ?? "/workspace/star-companion/screenshots-phase4c-v2";
 let preview;
 let browser;
 
@@ -123,6 +123,8 @@ describe("Phase 4C centrepiece (browser)", () => {
     expect(s.models).toEqual([]); // the Room tab never fetches it
     await openGlobe(page, 3000);
     expect(s.models).toEqual(["crescent-moon-draco.glb"]);
+    // In 3D the Flat view switch is off: dashed outline, no fill.
+    expect(await page.evaluate(() => ({ border: getComputedStyle(document.querySelector("#homeFlat")).borderTopStyle, pressed: document.querySelector("#homeFlat").getAttribute("aria-pressed") }))).toEqual({ border: "dashed", pressed: "false" });
     await shoot(page, "01-shared-sky-3d-crescent.png");
     // Tabs back and forth: the parsed model is cached, so it is not downloaded again.
     await page.locator("#roomTab").click();
@@ -145,6 +147,29 @@ describe("Phase 4C centrepiece (browser)", () => {
     await page.locator(".home-flat svg .globe-cutout").waitFor();
     await page.waitForTimeout(800);
     expect(await page.locator(".home-flat svg .globe-cutout").getAttribute("aria-hidden")).toBe("true");
+    // Pins and labels are never smaller on screen than before Phase 4C (the old 400-unit drawing filled the stage width), and every pin has a 22 px+ hit area.
+    const m = await page.evaluate(() => {
+      const svg = document.querySelector(".home-flat svg");
+      const dot = document.querySelector(".globe-pin circle:not(.globe-pin-hit)");
+      const text = document.querySelector(".globe-pin text");
+      const hit = document.querySelector(".globe-pin-hit").getBoundingClientRect();
+      return { scale: svg.getScreenCTM().a, r: Number(dot.getAttribute("r")), font: Number(text.getAttribute("font-size")), hitW: hit.width, hitH: hit.height, stageW: document.querySelector("#homeStage").getBoundingClientRect().width };
+    });
+    const old = m.stageW / 400; // px per unit of the old drawing
+    expect(m.r * m.scale).toBeGreaterThanOrEqual(8 * old * 0.98);
+    expect(m.font * m.scale).toBeGreaterThanOrEqual(13 * old * 0.98);
+    expect(m.hitW).toBeGreaterThanOrEqual(22);
+    expect(m.hitH).toBeGreaterThanOrEqual(22);
+    // Flat view reads as a mode switch, not a second selected tab.
+    const look = await page.evaluate(() => {
+      const css = (sel) => getComputedStyle(document.querySelector(sel));
+      return { flatBg: css("#homeFlat").backgroundColor, flatBorder: css("#homeFlat").borderTopStyle, tabBg: css("#globeTab").backgroundColor, tabBorder: css("#globeTab").borderTopStyle, pressed: document.querySelector("#homeFlat").getAttribute("aria-pressed") };
+    });
+    expect(look.pressed).toBe("true");
+    expect(look.flatBg).not.toBe(look.tabBg);
+    expect(look.tabBg).toBe("rgb(212, 180, 106)"); // the selected tab is the solid gold one
+    expect(look.flatBorder).not.toBe(look.tabBorder === "solid" ? "dashed" : "solid"); // pressed: solid outline
+
     expect(s.models).toEqual(["crescent-moon-cutout.webp"]);
     await shoot(page, "02-shared-sky-flat-cutout.png");
     expect(s.errors).toEqual([]);
@@ -171,6 +196,7 @@ describe("Phase 4C centrepiece (browser)", () => {
     await addFriend(s);
     await openGlobe(page, 3000);
     expect(s.models).toEqual(["crescent-moon-draco.glb"]);
+    expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--globe-fill").trim())).toMatch(/^#[0-9a-f]{6}$/);
     await shoot(page, "03-shared-sky-light-theme.png");
     // Still: two frames a second apart are identical.
     const a = await page.locator(".home-canvas").screenshot();

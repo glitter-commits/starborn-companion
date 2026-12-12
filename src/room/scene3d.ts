@@ -2,8 +2,9 @@ import {
   AmbientLight, BoxGeometry, BufferGeometry, Color, ConeGeometry, CylinderGeometry, DirectionalLight, Group,
   Line, LineBasicMaterial, LineSegments, Mesh, MeshLambertMaterial, PerspectiveCamera,
   PlaneGeometry, PointLight, Points, PointsMaterial, Raycaster, Scene, SphereGeometry, TorusGeometry, Vector2,
-  Vector3, WebGLRenderer, type Material, type Object3D, MeshBasicMaterial, SRGBColorSpace, Texture, DoubleSide,
+  Vector3, WebGLRenderer, type Material, type Object3D, MeshBasicMaterial, MeshStandardMaterial, PMREMGenerator, SRGBColorSpace, Texture, DoubleSide,
 } from "three";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { CITIES } from "../places";
 import { addParts, avatarMat } from "./avatarMesh";
 import { freeGpu, loadPart } from "./companion3d";
@@ -378,13 +379,13 @@ export function createGlobe3d(
   let zoom = 1;
   // Frame the globe and the crescent that cradles it (Phase 4C), in narrow (portrait) and wide stages alike.
   // The camera never turns: only the globe does, so the sculpture stays fixed like a stand.
+  // The frame is symmetrical, so the camera looks straight at the globe and it sits in the middle of the stage.
   const { frame } = CRADLE;
-  const frameMid = (frame.top + frame.bottom) / 2;
   const fit = () => {
     const tan = Math.tan((camera.fov * Math.PI) / 360);
-    const dist = Math.max((frame.top - frame.bottom) / 2 / tan, frame.halfWidth / (tan * (camera.aspect || 1)));
-    camera.position.set(0, frameMid, dist * zoom);
-    camera.lookAt(0, frameMid, 0);
+    const dist = Math.max(frame.top / tan, frame.halfWidth / (tan * (camera.aspect || 1)));
+    camera.position.set(0, 0, dist * zoom);
+    camera.lookAt(0, 0, 0);
   };
   scene.add(new AmbientLight(0xffffff, 1.5));
   const key = new DirectionalLight(0xffffff, 1.4);
@@ -393,7 +394,10 @@ export function createGlobe3d(
 
   const globe = new Group();
   scene.add(globe);
-  globe.add(new Mesh(new SphereGeometry(1, 32, 16), mat("--panel")));
+  // Dark theme: the panel colour. Light theme: a warm parchment (--globe-fill), so the globe is not a flat white ball and the gold grid shows.
+  const light = document.documentElement.dataset.theme === "light";
+  const parchment = light ? new MeshLambertMaterial({ color: cssColor("--globe-fill" as ColorVar).multiplyScalar(0.92), flatShading: true }) : mat("--panel");
+  globe.add(new Mesh(new SphereGeometry(1, 32, 16), parchment));
   const grid: Vector3[] = [];
   const v = (lat: number, lon: number, r = 1.003) => {
     const p = latLonToVector(lat, lon, r);
@@ -401,18 +405,26 @@ export function createGlobe3d(
   };
   for (let lat = -60; lat <= 60; lat += 30) for (let lon = -180; lon < 180; lon += 10) grid.push(v(lat, lon), v(lat, lon + 10));
   for (let lon = -180; lon < 180; lon += 30) for (let lat = -90; lat < 90; lat += 10) grid.push(v(lat, lon), v(lat + 10, lon));
-  globe.add(new LineSegments(new BufferGeometry().setFromPoints(grid), new LineBasicMaterial({ color: cssColor("--gold"), transparent: true, opacity: 0.4 })));
+  globe.add(new LineSegments(new BufferGeometry().setFromPoints(grid), new LineBasicMaterial({ color: cssColor("--gold"), transparent: true, opacity: light ? 0.85 : 0.4 })));
   globe.add(new Points(new BufferGeometry().setFromPoints(CITIES.map((city) => v(city.lat, city.lon, 1.006))), new PointsMaterial({ color: cssColor("--dim"), size: 0.03 })));
 
   const pinMeshes: Mesh[] = [];
+  const hitMeshes: Mesh[] = [];
   for (const pin of pins) {
     const head = new Mesh(new SphereGeometry(pin.current ? 0.045 : 0.035, 10, 8), mat(pin.friend ? "--friend-pin" : pin.current ? "--ember" : "--gold"));
     const at = v(pin.lat, pin.lon, 1.06);
     head.position.copy(at);
     head.userData.pinId = pin.id;
     const stem = new Line(new BufferGeometry().setFromPoints([v(pin.lat, pin.lon, 1.0), at]), new LineBasicMaterial({ color: cssColor("--gold") }));
-    globe.add(head, stem);
+    // An invisible, larger sphere round each pin: a fingertip needs about 22 px, the visible dot is only a few.
+    const hit = new Mesh(new SphereGeometry(0.13, 8, 6), mat("--gold"));
+    hit.visible = false;
+    hit.position.copy(at);
+    hit.userData.pinId = pin.id;
+    head.userData.hit = hit;
+    globe.add(head, stem, hit);
     pinMeshes.push(head);
+    hitMeshes.push(hit);
   }
   const byId = new Map(pins.map((pin) => [pin.id, pin]));
   for (const arc of arcs) {
@@ -432,6 +444,42 @@ export function createGlobe3d(
   stand.scale.setScalar(CRADLE.scale);
   let modelRoot: Group | null = null;
   let mounted: Object3D | null = null;
+  // The sculpture is cropped at frame.bottom with a soft fade, drawn as a veil over the lower part of the canvas (HTML, so it matches --field exactly).
+  const wrap = canvas.parentElement;
+  const veil = document.createElement("div");
+  veil.className = "globe-veil";
+  veil.setAttribute("aria-hidden", "true");
+  veil.hidden = true;
+  wrap?.append(veil);
+  const cutTop = new Vector3();
+  const cutFade = new Vector3();
+  const placeVeil = () => {
+    if (veil.hidden) return;
+    camera.updateMatrixWorld();
+    cutTop.set(0, frame.bottom, CRADLE.depth).project(camera);
+    cutFade.set(0, frame.bottom + frame.fade, CRADLE.depth).project(camera);
+    const height = canvas.clientHeight;
+    const cut = ((1 - cutTop.y) / 2) * height;
+    const fade = cut - ((1 - cutFade.y) / 2) * height;
+    veil.style.setProperty("--cut", `${cut.toFixed(1)}px`);
+    veil.style.setProperty("--fade", `${Math.max(1, fade).toFixed(1)}px`);
+  };
+  // Studio reflections for the sculpture only (the globe and pins use unlit-by-environment materials, so their look does not change).
+  let envTarget: { texture: Texture; dispose(): void } | null = null;
+  const dress = (root: Object3D) => {
+    envTarget ??= new PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04);
+    fadeMaterials(root, (material) => {
+      if (!(material instanceof MeshStandardMaterial)) return;
+      material.envMap = envTarget!.texture;
+      material.envMapIntensity = 0.8;
+      // A little of the painted colour glows back, so gold and blue stay vivid on a light background too.
+      material.emissive.set(0xffffff);
+      material.emissiveMap = material.map;
+      material.emissiveIntensity = 0.22;
+      material.map?.anisotropy && (material.map.anisotropy = 8);
+      material.needsUpdate = true;
+    });
+  };
   let cutout: Mesh | null = null;
   let fadeFrom = -1;
   let motion = false;
@@ -444,6 +492,7 @@ export function createGlobe3d(
     if (mounted) sway.remove(mounted);
     mounted = null;
     cutout?.removeFromParent();
+    veil.hidden = true;
   };
   const showCentre = (mode: CentrepieceMode) => {
     if (!alive) return;
@@ -487,9 +536,11 @@ export function createGlobe3d(
           material.opacity = 0;
         });
       }
+      dress(modelRoot);
       sway.add(modelRoot);
       mounted = modelRoot;
     }
+    veil.hidden = mounted === null;
     loop.redraw();
   };
   const saveData = opts.saveData === true;
@@ -569,7 +620,9 @@ export function createGlobe3d(
     const rect = canvas.getBoundingClientRect();
     pointer.set(((event.clientX - rect.left) / rect.width) * 2 - 1, -((event.clientY - rect.top) / rect.height) * 2 + 1);
     ray.setFromCamera(pointer, camera);
-    const hit = ray.intersectObjects(pinMeshes, false)[0];
+    // Visible dots and their larger invisible hit spheres; pins on the far side of the globe cannot be tapped.
+    const toCamera = camera.position.clone().normalize();
+    const hit = ray.intersectObjects([...pinMeshes, ...hitMeshes], false).find((entry) => entry.object.getWorldPosition(world).normalize().dot(toCamera) > 0.15);
     const id = hit?.object.userData.pinId;
     if (typeof id === "string") opts.onPick(id);
   });
@@ -597,16 +650,20 @@ export function createGlobe3d(
       apply();
     }
     placeLabels();
+    placeVeil();
   });
   return {
     dispose: () => {
       alive = false;
       gate.dispose();
+      veil.remove();
       if (modelRoot) {
         fadeMaterials(modelRoot, (material) => {
           material.transparent = false;
           material.opacity = 1;
+          if (material instanceof MeshStandardMaterial) material.envMap = null;
         });
+        envTarget?.dispose();
         // The parsed model stays cached for the session. Only this view's GPU copies go.
         unmount();
         freeGpu(modelRoot);
