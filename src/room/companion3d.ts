@@ -8,7 +8,7 @@ import { addParts } from "./avatarMesh";
 import { avatarParts, CHARM_AT, roleHex, type AvatarLook } from "./bigThreeAvatar";
 import {
   BAKED_CHARM_PREFIX, BODY_GLB, COMPANION_ANCHOR, DRACO_PATH, HEAD_GLB, PILOT_AMBIENT, PILOT_CAMERA, PILOT_LIGHTS, PILOT_PX_PER_UNIT,
-  ROOM_H, ROOM_W, SOCKETS, SPIN_PER_PX, type PilotSign,
+  ROOM_H, ROOM_W, SOCKETS, SPIN_PER_PX, hasSculptedHead, type PilotSign, type SculptedSign,
 } from "./pilot";
 import type { RoomScene } from "./roomData";
 
@@ -231,7 +231,7 @@ export function createPaintedCompanion3d(canvas: HTMLCanvasElement, first: RoomS
   let current = first;
   let ex = extras(first.look);
   let headNode: Object3D | null = null;
-  let headSign: PilotSign | null = null;
+  let headSign: SculptedSign | null = null;
   let headToken = 0;
   let disposed = false;
   let readySent = false;
@@ -370,6 +370,8 @@ export function createPaintedCompanion3d(canvas: HTMLCanvasElement, first: RoomS
 
   /* Load the body, then whichever head is wanted. A newer head request cancels an older one still loading. */
   const swapHead = async (sign: PilotSign): Promise<void> => {
+    // Signs without a sculpted head are drawn as 2.5D sprites by the room; never ask for a model that is not shipped.
+    if (!hasSculptedHead(sign)) return;
     if (headSign === sign && headNode) return;
     const mine = ++headToken;
     const part = await loadPart(HEAD_GLB[sign]);

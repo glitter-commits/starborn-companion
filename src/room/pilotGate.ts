@@ -1,5 +1,5 @@
 /**
- * Dev-only pilot controls (Room, Sculpted head). Shown only with ?dev=1, or on a local or preview host.
+ * Dev-only pilot controls (Room, Head). Shown only with ?dev=1, or on a local or preview host.
  * Production players on starborn-companion.pages.dev see the clean picker and, in a painted room, the Wall Paint swatches.
  */
 export function pilotControlsEnabled(search: string, hostname: string, isDevBuild = false): boolean {
@@ -22,11 +22,12 @@ export function pilotControlsHere(): boolean {
 /**
  * Which companion a painted room shows.
  *  - away: nothing
- *  - standing with WebGL: the live painterly matte 3D companion
+ *  - standing with WebGL and a sculpted head (Taurus, Pisces): the live painterly matte 3D companion
  *  - asleep, late, busy, or no WebGL: the matching 2.5D painted sprite
  */
 export type CompanionRoute = "3d" | "sprite" | "hidden";
-export function companionRoute(pose: string, opts: { present: boolean; webgl: boolean }): CompanionRoute {
+export function companionRoute(pose: string, opts: { present: boolean; webgl: boolean; sculpted?: boolean }): CompanionRoute {
   if (!opts.present) return "hidden";
-  return opts.webgl && pose === "standing" ? "3d" : "sprite";
+  // Only Taurus and Pisces have a 3D head; every other sign stays on its 2.5D painted sprite.
+  return opts.webgl && opts.sculpted !== false && pose === "standing" ? "3d" : "sprite";
 }

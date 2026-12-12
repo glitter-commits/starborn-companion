@@ -47,10 +47,10 @@ describe("painted room pilot: wall paint and pilot prefs in starborn.avatar.v1",
 });
 
 describe("painted room pilot: room layers and sprites", () => {
-  it("picks the painted room for Venus in Taurus or Pisces, or any sign when forced", () => {
+  it("picks the painted room of the Venus sign, or any sign when forced", () => {
     expect(pilotRoomFor(1)).toBe("taurus");
     expect(pilotRoomFor(11)).toBe("pisces");
-    expect(pilotRoomFor(2)).toBeNull();
+    expect(pilotRoomFor(2)).toBe("gemini");
     expect(pilotRoomFor(2, "pisces")).toBe("pisces");
     expect(pilotRoomFor(1, "classic")).toBeNull();
   });

@@ -10,7 +10,17 @@
     216
   ],
   "wallTintSamples": {
+    "aries": "#c98a6e",
     "taurus": "#d9cbb8",
+    "gemini": "#a2a8dc",
+    "cancer": "#9cc6c2",
+    "leo": "#dcae62",
+    "virgo": "#c9c6a4",
+    "libra": "#dcaab0",
+    "scorpio": "#6a4058",
+    "sagittarius": "#5d5f9e",
+    "capricorn": "#646c7a",
+    "aquarius": "#7fb2e0",
     "pisces": "#8e73a8"
   },
   "wallTintBlend": "multiply",
@@ -31,11 +41,71 @@
   },
   "companionRoomScale": 0.5,
   "propSlots": {
+    "aries": {
+      "back-left": "aries/back-left.png",
+      "sofa-rug": "aries/sofa-rug.png",
+      "window-dressing": "aries/window-dressing.png",
+      "front-table": "aries/front-table.png"
+    },
     "taurus": {
       "back-left": "taurus/back-left.png",
       "sofa-rug": "taurus/sofa-rug.png",
       "window-dressing": "taurus/window-dressing.png",
       "front-table": "taurus/front-table.png"
+    },
+    "gemini": {
+      "back-left": "gemini/back-left.png",
+      "sofa-rug": "gemini/sofa-rug.png",
+      "window-dressing": "gemini/window-dressing.png",
+      "front-table": "gemini/front-table.png"
+    },
+    "cancer": {
+      "back-left": "cancer/back-left.png",
+      "sofa-rug": "cancer/sofa-rug.png",
+      "window-dressing": "cancer/window-dressing.png",
+      "front-table": "cancer/front-table.png"
+    },
+    "leo": {
+      "back-left": "leo/back-left.png",
+      "sofa-rug": "leo/sofa-rug.png",
+      "window-dressing": "leo/window-dressing.png",
+      "front-table": "leo/front-table.png"
+    },
+    "virgo": {
+      "back-left": "virgo/back-left.png",
+      "sofa-rug": "virgo/sofa-rug.png",
+      "window-dressing": "virgo/window-dressing.png",
+      "front-table": "virgo/front-table.png"
+    },
+    "libra": {
+      "back-left": "libra/back-left.png",
+      "sofa-rug": "libra/sofa-rug.png",
+      "window-dressing": "libra/window-dressing.png",
+      "front-table": "libra/front-table.png"
+    },
+    "scorpio": {
+      "back-left": "scorpio/back-left.png",
+      "sofa-rug": "scorpio/sofa-rug.png",
+      "window-dressing": "scorpio/window-dressing.png",
+      "front-table": "scorpio/front-table.png"
+    },
+    "sagittarius": {
+      "back-left": "sagittarius/back-left.png",
+      "sofa-rug": "sagittarius/sofa-rug.png",
+      "window-dressing": "sagittarius/window-dressing.png",
+      "front-table": "sagittarius/front-table.png"
+    },
+    "capricorn": {
+      "back-left": "capricorn/back-left.png",
+      "sofa-rug": "capricorn/sofa-rug.png",
+      "window-dressing": "capricorn/window-dressing.png",
+      "front-table": "capricorn/front-table.png"
+    },
+    "aquarius": {
+      "back-left": "aquarius/back-left.png",
+      "sofa-rug": "aquarius/sofa-rug.png",
+      "window-dressing": "aquarius/window-dressing.png",
+      "front-table": "aquarius/front-table.png"
     },
     "pisces": {
       "back-left": "pisces/back-left.png",
@@ -131,6 +201,17 @@
     }
   },
   "heads": {
+    "aries": {
+      "file": "companion/head-aries.png",
+      "size": [
+        236,
+        180
+      ],
+      "neckAnchor": [
+        118,
+        174
+      ]
+    },
     "taurus": {
       "file": "companion/head-taurus.png",
       "size": [
@@ -140,6 +221,105 @@
       "neckAnchor": [
         122,
         186
+      ]
+    },
+    "gemini": {
+      "file": "companion/head-gemini.png",
+      "size": [
+        200,
+        232
+      ],
+      "neckAnchor": [
+        100,
+        227
+      ]
+    },
+    "cancer": {
+      "file": "companion/head-cancer.png",
+      "size": [
+        236,
+        250
+      ],
+      "neckAnchor": [
+        118,
+        231
+      ]
+    },
+    "leo": {
+      "file": "companion/head-leo.png",
+      "size": [
+        236,
+        232
+      ],
+      "neckAnchor": [
+        120,
+        219
+      ]
+    },
+    "virgo": {
+      "file": "companion/head-virgo.png",
+      "size": [
+        236,
+        242
+      ],
+      "neckAnchor": [
+        124,
+        232
+      ]
+    },
+    "libra": {
+      "file": "companion/head-libra.png",
+      "size": [
+        236,
+        179
+      ],
+      "neckAnchor": [
+        120,
+        174
+      ]
+    },
+    "scorpio": {
+      "file": "companion/head-scorpio.png",
+      "size": [
+        236,
+        303
+      ],
+      "neckAnchor": [
+        130,
+        277
+      ]
+    },
+    "sagittarius": {
+      "file": "companion/head-sagittarius.png",
+      "size": [
+        236,
+        248
+      ],
+      "neckAnchor": [
+        136,
+        243
+      ]
+    },
+    "capricorn": {
+      "file": "companion/head-capricorn.png",
+      "size": [
+        236,
+        248
+      ],
+      "neckAnchor": [
+        144,
+        234
+      ]
+    },
+    "aquarius": {
+      "file": "companion/head-aquarius.png",
+      "size": [
+        236,
+        236
+      ],
+      "neckAnchor": [
+        117,
+        230
       ]
     },
     "pisces": {

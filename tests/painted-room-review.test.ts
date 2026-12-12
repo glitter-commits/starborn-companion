@@ -47,6 +47,6 @@ describe("painted room pilot: production ignores saved dev toggles", () => {
     const forced = { ...base, pilotRoom: "pisces", pilotHead: "pisces" };
     expect(roomScene({ ...forced, pilotControls: true }).pilot).toMatchObject({ room: "pisces", head: "pisces" });
     expect(roomScene({ ...forced, pilotControls: false }).pilot.room).toBe(roomScene({ ...base, pilotRoom: "auto" }).pilot.room);
-    expect(roomScene({ ...forced, pilotControls: false }).pilot.head).toBe("taurus");
+    expect(roomScene({ ...forced, pilotControls: false }).pilot.head).toBe(roomScene({ ...base, pilotRoom: "auto" }).pilot.room);
   });
 });
