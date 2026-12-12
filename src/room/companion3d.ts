@@ -126,9 +126,9 @@ function extras(look: AvatarLook): Extras {
   owned.push(haloMat);
   const ground = new Group();
   ground.name = "aura-ground glow-pool";
-  const rising = new Color(roleHex("rising", look));
-  // Soft pool of light on the rug, a warm candle gold centre fading into the Rising colour and out to nothing.
-  const poolMat = new MeshBasicMaterial({ map: softDisc(), color: rising.clone().lerp(new Color("#ffd79a"), 0.45), transparent: true, opacity: 0.8, depthWrite: false });
+  // Soft pool of light on the rug.
+  // Always warm candle gold, never the Rising colour, so the pool cannot stain a rug green or teal (the 2D foot light is the same gold).
+  const poolMat = new MeshBasicMaterial({ map: softDisc(), color: new Color("#ffd79a"), transparent: true, opacity: 0.55, depthWrite: false });
   const pool = new Mesh(new CircleGeometry(0.98, 48), poolMat);
   pool.rotation.x = -Math.PI / 2;
   pool.scale.set(1, 1, 0.72);
@@ -143,7 +143,7 @@ function extras(look: AvatarLook): Extras {
   // Gentle drifting motes: warm candlelight gold and the soft Rising / moonlight colour, floating around the companion.
   const motes: Mote[] = [];
   const gold = new Color("#ffd28a");
-  const cool = rising.clone().lerp(new Color("#bcd0ff"), 0.5);
+  const cool = new Color("#ffe9bd");
   for (let i = 0; i < 10; i += 1) {
     const mat = new SpriteMaterial({ map: softDisc(), color: i % 2 ? gold : cool, transparent: true, opacity: 0.7, depthWrite: false });
     const sprite = new Sprite(mat);

@@ -1,7 +1,7 @@
-import { roleHex } from "./bigThreeAvatar";
 import {
-  COMPANION_ANCHOR, ROOM_H, ROOM_W, WINDOW_RECT, pctX, pctY, roomLayers, spriteCharmFor, spriteLayout, type SpriteBox,
+  COMPANION_ANCHOR, ROOM_H, ROOM_W, WINDOW_RECT, pctX, pctY, roomLayers, spriteLayout, type CharmBox, type SpriteBox,
 } from "./pilot";
+import { charmIconSvg } from "./fallback2d";
 import type { RoomScene } from "./roomData";
 import { charmOf } from "./bigThreeAvatar";
 
@@ -59,7 +59,7 @@ export function starField(count: number): { x: number; y: number; size: number; 
   }));
 }
 
-function placeBox(img: HTMLImageElement, box: SpriteBox): void {
+function placeBox(img: HTMLElement, box: SpriteBox | CharmBox): void {
   img.style.left = pctX(box.x) + "%";
   img.style.top = pctY(box.y) + "%";
   img.style.width = pctX(box.w) + "%";
@@ -144,8 +144,11 @@ export function paintedRoom(scene: RoomScene, wallHex: string): PaintedRoom {
   ring.style.left = pctX(COMPANION_ANCHOR.x) + "%";
   ring.style.top = pctY(COMPANION_ANCHOR.y - 4) + "%";
   sprites.append(ring);
-  const spriteImgs = { body: layerImage("", "pr-sprite"), head: layerImage("", "pr-sprite"), charm: layerImage("", "pr-sprite pr-sprite-charm") };
-  sprites.append(spriteImgs.body, spriteImgs.head, spriteImgs.charm);
+  // The charm is drawn live from the player's chosen charm (the same parts as the 3D view), not a fixed sun picture.
+  const charmSlot = el("div", "pr-sprite pr-sprite-charm");
+  charmSlot.setAttribute("aria-hidden", "true");
+  const spriteImgs = { body: layerImage("", "pr-sprite"), head: layerImage("", "pr-sprite") };
+  sprites.append(spriteImgs.body, spriteImgs.head, charmSlot);
   companion.append(sprites);
 
   inner.append(sky, walls, floor, ...props, beam, companion);
@@ -157,14 +160,18 @@ export function paintedRoom(scene: RoomScene, wallHex: string): PaintedRoom {
   const setSprites = (next: RoomScene) => {
     present = next.avatarVisible;
     const pose = next.avatar.pose;
-    const layout = spriteLayout(pose, next.pilot.head, spriteCharmFor(charmOf(next.look).sign));
-    for (const key of ["body", "head", "charm"] as const) {
+    const layout = spriteLayout(pose, next.pilot.head);
+    for (const key of ["body", "head"] as const) {
       const img = spriteImgs[key];
       img.removeAttribute("style");
       img.src = layout[key].url;
       placeBox(img, layout[key]);
     }
-    ring.style.setProperty("--glow", roleHex("rising", next.look));
+    const chosen = charmOf(next.look);
+    charmSlot.innerHTML = charmIconSvg(chosen, next.look);
+    charmSlot.dataset.charm = chosen.sign + "." + chosen.variant;
+    charmSlot.removeAttribute("style");
+    placeBox(charmSlot, layout.charm);
     frame.dataset.pose = pose;
     sprites.dataset.pose = pose;
     sprites.hidden = !standIn || !present;

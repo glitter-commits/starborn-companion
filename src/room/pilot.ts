@@ -88,20 +88,26 @@ export type SpritePose = "standing" | "busy" | "asleep" | "late";
 export type SpriteBox = { url: string; x: number; y: number; w: number; h: number; rotate: number; originX: number; originY: number };
 type PoseData = { file: string; size: number[]; footAnchor: number[]; headAnchor: number[]; charmAnchor: number[]; headScale: number; headRotationDeg: number };
 type HeadData = { file: string; size: number[]; neckAnchor: number[] };
-type CharmData = { file: string; size: number[]; centerAnchor: number[] };
 
-export type SpriteLayout = { body: SpriteBox; head: SpriteBox; charm: SpriteBox };
+/** The charm is drawn live (the same silhouettes as the picker and the 3D view), so its box has no image url. */
+export type CharmBox = Omit<SpriteBox, "url">;
+export type SpriteLayout = { body: SpriteBox; head: SpriteBox; charm: CharmBox };
+
+/**
+ * The square the live charm icon is drawn in, in room pixels: the icon's viewBox spans 0.72 avatar units, and the 3D
+ * charm is scaled by FIT (0.98 / 1.15) at PILOT_PX_PER_UNIT room pixels per unit, so the flat charm matches its size (59 px by that sum, trimmed to 48 to match what the 3D camera shows).
+ */
+export const CHARM_BOX_PX = 48;
 
 /**
  * Where each sprite goes, in room pixels, following anchors.json: the head's neck anchor sits on the pose's head
- * anchor (scaled by headScale, turned by headRotationDeg about the neck), the charm's centre sits on the charm
+ * anchor (scaled by headScale, turned by headRotationDeg about the neck), the live charm icon's centre sits on the charm
  * anchor, and the pose's foot anchor lands on the room's companion anchor after companionRoomScale.
  */
-export function spriteLayout(pose: SpritePose, head: PilotSign, charm: "sun" | "crescent", base: string = ART_BASE): SpriteLayout {
+export function spriteLayout(pose: SpritePose, head: PilotSign, base: string = ART_BASE): SpriteLayout {
   const k = COMPANION_SPRITE_SCALE;
   const p = (anchorsJson.poses as Record<SpritePose, PoseData>)[pose];
   const h = (anchorsJson.heads as Record<PilotSign, HeadData>)[head];
-  const c = (anchorsJson.charms as Record<"sun" | "crescent", CharmData>)[charm];
   const url = (file: string) => base + file.replace(/\.png$/, ".webp");
   const bodyX = COMPANION_ANCHOR.x - p.footAnchor[0]! * k;
   const bodyY = COMPANION_ANCHOR.y - p.footAnchor[1]! * k;
@@ -111,14 +117,10 @@ export function spriteLayout(pose: SpritePose, head: PilotSign, charm: "sun" | "
   return {
     body: { url: url(p.file), x: bodyX, y: bodyY, w: p.size[0]! * k, h: p.size[1]! * k, rotate: 0, originX: 0, originY: 0 },
     head: { url: url(h.file), x: headX, y: headY, w: h.size[0]! * hs * k, h: h.size[1]! * hs * k, rotate: p.headRotationDeg, originX: h.neckAnchor[0]! * hs * k, originY: h.neckAnchor[1]! * hs * k },
-    charm: { url: url(c.file), x: bodyX + (p.charmAnchor[0]! - c.centerAnchor[0]!) * k, y: bodyY + (p.charmAnchor[1]! - c.centerAnchor[1]!) * k, w: c.size[0]! * k, h: c.size[1]! * k, rotate: 0, originX: 0, originY: 0 },
+    charm: { x: bodyX + p.charmAnchor[0]! * k - CHARM_BOX_PX / 2, y: bodyY + p.charmAnchor[1]! * k - CHARM_BOX_PX / 2, w: CHARM_BOX_PX, h: CHARM_BOX_PX, rotate: 0, originX: 0, originY: 0 },
   };
 }
 
-/** The sun charm for most Rising signs, the crescent for Cancer's. The pilot ships two charm sprites. */
-export function spriteCharmFor(risingSign: number): "sun" | "crescent" {
-  return risingSign === 3 ? "crescent" : "sun";
-}
 
 /* ---------- Painterly matte 3D companion ---------- */
 

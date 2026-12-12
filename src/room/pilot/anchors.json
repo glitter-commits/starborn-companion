@@ -334,29 +334,5 @@
       ]
     }
   },
-  "charms": {
-    "sun": {
-      "file": "companion/charm-sun.png",
-      "size": [
-        71,
-        82
-      ],
-      "centerAnchor": [
-        35,
-        35
-      ]
-    },
-    "crescent": {
-      "file": "companion/charm-crescent.png",
-      "size": [
-        65,
-        69
-      ],
-      "centerAnchor": [
-        32,
-        34
-      ]
-    }
-  },
   "notes": "All companion anchors are in each sprite's own pixel space. Head: place neckAnchor on pose.headAnchor, scale headScale, rotate headRotationDeg around neckAnchor. Charm: place centerAnchor on pose.charmAnchor (may lie outside the body bounds = floating). Companion: place pose.footAnchor on companionRoomAnchor after scaling by companionRoomScale."
 }

@@ -67,14 +67,15 @@ describe("painted room pilot: room layers and sprites", () => {
   });
 
   it("places the 2.5D sprites by the anchors: feet on the room anchor, neck on the head anchor", () => {
-    const stand = spriteLayout("standing", "taurus", "sun");
+    const stand = spriteLayout("standing", "taurus");
     expect(stand.body.x + 87 * 0.5).toBeCloseTo(COMPANION_ANCHOR.x);
     expect(stand.body.y + 275 * 0.5).toBeCloseTo(COMPANION_ANCHOR.y);
     expect(stand.head.x + 122 * 0.5).toBeCloseTo(stand.body.x + 91 * 0.5);
-    expect(spriteLayout("asleep", "pisces", "crescent").head.rotate).toBe(-10);
+    expect(spriteLayout("asleep", "pisces").head.rotate).toBe(-10);
     for (const pose of ["standing", "busy", "asleep", "late"] as const) {
-      const layout = spriteLayout(pose, "pisces", "sun");
-      for (const box of [layout.body, layout.head, layout.charm]) expect(existsSync(pub(box.url)), box.url).toBe(true);
+      const layout = spriteLayout(pose, "pisces");
+      for (const box of [layout.body, layout.head]) expect(existsSync(pub(box.url)), box.url).toBe(true);
+      expect(layout.charm).not.toHaveProperty("url");
     }
   });
 });

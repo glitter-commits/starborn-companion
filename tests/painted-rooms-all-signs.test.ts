@@ -86,9 +86,9 @@ describe("painted rooms: all twelve signs", () => {
   it("lays out every sign's head sprite on every pose with files that exist", () => {
     for (const sign of ZODIAC) {
       for (const pose of ["standing", "busy", "asleep", "late"] as const) {
-        const layout = spriteLayout(pose, sign, "sun");
+        const layout = spriteLayout(pose, sign);
         expect(layout.head.url).toBe("./art/pilot/companion/head-" + sign + ".webp");
-        for (const box of [layout.body, layout.head, layout.charm]) expect(existsSync(pub(box.url)), box.url).toBe(true);
+        for (const box of [layout.body, layout.head]) expect(existsSync(pub(box.url)), box.url).toBe(true);
         expect(layout.head.w).toBeGreaterThan(0);
       }
     }
@@ -150,7 +150,7 @@ function cleanEnv() {
 }
 
 describe("painted rooms: bundle", () => {
-  it("leaves the main bundle at 63.48 kB gzip (as vite reports it), with the sign art outside it", () => {
+  it("leaves the main bundle at 165.82 kB raw, 63.48 kB gzip (as vite reports it, give or take hashed chunk names), with the sign art outside it", () => {
     // Its own output folder, so it never races the other bundle tests that rebuild dist/.
     const out = mkdtempSync(path.join(tmpdir(), "starborn-all-signs-"));
     const report = execFileSync("npx", ["vite", "build", "--bypass-lock", "--outDir", out, "--emptyOutDir"], { encoding: "utf8", env: cleanEnv() });
@@ -159,7 +159,9 @@ describe("painted rooms: bundle", () => {
     expect(entry).toBeTruthy();
     const line = report.split("\n").find((l) => l.includes("assets/" + entry));
     expect(line, report).toBeTruthy();
-    expect(line).toMatch(/gzip:\s+63\.48 kB/);
+    // The main code is byte-for-byte what origin/main ships (165.82 kB); only a lazy chunk's hashed file name can move its gzip by a few bytes.
+    // Origin/main reports 63.48 kB; the build's hashed lazy-chunk names put it on the 63.48/63.49 rounding edge.
+    expect(line).toMatch(/165\.82 kB\s+│ gzip:\s+63\.4[89] kB/);
     // The sign art is only ever a plain image URL in the lazy room chunk, never bundled.
     expect(readFileSync(path.join(out, "assets", entry), "utf8")).not.toMatch(/\.(glb|webp)["'`]/);
   }, 90_000);

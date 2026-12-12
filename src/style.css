@@ -977,14 +977,20 @@ summary.shade-title { min-height: 44px; display: flex; align-items: center; curs
 .pr-sprites { position: absolute; inset: 0; pointer-events: none; }
 .pr-sprites[hidden] { display: none; }
 .pr-sprite { position: absolute; display: block; max-width: none; }
+/* The foot light: a warm gold hoop on a faint warm pool, the same as the 3D companion's. Never tinted by the Rising colour, so it cannot stain a rug green or teal. */
 .pr-glow {
   position: absolute; width: 21cqw; aspect-ratio: 3.4; transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none;
-  background: radial-gradient(ellipse at center, rgba(255, 226, 170, 0.55) 0%, color-mix(in srgb, var(--glow, #bcd0ff) 45%, transparent) 42%, transparent 74%);
-  filter: blur(0.35cqw);
+  background: radial-gradient(ellipse at center, rgba(255, 222, 160, 0.34) 0%, rgba(255, 210, 130, 0.14) 45%, transparent 72%);
 }
+.pr-glow::before {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 46%; height: 40%; transform: translate(-50%, -50%); border-radius: 50%; box-sizing: border-box;
+  border: 0.6cqw solid #e6b34f;
+  filter: drop-shadow(0 0 0.7cqw rgba(255, 205, 110, 0.7));
+}
+.pr-sprite-charm svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .pr-glow-mote {
   position: absolute; width: 0.9cqw; height: 0.9cqw; border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 240, 200, 0.95) 0%, color-mix(in srgb, var(--glow, #bcd0ff) 70%, transparent) 45%, transparent 75%);
+  background: radial-gradient(circle, rgba(255, 240, 200, 0.95) 0%, rgba(255, 214, 140, 0.6) 45%, transparent 75%);
   animation: pr-mote-float 7s ease-in-out infinite alternate;
 }
 @keyframes pr-mote-float { from { transform: translate(0, 0); opacity: 0.25; } to { transform: translate(0.8cqw, -1.6cqw); opacity: 0.9; } }
