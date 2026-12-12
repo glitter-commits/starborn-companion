@@ -36,4 +36,20 @@ describe("production bundle", () => {
       expect(source, name).not.toMatch(/\.(glb|gltf|hdr|ktx2)["'\`]|cdn\.jsdelivr|unpkg\.com/);
     }
   }, 60_000);
+
+  it("Phase 4A/4B: server code never reaches the player bundle; the sharing client stays out of the entry chunk", () => {
+    const html = readFileSync(path.resolve("dist/index.html"), "utf8");
+    const files = readdirSync(path.resolve("dist/assets")).filter((name) => name.endsWith(".js"));
+    const entry = files.find((name) => html.includes("assets/" + name));
+    const all = files.map((name) => readFileSync(path.resolve("dist/assets", name), "utf8")).join("\n");
+    for (const needle of ["owner_token_hash", "creator_token_hash", "invite_code_hash", "rate_salts", "CF-Connecting-IP", "RATE_LIMIT_PEPPER"]) {
+      expect(all).not.toContain(needle);
+    }
+    const entrySource = readFileSync(path.resolve("dist/assets", entry), "utf8");
+    for (const needle of ["/api/v1", "STAR-XXXX", "SBR1-", "Delete everything I've shared"]) expect(entrySource).not.toContain(needle);
+    const lazy = files.find((name) => name.startsWith("friendsUi-"));
+    expect(lazy).toBeTruthy();
+    expect(html).not.toContain(lazy);
+    expect(readFileSync(path.resolve("dist/assets", lazy), "utf8")).toContain("/api/v1");
+  });
 });

@@ -1,0 +1,15 @@
+# Starborn scheduled cleanup Worker (Phase 4A). Not deployed by this PR.
+# Deploy only after Kimi merges, from this folder: npx wrangler deploy
+name = "starborn-friends-cleanup"
+main = "index.ts"
+compatibility_date = "2026-12-01"
+workers_dev = false
+
+[triggers]
+crons = ["17 19 * * *"] # once a day, 03:17 AWST
+
+[[d1_databases]]
+binding = "DB"
+database_name = "starborn-friends"
+database_id = "7f2b1e78-448a-472e-bfae-95590326264a"
+migrations_dir = "../../migrations"

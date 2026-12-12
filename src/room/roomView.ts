@@ -3,11 +3,12 @@ import { castChart } from "../chart";
 import { statusNow } from "../status";
 import type { ElementName } from "../format";
 import type { Companion } from "../storage";
+import type { FriendPin } from "../share/friendCache";
 import { sigilSvg } from "../wheel";
 import { charmIconSvg, globeSvg, roomSvg } from "./fallback2d";
 import {
-  AWAY_ROOM, BODY_MINIMAL, BODY_OUTFIT, BODY_TITLE, CHARM_ALL, CHARM_ARIA, HEAD_ANIMAL, HEAD_CREST, HEAD_TITLE, PILOT_HEAD_AUTO, PILOT_HEAD_PISCES, PILOT_HEAD_TAURUS, PILOT_HEAD_TITLE, PILOT_HINT, PAINTED_ROOM_ARIA, PAINTED_ROOM_AWAY, PILOT_ROOM_AUTO, PILOT_ROOM_CLASSIC, PILOT_ROOM_PISCES, PILOT_ROOM_TAURUS, PILOT_ROOM_TITLE, PILOT_TITLE, PILOT_TURN_ARIA, WALL_ARIA, WALL_CUSTOM, WALL_TITLE, CHARM_GROUP, CHARM_TITLE, SHADE_ARIA, SHADE_AWAY, SHADE_ELEMENT, SHADE_GROUP, SHADE_HINT, SHADE_ROLE, SHADE_TITLE, BIRTH_NOTE, BIRTH_PLACES, CONNECTIONS, FALLBACK_CHOSEN, FALLBACK_LOST, FALLBACK_NO_3D, fillRoom, GLOBE_ARIA,
-  GLOBE_TITLE, LOADING_3D, NO_CONNECTIONS, ROOM_ARIA, ROOM_GOAL, ROOM_HOME,
+  AWAY_ROOM, BODY_MINIMAL, BODY_OUTFIT, BODY_TITLE, CHARM_ALL, CHARM_ARIA, HEAD_ANIMAL, HEAD_CREST, HEAD_TITLE, PILOT_HEAD_AUTO, PILOT_HEAD_PISCES, PILOT_HEAD_TAURUS, PILOT_HEAD_TITLE, PILOT_HINT, PAINTED_ROOM_ARIA, PAINTED_ROOM_AWAY, PILOT_ROOM_AUTO, PILOT_ROOM_CLASSIC, PILOT_ROOM_PISCES, PILOT_ROOM_TAURUS, PILOT_ROOM_TITLE, PILOT_TITLE, PILOT_TURN_ARIA, WALL_ARIA, WALL_CUSTOM, WALL_TITLE, CHARM_GROUP, CHARM_TITLE, SHADE_ARIA, SHADE_AWAY, SHADE_ELEMENT, SHADE_GROUP, SHADE_HINT, SHADE_ROLE, SHADE_TITLE, BIRTH_NOTE, BIRTH_PLACES, FRIEND_PIN, GLOBE_ARIA_FRIENDS, LEGEND_SHOWING_NOW, LEGEND_YOUR_COMPANIONS, LEGEND_OTHER_COMPANIONS, LEGEND_FRIENDS, CONNECTIONS, FALLBACK_CHOSEN, FALLBACK_LOST, FALLBACK_NO_3D, fillRoom, GLOBE_ARIA,
+  GLOBE_TITLE, LOADING_3D, NO_CONNECTIONS, NO_CONNECTIONS_FRIENDS, ROOM_ARIA, ROOM_GOAL, ROOM_HOME,
   ROOM_LETTER, SHOWING_NOW, VISIT,
 } from "./roomCopy";
 import type { AvatarPrefs, BodyMode, HeadMode, ShadeIndex } from "./avatarStore";
@@ -15,7 +16,7 @@ import { charmKey, charmName, charmOf, ELEMENT_SHADES, elementOfSign, parseCharm
 import { paintedRoom, type PaintedRoom } from "./pilotRoom";
 import { WALL_PAINTS, type PilotHeadPref, type PilotRoomPref } from "./pilot";
 import { companionRoute, pilotControlsHere } from "./pilotGate";
-import { chooseMode, globeArcs, globePins, roomScene, type FallbackReason, type RoomInput, type RoomScene } from "./roomData";
+import { chooseMode, friendGlobePins, globeArcs, globePins, roomScene, type FallbackReason, type RoomInput, type RoomScene } from "./roomData";
 
 /** Lazy chunk (no three.js). Decides 3D or flat, and owns the pin list. Never writes any save. */
 
@@ -24,6 +25,8 @@ export type HomeContext = {
   input: RoomInput;
   current: Companion;
   roster: readonly Companion[];
+  /** Friends' companions from shared circles (Phase 4B). Birth places only, never a live location. */
+  friends?: readonly FriendPin[];
   now: Date;
   view: HomeView;
   flat: boolean;
@@ -445,16 +448,35 @@ function chartOf(companion: Companion): NatalChart | null {
 }
 
 function paintGlobe(stage: HTMLElement, side: HTMLElement, ctx: HomeContext, mode: "3d" | "2d", note: HTMLElement): void {
-  const pins = globePins(ctx.roster, ctx.current.id);
+  const pins = [...globePins(ctx.roster, ctx.current.id), ...friendGlobePins(ctx.friends ?? [])];
   const arcs = globeArcs(ctx.roster);
   const facing = { lat: ctx.current.place.lat, lon: ctx.current.place.lon };
   const heading = el("h3", "home-globe-title", GLOBE_TITLE);
-  const legend = el("p", "home-legend");
-  const dot = el("span", "home-legend-dot");
-  dot.setAttribute("aria-hidden", "true");
-  legend.append(dot, document.createTextNode(BIRTH_PLACES));
+  const hasFriends = pins.some((pin) => pin.friend);
+  let legend: HTMLElement;
+  if (hasFriends) {
+    // Friends' pins have their own colour, so the legend names each pin colour.
+    legend = el("ul", "home-legend-list");
+    const own = pins.filter((pin) => !pin.friend);
+    const entries: [string, string][] = [];
+    if (own.some((pin) => pin.current)) entries.push(["home-legend-dot-current", own.length > 1 ? LEGEND_SHOWING_NOW : LEGEND_YOUR_COMPANIONS]);
+    if (own.some((pin) => !pin.current)) entries.push(["home-legend-dot-other", own.some((pin) => pin.current) ? LEGEND_OTHER_COMPANIONS : LEGEND_YOUR_COMPANIONS]);
+    entries.push(["home-legend-dot-friend", LEGEND_FRIENDS]);
+    for (const [cls, text] of entries) {
+      const item = el("li");
+      const d = el("span", "home-legend-dot " + cls);
+      d.setAttribute("aria-hidden", "true");
+      item.append(d, document.createTextNode(text));
+      legend.append(item);
+    }
+  } else {
+    legend = el("p", "home-legend");
+    const dot = el("span", "home-legend-dot");
+    dot.setAttribute("aria-hidden", "true");
+    legend.append(dot, document.createTextNode(BIRTH_PLACES));
+  }
   const birthNote = el("p", "hint", BIRTH_NOTE);
-  const lines = el("p", "hint", arcs.length > 0 ? CONNECTIONS : NO_CONNECTIONS);
+  const lines = el("p", "hint", arcs.length > 0 ? CONNECTIONS : pins.some((pin) => pin.friend) ? NO_CONNECTIONS_FRIENDS : NO_CONNECTIONS);
   const listTitle = el("h4", "home-list-title", BIRTH_PLACES);
   listTitle.id = "birthPlacesTitle";
   const list = el("ul", "home-pins");
@@ -466,6 +488,12 @@ function paintGlobe(stage: HTMLElement, side: HTMLElement, ctx: HomeContext, mod
   const show = (id: string) => {
     const pin = pins.find((item) => item.id === id);
     const companion = ctx.roster.find((item) => item.id === id);
+    if (pin && !companion && pin.friend) {
+      list.querySelectorAll("button").forEach((button) => button.setAttribute("aria-pressed", button.dataset.pin === id ? "true" : "false"));
+      card.replaceChildren();
+      card.append(el("p", "home-pin-name", pin.name), el("p", "hint", pin.label), el("p", "hint", fillRoom(FRIEND_PIN, { circle: pin.friend })));
+      return;
+    }
     if (!pin || !companion) return;
     list.querySelectorAll("button").forEach((button) => button.setAttribute("aria-pressed", button.dataset.pin === id ? "true" : "false"));
     card.replaceChildren();
@@ -503,7 +531,7 @@ function paintGlobe(stage: HTMLElement, side: HTMLElement, ctx: HomeContext, mod
   side.append(heading, legend, birthNote, lines, note, listTitle, list, card);
   show(ctx.current.id);
 
-  const label = fillRoom(GLOBE_ARIA, { count: pins.length });
+  const label = ctx.friends && ctx.friends.length > 0 ? fillRoom(GLOBE_ARIA_FRIENDS, { count: pins.length }) : fillRoom(GLOBE_ARIA, { count: pins.length });
   if (mode === "2d") {
     const flat = el("div", "home-flat");
     flat.setAttribute("role", "img");

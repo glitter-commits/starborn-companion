@@ -11,7 +11,7 @@ import type { PilotHeadPref, PilotRoomPref, PilotSign } from "./pilotPrefs";
 import { AWAY_LINE, BORN_IN, fillRoom, PIN_ARIA, POSE_BUSY_EMPTY, POSE_LINES, POSTURE_LINES, ROOM_RIGHT_NOW } from "./roomCopy";
 
 /** Colours are CSS variable names only (DESIGN.md: no new colours). */
-export type ColorVar = "--fire" | "--earth" | "--air" | "--water" | "--gold" | "--ember" | "--line" | "--panel" | "--field" | "--ink" | "--dim";
+export type ColorVar = "--fire" | "--earth" | "--air" | "--water" | "--gold" | "--ember" | "--friend-pin" | "--line" | "--panel" | "--field" | "--ink" | "--dim";
 export type Shape = "box" | "cyl" | "sphere" | "cone" | "torus";
 /** size: box [w,h,d]; cyl [radius,height]; sphere [radius]; cone [radius,height]; torus [radius,tube]. pos is the centre. */
 export type Part = { shape: Shape; size: readonly number[]; pos: readonly [number, number, number]; color: ColorVar };
@@ -252,6 +252,8 @@ export type GlobePin = {
   /** "Born in Melbourne, Australia". Always a birth place, never a live location (D5). */
   label: string;
   aria: string;
+  /** Circle name when this is a friend's companion (Phase 4B). */
+  friend?: string;
 };
 
 export function globePins(roster: readonly Companion[], currentId: string | null): GlobePin[] {
@@ -274,6 +276,27 @@ export function globePins(roster: readonly Companion[], currentId: string | null
       current: companion.id === currentId,
       label: fillRoom(BORN_IN, { place: companion.place.label }),
       aria: fillRoom(PIN_ARIA, { name: companion.name, place: companion.place.label }),
+    };
+  });
+}
+
+/** Friends' companions as globe pins: rounded birth city only, nudged so they never hide a local pin. */
+export function friendGlobePins(friends: readonly { cardId: string; name: string; label: string; lat: number; lon: number; circle: string }[]): GlobePin[] {
+  return friends.map((friend, index) => {
+    const angle = index * 2.4 + 1;
+    const lat = Math.max(-89, Math.min(89, friend.lat + Math.sin(angle) * 0.8));
+    const lon = friend.lon + Math.cos(angle) * 0.8;
+    return {
+      id: "friend-" + friend.cardId,
+      name: friend.name,
+      place: friend.label,
+      lat,
+      lon,
+      position: latLonToVector(lat, lon, 1.02),
+      current: false,
+      label: fillRoom(BORN_IN, { place: friend.label }),
+      aria: fillRoom(PIN_ARIA, { name: friend.name, place: friend.label }),
+      friend: friend.circle,
     };
   });
 }
