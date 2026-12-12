@@ -64,6 +64,8 @@ export function openFriends(deps: FriendsDeps): void {
   let showRecovery = false;
   let askStop = false;
   let askDeleteAll = false;
+  /** Circle id whose Delete circle confirmation is open (null when none). */
+  let askDeleteCircle: string | null = null;
   let removedPrompt: { circleId: string; name: string; circle: string } | null = null;
   let busy = false;
 
@@ -221,6 +223,7 @@ export function openFriends(deps: FriendsDeps): void {
           const result = await svc.removeMember(companion.id, view.circle.circleId, card.cardId);
           if (!result.ok) return say(errorText(result.code));
           view.cards = view.cards.filter((c) => c.cardId !== card.cardId);
+          view.circle.size = Math.max(0, view.circle.size - 1);
           removedPrompt = { circleId: view.circle.circleId, name: card.name, circle: view.circle.name };
           say(fill(COPY.removedTitle, { name: card.name, circle: view.circle.name }));
           pushPins();
@@ -284,10 +287,14 @@ export function openFriends(deps: FriendsDeps): void {
 
     const actions = el("div", "form-actions");
     if (amCreator) {
-      actions.append(button(COPY.rotate, () => void run(async () => {
-        const result = await svc.rotateCode(companion.id, circle.circleId);
-        say(result.ok ? fill(COPY.rotated, { code: result.value.inviteCode }) : errorText(result.code));
-      })));
+      const promptOpen = Boolean(removedPrompt && removedPrompt.circleId === circle.circleId);
+      // While the remove -> rotate prompt is open, its own Rotate button is the only one shown.
+      if (!promptOpen) {
+        actions.append(button(COPY.rotate, () => void run(async () => {
+          const result = await svc.rotateCode(companion.id, circle.circleId);
+          say(result.ok ? fill(COPY.rotated, { code: result.value.inviteCode }) : errorText(result.code));
+        })));
+      }
       const others = view.cards.filter((c) => c.cardId !== entry.cardId);
       if (others.length > 0) {
         const label = el("label", "field", COPY.handOverTo);
@@ -306,13 +313,6 @@ export function openFriends(deps: FriendsDeps): void {
           say(fill(COPY.handedOver, { name: target?.name ?? "", circle: circle.name }));
         })));
       }
-      actions.append(button(COPY.deleteCircle, () => void run(async () => {
-        const result = await svc.deleteCircle(companion.id, circle.circleId);
-        if (!result.ok) return say(errorText(result.code));
-        views.delete(circle.circleId);
-        pushPins();
-        say(fill(COPY.circleDeleted, { circle: circle.name }));
-      })));
     }
     actions.append(button(COPY.leave, () => void run(async () => {
       const result = await svc.leaveCircle(companion.id, circle.circleId);
@@ -322,6 +322,32 @@ export function openFriends(deps: FriendsDeps): void {
       say(fill(COPY.left, { name: companion.name, circle: circle.name }));
     })));
     box.append(actions);
+    if (amCreator) {
+      const danger = el("div", "share-danger-zone");
+      if (askDeleteCircle === circle.circleId) {
+        const confirm = el("div", "share-prompt share-danger-confirm");
+        confirm.setAttribute("role", "alert");
+        const row = el("div", "form-actions");
+        const keep = button(COPY.deleteCircleNo, () => { askDeleteCircle = null; paint(); });
+        row.append(
+          keep,
+          button(COPY.deleteCircleYes, () => void run(async () => {
+            askDeleteCircle = null;
+            const result = await svc.deleteCircle(companion.id, circle.circleId);
+            if (!result.ok) return say(errorText(result.code));
+            views.delete(circle.circleId);
+            pushPins();
+            say(fill(COPY.circleDeleted, { circle: circle.name }));
+          }), "button share-danger"),
+        );
+        confirm.append(el("p", undefined, fill(COPY.deleteCircleAsk, { circle: circle.name })), row);
+        danger.append(confirm);
+        queueMicrotask(() => keep.focus());
+      } else {
+        danger.append(button(COPY.deleteCircle, () => { askDeleteCircle = circle.circleId; paint(); }, "button share-danger"));
+      }
+      box.append(danger);
+    }
     return box;
   }
 
