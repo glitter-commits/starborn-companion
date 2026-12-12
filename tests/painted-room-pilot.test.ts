@@ -4,7 +4,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { AVATAR_KEY, emptyPrefs, loadAvatarPrefs, saveAvatarPrefs } from "../src/room/avatarStore";
 import {
-  BODY_GLB, HEAD_GLB, PILOT_CAMERA, PILOT_LIGHTS, PROP_SLOTS, SOCKETS, WALL_PAINTS, COMPANION_ANCHOR, DEFAULT_WALL_PAINT,
+  BODY_GLB, HEAD_GLB, MOON_RIM_SOFTEN, PILOT_CAMERA, PILOT_LIGHTS, PROP_SLOTS, SOCKETS, WALL_PAINTS, COMPANION_ANCHOR, DEFAULT_WALL_PAINT,
   modelUrls, pilotHeadFor, pilotRoomFor, roomLayers, spriteLayout, wallPaintFor,
 } from "../src/room/pilot";
 
@@ -47,10 +47,10 @@ describe("painted room pilot: wall paint and pilot prefs in starborn.avatar.v1",
 });
 
 describe("painted room pilot: room layers and sprites", () => {
-  it("picks the painted room for Venus in Taurus or Pisces, or any sign when forced", () => {
+  it("picks the painted room of the Venus sign, or any sign when forced", () => {
     expect(pilotRoomFor(1)).toBe("taurus");
     expect(pilotRoomFor(11)).toBe("pisces");
-    expect(pilotRoomFor(2)).toBeNull();
+    expect(pilotRoomFor(2)).toBe("gemini");
     expect(pilotRoomFor(2, "pisces")).toBe("pisces");
     expect(pilotRoomFor(1, "classic")).toBeNull();
   });
@@ -67,14 +67,15 @@ describe("painted room pilot: room layers and sprites", () => {
   });
 
   it("places the 2.5D sprites by the anchors: feet on the room anchor, neck on the head anchor", () => {
-    const stand = spriteLayout("standing", "taurus", "sun");
+    const stand = spriteLayout("standing", "taurus");
     expect(stand.body.x + 87 * 0.5).toBeCloseTo(COMPANION_ANCHOR.x);
     expect(stand.body.y + 275 * 0.5).toBeCloseTo(COMPANION_ANCHOR.y);
     expect(stand.head.x + 122 * 0.5).toBeCloseTo(stand.body.x + 91 * 0.5);
-    expect(spriteLayout("asleep", "pisces", "crescent").head.rotate).toBe(-10);
+    expect(spriteLayout("asleep", "pisces").head.rotate).toBe(-10);
     for (const pose of ["standing", "busy", "asleep", "late"] as const) {
-      const layout = spriteLayout(pose, "pisces", "sun");
-      for (const box of [layout.body, layout.head, layout.charm]) expect(existsSync(pub(box.url)), box.url).toBe(true);
+      const layout = spriteLayout(pose, "pisces");
+      for (const box of [layout.body, layout.head]) expect(existsSync(pub(box.url)), box.url).toBe(true);
+      expect(layout.charm).not.toHaveProperty("url");
     }
   });
 });
@@ -94,6 +95,10 @@ describe("painted room pilot: modular 3D companion", () => {
     expect(PILOT_CAMERA).toMatchObject({ yawDeg: -28, pitchDeg: 27, zoomMin: 1, zoomMax: 1.28 });
     const key = PILOT_LIGHTS.find((l) => l.name === "candle_key")!;
     expect(key.intensity).toBeCloseTo(1.6 * Math.PI, 2);
+    // The moon light that grazes every edge is softened so it cannot burn a pale halo onto the cream heads.
+    const rim = PILOT_LIGHTS.find((l) => l.name === "moon_rim")!;
+    expect(rim.intensity).toBeCloseTo(1.8 * Math.PI * MOON_RIM_SOFTEN, 2);
+    expect(rim.intensity).toBeLessThan(key.intensity);
   });
 
   it("ships Draco models well under 2 MB with a self-hosted decoder", () => {
