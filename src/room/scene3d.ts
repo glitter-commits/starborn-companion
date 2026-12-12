@@ -2,10 +2,12 @@ import {
   AmbientLight, BoxGeometry, BufferGeometry, Color, ConeGeometry, CylinderGeometry, DirectionalLight, Group,
   Line, LineBasicMaterial, LineSegments, Mesh, MeshLambertMaterial, PerspectiveCamera,
   PlaneGeometry, PointLight, Points, PointsMaterial, Raycaster, Scene, SphereGeometry, TorusGeometry, Vector2,
-  Vector3, WebGLRenderer, type Object3D,
+  Vector3, WebGLRenderer, type Material, type Object3D, MeshBasicMaterial, SRGBColorSpace, Texture, DoubleSide,
 } from "three";
 import { CITIES } from "../places";
 import { addParts, avatarMat } from "./avatarMesh";
+import { freeGpu, loadPart } from "./companion3d";
+import { CENTREPIECE_CUTOUT, CENTREPIECE_GLB, CRADLE, createCentrepieceGate, cutoutPlacement, type CentrepieceMode } from "./centrepiece";
 import { ARM, AVATAR_SCALE, avatarParts, roleHex, type AvatarLook } from "./bigThreeAvatar";
 import { arcPoints, latLonToVector, SLOT_POS, type ColorVar, type GlobeArc, type GlobePin, type Part, type RoomScene } from "./roomData";
 
@@ -367,17 +369,22 @@ export function createGlobe3d(
   overlay: HTMLElement,
   pins: readonly GlobePin[],
   arcs: readonly GlobeArc[],
-  opts: Opts & { onPick: (id: string) => void; facing: { lat: number; lon: number } },
+  opts: Opts & { onPick: (id: string) => void; facing: { lat: number; lon: number }; saveData?: boolean },
 ): Handle {
   const renderer = makeRenderer(canvas, opts);
   const scene = new Scene();
   scene.background = cssColor("--field");
   const camera = new PerspectiveCamera(38, 1, 0.1, 50);
   let zoom = 1;
-  // Fit the whole globe in narrow (portrait) and wide stages alike.
+  // Frame the globe and the crescent that cradles it (Phase 4C), in narrow (portrait) and wide stages alike.
+  // The camera never turns: only the globe does, so the sculpture stays fixed like a stand.
+  const { frame } = CRADLE;
+  const frameMid = (frame.top + frame.bottom) / 2;
   const fit = () => {
-    const half = Math.tan((camera.fov * Math.PI) / 360) * Math.min(1, camera.aspect || 1);
-    camera.position.set(0, 0, (1.3 / half) * zoom);
+    const tan = Math.tan((camera.fov * Math.PI) / 360);
+    const dist = Math.max((frame.top - frame.bottom) / 2 / tan, frame.halfWidth / (tan * (camera.aspect || 1)));
+    camera.position.set(0, frameMid, dist * zoom);
+    camera.lookAt(0, frameMid, 0);
   };
   scene.add(new AmbientLight(0xffffff, 1.5));
   const key = new DirectionalLight(0xffffff, 1.4);
@@ -415,6 +422,89 @@ export function createGlobe3d(
     const points = arcPoints(latLonToVector(a.lat, a.lon), latLonToVector(b.lat, b.lon)).map((p) => new Vector3(p.x, p.y, p.z));
     globe.add(new Line(new BufferGeometry().setFromPoints(points), new LineBasicMaterial({ color: cssColor("--gold") })));
   }
+
+  // The centrepiece (Phase 4C). Decoration only: it is never in the pin list, so it cannot take a tap, and it does not turn with the globe.
+  const stand = new Group();
+  scene.add(stand);
+  const sway = new Group();
+  stand.add(sway);
+  stand.position.set(-CRADLE.hollow.x * CRADLE.scale, -CRADLE.hollow.y * CRADLE.scale, CRADLE.depth);
+  stand.scale.setScalar(CRADLE.scale);
+  let modelRoot: Group | null = null;
+  let mounted: Object3D | null = null;
+  let cutout: Mesh | null = null;
+  let fadeFrom = -1;
+  let motion = false;
+  let alive = true;
+  const fadeMaterials = (root: Object3D, apply: (material: Material) => void) =>
+    root.traverse((node) => {
+      if (node instanceof Mesh) for (const material of Array.isArray(node.material) ? node.material : [node.material]) apply(material);
+    });
+  const unmount = () => {
+    if (mounted) sway.remove(mounted);
+    mounted = null;
+    cutout?.removeFromParent();
+  };
+  const showCentre = (mode: CentrepieceMode) => {
+    if (!alive) return;
+    unmount();
+    motion = mode === "model";
+    if (mode === "cutout") {
+      if (!cutout) {
+        const place = cutoutPlacement();
+        const plane = new Mesh(new PlaneGeometry(place.width, place.height), new MeshBasicMaterial({ transparent: true, side: DoubleSide, depthWrite: false }));
+        // The plane is sized in globe radii with the art's hollow on the globe centre, so the stand is unscaled for it.
+        plane.position.set(place.left + place.width / 2, place.top - place.height / 2, 0);
+        // A plain image element: the cutout is one small flat picture, so it needs no texture loader.
+        const picture = new Image();
+        picture.onload = () => {
+          if (!alive) return;
+          const texture = new Texture(picture);
+          texture.colorSpace = SRGBColorSpace;
+          texture.needsUpdate = true;
+          (plane.material as MeshBasicMaterial).map = texture;
+          (plane.material as MeshBasicMaterial).needsUpdate = true;
+          loop.redraw();
+        };
+        picture.src = CENTREPIECE_CUTOUT;
+        cutout = plane;
+      }
+      cutout.position.z = 0;
+      stand.position.set(0, 0, CRADLE.depth);
+      // The plane sits behind the globe, so it is drawn a little larger to look as big as the flat view's cutout.
+      stand.scale.setScalar(1.2);
+      sway.rotation.z = 0;
+      sway.add(cutout);
+      mounted = cutout;
+    } else if ((mode === "model" || mode === "model-still") && modelRoot) {
+      stand.position.set(-CRADLE.hollow.x * CRADLE.scale, -CRADLE.hollow.y * CRADLE.scale, CRADLE.depth);
+      stand.scale.setScalar(CRADLE.scale);
+      // Fade in (instantly under reduced motion: the still model has no fade at all).
+      if (mode === "model") {
+        fadeFrom = performance.now();
+        fadeMaterials(modelRoot, (material) => {
+          material.transparent = true;
+          material.opacity = 0;
+        });
+      }
+      sway.add(modelRoot);
+      mounted = modelRoot;
+    }
+    loop.redraw();
+  };
+  const saveData = opts.saveData === true;
+  const gate = createCentrepieceGate({ mode: "3d", saveData, reducedMotion: opts.reducedMotion, onChange: showCentre });
+  if (!saveData) {
+    // Fetched only here, when Shared Sky opens in 3D. The parsed model is cached for the session (companion3d's loader).
+    loadPart(CENTREPIECE_GLB).then(
+      (root) => {
+        modelRoot = root;
+        gate.loaded();
+      },
+      () => gate.failed(),
+    );
+  }
+  queueMicrotask(() => showCentre(gate.mode()));
 
   // Face the current companion's birth place at rest.
   let yaw = (-opts.facing.lon * Math.PI) / 180;
@@ -491,6 +581,17 @@ export function createGlobe3d(
 
   const loop = runLoop(canvas, renderer, scene, camera, opts, (t) => {
     fit();
+    if (motion) {
+      sway.rotation.z = Math.sin(t * 0.6) * 0.006;
+      if (fadeFrom >= 0 && modelRoot) {
+        const k = Math.min(1, (performance.now() - fadeFrom) / 700);
+        fadeMaterials(modelRoot, (material) => {
+          material.opacity = k;
+          if (k >= 1) material.transparent = false;
+        });
+        if (k >= 1) fadeFrom = -1;
+      }
+    }
     if (!dragging && !opts.reducedMotion && t > 0) {
       yaw += 0.0015;
       apply();
@@ -499,6 +600,22 @@ export function createGlobe3d(
   });
   return {
     dispose: () => {
+      alive = false;
+      gate.dispose();
+      if (modelRoot) {
+        fadeMaterials(modelRoot, (material) => {
+          material.transparent = false;
+          material.opacity = 1;
+        });
+        // The parsed model stays cached for the session. Only this view's GPU copies go.
+        unmount();
+        freeGpu(modelRoot);
+      }
+      if (cutout) {
+        (cutout.material as MeshBasicMaterial).map?.dispose();
+        cutout.geometry.dispose();
+        (cutout.material as MeshBasicMaterial).dispose();
+      }
       loop.dispose();
       for (const tag of labels) tag.remove();
     },

@@ -82,8 +82,8 @@ The cutout is drawn behind the globe in the same place the model would be, using
 
 ## 8. Order of work
 
-1. Claude reviews this spec; Kimi locks C1 to C4 and merges it.
-2. PR #15 rebased onto `main`, full suite re-run (353+), Claude reviews, Kimi merges (if C2 is (a)).
+1. Done: Claude reviewed this spec, and Kimi locked C1 to C4 (all (a), 12 December 2026) and merged it.
+2. Done: PR #15 rebased onto `main`, full suite re-run, reviewed and merged (C2 is (a)).
 3. Phase 4C build as a draft PR: assets, loading, fallbacks, tests.
 4. Claude reviews; Kimi merges and approves the deploy.
 5. Roadmap PDF refreshed.

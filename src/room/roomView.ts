@@ -5,6 +5,7 @@ import type { ElementName } from "../format";
 import type { Companion } from "../storage";
 import type { FriendPin } from "../share/friendCache";
 import { sigilSvg } from "../wheel";
+import { CENTREPIECE_CUTOUT, dataSaverOn } from "./centrepiece";
 import { charmIconSvg, globeSvg, roomSvg } from "./fallback2d";
 import {
   AWAY_ROOM, BODY_MINIMAL, BODY_OUTFIT, BODY_TITLE, CHARM_ALL, CHARM_ARIA, HEAD_ANIMAL, HEAD_CREST, HEAD_TITLE, PILOT_HEAD_AUTO, PILOT_HEAD_PISCES, PILOT_HEAD_TAURUS, PILOT_HEAD_TITLE, PILOT_HINT, PAINTED_ROOM_ARIA, PAINTED_ROOM_AWAY, PILOT_ROOM_AUTO, PILOT_ROOM_CLASSIC, PILOT_ROOM_PISCES, PILOT_ROOM_TAURUS, PILOT_ROOM_TITLE, PILOT_TITLE, PILOT_TURN_ARIA, WALL_ARIA, WALL_CUSTOM, WALL_TITLE, CHARM_GROUP, CHARM_TITLE, SHADE_ARIA, SHADE_AWAY, SHADE_ELEMENT, SHADE_GROUP, SHADE_HINT, SHADE_ROLE, SHADE_TITLE, BIRTH_NOTE, BIRTH_PLACES, FRIEND_PIN, GLOBE_ARIA_FRIENDS, LEGEND_SHOWING_NOW, LEGEND_YOUR_COMPANIONS, LEGEND_OTHER_COMPANIONS, LEGEND_FRIENDS, CONNECTIONS, FALLBACK_CHOSEN, FALLBACK_LOST, FALLBACK_NO_3D, fillRoom, GLOBE_ARIA,
@@ -536,7 +537,7 @@ function paintGlobe(stage: HTMLElement, side: HTMLElement, ctx: HomeContext, mod
     const flat = el("div", "home-flat");
     flat.setAttribute("role", "img");
     flat.setAttribute("aria-label", label);
-    flat.innerHTML = globeSvg(pins, arcs, facing.lat, facing.lon);
+    flat.innerHTML = globeSvg(pins, arcs, facing.lat, facing.lon, { cutout: CENTREPIECE_CUTOUT });
     flat.querySelectorAll<SVGGElement>("[data-pin]").forEach((node) => node.addEventListener("click", () => show(node.dataset.pin ?? "")));
     stage.append(flat);
     return;
@@ -558,6 +559,7 @@ function paintGlobe(stage: HTMLElement, side: HTMLElement, ctx: HomeContext, mod
       loading.remove();
       active = mod.createGlobe3d(canvas, overlay, pins, arcs, {
         reducedMotion: ctx.reducedMotion,
+        saveData: dataSaverOn(),
         facing,
         onLost: () => fallBack(stage, side, ctx, true),
         onPick: (id) => show(id),
