@@ -384,7 +384,7 @@ Tests:
 
 - A short, **plain-English Privacy page** on the Starborn site itself, linked from the Friends panel and the pre-share summary.
 - It explains: what stays in your browser (companions, birth dates and times, diaries, phone apps, call summaries, exact birth place); what is shared when you opt a companion in (name, whole-degree chart positions, birth city, hatch date), and that friends see signs and birth city only; and how **delete**, **Delete everything I've shared**, **block**, **remove** and **leave** work, plus the 12-month inactivity cleanup.
-- It states: **Your birthday and birth time never leave your device.** It uses this exact sentence: "Your birth date and time stay on this device. Friends' devices get your companion's chart (rounded planet positions), which an astrologer could use to estimate roughly when it was born." It does not claim a birthday cannot be inferred.
+- It leads with **Your birth date and time are never sent.** and uses this exact sentence: "Your birth date and time stay on this device. Friends' devices get your companion's chart (rounded planet positions), which an astrologer could use to estimate roughly when it was born." It does not claim a birthday cannot be inferred.
 - It says plainly what **Delete everything I've shared** does to circles: if you look after a circle that still has other members, it is handed over to the member who has been in it longest instead of being deleted; a circle is deleted only if you are its only member.
 - If the backup rate-limit counter is used, it says plainly that IP addresses are turned into a scrambled code using a salt that changes every day, and that raw IP addresses are never stored.
 - It includes a clear **"a parent creates the circle"** note for kids.
