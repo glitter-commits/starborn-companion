@@ -4,6 +4,11 @@ This static site bundles Astronomy Engine and the Cinzel and Inter fonts.
 
 It also ships Starborn Companion's own artwork: the painted rooms and 2.5D companion sprites for all twelve signs (public/art/pilot) and the Taurus and Pisces 3D heads and body (public/models/pilot). No Hunyuan3D-2 output is included.
 
+The crescent-moon sculpture shown in Shared Sky (public/models/crescent-moon-draco.glb and the matching 2.5D
+cutout, crescent-moon-cutout.webp) is Kimi's own artwork. The 3D model was made with Tripo and compressed
+with Draco, with its texture colour-graded (gold and celestial blue) and packed as WebP; the cutout is a storybook-style
+rendering of the same sculpture.
+
 ---------------------------------------------------------------------------
 Astronomy Engine
 https://github.com/cosinekitty/astronomy

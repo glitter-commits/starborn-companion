@@ -1,5 +1,6 @@
 import { CITIES } from "../places";
 import { ARM, AVATAR_SCALE, avatarParts, CHARM_AT, partHex, rotateBy, roleHex, type AvatarLook, type AvatarPart, type CharmRef, type V3 } from "./bigThreeAvatar";
+import { CRADLE, cutoutPlacement } from "./centrepiece";
 import { arcPoints, faceToward, latLonToVector, SLOT_POS, type GlobeArc, type GlobePin, type Part, type RoomScene, type Vec3 } from "./roomData";
 
 /** 2D fallback (no WebGL, the 3D chunk failed, context lost, or the player chose Flat view). Pure strings. */
@@ -229,7 +230,7 @@ function visiblePath(points: Vec3[], lat0: number, lon0: number, R: number): str
   return d;
 }
 
-export function globeSvg(pins: readonly GlobePin[], arcs: readonly GlobeArc[], lat0: number, lon0: number): string {
+export function globeSvg(pins: readonly GlobePin[], arcs: readonly GlobeArc[], lat0: number, lon0: number, centrepiece?: { cutout: string }): string {
   const R = 170;
   const lines: string[] = [];
   for (let lat = -60; lat <= 60; lat += 30) {
@@ -254,18 +255,39 @@ export function globeSvg(pins: readonly GlobePin[], arcs: readonly GlobeArc[], l
       return d ? `<path d="${d}" fill="none" stroke="var(--gold)" stroke-width="2"/>` : "";
     })
     .join("");
+  // Phase 4C: with the centrepiece the view box widens to hold the crescent, which scales the whole drawing down. Pins and labels are drawn
+  // bigger by the same factor, so on screen they are never smaller than before, and each pin gets an invisible hit circle of about 32 px.
+  // Without it (k = 1) they are exactly as they were, plus the hit circle.
+  const frame = CRADLE.frame;
+  const vbW = centrepiece ? frame.halfWidth * 2 * R : 400;
+  const vbH = centrepiece ? (frame.top - frame.bottom) * R : 400;
+  const k = Math.max(vbW, vbH) / 400;
   const pinSvg = pins
     .map((pin) => {
       const v = faceToward(pin.position, lat0, lon0);
       if (v.z < 0) return "";
       const x = 200 + v.x * R;
       const y = 200 - v.y * R;
-      return `<g class="globe-pin" data-pin="${esc(pin.id)}"><title>${esc(pin.name)} · ${esc(pin.label)}</title><circle cx="${f(x)}" cy="${f(y)}" r="${pin.current ? 8 : 6}" fill="var(${pin.friend ? "--friend-pin" : pin.current ? "--ember" : "--gold"})" stroke="var(--field)" stroke-width="2"/><text x="${f(x)}" y="${f(y - 13)}" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ink)">${esc(pin.name)}</text></g>`;
+      return `<g class="globe-pin" data-pin="${esc(pin.id)}"><title>${esc(pin.name)} · ${esc(pin.label)}</title><circle class="globe-pin-hit" cx="${f(x)}" cy="${f(y)}" r="${f(16 * k)}" fill="var(--field)" fill-opacity="0" pointer-events="all"/><circle cx="${f(x)}" cy="${f(y)}" r="${f((pin.current ? 8 : 6) * k)}" fill="var(${pin.friend ? "--friend-pin" : pin.current ? "--ember" : "--gold"})" stroke="var(--field)" stroke-width="${f(2 * k)}"/><text x="${f(x)}" y="${f(y - 13 * k)}" text-anchor="middle" font-size="${f(13 * k)}" font-weight="600" fill="var(--ink)">${esc(pin.name)}</text></g>`;
     })
     .join("");
-  return `<svg class="globe-flat" viewBox="0 0 400 400" role="presentation" focusable="false">
-    <rect width="400" height="400" fill="var(--field)"/>
-    <circle cx="200" cy="200" r="${R}" fill="var(--panel)" stroke="var(--gold)" stroke-width="1.5"/>
+  // Phase 4C: the 2.5D cutout of the crescent sits behind the globe, drawn with the same placement as the 3D sculpture.
+  // It is decoration only (aria-hidden). It is cropped at the bottom of the view and fades out just above, like the 3D one.
+  let view = "0 0 400 400";
+  let backdrop = `<rect width="400" height="400" fill="var(--field)"/>`;
+  let defs = "";
+  if (centrepiece) {
+    const place = cutoutPlacement();
+    const x0 = 200 - frame.halfWidth * R;
+    const y0 = 200 - frame.top * R;
+    view = `${f(x0)} ${f(y0)} ${f(vbW)} ${f(vbH)}`;
+    defs = `<defs><clipPath id="globe-cutout-clip"><rect x="${f(x0)}" y="${f(y0)}" width="${f(vbW)}" height="${f(vbH)}"/></clipPath><linearGradient id="globe-cutout-fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--field)" stop-opacity="0"/><stop offset="1" stop-color="var(--field)" stop-opacity="1"/></linearGradient></defs>`;
+    const fadeH = frame.fade * R;
+    backdrop = `<rect x="${f(x0)}" y="${f(y0)}" width="${f(vbW)}" height="${f(vbH)}" fill="var(--field)"/><g clip-path="url(#globe-cutout-clip)"><image class="globe-cutout" href="${esc(centrepiece.cutout)}" aria-hidden="true" x="${f(200 + place.left * R)}" y="${f(200 - place.top * R)}" width="${f(place.width * R)}" height="${f(place.height * R)}" preserveAspectRatio="none"/><rect class="globe-cutout-fade" aria-hidden="true" x="${f(x0)}" y="${f(y0 + vbH - fadeH)}" width="${f(vbW)}" height="${f(fadeH)}" fill="url(#globe-cutout-fade)"/></g>`;
+  }
+  return `<svg class="globe-flat" viewBox="${view}" role="presentation" focusable="false">
+    ${defs}${backdrop}
+    <circle cx="200" cy="200" r="${R}" fill="var(--globe-fill, var(--panel))" stroke="var(--gold)" stroke-width="1.5"/>
     <path d="${lines.join("")}" fill="none" stroke="var(--gold)" stroke-opacity="0.35"/>
     ${cities}${arcSvg}${pinSvg}
   </svg>`;

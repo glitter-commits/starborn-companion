@@ -46,7 +46,7 @@ function loaderOnce(): GLTFLoader {
   return gltfLoader;
 }
 
-function loadPart(url: string): Promise<Group> {
+export function loadPart(url: string): Promise<Group> {
   let found = parts.get(url);
   if (!found) {
     found = loaderOnce().loadAsync(url).then((gltf) => {
@@ -63,7 +63,7 @@ function loadPart(url: string): Promise<Group> {
 }
 
 /** Frees the GPU copies. The parsed models stay cached, and upload again if they are drawn again. */
-function freeGpu(root: Object3D): void {
+export function freeGpu(root: Object3D): void {
   root.traverse((node) => {
     if (!(node instanceof Mesh)) return;
     node.geometry.dispose();
