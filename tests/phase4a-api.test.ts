@@ -130,7 +130,7 @@ describe("card validation (sections 3.3 and 4.5)", () => {
     expect((await call("POST", "cards", { body: cardBody({ chartPositions: { ...POSITIONS, sun: 0, moon: 359 } }) })).status).toBe(201);
   });
 
-  for (const bad of [0, -1, 1.5, "1", 2, null]) {
+  for (const bad of [0, -1, 1.5, "1", 3, null]) { // 2 is chart_version 2 (P6 note, 12 Dec 2026)
     it("rejects chart_version " + String(bad) + " (positive integers the server knows only)", async () => {
       expect((await call("POST", "cards", { body: cardBody({ chartVersion: bad }) })).status).toBe(400);
     });

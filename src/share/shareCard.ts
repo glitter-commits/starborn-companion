@@ -7,7 +7,7 @@
 import { castChart, type NatalChart } from "../chart";
 import type { Companion } from "../storage";
 import { civilDateInput } from "../time";
-import { CHART_KEYS_BY_VERSION, CHART_VERSION, SIGN_NAMES, signOfDegree, toWholeDegree, type ChartPositions } from "./chartCard";
+import { CHART_KEYS_BY_VERSION, CHART_VERSION, SIGN_NAMES, signOfDegree, signStartDegree, toWholeDegree, type ChartPositions } from "./chartCard";
 import { COMPANION_NAME_MAX, checkSharedName } from "./names";
 import { roundPlace } from "./roundPlace";
 
@@ -39,7 +39,9 @@ export function buildShareCard(companion: Companion): BuiltCard {
   const chartPositions: ChartPositions = {};
   for (const key of CHART_KEYS_BY_VERSION[CHART_VERSION]) {
     const lon = key === "ascendant" ? natal.ascendant : key === "midheaven" ? natal.midheaven : natal.planets[BODY_KEYS[key as keyof typeof BODY_KEYS]].lon;
-    chartPositions[key] = toWholeDegree(lon);
+    const whole = toWholeDegree(lon);
+    // chart_version 2: Rising and Midheaven leave as the sign's starting degree only.
+    chartPositions[key] = key === "ascendant" || key === "midheaven" ? signStartDegree(whole) : whole;
   }
   // Only these seven fields, in this order. Nothing else is ever added.
   return {
@@ -60,19 +62,26 @@ const LABELS: Record<string, string> = {
   sun: "Sun", moon: "Moon", ascendant: "Rising", mercury: "Mercury", venus: "Venus", mars: "Mars",
   jupiter: "Jupiter", saturn: "Saturn", midheaven: "Midheaven",
 };
-const ORDER = ["sun", "moon", "ascendant", "mercury", "venus", "mars", "jupiter", "saturn", "midheaven"];
+const ORDER = ["sun", "moon", "mercury", "venus", "mars", "jupiter", "saturn", "ascendant", "midheaven"];
+const isSignOnly = (key: string) => key === "ascendant" || key === "midheaven";
 
-/** "Sun Pisces 23° · Moon Cancer 8° · Rising Libra 14° · …" (degree within the sign). */
+/**
+ * "Sun Pisces 23° · Moon Cancer 8° · … · Rising Libra · Midheaven Aquarius (sign only)".
+ * Rising and Midheaven show the sign only, with no degree (chart_version 2).
+ */
 export function describePositions(positions: ChartPositions): string {
-  return ORDER.filter((key) => typeof positions[key] === "number")
-    .map((key) => LABELS[key] + " " + signOfDegree(positions[key]) + " " + (positions[key] % 30) + "°")
+  const present = ORDER.filter((key) => typeof positions[key] === "number");
+  const text = present
+    .map((key) => LABELS[key] + " " + signOfDegree(positions[key]) + (isSignOnly(key) ? "" : " " + (positions[key] % 30) + "°"))
     .join(" · ");
+  return present.some(isSignOnly) ? text + " (sign only)" : text;
 }
 
-/** Sun, Moon and Rising signs for friends' cards. */
+/** "Sun Aries · Moon Gemini · Rising Taurus · Midheaven Aquarius (sign only)" for friends' cards. */
 export function bigThreeSigns(positions: ChartPositions): string {
-  return ["sun", "moon", "ascendant"].filter((key) => typeof positions[key] === "number")
-    .map((key) => LABELS[key] + " " + signOfDegree(positions[key])).join(" · ");
+  const present = ["sun", "moon", "ascendant", "midheaven"].filter((key) => typeof positions[key] === "number");
+  const text = present.map((key) => LABELS[key] + " " + signOfDegree(positions[key])).join(" · ");
+  return present.includes("midheaven") || present.includes("ascendant") ? text + " (sign only)" : text;
 }
 
 /** "12 December 2026" from YYYY-MM-DD, without any time zone shift. */

@@ -438,3 +438,14 @@ No open decisions remain.
 - Never upload or store a birth date, birth time or `born_utc`.
 - Do not change `starborn.companions.v2`, `starborn.phone.v1`, `starborn.call.v1` or the `Companion` shape.
 - Keep copy kind, with no guilt and no pressure to share.
+
+---
+
+## P6 note: Option B, chart_version 2 (12 Dec 2026)
+
+Recorded during the review of Draft PR #18 (Phase 4B). Kimi chose **Option B** from Claude's review.
+
+- **chart_version 2:** the Ascendant (Rising) and Midheaven are shared as **sign only**, sent as the sign's starting degree (floored to a multiple of 30, for example Taurus = 30, Aquarius = 300). Sun to Saturn stay whole degrees `0..359`.
+- **Server:** accepts `chart_version` 1 and 2. A version 2 card whose `ascendant` or `midheaven` is not a multiple of 30 is rejected with HTTP 400, so a client bug can never leak those degrees. Version 1 cards are still accepted as before and are refreshed to version 2 by the existing client maintenance pass the next time the owner opens the app (only if sharing is on).
+- **Display:** the pre-share summary and friends' cards show Rising and Midheaven as "Rising Taurus · Midheaven Aquarius" with no degree, noted "(sign only)". The pre-share summary also notes "(day created in app)" next to Hatched.
+- **Privacy wording:** the honest sentence in the pre-share summary, `PRIVACY_SENTENCE` and the Privacy page is now exactly: "Your birth date and time stay on this device. Friends' devices get your companion's chart: planet positions rounded to whole degrees, with Rising and Midheaven as signs only. From that, an astrologer could work out the birth date, but the time only to within a couple of hours."

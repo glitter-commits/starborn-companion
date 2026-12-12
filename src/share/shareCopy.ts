@@ -1,7 +1,7 @@
 /** Phase 4B wording. Kind, no guilt, no pressure to share. Checked against BANNED and PHONE_BANNED in tests. */
 
 export const PRIVACY_SENTENCE =
-  "Your birth date and time stay on this device. Friends' devices get your companion's chart (rounded planet positions), which an astrologer could use to estimate roughly when it was born.";
+  "Your birth date and time stay on this device. Friends' devices get your companion's chart: planet positions rounded to whole degrees, with Rising and Midheaven as signs only. From that, an astrologer could work out the birth date, but the time only to within a couple of hours.";
 
 export const COPY = {
   title: "Friends",
@@ -14,13 +14,14 @@ export const COPY = {
   previewLead: "This will be saved on the Starborn server so friends in your circle can see it:",
   previewName: "Name",
   previewChart: "Chart",
-  previewChartNote: "(planet positions rounded to whole degrees)",
+  previewChartNote: "(planets rounded to whole degrees; Rising and Midheaven are signs only)",
   previewPlace: "Birth place",
   previewPlaceNote: "(rounded to the city)",
   previewHatched: "Hatched",
+  previewHatchedNote: "(day created in app)",
   previewStays: "Stays on this device only:",
   previewStaysList: "Birth date and birth time, diary, goals, phone Notes, Calendar, Photos, Wallet, StarFeed, call summaries, and the exact birth place you entered.",
-  previewNote: "Only this basic card is shared. Friends see signs and birth city only. Places are rounded to the city. Diaries and phone notes stay here. There is a real delete button.",
+  previewNote: "Only this basic card is shared.",
   previewDelete: "You can delete this shared card at any time.",
   previewInvite: "Friends can only see it if they have your circle's invite code.",
   notNow: "Not now",

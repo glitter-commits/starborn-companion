@@ -129,7 +129,7 @@ export function openFriends(deps: FriendsDeps): void {
     row(COPY.previewName, body.name);
     row(COPY.previewChart, describePositions(body.chartPositions), COPY.previewChartNote);
     row(COPY.previewPlace, body.placeLabel, COPY.previewPlaceNote);
-    row(COPY.previewHatched, longDate(body.hatchedOn));
+    row(COPY.previewHatched, longDate(body.hatchedOn), COPY.previewHatchedNote);
     const stays = el("div");
     stays.append(el("p", "share-label", COPY.previewStays), el("p", "hint", COPY.previewStaysList));
     const actions = el("div", "form-actions");

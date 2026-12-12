@@ -8,7 +8,7 @@ import { sigilSvg } from "../wheel";
 import { charmIconSvg, globeSvg, roomSvg } from "./fallback2d";
 import {
   AWAY_ROOM, BODY_MINIMAL, BODY_OUTFIT, BODY_TITLE, CHARM_ALL, CHARM_ARIA, HEAD_ANIMAL, HEAD_CREST, HEAD_TITLE, CHARM_GROUP, CHARM_TITLE, SHADE_ARIA, SHADE_AWAY, SHADE_ELEMENT, SHADE_GROUP, SHADE_HINT, SHADE_ROLE, SHADE_TITLE, BIRTH_NOTE, BIRTH_PLACES, FRIEND_PIN, GLOBE_ARIA_FRIENDS, CONNECTIONS, FALLBACK_CHOSEN, FALLBACK_LOST, FALLBACK_NO_3D, fillRoom, GLOBE_ARIA,
-  GLOBE_TITLE, LOADING_3D, NO_CONNECTIONS, ROOM_ARIA, ROOM_GOAL, ROOM_HOME,
+  GLOBE_TITLE, LOADING_3D, NO_CONNECTIONS, NO_CONNECTIONS_FRIENDS, ROOM_ARIA, ROOM_GOAL, ROOM_HOME,
   ROOM_LETTER, SHOWING_NOW, VISIT,
 } from "./roomCopy";
 import type { AvatarPrefs, BodyMode, HeadMode, ShadeIndex } from "./avatarStore";
@@ -301,7 +301,7 @@ function paintGlobe(stage: HTMLElement, side: HTMLElement, ctx: HomeContext, mod
   dot.setAttribute("aria-hidden", "true");
   legend.append(dot, document.createTextNode(BIRTH_PLACES));
   const birthNote = el("p", "hint", BIRTH_NOTE);
-  const lines = el("p", "hint", arcs.length > 0 ? CONNECTIONS : NO_CONNECTIONS);
+  const lines = el("p", "hint", arcs.length > 0 ? CONNECTIONS : pins.some((pin) => pin.friend) ? NO_CONNECTIONS_FRIENDS : NO_CONNECTIONS);
   const listTitle = el("h4", "home-list-title", BIRTH_PLACES);
   listTitle.id = "birthPlacesTitle";
   const list = el("ul", "home-pins");

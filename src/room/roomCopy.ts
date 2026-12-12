@@ -17,6 +17,8 @@ export const VISIT = "Visit {name}";
 export const SHOWING_NOW = "You are with {name} now.";
 export const CONNECTIONS = "Gold lines join companions whose charts get on.";
 export const NO_CONNECTIONS = "No gold lines yet. Hatch another companion to see who gets on.";
+/** Same state, but with friends' pins on the globe: the lines only join your own companions. */
+export const NO_CONNECTIONS_FRIENDS = "Gold lines join your own companions. Hatch another to see who gets on.";
 export const FALLBACK_NO_3D = "This browser is drawing the flat view, because 3D is not available here.";
 export const FALLBACK_LOST = "The 3D view stopped, so this is the flat view.";
 export const FALLBACK_CHOSEN = "Flat view, as you chose.";
@@ -70,7 +72,7 @@ export function fillRoom(template: string, values: Record<string, string | numbe
 export function allRoomLines(): string[] {
   return [
     ...HUB_LABELS, HUB_TITLE, GLOBE_TITLE, HUB_SUB, ROOM_TAB, SHOW_HOME, FLAT_VIEW, DEPTH_VIEW, LOADING_3D,
-    BIRTH_PLACES, BIRTH_NOTE, BORN_IN, PIN_ARIA, VISIT, SHOWING_NOW, CONNECTIONS, NO_CONNECTIONS,
+    BIRTH_PLACES, BIRTH_NOTE, BORN_IN, PIN_ARIA, VISIT, SHOWING_NOW, CONNECTIONS, NO_CONNECTIONS, NO_CONNECTIONS_FRIENDS,
     FALLBACK_NO_3D, FALLBACK_LOST, FALLBACK_CHOSEN, ROOM_RIGHT_NOW, AWAY_LINE, AWAY_ROOM, ROOM_HOME, ROOM_GOAL, ROOM_LETTER,
     ROOM_ARIA, GLOBE_ARIA, GLOBE_ARIA_FRIENDS, FRIEND_PIN, SHADE_TITLE, SHADE_HINT, SHADE_GROUP, SHADE_ARIA, SHADE_AWAY, CHARM_TITLE, CHARM_GROUP, CHARM_ARIA, CHARM_ALL, HEAD_TITLE, HEAD_CREST, HEAD_ANIMAL, BODY_TITLE, BODY_OUTFIT, BODY_MINIMAL,
     ...Object.values(SHADE_ROLE), ...Object.values(SHADE_ELEMENT), ...Object.values(POSE_LINES), POSE_BUSY_EMPTY, ...Object.values(POSTURE_LINES),

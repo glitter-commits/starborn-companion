@@ -40,8 +40,8 @@ describe("shared name rules (section 5.5)", () => {
 });
 
 describe("shared chart card rules (sections 1.2 and 3.3)", () => {
-  it("chart_version starts at 1 with Sun to Saturn, Ascendant and Midheaven", () => {
-    expect(CHART_VERSION).toBe(1);
+  it("chart_version is 2 (sign-only Rising and Midheaven) with Sun to Saturn, Ascendant and Midheaven", () => {
+    expect(CHART_VERSION).toBe(2);
     expect(CHART_KEYS_BY_VERSION[1]).toEqual(["sun", "moon", "mercury", "venus", "mars", "jupiter", "saturn", "ascendant", "midheaven"]);
   });
 

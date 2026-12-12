@@ -4,12 +4,30 @@
  */
 
 /** Current chart_version. Raise it when the set of shared placements changes. */
-export const CHART_VERSION = 1;
+export const CHART_VERSION = 2;
 
-/** Shared placements per chart_version. Whole degrees 0..359 only. */
-export const CHART_KEYS_BY_VERSION: Record<number, readonly string[]> = {
-  1: ["sun", "moon", "mercury", "venus", "mars", "jupiter", "saturn", "ascendant", "midheaven"],
-};
+const KEYS = ["sun", "moon", "mercury", "venus", "mars", "jupiter", "saturn", "ascendant", "midheaven"] as const;
+
+/**
+ * Shared placements per chart_version. Whole degrees 0..359.
+ * From chart_version 2 (P6 note, 12 Dec 2026): ascendant and midheaven are sign only,
+ * sent as the sign's starting degree (a multiple of 30).
+ */
+export const CHART_KEYS_BY_VERSION: Record<number, readonly string[]> = { 1: KEYS, 2: KEYS };
+
+/** Placements that chart_version 2 and later share as a sign only. */
+export const SIGN_ONLY_KEYS = ["ascendant", "midheaven"] as const;
+export const SIGN_ONLY_FROM_VERSION = 2;
+
+/** Floor a whole-degree longitude to the sign's starting degree (Taurus 30..59 becomes 30). */
+export function signStartDegree(degree: number): number {
+  return Math.floor((((degree % 360) + 360) % 360) / 30) * 30;
+}
+
+/** True for 0, 30, 60, ... 330. */
+export function isSignStart(value: unknown): boolean {
+  return isWholeDegree(value) && value % 30 === 0;
+}
 
 export type ChartPositions = Record<string, number>;
 

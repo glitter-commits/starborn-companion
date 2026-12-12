@@ -6,8 +6,11 @@ import {
   CHART_KEYS_BY_VERSION,
   CHART_VERSION,
   hasAtMostOneDecimal,
+  isSignStart,
   isWholeDegree,
   looksLikePreciseCoordinates,
+  SIGN_ONLY_FROM_VERSION,
+  SIGN_ONLY_KEYS,
   type ChartPositions,
 } from "../src/share/chartCard";
 import { COMPANION_NAME_MAX, PLACE_LABEL_MAX, checkSharedName, codePointLength, looksLikeLink, normaliseSingleLine } from "../src/share/names";
@@ -46,7 +49,14 @@ export function validChartVersion(value: unknown): value is number {
 export function validChartPositions(value: unknown, version: number): value is ChartPositions {
   const keys = CHART_KEYS_BY_VERSION[version];
   if (!keys || !onlyFields(value, keys)) return false;
-  return keys.every((key) => isWholeDegree((value as Record<string, unknown>)[key]));
+  const record = value as Record<string, unknown>;
+  return keys.every((key) => isWholeDegree(record[key])) && signOnlySatisfied(record, version);
+}
+
+/** chart_version 2+: ascendant and midheaven must be a sign's starting degree (multiple of 30), so a client bug cannot leak them. */
+export function signOnlySatisfied(record: Record<string, unknown>, version: number): boolean {
+  if (version < SIGN_ONLY_FROM_VERSION) return true;
+  return SIGN_ONLY_KEYS.every((key) => isSignStart(record[key]));
 }
 
 export function validLat(value: unknown): value is number {

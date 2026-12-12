@@ -93,13 +93,13 @@ describe("roundPlace (section 3.2, P1)", () => {
 });
 
 describe("buildShareCard: the zero-leak upload payload (P6)", () => {
-  it("has exactly the seven allowed fields, whole-degree positions 0..359 and chart_version 1", () => {
+  it("has exactly the seven allowed fields, whole-degree positions 0..359 and chart_version 2", () => {
     const built = buildShareCard(companion());
     expect(built.ok).toBe(true);
     const body = built.body;
     expect(Object.keys(body)).toEqual(["name", "chartPositions", "chartVersion", "placeLabel", "lat", "lon", "hatchedOn"]);
-    expect(body.chartVersion).toBe(1);
-    expect(CHART_VERSION).toBe(1);
+    expect(body.chartVersion).toBe(2);
+    expect(CHART_VERSION).toBe(2);
     expect(Object.keys(body.chartPositions)).toEqual(["sun", "moon", "mercury", "venus", "mars", "jupiter", "saturn", "ascendant", "midheaven"]);
     for (const value of Object.values(body.chartPositions)) expect(isWholeDegree(value)).toBe(true);
     expect(body.hatchedOn).toBe("2026-12-12");
@@ -118,7 +118,8 @@ describe("buildShareCard: the zero-leak upload payload (P6)", () => {
     const c = companion();
     const body = buildShareCard(c).body;
     const rounded = castChart(new Date(c.born), body.lat, body.lon);
-    expect(body.chartPositions.ascendant).toBe(Math.round(rounded.ascendant) % 360);
+    expect(body.chartPositions.ascendant).toBe(Math.floor((Math.round(rounded.ascendant) % 360) / 30) * 30);
+    expect(body.chartPositions.midheaven).toBe(Math.floor((Math.round(rounded.midheaven) % 360) / 30) * 30);
     expect(body.chartPositions.sun).toBe(Math.round(rounded.planets.Sun.lon) % 360);
   });
 
@@ -130,8 +131,9 @@ describe("buildShareCard: the zero-leak upload payload (P6)", () => {
     const body = buildShareCard(companion()).body;
     const text = describePositions(body.chartPositions);
     expect(text.startsWith("Sun Pisces ")).toBe(true);
-    expect(text).toMatch(/Moon \w+ \d+° · Rising \w+ \d+°/);
-    expect(bigThreeSigns(body.chartPositions)).toMatch(/^Sun Pisces · Moon \w+ · Rising \w+$/);
+    expect(text).toMatch(/Rising \w+ · Midheaven \w+ \(sign only\)$/);
+    expect(text).not.toMatch(/Rising \w+ \d+°|Midheaven \w+ \d+°/);
+    expect(bigThreeSigns(body.chartPositions)).toMatch(/^Sun Pisces · Moon \w+ · Rising \w+ · Midheaven \w+ \(sign only\)$/);
     expect(longDate("2026-12-12")).toBe("12 December 2026");
   });
 });
@@ -197,7 +199,7 @@ describe("ShareService against the live 4A server (in-process)", () => {
     for (const forbidden of ["1990", "05:37", "born", "31.95", "115.86", "Australia/Perth", c.id]) expect(dump).not.toContain(forbidden);
     const saved = JSON.parse(store.map.get(SHARE_KEY));
     expect(saved.cards[c.id].shared).toBe(true);
-    expect(saved.cards[c.id].chartVersion).toBe(1);
+    expect(saved.cards[c.id].chartVersion).toBe(2);
     expect(saved.cards[c.id].ownerToken).toMatch(/^[0-9a-f]{64}$/);
   });
 
@@ -412,7 +414,7 @@ describe("friend gossip (section 5.4)", () => {
 
 describe("wording", () => {
   it("the pre-share summary and Privacy page use the exact honest sentence", () => {
-    expect(PRIVACY_SENTENCE).toBe("Your birth date and time stay on this device. Friends' devices get your companion's chart (rounded planet positions), which an astrologer could use to estimate roughly when it was born.");
+    expect(PRIVACY_SENTENCE).toBe("Your birth date and time stay on this device. Friends' devices get your companion's chart: planet positions rounded to whole degrees, with Rising and Midheaven as signs only. From that, an astrologer could work out the birth date, but the time only to within a couple of hours.");
     expect(readFileSync(path.resolve("src/share/friendsUi.ts"), "utf8")).toMatch(/el\("p", "share-privacy", PRIVACY_SENTENCE\)/);
   });
 
