@@ -2,8 +2,8 @@
 
 | | |
 | --- | --- |
-| **Status** | **Draft for Kimi's review.** This PR changes only this document and no app code. It opens as a **draft PR**, and only Kimi merges. Decisions **C1 to C4** (section 6) are open until Kimi locks them. |
-| **Baseline** | `main` at `fce9e3c` ("Merge pull request #19"), Phase 4B live. **353/353 tests** pass. |
+| **Status** | **Draft for Kimi's review.** This PR changes only this document and no app code. It opens as a **draft PR**, and only Kimi merges. Decisions **C1 to C4** (section 6) are **locked as (a)** by Kimi on 12 December 2026. |
+| **Baseline** | `main` at `e3e593c` (includes PRs #18 to #21), Phase 4B live. **357/357 tests** pass. |
 | **Depends on** | Draft PR #15 (Painted Room 3D pilot), **rebased onto current `main` and re-tested first**. #15 adds the lazy `GLTFLoader` + `DRACOLoader` (`src/room/companion3d.ts`, decoder self-hosted in `public/draco/`). 4C reuses that loader instead of adding a second one (decision C2). Note: #15 as it stands is based on an old `main`, and its diff against `fce9e3c` deletes the Phase 4A and 4B server, client and tests. It must not be merged without the rebase. |
 | **Design reference** | `DESIGN.md`, `PHASE-3-SPEC.md` (Sky & Room, 2D fallback rules), `PHASE-4-SPEC.md`. |
 
@@ -57,7 +57,7 @@ The cutout is drawn behind the globe in the same place the model would be, using
 - The sculpture does **not** rotate with the globe when the player drags it. It stays fixed, like a stand.
 - Idle motion (only without reduced motion): the hanging stars sway gently, at most a few degrees, slow enough to be calm.
 - Lighting matches the existing Shared Sky lights in `scene3d.ts`. No new light that changes how pins look.
-- Works in light and dark themes. Pin colours are unchanged (the current companion in `--ember`, all other pins, including friends, in `--gold`).
+- Works in light and dark themes. Pin colours are unchanged by 4C: the current companion in `--ember`, your other companions in `--gold`, and friends' companions in pale blue (`--friend-pin`, merged in PR #21).
 - **Accessibility:** the sculpture is decorative: `aria-hidden` in 2D, and the globe's existing `GLOBE_ARIA` / `GLOBE_ARIA_FRIENDS` labels are unchanged. Nothing new needs to be announced.
 - **No new copy is required.** If C4 adds a caption, it goes in `src/room/roomCopy.ts` and follows the "app's own names only" rule.
 
@@ -65,10 +65,10 @@ The cutout is drawn behind the globe in the same place the model would be, using
 
 | # | Question | Options | Recommendation |
 | --- | --- | --- | --- |
-| **C1** | Where does it sit? | (a) Shared Sky: the globe cradled in the crescent. (b) A new Circle tab showing the sculpture with circle members. | **(a).** No new screen, and it works for players who have never shared. |
-| **C2** | Which loader? | (a) Reuse #15's loader, so #15 is rebased and merged first. (b) 4C adds its own loader and does not wait for #15. | **(a).** One loader and one Draco decoder in the app, not two. |
-| **C3** | Reduced motion | (a) 3D but completely still. (b) Always the cutout. | **(a).** Reduced motion is about movement, not 3D. |
-| **C4** | Shown when? | (a) Always in Shared Sky. (b) Only when the companion is in a circle. | **(a).** It is decoration with no data, so there is nothing to hide. |
+| **C1** | Where does it sit? | (a) Shared Sky: the globe cradled in the crescent. (b) A new Circle tab showing the sculpture with circle members. | **Locked: (a)** (12 Dec 2026). **(a).** No new screen, and it works for players who have never shared. |
+| **C2** | Which loader? | (a) Reuse #15's loader, so #15 is rebased and merged first. (b) 4C adds its own loader and does not wait for #15. | **Locked: (a)** (12 Dec 2026). **(a).** One loader and one Draco decoder in the app, not two. |
+| **C3** | Reduced motion | (a) 3D but completely still. (b) Always the cutout. | **Locked: (a)** (12 Dec 2026). **(a).** Reduced motion is about movement, not 3D. |
+| **C4** | Shown when? | (a) Always in Shared Sky. (b) Only when the companion is in a circle. | **Locked: (a)** (12 Dec 2026). **(a).** It is decoration with no data, so there is nothing to hide. |
 
 ## 7. Tests (Vitest, alongside the existing 353)
 
