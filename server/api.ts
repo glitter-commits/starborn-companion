@@ -7,7 +7,8 @@ import { signOfDegree, type ChartPositions } from "../src/share/chartCard";
 import { CIRCLE_NAME_MAX, checkSharedName } from "../src/share/names";
 import { constantTimeEqual, isId, isToken, newId, newInviteCode, newToken, normaliseInviteCode, sha256Hex } from "./crypto";
 import type { D1Database, Env } from "./env";
-import { allowRequest, type Bucket } from "./rateLimit";
+import { allowRequest, pepperConfigured, type Bucket } from "./rateLimit";
+import { planCreatorHandover } from "./handover";
 import { onlyFields, validateCard } from "./validate";
 
 export const MAX_BODY_BYTES = 2048;
@@ -185,10 +186,9 @@ async function updateCard(db: D1Database, request: Request, cardId: string, now:
   return json(200, { cardId, chartVersion: card.chartVersion });
 }
 
-/** Hard delete statements for one card: memberships and removals go too; a creator role is cleared. */
+/** Hard delete statements for one card: memberships and removals cascade. Creator roles are settled first by planCreatorHandover. */
 function deleteCardStatements(db: D1Database, cardId: string) {
   return [
-    db.prepare("UPDATE circles SET creator_card_id = NULL WHERE creator_card_id = ?").bind(cardId),
     db.prepare("DELETE FROM circle_members WHERE card_id = ?").bind(cardId),
     db.prepare("DELETE FROM circle_removals WHERE card_id = ?").bind(cardId),
     db.prepare("DELETE FROM shared_cards WHERE id = ?").bind(cardId),
@@ -197,7 +197,9 @@ function deleteCardStatements(db: D1Database, cardId: string) {
 
 async function deleteCard(db: D1Database, request: Request, cardId: string): Promise<Response> {
   await requireOwner(db, request, cardId);
-  await db.batch(deleteCardStatements(db, cardId));
+  // (a) single card delete: shared handover for every circle this card leads.
+  const plan = await planCreatorHandover(db, { deletedCards: [cardId] });
+  await db.batch([...plan.statements, ...deleteCardStatements(db, cardId)]);
   return noContent();
 }
 
@@ -220,35 +222,14 @@ async function deleteAll(db: D1Database, request: Request, now: Date): Promise<R
     if (!(await tokenMatches(entry.ownerToken, card.owner_token_hash))) return fail(401, "bad_token");
     if (!owned.includes(card.id)) owned.push(card.id);
   }
-  const placeholders = owned.map(() => "?").join(", ");
-  const statements = [];
+  // (d) delete-all: the same shared handover as every other path.
   let handedOver = 0;
   let circlesDeleted = 0;
   if (owned.length > 0) {
-    const led = await db
-      .prepare("SELECT id FROM circles WHERE creator_card_id IN (" + placeholders + ")")
-      .bind(...owned)
-      .all<{ id: string }>();
-    const stamp = now.toISOString();
-    for (const { id: circleId } of led.results) {
-      const heir = await db
-        .prepare("SELECT card_id FROM circle_members WHERE circle_id = ? AND card_id NOT IN (" + placeholders + ") ORDER BY joined_at ASC, card_id ASC LIMIT 1")
-        .bind(circleId, ...owned)
-        .first<{ card_id: string }>();
-      if (heir) {
-        handedOver += 1;
-        statements.push(
-          db
-            .prepare("UPDATE circles SET creator_card_id = ?, creator_token_hash = ?, last_activity_at = ? WHERE id = ?")
-            .bind(heir.card_id, await sha256Hex(newToken()), stamp, circleId),
-        );
-      } else {
-        circlesDeleted += 1;
-        statements.push(db.prepare("DELETE FROM circles WHERE id = ?").bind(circleId));
-      }
-    }
-    for (const cardId of owned) statements.push(...deleteCardStatements(db, cardId));
-    await db.batch(statements);
+    const plan = await planCreatorHandover(db, { deletedCards: owned, stamp: now.toISOString() });
+    handedOver = plan.handedOver.length;
+    circlesDeleted = plan.circlesDeleted.length;
+    await db.batch([...plan.statements, ...owned.flatMap((cardId) => deleteCardStatements(db, cardId))]);
   }
   return json(200, { cardsDeleted: owned.length, circlesHandedOver: handedOver, circlesDeleted });
 }
@@ -328,13 +309,15 @@ async function removeMember(db: D1Database, request: Request, circleId: string, 
   if (!leaving && !(await isCreator(db, request, circle))) return fail(401, "bad_token");
   if (!target || !(await isMember(db, circle.id, cardId))) return fail(404, "not_found");
   const stamp = now.toISOString();
+  // (b) the creator leaving their own circle: shared handover (or delete if nobody remains).
+  const plan = leaving && circle.creator_card_id === cardId
+    ? await planCreatorHandover(db, { leaving: { circleId: circle.id, cardId }, stamp })
+    : { statements: [] };
   const statements = [
+    ...plan.statements,
     db.prepare("DELETE FROM circle_members WHERE circle_id = ? AND card_id = ?").bind(circle.id, cardId),
     db.prepare("UPDATE circles SET last_activity_at = ? WHERE id = ?").bind(stamp, circle.id),
   ];
-  if (circle.creator_card_id === cardId) {
-    statements.push(db.prepare("UPDATE circles SET creator_card_id = NULL WHERE id = ?").bind(circle.id));
-  }
   if (!leaving) {
     statements.push(db.prepare("INSERT OR REPLACE INTO circle_removals (circle_id, card_id, removed_at) VALUES (?, ?, ?)").bind(circle.id, cardId, stamp));
   }
@@ -411,6 +394,10 @@ export async function handleApi(request: Request, env: Env, now: Date = new Date
     if (!originAllowed(request.headers.get("Origin"), env)) return fail(403, "origin_not_allowed");
     const db = env.DB;
     if (!db) return fail(503, "unavailable");
+    if (!pepperConfigured(env)) {
+      console.error("Starborn API refused to run: RATE_LIMIT_PEPPER is missing or empty. Set it with: npx wrangler pages secret put RATE_LIMIT_PEPPER");
+      return fail(503, "rate_limit_pepper_missing");
+    }
     const url = new URL(request.url);
     const prefix = "/api/v1/";
     if (!url.pathname.startsWith(prefix)) return fail(404, "not_found");

@@ -52,14 +52,28 @@ Cloudflare's rate limiting binding is a **Workers** binding. The Pages Functions
 
 The Privacy page (6.3) must therefore include the salted-hash sentence.
 
+## Creator handover: no orphaned circles (PR #16 review)
+
+One shared helper, `planCreatorHandover` in `server/handover.ts`, settles the creator role on all four paths where a creator can go:
+(a) single card delete, (b) the creator leaving their own circle, (c) the 12-month cleanup, and (d) `POST /api/v1/cards/delete-all`.
+
+- The role (`creator_card_id`) goes to the longest-standing remaining member (earliest `joined_at`, tie-break smallest `card_id`), skipping cards that are also being deleted or leaving.
+- The old `creator_token_hash` is replaced by the hash of a random token nobody holds, so the departed creator's old creator token gets 401. The new creator authorises creator actions with their own card's owner token plus `X-Card-Id`.
+- The circle is deleted only when no members remain.
+- A transferred creator keeps the same owner-token authentication, so a transfer is unchanged.
+
 ## Scheduled cleanup
 
 Pages Functions cannot run Cron Triggers, so `workers/cleanup` is a tiny Worker bound to the same D1 database, running daily at 03:17 AWST. It hard-deletes cards and circles with no activity for 12 months (memberships and removals go with them) and prunes rate-limit rows. Activity = create, update, join, circle create, and member reads.
 
 ## Deploy steps (deferred: only after Kimi merges)
 
-1. **Before merging**: the Pages project reads `wrangler.toml`. Create the database with `npx wrangler d1 create starborn-friends` in Kimi's Cloudflare account and put its id in both `wrangler.toml` files, or the next Pages deploy may refuse the placeholder id.
-2. `npx wrangler d1 migrations apply starborn-friends --remote`
-3. Optional: `npx wrangler pages secret put RATE_LIMIT_PEPPER` (any long random string).
+1. **Create the D1 database and set the real `database_id` before the next deploy of anything**, or deploys will fail on the zero placeholder id. In Kimi's Cloudflare account: `npx wrangler d1 create starborn-friends`, then put the id in `wrangler.toml` and `workers/cleanup/wrangler.toml`.
+2. **`RATE_LIMIT_PEPPER` is required.** The API refuses every request with 503 `rate_limit_pepper_missing` (and logs a clear error) if it is missing or empty. Set it before sharing is turned on: `npx wrangler pages secret put RATE_LIMIT_PEPPER` (a long random string). For local dev, put it in the git-ignored `.dev.vars`.
+3. `npx wrangler d1 migrations apply starborn-friends --remote`
 4. Deploy the site as usual; then `cd workers/cleanup && npx wrangler deploy`.
-5. Local dev: `npx wrangler d1 migrations apply starborn-friends --local`, put `ALLOWED_ORIGINS="http://localhost:8788"` in a git-ignored `.dev.vars`, then `npm run build && npx wrangler pages dev`.
+5. Local dev: `npx wrangler d1 migrations apply starborn-friends --local`, put `ALLOWED_ORIGINS="http://localhost:8788"` and `RATE_LIMIT_PEPPER="..."` in `.dev.vars`, then `npm run build && npx wrangler pages dev`.
+
+## Phase 4B reminder
+
+- After a creator uses **Remove** on a member, prompt the creator to **rotate the invite code**: a removed person can make a new card and rejoin with the old code.

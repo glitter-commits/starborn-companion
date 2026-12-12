@@ -57,7 +57,7 @@ const count = (table) => Number(raw.prepare("SELECT COUNT(*) AS n FROM " + table
 
 beforeEach(() => {
   ({ d1: db, raw } = createTestD1());
-  env = { DB: db };
+  env = { DB: db, RATE_LIMIT_PEPPER: "test-pepper-not-a-secret" };
 });
 
 describe("Phase 4A schema (migrations)", () => {
@@ -233,14 +233,14 @@ describe("hard delete (section 5.1)", () => {
     expect(dumpAll(raw)).not.toContain('"Orla"');
   });
 
-  it("deleting the creator's card leaves the circle working for members with no creator card", async () => {
+  it("deleting the creator's card hands the circle to the remaining member", async () => {
     const a = await newCard();
     const b = await newCard({ name: "Orla" });
     const circle = await newCircle(a);
     await join(b, circle.inviteCode);
     await call("DELETE", "cards/" + a.cardId, { token: a.ownerToken });
     const body = await (await read(circle.circleId, b)).json();
-    expect(body.circle.creatorCardId).toBeNull();
+    expect(body.circle.creatorCardId).toBe(b.cardId);
     expect(body.cards.map((card) => card.name)).toEqual(["Orla"]);
   });
 });
@@ -570,7 +570,7 @@ describe("scheduled cleanup (section 5.6)", () => {
     const keptOldCard = await (await call("POST", "cards", { body: cardBody({ name: "Kept", hatchedOn: "2025-10-01" }), now: old })).json();
     expect((await join(keptOldCard, freshCircle.inviteCode)).status).toBe(200); // joining counts as activity
     const result = await runCleanup(db, new Date("2026-12-12T00:00:00Z"));
-    expect(result).toEqual({ cardsDeleted: 1, circlesDeleted: 1 });
+    expect(result).toEqual({ cardsDeleted: 1, circlesDeleted: 1, circlesHandedOver: 0 });
     expect(raw.prepare("SELECT name FROM shared_cards ORDER BY name").all().map((row) => row.name)).toEqual(["Fresh", "Kept"]);
     expect(raw.prepare("SELECT id FROM circles").all().map((row) => row.id)).toEqual([freshCircle.circleId]);
     expect(raw.prepare("SELECT COUNT(*) AS n FROM circle_members WHERE circle_id = ?").get(staleCircle.circleId).n).toBe(0);
@@ -578,7 +578,7 @@ describe("scheduled cleanup (section 5.6)", () => {
 
   it("a card exactly inside the 12-month window is kept", async () => {
     await call("POST", "cards", { body: cardBody({ hatchedOn: "2025-12-12" }), now: new Date("2025-12-12T00:00:01Z") });
-    expect(await runCleanup(db, new Date("2026-12-12T00:00:00Z"))).toEqual({ cardsDeleted: 0, circlesDeleted: 0 });
+    expect(await runCleanup(db, new Date("2026-12-12T00:00:00Z"))).toEqual({ cardsDeleted: 0, circlesDeleted: 0, circlesHandedOver: 0 });
   });
 
   it("the cleanup Worker runs on its cron schedule against the bound database", async () => {
@@ -620,5 +620,214 @@ describe("Cloudflare config (local files only)", () => {
     expect(toml).toMatch(/database_name = "starborn-friends"/);
     expect(toml).toMatch(/migrations_dir = "migrations"/);
     expect(toml).not.toMatch(/token|api_key|secret\s*=|localhost:8788"\s*$/im);
+  });
+});
+
+// ---------- PR #16 review fixes ----------
+
+const circleRow = (id) => raw.prepare("SELECT * FROM circles WHERE id = ?").get(id);
+const creatorCard = (id) => circleRow(id)?.creator_card_id;
+const rotate = (circleId, token, cardId) => call("POST", "circles/" + circleId + "/rotate-code", { token, cardId });
+
+/** Creator a leads a circle; late joins at +5 min, early at +1 min. Returns { a, early, late, circle }. */
+async function circleWithHeir(at = NOW) {
+  const mk = async (name, when) => (await call("POST", "cards", { body: cardBody({ name, hatchedOn: "2025-10-01" }), now: when })).json();
+  const a = await mk("Lead", at);
+  const circle = await (await call("POST", "circles", { body: { name: "Moon Club", cardId: a.cardId }, token: a.ownerToken, now: at })).json();
+  const late = await mk("Late", at);
+  const early = await mk("Early", at);
+  expect((await join(late, circle.inviteCode, new Date(at.getTime() + 5 * 60_000))).status).toBe(200);
+  expect((await join(early, circle.inviteCode, new Date(at.getTime() + 60_000))).status).toBe(200);
+  return { a, early, late, circle };
+}
+
+async function expectHandedTo(circleId, heir, oldCreatorToken, others = []) {
+  expect(creatorCard(circleId)).toBe(heir.cardId);
+  expect([401, 403]).toContain((await rotate(circleId, oldCreatorToken)).status);
+  expect((await rotate(circleId, heir.ownerToken, heir.cardId)).status).toBe(200);
+  for (const other of others) expect([401, 403]).toContain((await rotate(circleId, other.ownerToken, other.cardId)).status);
+}
+
+describe("shared creator handover (PR #16 review): no orphaned circles", () => {
+  describe("(a) single card delete", () => {
+    it("hands to the longest-standing remaining member, rejects the old creator token, authorises the heir", async () => {
+      const { a, early, late, circle } = await circleWithHeir();
+      expect((await call("DELETE", "cards/" + a.cardId, { token: a.ownerToken })).status).toBe(204);
+      await expectHandedTo(circle.circleId, early, circle.creatorToken, [late]);
+    });
+
+    it("breaks joined_at ties by card id", async () => {
+      const a = await newCard();
+      const x = await newCard({ name: "X" });
+      const y = await newCard({ name: "Y" });
+      const circle = await newCircle(a);
+      const tie = new Date(NOW.getTime() + 60_000);
+      await join(x, circle.inviteCode, tie);
+      await join(y, circle.inviteCode, tie);
+      await call("DELETE", "cards/" + a.cardId, { token: a.ownerToken });
+      expect(creatorCard(circle.circleId)).toBe([x.cardId, y.cardId].sort()[0]);
+    });
+
+    it("deletes the circle when the creator was its only member", async () => {
+      const a = await newCard();
+      const circle = await newCircle(a);
+      await call("DELETE", "cards/" + a.cardId, { token: a.ownerToken });
+      expect(circleRow(circle.circleId)).toBeUndefined();
+      expect(count("circle_members")).toBe(0);
+    });
+
+    it("deleting a non-creator member changes nothing about the creator", async () => {
+      const { a, late, circle } = await circleWithHeir();
+      await call("DELETE", "cards/" + late.cardId, { token: late.ownerToken });
+      expect(creatorCard(circle.circleId)).toBe(a.cardId);
+      expect((await rotate(circle.circleId, circle.creatorToken)).status).toBe(200);
+    });
+  });
+
+  describe("(b) creator leaving their own circle", () => {
+    it("hands to the longest-standing remaining member and invalidates the old creator token", async () => {
+      const { a, early, late, circle } = await circleWithHeir();
+      expect((await call("DELETE", "circles/" + circle.circleId + "/members/" + a.cardId, { token: a.ownerToken })).status).toBe(204);
+      expect(raw.prepare("SELECT 1 FROM circle_members WHERE circle_id = ? AND card_id = ?").get(circle.circleId, a.cardId)).toBeUndefined();
+      await expectHandedTo(circle.circleId, early, circle.creatorToken, [late, a]);
+      // The departed creator's own card cannot act as creator any more.
+      expect([401, 403]).toContain((await call("DELETE", "circles/" + circle.circleId, { token: a.ownerToken, cardId: a.cardId })).status);
+    });
+
+    it("breaks joined_at ties by card id", async () => {
+      const a = await newCard();
+      const x = await newCard({ name: "X" });
+      const y = await newCard({ name: "Y" });
+      const circle = await newCircle(a);
+      const tie = new Date(NOW.getTime() + 60_000);
+      await join(x, circle.inviteCode, tie);
+      await join(y, circle.inviteCode, tie);
+      await call("DELETE", "circles/" + circle.circleId + "/members/" + a.cardId, { token: a.ownerToken });
+      expect(creatorCard(circle.circleId)).toBe([x.cardId, y.cardId].sort()[0]);
+    });
+
+    it("deletes the circle when the creator leaves as its only member", async () => {
+      const a = await newCard();
+      const circle = await newCircle(a);
+      expect((await call("DELETE", "circles/" + circle.circleId + "/members/" + a.cardId, { token: a.ownerToken })).status).toBe(204);
+      expect(circleRow(circle.circleId)).toBeUndefined();
+      expect(count("shared_cards")).toBe(1);
+    });
+
+    it("a non-creator member leaving does not change the creator", async () => {
+      const { a, early, circle } = await circleWithHeir();
+      await call("DELETE", "circles/" + circle.circleId + "/members/" + early.cardId, { token: early.ownerToken });
+      expect(creatorCard(circle.circleId)).toBe(a.cardId);
+    });
+  });
+
+  describe("(c) 12-month cleanup", () => {
+    const OLD = new Date("2025-11-01T00:00:00Z");
+    const RUN = new Date("2026-12-12T00:00:00Z");
+
+    it("an inactive creator card hands the circle to the longest-standing active member", async () => {
+      const { a, early, late, circle } = await circleWithHeir(OLD);
+      // Keep the circle and both members active by reading it now.
+      expect((await call("GET", "circles/" + circle.circleId + "/cards", { token: early.ownerToken, cardId: early.cardId })).status).toBe(200);
+      raw.prepare("UPDATE shared_cards SET last_activity_at = ? WHERE id IN (?, ?)").run(NOW.toISOString(), early.cardId, late.cardId);
+      raw.prepare("UPDATE shared_cards SET last_activity_at = ? WHERE id = ?").run(OLD.toISOString(), a.cardId);
+      const result = await runCleanup(db, RUN);
+      expect(result.cardsDeleted).toBe(1);
+      expect(result.circlesHandedOver).toBe(1);
+      await expectHandedTo(circle.circleId, early, circle.creatorToken, [late]);
+    });
+
+    it("breaks joined_at ties by card id", async () => {
+      const { a, early, late, circle } = await circleWithHeir(OLD);
+      raw.prepare("UPDATE circle_members SET joined_at = ? WHERE card_id IN (?, ?)").run("2025-11-02T00:00:00.000Z", early.cardId, late.cardId);
+      raw.prepare("UPDATE shared_cards SET last_activity_at = ? WHERE id IN (?, ?)").run(NOW.toISOString(), early.cardId, late.cardId);
+      raw.prepare("UPDATE circles SET last_activity_at = ?").run(NOW.toISOString());
+      await runCleanup(db, RUN);
+      expect(creatorCard(circle.circleId)).toBe([early.cardId, late.cardId].sort()[0]);
+      expect([401, 403]).toContain((await rotate(circle.circleId, circle.creatorToken)).status);
+    });
+
+    it("deletes the circle when its only member (the creator) is inactive", async () => {
+      const a = await (await call("POST", "cards", { body: cardBody({ hatchedOn: "2025-10-01" }), now: OLD })).json();
+      const circle = await (await call("POST", "circles", { body: { name: "Alone", cardId: a.cardId }, token: a.ownerToken, now: OLD })).json();
+      await runCleanup(db, RUN);
+      expect(circleRow(circle.circleId)).toBeUndefined();
+    });
+  });
+
+  describe("(d) delete everything I've shared", () => {
+    it("hands to the longest-standing remaining member who is not also being deleted", async () => {
+      const { a, early, late, circle } = await circleWithHeir();
+      const mine2 = await newCard({ name: "Mine Two" });
+      await join(mine2, circle.inviteCode, new Date(NOW.getTime() + 30_000)); // earlier than early, but also deleted
+      const res = await call("POST", "cards/delete-all", {
+        body: { cards: [{ cardId: a.cardId, ownerToken: a.ownerToken }, { cardId: mine2.cardId, ownerToken: mine2.ownerToken }] },
+      });
+      expect(await res.json()).toEqual({ cardsDeleted: 2, circlesHandedOver: 1, circlesDeleted: 0 });
+      await expectHandedTo(circle.circleId, early, circle.creatorToken, [late]);
+    });
+
+    it("breaks joined_at ties by card id, and deletes the circle when no members remain", async () => {
+      const a = await newCard();
+      const x = await newCard({ name: "X" });
+      const y = await newCard({ name: "Y" });
+      const circle = await newCircle(a);
+      const tie = new Date(NOW.getTime() + 60_000);
+      await join(x, circle.inviteCode, tie);
+      await join(y, circle.inviteCode, tie);
+      await call("POST", "cards/delete-all", { body: { cards: [{ cardId: a.cardId, ownerToken: a.ownerToken }] } });
+      const heirId = [x.cardId, y.cardId].sort()[0];
+      expect(creatorCard(circle.circleId)).toBe(heirId);
+      expect([401, 403]).toContain((await rotate(circle.circleId, circle.creatorToken)).status);
+      const heir = heirId === x.cardId ? x : y;
+      expect((await rotate(circle.circleId, heir.ownerToken, heir.cardId)).status).toBe(200);
+
+      const solo = await newCard({ name: "Solo" });
+      const soloCircle = await newCircle(solo);
+      const res = await call("POST", "cards/delete-all", { body: { cards: [{ cardId: solo.cardId, ownerToken: solo.ownerToken }] } });
+      expect((await res.json()).circlesDeleted).toBe(1);
+      expect(circleRow(soloCircle.circleId)).toBeUndefined();
+    });
+  });
+
+  it("all four paths go through the one shared handover helper", async () => {
+    const { readFileSync } = await import("node:fs");
+    for (const file of ["server/api.ts", "server/cleanup.ts"]) {
+      const source = readFileSync(file, "utf8");
+      expect(source).toMatch(/planCreatorHandover\(/);
+      expect(source).not.toMatch(/SET creator_card_id = NULL/);
+    }
+  });
+});
+
+describe("RATE_LIMIT_PEPPER is required (PR #16 review)", () => {
+  for (const pepper of [undefined, "", "   "]) {
+    it("refuses to run with RATE_LIMIT_PEPPER = " + JSON.stringify(pepper), async () => {
+      env = { DB: db, RATE_LIMIT_PEPPER: pepper };
+      const errors = [];
+      const original = console.error;
+      console.error = (...args) => errors.push(args.join(" "));
+      try {
+        const res = await call("POST", "cards", { body: cardBody() });
+        expect(res.status).toBe(503);
+        expect(await res.json()).toEqual({ error: "rate_limit_pepper_missing" });
+      } finally {
+        console.error = original;
+      }
+      expect(errors.join("\n")).toMatch(/RATE_LIMIT_PEPPER is missing or empty/);
+      expect(count("shared_cards")).toBe(0);
+      expect(count("rate_counters")).toBe(0);
+      expect(count("rate_salts")).toBe(0);
+    });
+  }
+
+  it("the rate limiter itself throws without a pepper", async () => {
+    const { allowRequest } = await import("../server/rateLimit");
+    await expect(allowRequest({ DB: db }, db, "192.0.2.1", "read", NOW)).rejects.toThrow(/RATE_LIMIT_PEPPER is missing or empty/);
+  });
+
+  it("the hash depends on the pepper", async () => {
+    const { hashedClientKey } = await import("../server/rateLimit");
+    expect(await hashedClientKey("192.0.2.1", "salt", "pepper-a")).not.toBe(await hashedClientKey("192.0.2.1", "salt", "pepper-b"));
   });
 });

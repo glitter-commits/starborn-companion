@@ -35,7 +35,15 @@ export async function dailySalt(db: D1Database, now: Date): Promise<string> {
   return created?.salt ?? newToken();
 }
 
-export async function hashedClientKey(ip: string, salt: string, pepper = ""): Promise<string> {
+/**
+ * RATE_LIMIT_PEPPER is required: the daily salt lives in the same D1 database, so without a
+ * secret kept outside D1 a same-day leak would let IPv4 addresses be brute-forced from hashes.
+ */
+export function pepperConfigured(env: Env): env is Env & { RATE_LIMIT_PEPPER: string } {
+  return typeof env.RATE_LIMIT_PEPPER === "string" && env.RATE_LIMIT_PEPPER.trim().length > 0;
+}
+
+export async function hashedClientKey(ip: string, salt: string, pepper: string): Promise<string> {
   return sha256Hex(pepper + "|" + salt + "|" + ip);
 }
 
@@ -47,8 +55,9 @@ function bindingFor(env: Env, bucket: Bucket): RateLimitBinding | undefined {
 
 /** True when the request may go ahead. */
 export async function allowRequest(env: Env, db: D1Database, ip: string, bucket: Bucket, now: Date): Promise<boolean> {
+  if (!pepperConfigured(env)) throw new Error("RATE_LIMIT_PEPPER is missing or empty; the rate limiter refuses to run without it.");
   const salt = await dailySalt(db, now);
-  const key = await hashedClientKey(ip, salt, env.RATE_LIMIT_PEPPER ?? "");
+  const key = await hashedClientKey(ip, salt, env.RATE_LIMIT_PEPPER);
   const binding = bindingFor(env, bucket);
   if (binding) return (await binding.limit({ key: bucket + ":" + key })).success;
 
