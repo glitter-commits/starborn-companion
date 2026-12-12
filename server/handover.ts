@@ -12,6 +12,15 @@
 import { newToken, sha256Hex } from "./crypto";
 import type { D1Database, D1PreparedStatement } from "./env";
 
+/** D1 allows at most 100 bound parameters per query. Every IN (...) list is chunked to stay well below it. */
+export const MAX_BOUND_PARAMS = 90;
+
+export function chunk<T>(items: readonly T[], size = MAX_BOUND_PARAMS): T[][] {
+  const out: T[][] = [];
+  for (let i = 0; i < items.length; i += size) out.push(items.slice(i, i + size));
+  return out;
+}
+
 export type Departing = {
   /** Cards being deleted entirely: they leave every circle they are in. */
   deletedCards?: string[];
@@ -31,16 +40,17 @@ export type HandoverPlan = {
 export async function planCreatorHandover(db: D1Database, departing: Departing): Promise<HandoverPlan> {
   const gone = [...new Set(departing.deletedCards ?? [])];
   const goneSet = new Set(gone);
-  const goneMarks = gone.map(() => "?").join(", ");
 
   // Circles affected: led by a deleted card, or the circle the leaver is leaving if they lead it.
   const affected = new Map<string, { creator: string | null }>();
   if (gone.length > 0) {
-    const rows = await db
-      .prepare("SELECT id, creator_card_id FROM circles WHERE creator_card_id IN (" + goneMarks + ")")
-      .bind(...gone)
-      .all<{ id: string; creator_card_id: string }>();
-    for (const row of rows.results) affected.set(row.id, { creator: row.creator_card_id });
+    for (const part of chunk(gone)) {
+      const rows = await db
+        .prepare("SELECT id, creator_card_id FROM circles WHERE creator_card_id IN (" + part.map(() => "?").join(", ") + ")")
+        .bind(...part)
+        .all<{ id: string; creator_card_id: string }>();
+      for (const row of rows.results) affected.set(row.id, { creator: row.creator_card_id });
+    }
     // Also any circle whose creator card no longer exists (left over from earlier versions).
     const dangling = await db
       .prepare("SELECT id FROM circles WHERE creator_card_id IS NOT NULL AND creator_card_id NOT IN (SELECT id FROM shared_cards)")
@@ -58,11 +68,21 @@ export async function planCreatorHandover(db: D1Database, departing: Departing):
   const statements: D1PreparedStatement[] = [];
   const handedOver: string[] = [];
   const circlesDeleted: string[] = [];
+  // Members of every affected circle, longest-standing first, in a few chunked queries (not one per circle).
+  const membersByCircle = new Map<string, string[]>();
+  for (const part of chunk([...affected.keys()])) {
+    const rows = await db
+      .prepare("SELECT circle_id, card_id FROM circle_members WHERE circle_id IN (" + part.map(() => "?").join(", ") + ") ORDER BY joined_at ASC, card_id ASC")
+      .bind(...part)
+      .all<{ circle_id: string; card_id: string }>();
+    for (const row of rows.results) {
+      const list = membersByCircle.get(row.circle_id) ?? [];
+      list.push(row.card_id);
+      membersByCircle.set(row.circle_id, list);
+    }
+  }
   for (const circleId of [...affected.keys()].sort()) {
-    const members = await db
-      .prepare("SELECT card_id FROM circle_members WHERE circle_id = ? ORDER BY joined_at ASC, card_id ASC")
-      .bind(circleId)
-      .all<{ card_id: string }>();
+    const members = { results: (membersByCircle.get(circleId) ?? []).map((card_id) => ({ card_id })) };
     const leaver = departing.leaving && departing.leaving.circleId === circleId ? departing.leaving.cardId : null;
     const remaining = members.results.map((m) => m.card_id).filter((id) => !goneSet.has(id) && id !== leaver);
     if (remaining.length === 0) {

@@ -7,6 +7,11 @@ import { DatabaseSync } from "node:sqlite";
 import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 
+export const MAX_D1_PARAMS = 100;
+let maxParamsSeen = 0;
+export const maxBoundParamsSeen = () => maxParamsSeen;
+export const resetMaxBoundParamsSeen = () => { maxParamsSeen = 0; };
+
 class Statement {
   constructor(db, sql, params = []) {
     this.db = db;
@@ -14,6 +19,9 @@ class Statement {
     this.params = params;
   }
   bind(...values) {
+    // D1 allows at most 100 bound parameters per query; fail the same way here.
+    if (values.length > MAX_D1_PARAMS) throw new Error("D1_ERROR: too many SQL variables (" + values.length + " > " + MAX_D1_PARAMS + ")");
+    maxParamsSeen = Math.max(maxParamsSeen, values.length);
     return new Statement(this.db, this.sql, values);
   }
   exec() {

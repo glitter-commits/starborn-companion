@@ -8,7 +8,7 @@ import { constantTimeEqual, INVITE_ALPHABET, newInviteCode, normaliseInviteCode,
 import { hashedClientKey, RATE_LIMITS } from "../server/rateLimit";
 import { onRequest } from "../functions/api/v1/[[path]]";
 import cleanupWorker from "../workers/cleanup/index";
-import { createTestD1, dumpAll } from "./helpers/d1";
+import { createTestD1, dumpAll, MAX_D1_PARAMS, maxBoundParamsSeen, resetMaxBoundParamsSeen } from "./helpers/d1";
 
 const NOW = new Date("2026-12-12T10:00:00Z");
 let db;
@@ -829,5 +829,94 @@ describe("RATE_LIMIT_PEPPER is required (PR #16 review)", () => {
   it("the hash depends on the pepper", async () => {
     const { hashedClientKey } = await import("../server/rateLimit");
     expect(await hashedClientKey("192.0.2.1", "salt", "pepper-a")).not.toBe(await hashedClientKey("192.0.2.1", "salt", "pepper-b"));
+  });
+});
+
+describe("12-month cleanup at scale (D1 caps a query at 100 bound parameters)", () => {
+  const OLD = "2025-11-01T00:00:00.000Z";
+  const RUN = new Date("2026-12-12T00:00:00Z");
+  const insertCard = (id, name, at) =>
+    raw.prepare("INSERT INTO shared_cards (id, owner_token_hash, name, chart_positions, chart_version, place_label, lat, lon, hatched_on, created_at, updated_at, last_activity_at) VALUES (?, ?, ?, '{}', 1, 'Perth, Australia', -32, 115.9, '2025-10-01', ?, ?, ?)").run(id, "h".repeat(64), name, at, at, at);
+  const hex = (prefix, n) => prefix + String(n).padStart(32 - prefix.length, "0");
+
+  it("handles 150 inactive cards in one run: hands over circles, deletes empty ones, keeps active data, never exceeds 100 bound parameters", async () => {
+    resetMaxBoundParamsSeen();
+    const active = new Date(RUN.getTime() - 86_400_000).toISOString();
+    // 100 inactive creators each lead a circle that also has an active heir (handover).
+    // 30 inactive creators lead a circle with nobody else (deleted). 20 inactive cards just sit in an active circle.
+    for (let i = 0; i < 100; i += 1) {
+      insertCard(hex("a", i), "Inactive Lead " + i, OLD);
+      insertCard(hex("b", i), "Heir " + i, active);
+      raw.prepare("INSERT INTO circles (id, name, invite_code_hash, creator_token_hash, creator_card_id, created_at, last_activity_at) VALUES (?, ?, ?, ?, ?, ?, ?)").run(hex("c", i), "Circle " + i, "code" + i, "t".repeat(64), hex("a", i), OLD, active);
+      raw.prepare("INSERT INTO circle_members (circle_id, card_id, joined_at) VALUES (?, ?, ?)").run(hex("c", i), hex("a", i), OLD);
+      raw.prepare("INSERT INTO circle_members (circle_id, card_id, joined_at) VALUES (?, ?, ?)").run(hex("c", i), hex("b", i), "2025-12-01T00:00:00.000Z");
+    }
+    for (let i = 0; i < 30; i += 1) {
+      insertCard(hex("d", i), "Lonely Lead " + i, OLD);
+      raw.prepare("INSERT INTO circles (id, name, invite_code_hash, creator_token_hash, creator_card_id, created_at, last_activity_at) VALUES (?, ?, ?, ?, ?, ?, ?)").run(hex("e", i), "Solo " + i, "solo" + i, "t".repeat(64), hex("d", i), OLD, active);
+      raw.prepare("INSERT INTO circle_members (circle_id, card_id, joined_at) VALUES (?, ?, ?)").run(hex("e", i), hex("d", i), OLD);
+    }
+    insertCard(hex("f", 0), "Active Lead", active);
+    raw.prepare("INSERT INTO circles (id, name, invite_code_hash, creator_token_hash, creator_card_id, created_at, last_activity_at) VALUES (?, ?, ?, ?, ?, ?, ?)").run(hex("9", 0), "Active circle", "activecode", "t".repeat(64), hex("f", 0), OLD, active);
+    raw.prepare("INSERT INTO circle_members (circle_id, card_id, joined_at) VALUES (?, ?, ?)").run(hex("9", 0), hex("f", 0), OLD);
+    for (let i = 0; i < 20; i += 1) {
+      insertCard(hex("1", i), "Inactive Member " + i, OLD);
+      raw.prepare("INSERT INTO circle_members (circle_id, card_id, joined_at) VALUES (?, ?, ?)").run(hex("9", 0), hex("1", i), "2025-11-02T00:00:00.000Z");
+    }
+    raw.prepare("INSERT INTO circle_removals (circle_id, card_id, removed_at) VALUES (?, ?, ?)").run(hex("9", 0), hex("1", 0), OLD);
+    expect(count("shared_cards")).toBe(251);
+
+    let queries = 0;
+    // Count round trips to D1 (each first/all/run or batch), which is what Worker subrequest limits count.
+    const wrap = (stmt) => ({
+      bind: (...values) => wrap(stmt.bind(...values)),
+      stmt,
+      exec: () => stmt.exec(),
+      first: () => (queries += 1, stmt.first()),
+      all: () => (queries += 1, stmt.all()),
+      run: () => (queries += 1, stmt.run()),
+    });
+    const counting = { prepare: (sql) => wrap(db.prepare(sql)), batch: (list) => (queries += 1, db.batch(list.map((s) => s.stmt ?? s))) };
+    const result = await runCleanup(counting, RUN);
+
+    expect(result).toEqual({ cardsDeleted: 150, circlesDeleted: 30, circlesHandedOver: 100 });
+    expect(maxBoundParamsSeen()).toBeLessThanOrEqual(MAX_D1_PARAMS);
+    expect(maxBoundParamsSeen()).toBeLessThanOrEqual(90);
+    expect(queries).toBeLessThan(15); // chunked, not one query per card or circle
+    expect(count("shared_cards")).toBe(101);
+    expect(raw.prepare("SELECT COUNT(*) AS n FROM shared_cards WHERE last_activity_at = ?").get(OLD).n).toBe(0);
+    expect(count("circles")).toBe(101);
+    expect(raw.prepare("SELECT COUNT(*) AS n FROM circles WHERE id LIKE 'e%'").get().n).toBe(0);
+    for (let i = 0; i < 100; i += 1) expect(raw.prepare("SELECT creator_card_id FROM circles WHERE id = ?").get(hex("c", i)).creator_card_id).toBe(hex("b", i));
+    expect(raw.prepare("SELECT creator_card_id FROM circles WHERE id = ?").get(hex("9", 0)).creator_card_id).toBe(hex("f", 0));
+    expect(raw.prepare("SELECT COUNT(*) AS n FROM circle_members WHERE circle_id = ?").get(hex("9", 0)).n).toBe(1);
+    expect(count("circle_removals")).toBe(0);
+    // A second run is a no-op.
+    expect(await runCleanup(db, RUN)).toEqual({ cardsDeleted: 0, circlesDeleted: 0, circlesHandedOver: 0 });
+  });
+
+  it("the test D1 mock really rejects more than 100 bound parameters", () => {
+    expect(() => db.prepare("SELECT 1").bind(...Array.from({ length: 101 }, (_, i) => i))).toThrow(/too many SQL variables/);
+  });
+
+  it("reports circlesDeleted from the handover plan, not from batch row counts", async () => {
+    const a = await (await call("POST", "cards", { body: cardBody({ hatchedOn: "2025-10-01" }), now: new Date(OLD) })).json();
+    await call("POST", "circles", { body: { name: "Alone", cardId: a.cardId }, token: a.ownerToken, now: new Date(OLD) });
+    const b = await (await call("POST", "cards", { body: cardBody({ name: "B", hatchedOn: "2025-10-01" }), now: new Date(OLD) })).json();
+    await call("POST", "circles", { body: { name: "Alone 2", cardId: b.cardId }, token: b.ownerToken, now: new Date(OLD) });
+    expect(await runCleanup(db, RUN)).toEqual({ cardsDeleted: 2, circlesDeleted: 2, circlesHandedOver: 0 });
+  });
+
+  it("delete-all with 50 cards stays under the parameter cap too", async () => {
+    resetMaxBoundParamsSeen();
+    const cards = [];
+    for (let i = 0; i < 50; i += 1) cards.push(await newCard({ name: "Card " + i }));
+    const keeper = await newCard({ name: "Keeper" });
+    const circle = await newCircle(cards[0]);
+    await join(keeper, circle.inviteCode);
+    const res = await call("POST", "cards/delete-all", { body: { cards: cards.map((c) => ({ cardId: c.cardId, ownerToken: c.ownerToken })) } });
+    expect(await res.json()).toEqual({ cardsDeleted: 50, circlesHandedOver: 1, circlesDeleted: 0 });
+    expect(maxBoundParamsSeen()).toBeLessThanOrEqual(90);
+    expect(creatorCard(circle.circleId)).toBe(keeper.cardId);
   });
 });

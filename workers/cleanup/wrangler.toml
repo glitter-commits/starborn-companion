@@ -11,5 +11,5 @@ crons = ["17 19 * * *"] # once a day, 03:17 AWST
 [[d1_databases]]
 binding = "DB"
 database_name = "starborn-friends"
-database_id = "00000000-0000-0000-0000-000000000000" # replace with the real id from: npx wrangler d1 create starborn-friends
+database_id = "7f2b1e78-448a-472e-bfae-95590326264a"
 migrations_dir = "../../migrations"
