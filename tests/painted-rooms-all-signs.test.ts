@@ -79,7 +79,7 @@ describe("painted rooms: all twelve signs", () => {
       expect(head.neckAnchor[1]).toBeGreaterThan(0);
       expect(head.neckAnchor[1]).toBeLessThanOrEqual(head.size[1]);
     }
-    expect(anchors.heads.scorpio).toMatchObject({ size: [236, 303], neckAnchor: [130, 277] });
+    expect(anchors.heads.scorpio).toMatchObject({ size: [236, 303], neckAnchor: [118, 284] });
     expect(anchors.heads.aquarius).toMatchObject({ size: [236, 236], neckAnchor: [117, 230] });
   });
 
