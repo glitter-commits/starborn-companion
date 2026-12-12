@@ -48,9 +48,9 @@ describe("shared chart card rules (sections 1.2 and 3.3)", () => {
   it("whole degrees are integers 0..359", () => {
     for (const ok of [0, 1, 180, 359]) expect(isWholeDegree(ok)).toBe(true);
     for (const bad of [-1, 360, 12.5, Number.NaN, "5", null]) expect(isWholeDegree(bad)).toBe(false);
-    expect(toWholeDegree(359.6)).toBe(0);
+    expect(toWholeDegree(359.6)).toBe(359); // floored, never rounded across the cusp
     expect(toWholeDegree(23.4)).toBe(23);
-    expect(toWholeDegree(-0.4)).toBe(0);
+    expect(toWholeDegree(-0.4)).toBe(359);
   });
 
   it("derives signs from whole degrees", () => {

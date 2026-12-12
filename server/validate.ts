@@ -5,6 +5,7 @@
 import {
   CHART_KEYS_BY_VERSION,
   CHART_VERSION,
+  CURRENT_WRITE_VERSION,
   hasAtMostOneDecimal,
   isSignStart,
   isWholeDegree,
@@ -90,6 +91,8 @@ export function validateCard(body: unknown, now: Date): Valid<CardInput> | Inval
   const name = checkSharedName(body.name, COMPANION_NAME_MAX);
   if (!name.ok) return { ok: false, error: name.reason === "blocked" ? "name_not_allowed" : "invalid_name" };
   if (!validChartVersion(body.chartVersion)) return { ok: false, error: "invalid_chart_version" };
+  // Only the current chart_version may be written, so whole-degree Rising/Midheaven can never be uploaded.
+  if (body.chartVersion !== CURRENT_WRITE_VERSION) return { ok: false, error: "chart_version_unsupported" };
   if (!validChartPositions(body.chartPositions, body.chartVersion)) return { ok: false, error: "invalid_chart_positions" };
   const placeLabel = checkPlaceLabel(body.placeLabel);
   if (placeLabel === null) return { ok: false, error: "invalid_place" };
