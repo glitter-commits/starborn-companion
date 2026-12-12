@@ -453,6 +453,6 @@ Recorded during the review of Draft PR #18 (Phase 4B). Kimi chose **Option B** f
 ### P6 note update: PR #18 re-review (12 Dec 2026)
 
 - **Floor, never round:** every shared placement is **floored** to a whole degree (29.6° is shared as 29°), so no placement crosses a sign cusp. Rising and Midheaven are floored from the raw longitude to the sign's starting degree, so a 59.6° Ascendant (Taurus 29.6°) is shared as 30 (Taurus), never 60 (Gemini), and 359.9° is shared as 330 (Pisces).
-- **Writes are chart_version 2 only:** on create and update the server rejects `chartVersion` 1 (and any version other than 2) with HTTP 400 `{"error":"chart_version_unsupported"}`, which the app shows as "Update Starborn to share".
+- **Writes are chart_version 2 only:** on create and update the server rejects `chartVersion` 1 (and any version other than 2) with HTTP 400 `{"error":"chart_version_unsupported"}`, which the app shows as "Starborn has updated. Reload the page, then try sharing again."
 - **Old v1 rows:** any `chart_version` 1 row already in D1 is served sign only: `friendView` floors its `ascendant` and `midheaven` to multiples of 30 when reading. The owner's maintenance pass still refreshes its own shared v1 card to v2 on app open.
 - **Display nit:** the inline "(sign only)" after Midheaven is dropped from the pre-share preview and friend cards; the note under the chart already explains it.

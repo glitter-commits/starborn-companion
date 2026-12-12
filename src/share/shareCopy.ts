@@ -99,7 +99,7 @@ export const COPY = {
     name_not_allowed: "That name can't be shared. Try a different name.",
     invalid_name: "That name can't be shared. Try a different name.",
     bad_token: "This device can't do that for this circle.",
-    chart_version_unsupported: "Update Starborn to share",
+    chart_version_unsupported: "Starborn has updated. Reload the page, then try sharing again.",
     server_error: "Something went wrong on the server. Try again in a moment.",
   } as Record<string, string>,
 };

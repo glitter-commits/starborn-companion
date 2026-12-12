@@ -132,8 +132,8 @@ describe("chart_version 2: sign-only Rising and Midheaven", () => {
     expect(raw.prepare("SELECT chart_version FROM shared_cards WHERE id = ?").get(created.cardId).chart_version).toBe(2);
   });
 
-  it("(a) the client surfaces the server's chart_version_unsupported as \"Update Starborn to share\"", () => {
-    expect(errorText("chart_version_unsupported")).toBe("Update Starborn to share");
+  it("(a) the client surfaces the server's chart_version_unsupported as \"Starborn has updated. Reload the page, then try sharing again.\"", () => {
+    expect(errorText("chart_version_unsupported")).toBe("Starborn has updated. Reload the page, then try sharing again.");
   });
 
   it("(b) a v1 row already in D1 is served sign-only (ascendant and midheaven floored to multiples of 30)", async () => {
