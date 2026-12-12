@@ -1,15 +1,18 @@
 import {
   AmbientLight, BoxGeometry, BufferGeometry, Color, ConeGeometry, CylinderGeometry, DirectionalLight, Group,
-  IcosahedronGeometry, Line, LineBasicMaterial, LineSegments, Mesh, MeshLambertMaterial, PerspectiveCamera,
+  Line, LineBasicMaterial, LineSegments, Mesh, MeshLambertMaterial, PerspectiveCamera,
   PlaneGeometry, PointLight, Points, PointsMaterial, Raycaster, Scene, SphereGeometry, TorusGeometry, Vector2,
   Vector3, WebGLRenderer, type Object3D,
 } from "three";
 import { CITIES } from "../places";
+import { addParts, avatarMat } from "./avatarMesh";
+import { ARM, AVATAR_SCALE, avatarParts, roleHex, type AvatarLook } from "./bigThreeAvatar";
 import { arcPoints, latLonToVector, SLOT_POS, type ColorVar, type GlobeArc, type GlobePin, type Part, type RoomScene } from "./roomData";
 
 /** Lazy 3D chunk. Only loaded by roomView when the player opens Sky & Room or Shared Sky. Built-in geometry only. */
 
 export type Handle = { dispose(): void };
+export type RoomHandle = Handle & { setLook(room: RoomScene): void };
 type Opts = { reducedMotion: boolean; onLost: () => void };
 
 function cssColor(name: ColorVar): Color {
@@ -116,37 +119,56 @@ function runLoop(canvas: HTMLCanvasElement, renderer: WebGLRenderer, scene: Scen
   };
 }
 
-function avatar(room: RoomScene): Group {
+/* ---------- Big Three avatar (Kojima's A+B Hybrid). Part lists come from bigThreeAvatar.ts ---------- */
+
+function arm(side: -1 | 1, look: AvatarLook): Group {
+  const pivot = new Group();
+  const limb = new Mesh(new CylinderGeometry(ARM.radius, ARM.radius, ARM.length, 12), avatarMat(roleHex("sun", look), 0));
+  limb.position.y = -ARM.length / 2;
+  const hand = new Mesh(new SphereGeometry(ARM.radius * 1.2, 10, 6), avatarMat(roleHex("moon", look), 0));
+  hand.position.y = -ARM.length;
+  pivot.add(limb, hand);
+  pivot.position.set(side * ARM.x, ARM.shoulderY, 0);
+  return pivot;
+}
+
+type Figure = { figure: Group; ground: Group; charm: Group };
+
+/** One companion: the figure (core, Sun body, Moon crest, Rising halo and charm, arms), plus the ground ring as its own group. */
+function avatar(room: RoomScene): Figure {
+  const look = room.look;
+  const parts = avatarParts(look);
   const figure = new Group();
-  const body = new Mesh(new CylinderGeometry(0.18, 0.3, 0.8, 8), mat(room.body));
-  body.position.y = 0.55;
-  const head = new Mesh(new IcosahedronGeometry(0.2, 1), mat(room.body));
-  head.position.y = 1.15;
-  const scarf = new Mesh(new TorusGeometry(0.17, 0.05, 6, 14), mat(room.accent));
-  scarf.rotation.x = Math.PI / 2;
-  scarf.position.y = 0.95;
-  const eyes = new Group();
-  for (const side of [-1, 1]) {
-    const eye = new Mesh(new SphereGeometry(0.025, 6, 4), mat("--field"));
-    eye.position.set(side * 0.07, 1.17, 0.18);
-    eyes.add(eye);
-  }
-  const armL = new Mesh(new CylinderGeometry(0.05, 0.05, 0.55, 6), mat(room.body));
-  const armR = armL.clone();
+  const inner = new Group();
+  inner.scale.setScalar(AVATAR_SCALE);
+  addParts(inner, parts.core, look);
+  addParts(inner, parts.body, look);
+  addParts(inner, parts.crest, look);
+  const halo = new Group();
+  halo.name = "aura-halo";
+  addParts(halo, parts.halo, look);
+  const charm = new Group();
+  charm.name = "charm";
+  addParts(charm, parts.charm, look);
+  inner.add(halo, charm);
+
+  // Arms tucked close; posture and pose only change how far they swing.
+  const armL = arm(-1, look);
+  const armR = arm(1, look);
   if (room.avatar.posture === "folded") {
-    armL.rotation.z = Math.PI / 2;
-    armL.position.set(0, 0.7, 0.2);
-    armR.rotation.z = Math.PI / 2;
-    armR.position.set(0, 0.64, 0.22);
+    armL.position.set(-0.2, 0.98, 0.3);
+    armL.rotation.z = Math.PI / 2.1;
+    armR.position.set(0.2, 0.9, 0.32);
+    armR.rotation.z = -Math.PI / 2.1;
   } else {
-    const lift = room.avatar.posture === "bouncy" ? 0.5 : room.avatar.pose === "busy" ? 0.9 : 0.15;
-    armL.position.set(-0.3, 0.62, 0);
-    armR.position.set(0.3, 0.62, room.avatar.pose === "busy" ? 0.12 : 0);
+    const lift = room.avatar.posture === "bouncy" ? 0.5 : room.avatar.pose === "busy" ? 0.9 : 0.1;
     armL.rotation.z = -lift;
     armR.rotation.z = lift;
     if (room.avatar.pose === "busy") armR.rotation.x = -0.9;
   }
-  figure.add(body, head, scarf, eyes, armL, armR);
+  inner.add(armL, armR);
+  figure.add(inner);
+
   // Busy pose: a small open notebook held in front, so "a notebook in their hands" is really there.
   if (room.avatar.held === "notebook") {
     const held = new Group();
@@ -157,14 +179,21 @@ function avatar(room: RoomScene): Group {
     const pageR = pageL.clone();
     pageR.position.x = 0.07;
     held.add(cover, pageL, pageR);
-    held.position.set(0.02, 0.7, 0.34);
+    held.position.set(0.02, 0.74, 0.4);
     held.rotation.x = -0.55;
     figure.add(held);
   }
-  return figure;
+
+  const ground = new Group();
+  ground.name = "aura-ground";
+  const groundInner = new Group();
+  groundInner.scale.setScalar(AVATAR_SCALE);
+  addParts(groundInner, parts.ground, look);
+  ground.add(groundInner);
+  return { figure, ground, charm };
 }
 
-export function createRoom3d(canvas: HTMLCanvasElement, room: RoomScene, opts: Opts): Handle {
+export function createRoom3d(canvas: HTMLCanvasElement, room: RoomScene, opts: Opts): RoomHandle {
   const renderer = makeRenderer(canvas, opts);
   const scene = new Scene();
   scene.background = cssColor("--field");
@@ -230,32 +259,64 @@ export function createRoom3d(canvas: HTMLCanvasElement, room: RoomScene, opts: O
   }
   scene.add(table);
 
-  const figure = avatar(room);
-  const asleep = room.avatar.pose === "asleep";
-  if (asleep) {
-    const bed = new Mesh(new BoxGeometry(0.8, 0.3, 1.6), mat("--panel"));
-    bed.name = "bed";
-    bed.position.set(-1.35, 0.15, 1.1);
-    const cover = new Mesh(new BoxGeometry(0.82, 0.08, 1.0), mat(room.accent));
-    cover.position.set(-1.35, 0.33, 1.35);
-    if (room.avatarVisible) scene.add(bed, cover);
-    figure.rotation.x = -Math.PI / 2;
-    figure.position.set(-1.35, 0.45, 0.4);
-  } else {
-    figure.position.set(-0.35, 0, 0.75);
-    figure.rotation.y = room.avatar.posture === "window" ? Math.PI : room.avatar.pose === "late" ? -2.5 : 0.5;
-  }
-  // Away status: the companion is out, so the avatar (and the bed) stay out of the room.
-  figure.visible = room.avatarVisible;
-  if (room.avatarVisible) scene.add(figure);
-  const baseY = figure.position.y;
+  type Mounted = { nodes: Object3D[]; figure: Group; ground: Group; charm: Group; asleep: boolean; baseY: number; charmY: number };
+  /** Builds the avatar (and the bed when asleep) for one RoomScene and adds it. Called again when the player picks a shade. */
+  const mount = (room: RoomScene): Mounted => {
+    const made = avatar(room);
+    const { figure, ground, charm } = made;
+    const nodes: Object3D[] = [];
+    const asleep = room.avatar.pose === "asleep";
+    if (asleep) {
+      const bed = new Mesh(new BoxGeometry(0.8, 0.3, 1.6), mat("--panel"));
+      bed.name = "bed";
+      bed.position.set(-1.35, 0.15, 1.1);
+      const cover = new Mesh(new BoxGeometry(0.82, 0.08, 1.0), mat(room.accent));
+      cover.position.set(-1.35, 0.33, 1.35);
+      if (room.avatarVisible) scene.add(bed, cover);
+      nodes.push(bed, cover);
+      figure.rotation.x = -Math.PI / 2;
+      figure.position.set(-1.35, 0.45, 0.4);
+      ground.scale.setScalar(1.6);
+      ground.position.set(-1.35, 0.02, 1.1);
+    } else {
+      figure.position.set(-0.35, 0, 0.75);
+      figure.rotation.y = room.avatar.posture === "window" ? Math.PI : room.avatar.pose === "late" ? -2.5 : 0.5;
+      ground.position.set(-0.35, 0.02, 0.75);
+      ground.rotation.y = figure.rotation.y;
+    }
+    // Away status: the companion is out, so the avatar (and the bed) stay out of the room.
+    figure.visible = room.avatarVisible;
+    ground.visible = room.avatarVisible;
+    if (room.avatarVisible) scene.add(figure);
+    if (room.avatarVisible) scene.add(ground);
+    nodes.push(figure, ground);
+    return { nodes, figure, ground, charm, asleep, baseY: figure.position.y, charmY: charm.position.y };
+  };
+  let live = mount(room);
 
   const loop = runLoop(canvas, renderer, scene, camera, opts, (t) => {
     const s = room.avatar.idleSpeed;
+    const { figure, ground, charm, asleep, baseY, charmY } = live;
     if (asleep) figure.scale.setScalar(1 + Math.sin(t * s * 2) * 0.015);
     else figure.position.y = baseY + Math.abs(Math.sin(t * s * 2)) * (room.avatar.posture === "bouncy" ? 0.08 : 0.025);
+    // The charm drifts a little and the ground ring turns slowly. Both sit still with reduced motion (t stays 0).
+    charm.position.y = charmY + Math.sin(t * 1.4) * 0.025;
+    if (!asleep) ground.rotation.y = figure.rotation.y + t * 0.25;
   });
-  return { dispose: loop.dispose };
+  return {
+    dispose: loop.dispose,
+    /** Swap the avatar's colours in place after the player picks a shade (no new WebGL context). */
+    setLook: (next: RoomScene) => {
+      for (const node of live.nodes) {
+        scene.remove(node);
+        node.traverse((child: Object3D) => {
+          if (child instanceof Mesh) child.geometry.dispose();
+        });
+      }
+      live = mount(next);
+      loop.redraw();
+    },
+  };
 }
 
 export function createGlobe3d(

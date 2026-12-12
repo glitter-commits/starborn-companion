@@ -1,4 +1,5 @@
 import { CITIES } from "../places";
+import { ARM, AVATAR_SCALE, avatarParts, CHARM_AT, partHex, rotateBy, roleHex, type AvatarLook, type AvatarPart, type CharmRef, type V3 } from "./bigThreeAvatar";
 import { arcPoints, faceToward, latLonToVector, SLOT_POS, type GlobeArc, type GlobePin, type Part, type RoomScene, type Vec3 } from "./roomData";
 
 /** 2D fallback (no WebGL, the 3D chunk failed, context lost, or the player chose Flat view). Pure strings. */
@@ -19,6 +20,137 @@ function partSvg(part: Part, origin: readonly [number, number, number]): string 
   if (part.shape === "sphere") return `<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(a * S)}" fill="${fill}" ${stroke}/>`;
   if (part.shape === "cone") return `<path d="M${f(cx - a * S)} ${f(cy + (b * S) / 2)} L${f(cx)} ${f(cy - (b * S) / 2)} L${f(cx + a * S)} ${f(cy + (b * S) / 2)}z" fill="${fill}" ${stroke}/>`;
   return `<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(a * S)}" fill="none" stroke="${fill}" stroke-width="${f(Math.max(2, b * S))}"/>`;
+}
+
+/* ---------- Big Three avatar, drawn flat ---------- */
+
+const PITCH = 0.3;
+const PC = Math.cos(PITCH);
+const PS = Math.sin(PITCH);
+const n3 = (n: number) => (Math.round(n * 1000) / 1000).toString();
+
+type Pt = readonly [number, number];
+/** Avatar space (y up, front +z) to flat avatar units, seen from a little above. Y grows downward. */
+const flatPt = (p: V3): Pt => [p[0], -(p[1] * PC - p[2] * PS)];
+const depthOf = (p: V3) => p[1] * PS + p[2] * PC;
+const add3 = (a: V3, b: V3): V3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+
+function hull(points: Pt[]): Pt[] {
+  const pts = [...points].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  if (pts.length < 3) return pts;
+  const cross = (o: Pt, a: Pt, b: Pt) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const lower: Pt[] = [];
+  for (const p of pts) {
+    while (lower.length >= 2 && cross(lower[lower.length - 2]!, lower[lower.length - 1]!, p) <= 0) lower.pop();
+    lower.push(p);
+  }
+  const upper: Pt[] = [];
+  for (const p of [...pts].reverse()) {
+    while (upper.length >= 2 && cross(upper[upper.length - 2]!, upper[upper.length - 1]!, p) <= 0) upper.pop();
+    upper.push(p);
+  }
+  return [...lower.slice(0, -1), ...upper.slice(0, -1)];
+}
+
+const poly = (points: Pt[]) => points.map(([x, y]) => `${n3(x)},${n3(y)}`).join(" ");
+
+/** One part as flat SVG: its silhouette (convex hull of its sampled outline) or, for rings, a stroked loop. */
+function flatPart(part: AvatarPart, look: AvatarLook): { depth: number; svg: string } {
+  const fill = partHex(part, look);
+  const turn = (v: V3): V3 => add3(rotateBy(part.quat, v), part.pos);
+  const [a = 0.1, b = 0.1, c = 0.1] = part.size;
+  const samples: V3[] = [];
+  const ring = (radius: number, y: number, count = 10) => {
+    for (let i = 0; i < count; i += 1) {
+      const t = (i / count) * Math.PI * 2;
+      samples.push(turn([Math.cos(t) * radius, y, Math.sin(t) * radius]));
+    }
+  };
+  let svg: string;
+  const glow = part.emit > 0 ? ` stroke="${fill}" stroke-opacity="0.6" stroke-width="0.03"` : ' stroke="#0f1326" stroke-opacity="0.35" stroke-width="0.012"';
+  if (part.shape === "torus") {
+    const loop: Pt[] = [];
+    for (let i = 0; i < 28; i += 1) {
+      const t = (i / 28) * Math.PI * 2;
+      loop.push(flatPt(turn([Math.cos(t) * a, 0, Math.sin(t) * a])));
+    }
+    svg = `<polygon points="${poly(loop)}" fill="none" stroke="${fill}" stroke-width="${n3(Math.max(0.02, b * 2))}" stroke-linejoin="round"/>`;
+  } else {
+    if (part.shape === "box") {
+      for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (const sz of [-1, 1]) samples.push(turn([(sx * a) / 2, (sy * b) / 2, (sz * c) / 2]));
+    } else if (part.shape === "cyl") {
+      ring(a, b / 2);
+      ring(c, -b / 2);
+    } else if (part.shape === "cone") {
+      ring(a, -b / 2);
+      samples.push(turn([0, b / 2, 0]));
+    } else {
+      const [sx, sy, sz] = part.scale;
+      for (let i = 0; i < 12; i += 1) {
+        const t = (i / 12) * Math.PI * 2;
+        samples.push(turn([Math.cos(t) * a * sx, Math.sin(t) * a * sy, 0]), turn([Math.cos(t) * a * sx, 0, Math.sin(t) * a * sz]), turn([0, Math.cos(t) * a * sy, Math.sin(t) * a * sz]));
+      }
+    }
+    svg = `<polygon points="${poly(hull(samples.map(flatPt)))}" fill="${fill}"${glow} stroke-linejoin="round"/>`;
+  }
+  return { depth: depthOf(part.pos), svg };
+}
+
+/** One charm as a small flat icon (the picker buttons and the flat view share the same silhouettes). */
+export function charmIconSvg(ref: CharmRef, look: AvatarLook): string {
+  const charm = avatarParts({ ...look, charm: ref }).charm;
+  const [cx, cy] = flatPt(CHARM_AT);
+  const half = 0.36;
+  const body = charm.map((part) => flatPart(part, look)).sort((p, q) => p.depth - q.depth).map((p) => p.svg).join("");
+  return `<svg class="charm-icon" viewBox="${n3(cx - half)} ${n3(cy - half)} ${n3(half * 2)} ${n3(half * 2)}" focusable="false" aria-hidden="true">${body}</svg>`;
+}
+
+export type FlatAvatar = { ground: string; figure: string };
+
+/** The whole companion as SVG fragments in avatar units (feet at 0,0, up is negative y). The caller places and scales them. */
+export function avatarFlat(scene: RoomScene, sigil: string): FlatAvatar {
+  const look = scene.look;
+  const parts = avatarParts(look);
+  const layers: { depth: number; svg: string }[] = [];
+  for (const part of [...parts.core, ...parts.body, ...parts.crest, ...parts.halo, ...parts.charm]) layers.push(flatPart(part, look));
+  // Arms: same swing as the 3D view.
+  const posture = scene.avatar.posture;
+  const busy = scene.avatar.pose === "busy";
+  for (const side of [-1, 1] as const) {
+    let origin: V3 = [side * ARM.x, ARM.shoulderY, 0];
+    let dir: V3;
+    if (posture === "folded") {
+      origin = side < 0 ? [-0.2, 0.98, 0.3] : [0.2, 0.9, 0.32];
+      const t = (side < 0 ? 1 : -1) * (Math.PI / 2.1);
+      dir = [Math.sin(t), -Math.cos(t), 0];
+    } else {
+      const lift = posture === "bouncy" ? 0.5 : busy ? 0.9 : 0.1;
+      const t = side * lift;
+      const alpha = busy && side > 0 ? -0.9 : 0;
+      dir = [Math.sin(t), -Math.cos(t) * Math.cos(alpha), -Math.cos(t) * Math.sin(alpha)];
+    }
+    const hand = add3(origin, [dir[0] * ARM.length, dir[1] * ARM.length, dir[2] * ARM.length]);
+    const [x1, y1] = flatPt(origin);
+    const [x2, y2] = flatPt(hand);
+    layers.push({
+      depth: depthOf(hand) + 0.01,
+      svg: `<line x1="${n3(x1)}" y1="${n3(y1)}" x2="${n3(x2)}" y2="${n3(y2)}" stroke="${roleHex("sun", look)}" stroke-width="${n3(ARM.radius * 2)}" stroke-linecap="round"/><circle cx="${n3(x2)}" cy="${n3(y2)}" r="${n3(ARM.radius * 1.2)}" fill="${roleHex("moon", look)}"/>`,
+    });
+  }
+  // Their own chart sigil as a small emblem on the chest.
+  const [ex, ey] = flatPt([0, 0.88, 0.3]);
+  layers.push({ depth: 0.9, svg: sigil.replace("<svg ", `<svg x="${n3(ex - 0.1)}" y="${n3(ey - 0.1)}" width="0.2" height="0.2" `) });
+  // Busy pose: a notebook in their hands, matching the 3D held prop.
+  if (scene.avatar.held === "notebook") {
+    const [nx, ny] = flatPt([0.02, 0.74, 0.4]);
+    layers.push({
+      depth: 1,
+      svg: `<g class="held-prop" data-held="notebook"><rect x="${n3(nx - 0.15)}" y="${n3(ny - 0.1)}" width="0.3" height="0.24" rx="0.02" fill="var(--ink)" stroke="var(--gold)" stroke-width="0.015"/><path d="M${n3(nx)} ${n3(ny - 0.09)} V${n3(ny + 0.13)}" stroke="var(--gold)" stroke-opacity="0.7" stroke-width="0.012"/></g>`,
+    });
+  }
+  layers.sort((p, q) => p.depth - q.depth);
+  const ground = parts.ground.map((part) => flatPart(part, look)).sort((p, q) => p.depth - q.depth).map((p) => p.svg).join("");
+  return { ground, figure: layers.map((p) => p.svg).join("") };
 }
 
 export function roomSvg(scene: RoomScene, sigil: string): string {
@@ -44,20 +176,22 @@ export function roomSvg(scene: RoomScene, sigil: string): string {
   const [wx, wy] = project(0.15, 2.0, -2);
   const moon = scene.night ? `<circle cx="${f(wx + 26)}" cy="${f(wy + 18)}" r="8" fill="var(--gold)"/>` : `<circle cx="${f(wx + 24)}" cy="${f(wy + 20)}" r="10" fill="var(--ember)" fill-opacity="0.75"/>`;
   const asleep = scene.avatar.pose === "asleep";
-  const [ax, ay] = asleep ? project(-0.6, 0.5, 1.05) : project(-0.2, 1.05, 0.6);
-  const size = asleep ? 64 : 70;
-  const portrait = sigil.replace("<svg ", `<svg x="${f(ax - size / 2)}" y="${f(ay - size / 2)}" width="${size}" height="${size}" `);
-  const floorY = project(-0.2, 0, 0.6)[1];
   const present = scene.avatarVisible;
   const bed = asleep ? partSvg({ shape: "box", size: [1.5, 0.3, 0.8], pos: [0, 0.15, 0], color: "--panel" }, [-0.6, 0, 1.05]) : "";
-  const body = asleep
-    ? ""
-    : `<path d="M${f(ax - 30)} ${f(floorY)} L${f(ax - 16)} ${f(ay + 28)} H${f(ax + 16)} L${f(ax + 30)} ${f(floorY)}z" fill="var(${scene.body})" stroke="var(--gold)" stroke-opacity="0.6"/><rect x="${f(ax - 22)}" y="${f(ay + 28)}" width="44" height="9" rx="4" fill="var(${scene.accent})"/>`;
-  // Busy pose: a notebook in their hands, matching the 3D held prop.
-  const held = present && !asleep && scene.avatar.held === "notebook"
-    ? `<g class="held-prop" data-held="notebook"><rect x="${f(ax + 14)}" y="${f(ay + 30)}" width="20" height="26" rx="2" fill="var(--ink)" stroke="var(--gold)" stroke-width="1"/><path d="M${f(ax + 24)} ${f(ay + 31)} V${f(ay + 55)}" stroke="var(--gold)" stroke-opacity="0.7"/></g>`
-    : "";
-  const figure = present ? `${bed}${body}${portrait}${held}` : "";
+  let figure = "";
+  if (present) {
+    const flat = avatarFlat(scene, sigil);
+    const U = S * AVATAR_SCALE;
+    if (asleep) {
+      // Lying on the bed, with the ground ring around the bed.
+      const [bx, by] = project(-0.6, 0.15, 1.05);
+      const ring = `<g class="avatar-aura" transform="translate(${f(bx)} ${f(by + 8)}) scale(${f(U * 1.6)} ${f(U * 1.6 * 0.55)})">${flat.ground}</g>`;
+      figure = `${ring}${bed}<g class="avatar-figure" transform="translate(${f(bx + 62)} ${f(by - 6)}) rotate(-90) scale(${f(U * 0.85)})">${flat.figure}</g>`;
+    } else {
+      const [fx, fy] = project(-0.2, 0, 0.6);
+      figure = `<g class="avatar-aura" transform="translate(${f(fx)} ${f(fy)}) scale(${f(U)})">${flat.ground}</g><g class="avatar-figure" transform="translate(${f(fx)} ${f(fy)}) scale(${f(U)})">${flat.figure}</g>`;
+    }
+  }
   return `<svg class="room-flat" viewBox="0 0 400 400" role="presentation" focusable="false" data-avatar="${present ? "home" : "away"}">
     <rect width="400" height="400" fill="var(--field)"/>
     <path d="M40 30 H380 V318 H40z" fill="var(--panel)" stroke="var(--line)"/>

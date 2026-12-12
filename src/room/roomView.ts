@@ -1,15 +1,18 @@
 import type { NatalChart } from "../chart";
 import { castChart } from "../chart";
 import { statusNow } from "../status";
+import type { ElementName } from "../format";
 import type { Companion } from "../storage";
 import { sigilSvg } from "../wheel";
-import { globeSvg, roomSvg } from "./fallback2d";
+import { charmIconSvg, globeSvg, roomSvg } from "./fallback2d";
 import {
-  AWAY_ROOM, BIRTH_NOTE, BIRTH_PLACES, CONNECTIONS, FALLBACK_CHOSEN, FALLBACK_LOST, FALLBACK_NO_3D, fillRoom, GLOBE_ARIA,
+  AWAY_ROOM, BODY_MINIMAL, BODY_OUTFIT, BODY_TITLE, CHARM_ALL, CHARM_ARIA, HEAD_ANIMAL, HEAD_CREST, HEAD_TITLE, CHARM_GROUP, CHARM_TITLE, SHADE_ARIA, SHADE_AWAY, SHADE_ELEMENT, SHADE_GROUP, SHADE_HINT, SHADE_ROLE, SHADE_TITLE, BIRTH_NOTE, BIRTH_PLACES, CONNECTIONS, FALLBACK_CHOSEN, FALLBACK_LOST, FALLBACK_NO_3D, fillRoom, GLOBE_ARIA,
   GLOBE_TITLE, LOADING_3D, NO_CONNECTIONS, ROOM_ARIA, ROOM_GOAL, ROOM_HOME,
   ROOM_LETTER, SHOWING_NOW, VISIT,
 } from "./roomCopy";
-import { chooseMode, globeArcs, globePins, roomScene, type FallbackReason, type RoomInput } from "./roomData";
+import type { AvatarPrefs, BodyMode, HeadMode, ShadeIndex } from "./avatarStore";
+import { charmKey, charmName, charmOf, ELEMENT_SHADES, elementOfSign, parseCharmKey, SIGN_NAMES, type AvatarLook, type CharmRef } from "./bigThreeAvatar";
+import { chooseMode, globeArcs, globePins, roomScene, type FallbackReason, type RoomInput, type RoomScene } from "./roomData";
 
 /** Lazy chunk (no three.js). Decides 3D or flat, and owns the pin list. Never writes any save. */
 
@@ -24,6 +27,8 @@ export type HomeContext = {
   webgl: boolean;
   reducedMotion: boolean;
   onVisit: (id: string) => void;
+  /** The player picked a shade or a charm. The owner (roomUi) keeps it and saves starborn.avatar.v1. */
+  onPrefs?: (prefs: AvatarPrefs) => void;
 };
 
 type Disposer = { dispose(): void };
@@ -38,6 +43,140 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, t
 }
 
 const NOTES: Record<FallbackReason, string> = { none: "", chosen: FALLBACK_CHOSEN, "no-webgl": FALLBACK_NO_3D, lost: FALLBACK_LOST };
+
+/**
+ * Compact appearance picker: three swatches for each element the companion's Sun, Moon and Rising use, then
+ * their Rising sign's three charms, with an "All 36 charms" list under it. A pick calls `apply` straight away,
+ * so the avatar changes in both the 3D and flat views.
+ */
+function appearancePicker(scene: RoomScene, apply: (prefs: AvatarPrefs) => void): HTMLElement {
+  const prefs: AvatarPrefs = { shades: { ...scene.look.shades }, charms: {}, headMode: scene.look.headMode ?? "crest", bodyMode: scene.look.bodyMode ?? "outfit" };
+  const wearing = charmOf(scene.look);
+  prefs.charms[scene.look.rising] = charmKey(wearing);
+  const box = el("section", "shade-picker");
+  box.setAttribute("aria-label", SHADE_TITLE);
+  box.append(el("h4", "shade-title", SHADE_TITLE), el("p", "hint", SHADE_HINT));
+  // Two modes: Moon head (crest or literal animal) and Sun body (sign outfit or clean element colour).
+  const modeGroup = <T extends string>(title: string, choices: readonly (readonly [T, string])[], get: () => T, set: (value: T) => void, kind: string) => {
+    const group = el("div", "shade-group");
+    group.setAttribute("role", "group");
+    group.setAttribute("aria-label", title);
+    const row = el("div", "mode-row");
+    const buttons: HTMLButtonElement[] = [];
+    for (const [value, label] of choices) {
+      const button = el("button", "mode-choice", label);
+      button.type = "button";
+      button.dataset.mode = kind;
+      button.dataset.value = value;
+      button.setAttribute("aria-pressed", get() === value ? "true" : "false");
+      button.addEventListener("click", () => {
+        set(value);
+        buttons.forEach((other) => other.setAttribute("aria-pressed", other === button ? "true" : "false"));
+        apply(snapshot());
+      });
+      buttons.push(button);
+      row.append(button);
+    }
+    group.append(el("span", "shade-caption", title), row);
+    box.append(group);
+  };
+  modeGroup<HeadMode>(HEAD_TITLE, [["crest", HEAD_CREST], ["animal", HEAD_ANIMAL]], () => prefs.headMode, (value) => { prefs.headMode = value; }, "head");
+  modeGroup<BodyMode>(BODY_TITLE, [["outfit", BODY_OUTFIT], ["minimal", BODY_MINIMAL]], () => prefs.bodyMode, (value) => { prefs.bodyMode = value; }, "body");
+  const roles: { role: keyof typeof SHADE_ROLE; sign: number }[] = [
+    { role: "sun", sign: scene.look.sun },
+    { role: "moon", sign: scene.look.moon },
+    { role: "rising", sign: scene.look.rising },
+  ];
+  const groups = new Map<ElementName, string[]>();
+  for (const { role, sign } of roles) {
+    const element = elementOfSign(sign);
+    groups.set(element, [...(groups.get(element) ?? []), SHADE_ROLE[role]]);
+  }
+  for (const [element, names] of groups) {
+    const group = el("div", "shade-group");
+    group.setAttribute("role", "group");
+    const label = fillRoom(SHADE_GROUP, { roles: names.join(" + "), element: SHADE_ELEMENT[element] });
+    group.setAttribute("aria-label", label);
+    const caption = el("span", "shade-caption", label);
+    const row = el("div", "shade-row");
+    const buttons: HTMLButtonElement[] = [];
+    ELEMENT_SHADES[element].forEach((shade, index) => {
+      const swatch = el("button", "shade-swatch");
+      swatch.type = "button";
+      swatch.dataset.element = element;
+      swatch.dataset.shade = shade.id;
+      swatch.style.setProperty("--swatch", shade.hex);
+      swatch.title = shade.name;
+      swatch.setAttribute("aria-label", fillRoom(SHADE_ARIA, { element: SHADE_ELEMENT[element], shade: shade.name }));
+      swatch.setAttribute("aria-pressed", prefs.shades[element] === index ? "true" : "false");
+      swatch.addEventListener("click", () => {
+        prefs.shades[element] = index as ShadeIndex;
+        buttons.forEach((other, i) => other.setAttribute("aria-pressed", i === index ? "true" : "false"));
+        name.textContent = shade.name;
+        paintIcons();
+        apply(snapshot());
+      });
+      buttons.push(swatch);
+      row.append(swatch);
+    });
+    const name = el("span", "hint shade-name", ELEMENT_SHADES[element][prefs.shades[element]]?.name ?? "");
+    row.append(name);
+    group.append(caption, row);
+    box.append(group);
+  }
+
+  // Charms: their Rising sign's three up front, every other sign's three under "All 36 charms".
+  const snapshot = (): AvatarPrefs => ({ shades: { ...prefs.shades }, charms: { ...prefs.charms }, headMode: prefs.headMode, bodyMode: prefs.bodyMode });
+  const lookNow = (): AvatarLook => ({ ...scene.look, shades: { ...prefs.shades } });
+  const choices: HTMLButtonElement[] = [];
+  const charmButton = (ref: CharmRef): HTMLButtonElement => {
+    const key = charmKey(ref);
+    const button = el("button", "charm-choice");
+    button.type = "button";
+    button.dataset.charm = key;
+    button.setAttribute("aria-label", fillRoom(CHARM_ARIA, { charm: charmName(ref) }));
+    button.setAttribute("aria-pressed", prefs.charms[scene.look.rising] === key ? "true" : "false");
+    const icon = el("span", "charm-icon-slot");
+    icon.setAttribute("aria-hidden", "true");
+    button.append(icon, el("span", "", charmName(ref)));
+    button.addEventListener("click", () => {
+      prefs.charms[scene.look.rising] = key;
+      for (const other of choices) other.setAttribute("aria-pressed", other.dataset.charm === key ? "true" : "false");
+      apply(snapshot());
+    });
+    choices.push(button);
+    return button;
+  };
+  const paintIcons = () => {
+    const look = lookNow();
+    for (const button of choices) {
+      const ref = parseCharmKey(button.dataset.charm);
+      const slot = button.querySelector<HTMLElement>(".charm-icon-slot");
+      if (ref && slot) slot.innerHTML = charmIconSvg(ref, look);
+    }
+  };
+  const charmGroup = el("div", "shade-group");
+  charmGroup.setAttribute("role", "group");
+  charmGroup.setAttribute("aria-label", CHARM_TITLE);
+  const mine = el("div", "charm-row");
+  for (const variant of [0, 1, 2] as const) mine.append(charmButton({ sign: scene.look.rising, variant }));
+  charmGroup.append(el("span", "shade-caption", fillRoom(CHARM_GROUP, { sign: SIGN_NAMES[scene.look.rising] ?? "" })), mine);
+  const all = el("details", "charm-all");
+  all.append(el("summary", "", CHARM_ALL));
+  for (let sign = 0; sign < 12; sign += 1) {
+    if (sign === scene.look.rising) continue;
+    const section = el("div", "charm-all-sign");
+    const row = el("div", "charm-all-row");
+    for (const variant of [0, 1, 2] as const) row.append(charmButton({ sign, variant }));
+    section.append(el("span", "hint", SIGN_NAMES[sign] ?? ""), row);
+    all.append(section);
+  }
+  charmGroup.append(all);
+  box.append(charmGroup);
+  paintIcons();
+  if (!scene.avatarVisible) box.append(el("p", "hint", SHADE_AWAY));
+  return box;
+}
 
 export function disposeHome(): void {
   active?.dispose();
@@ -77,14 +216,28 @@ function paintRoom(stage: HTMLElement, side: HTMLElement, ctx: HomeContext, mode
     el("li", "", fillRoom(ROOM_GOAL, { goal: ctx.input.goal.toLowerCase(), prop: "planter", step: scene.goalPlants })),
   );
   if (scene.letter) facts.append(el("li", "", ROOM_LETTER));
-  side.append(facts, note);
+  let live: { setLook?: (next: RoomScene) => void } = {};
+  let flatBox: HTMLElement | null = null;
+  const sigil = sigilSvg(ctx.input.natal);
+  const picker = appearancePicker(scene, (prefs) => {
+    ctx.input.shades = prefs.shades;
+    ctx.input.charms = prefs.charms;
+    ctx.input.headMode = prefs.headMode;
+    ctx.input.bodyMode = prefs.bodyMode;
+    ctx.onPrefs?.(prefs);
+    const next = roomScene({ ...ctx.input, shades: prefs.shades, charms: prefs.charms, headMode: prefs.headMode, bodyMode: prefs.bodyMode });
+    if (flatBox) flatBox.innerHTML = roomSvg(next, sigil);
+    live.setLook?.(next);
+  });
+  side.append(facts, picker, note);
 
   if (mode === "2d") {
     const flat = el("div", "home-flat");
     flat.setAttribute("role", "img");
     flat.setAttribute("aria-label", label);
     flat.dataset.avatar = scene.avatarVisible ? "home" : "away";
-    flat.innerHTML = roomSvg(scene, sigilSvg(ctx.input.natal));
+    flat.innerHTML = roomSvg(scene, sigil);
+    flatBox = flat;
     stage.append(flat);
     return;
   }
@@ -102,6 +255,7 @@ function paintRoom(stage: HTMLElement, side: HTMLElement, ctx: HomeContext, mode
       loading.remove();
       const handle = mod.createRoom3d(canvas, scene, { reducedMotion: ctx.reducedMotion, onLost: () => fallBack(stage, side, ctx, true) });
       active = handle;
+      live = handle;
     })
     .catch(() => {
       if (alive) fallBack(stage, side, ctx, false);

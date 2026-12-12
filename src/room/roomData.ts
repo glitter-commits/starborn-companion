@@ -4,6 +4,8 @@ import { elementOf, signIndex, type ElementName } from "../format";
 import { awayLineFor, presenceOfLine, statusEntryOfLine, type DayBand, type Presence } from "../status";
 import type { Companion } from "../storage";
 import { synastryTags } from "../synastry";
+import { DEFAULT_SHADES, type AvatarShades, type BodyMode, type CharmPicks, type HeadMode } from "./avatarStore";
+import { parseCharmKey, type AvatarLook } from "./bigThreeAvatar";
 import { AWAY_LINE, BORN_IN, fillRoom, PIN_ARIA, POSE_BUSY_EMPTY, POSE_LINES, POSTURE_LINES, ROOM_RIGHT_NOW } from "./roomCopy";
 
 /** Colours are CSS variable names only (DESIGN.md: no new colours). */
@@ -118,6 +120,14 @@ export type RoomInput = {
   goal: string;
   goalStep: number;
   gossipToday: boolean;
+  /** The player's chosen shade for each element (starborn.avatar.v1). Defaults when missing. */
+  shades?: AvatarShades;
+  /** The player's charm pick per Rising sign (starborn.avatar.v1). Missing means the Rising sign's own charm. */
+  charms?: CharmPicks;
+  /** Moon head: "crest" (default) or the literal zodiac "animal". */
+  headMode?: HeadMode;
+  /** Sun body: the sign's "outfit" (default) or the clean "minimal" Element Colour cloak. */
+  bodyMode?: BodyMode;
 };
 
 export type RoomScene = {
@@ -127,6 +137,8 @@ export type RoomScene = {
   body: ColorVar;
   accent: ColorVar;
   rug: ColorVar;
+  /** Big Three look: Sun sign body, Moon sign head crest and scarf, Rising sign aura and charm, plus shades. */
+  look: AvatarLook;
   avatar: AvatarState;
   /** From the status line (status.ts). "away" hides the avatar in both the 3D and flat views. */
   presence: Presence;
@@ -166,6 +178,8 @@ export function roomScene(input: RoomInput): RoomScene {
     ? (input.status.trim() ? awayLineFor(input.status, input.name) : fillRoom(AWAY_LINE, { name: input.name, away: "out" }))
     : fillRoom(ROOM_RIGHT_NOW, { status: input.status });
   const poseLine = awayNow ? "" : poseLineFor(input.name, avatar);
+  const rising = signIndex(input.natal.ascendant);
+  const charm = parseCharmKey(input.charms?.[rising]);
   return {
     presence,
     avatarVisible: !awayNow,
@@ -177,6 +191,15 @@ export function roomScene(input: RoomInput): RoomScene {
     body: ELEMENT_VAR[elementOf(input.natal.planets.Sun.lon)],
     accent: ELEMENT_VAR[elementOf(input.natal.planets.Moon.lon)],
     rug: ELEMENT_VAR[elementOf(input.natal.ascendant)],
+    look: {
+      sun: signIndex(input.natal.planets.Sun.lon),
+      moon: signIndex(input.natal.planets.Moon.lon),
+      rising: signIndex(input.natal.ascendant),
+      shades: input.shades ?? { ...DEFAULT_SHADES },
+      ...(charm ? { charm } : {}),
+      headMode: input.headMode ?? "crest",
+      bodyMode: input.bodyMode ?? "outfit",
+    },
     avatar,
     band: input.band,
     night: input.band === "night" || input.band === "evening",
