@@ -1,5 +1,6 @@
 import type { ElementName } from "../format";
 import type { KeyValueStore } from "../storage";
+import { DEFAULT_PILOT_HEAD, DEFAULT_PILOT_ROOM, PILOT_HEADS, PILOT_ROOMS, isHexColour, type PilotHeadPref, type PilotRoomPref } from "./pilotPrefs";
 
 /**
  * Which shade of each element the player likes for their companions' avatars (Phase 3B Big Three).
@@ -33,12 +34,24 @@ export const DEFAULT_HEAD_MODE: HeadMode = "crest";
 export const DEFAULT_BODY_MODE: BodyMode = "outfit";
 
 /** Moon head: crest or literal animal. Sun body: the sign's outfit or a clean Element Colour cloak. */
-export type AvatarPrefs = { shades: AvatarShades; charms: CharmPicks; headMode: HeadMode; bodyMode: BodyMode };
+export type AvatarPrefs = {
+  shades: AvatarShades;
+  charms: CharmPicks;
+  headMode: HeadMode;
+  bodyMode: BodyMode;
+  /** Painted-room pilot: the wall paint as #rrggbb, or null for the room's own colour. */
+  wallPaint: string | null;
+  /** Painted-room pilot: which room to show. "auto" picks the painted room for Venus in Taurus or Pisces. */
+  pilotRoom: PilotRoomPref;
+  /** Painted-room pilot: which sculpted head to put on the companion. "auto" matches the room. */
+  pilotHead: PilotHeadPref;
+};
+
 
 const CHARM_KEY = /^(\d|1[01])\.([012])$/;
 
 export function emptyPrefs(): AvatarPrefs {
-  return { shades: { ...DEFAULT_SHADES }, charms: {}, headMode: DEFAULT_HEAD_MODE, bodyMode: DEFAULT_BODY_MODE };
+  return { shades: { ...DEFAULT_SHADES }, charms: {}, headMode: DEFAULT_HEAD_MODE, bodyMode: DEFAULT_BODY_MODE, wallPaint: null, pilotRoom: DEFAULT_PILOT_ROOM, pilotHead: DEFAULT_PILOT_HEAD };
 }
 
 /** A missing, broken or unknown save gives the defaults. Individual bad entries fall back one by one. */
@@ -67,6 +80,12 @@ export function loadAvatarPrefs(store: KeyValueStore): AvatarPrefs {
     if (head === "crest" || head === "animal") prefs.headMode = head;
     const body = (parsed as { bodyMode?: unknown }).bodyMode;
     if (body === "outfit" || body === "minimal") prefs.bodyMode = body;
+    const paint = (parsed as { wallPaint?: unknown }).wallPaint;
+    if (isHexColour(paint)) prefs.wallPaint = paint.toLowerCase();
+    const room = (parsed as { pilotRoom?: unknown }).pilotRoom;
+    if (PILOT_ROOMS.includes(room as PilotRoomPref)) prefs.pilotRoom = room as PilotRoomPref;
+    const pilotHead = (parsed as { pilotHead?: unknown }).pilotHead;
+    if (PILOT_HEADS.includes(pilotHead as PilotHeadPref)) prefs.pilotHead = pilotHead as PilotHeadPref;
   } catch {
     /* A broken save just means the defaults. */
   }
@@ -83,7 +102,16 @@ export function saveAvatarPrefs(store: KeyValueStore, prefs: AvatarPrefs): boole
     }
     if (prefs.headMode === "crest" || prefs.headMode === "animal") clean.headMode = prefs.headMode;
     if (prefs.bodyMode === "outfit" || prefs.bodyMode === "minimal") clean.bodyMode = prefs.bodyMode;
-    store.setItem(AVATAR_KEY, JSON.stringify({ version: 1, shades: clean.shades, charms: clean.charms, headMode: clean.headMode, bodyMode: clean.bodyMode }));
+    if (isHexColour(prefs.wallPaint)) clean.wallPaint = prefs.wallPaint.toLowerCase();
+    if (PILOT_ROOMS.includes(prefs.pilotRoom)) clean.pilotRoom = prefs.pilotRoom;
+    if (PILOT_HEADS.includes(prefs.pilotHead)) clean.pilotHead = prefs.pilotHead;
+    // The pilot keys are only written when they differ from the defaults, so an untouched save looks exactly as it did before the pilot.
+    store.setItem(AVATAR_KEY, JSON.stringify({
+      version: 1, shades: clean.shades, charms: clean.charms, headMode: clean.headMode, bodyMode: clean.bodyMode,
+      ...(clean.wallPaint ? { wallPaint: clean.wallPaint } : {}),
+      ...(clean.pilotRoom !== DEFAULT_PILOT_ROOM ? { pilotRoom: clean.pilotRoom } : {}),
+      ...(clean.pilotHead !== DEFAULT_PILOT_HEAD ? { pilotHead: clean.pilotHead } : {}),
+    }));
     return true;
   } catch {
     return false;

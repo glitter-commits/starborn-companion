@@ -6,6 +6,8 @@ import type { Companion } from "../storage";
 import { synastryTags } from "../synastry";
 import { DEFAULT_SHADES, type AvatarShades, type BodyMode, type CharmPicks, type HeadMode } from "./avatarStore";
 import { parseCharmKey, type AvatarLook } from "./bigThreeAvatar";
+import { pilotHeadFor, pilotRoomFor, wallPaintFor } from "./pilot";
+import type { PilotHeadPref, PilotRoomPref, PilotSign } from "./pilotPrefs";
 import { AWAY_LINE, BORN_IN, fillRoom, PIN_ARIA, POSE_BUSY_EMPTY, POSE_LINES, POSTURE_LINES, ROOM_RIGHT_NOW } from "./roomCopy";
 
 /** Colours are CSS variable names only (DESIGN.md: no new colours). */
@@ -128,7 +130,16 @@ export type RoomInput = {
   headMode?: HeadMode;
   /** Sun body: the sign's "outfit" (default) or the clean "minimal" Element Colour cloak. */
   bodyMode?: BodyMode;
+  /** Painted-room pilot (starborn.avatar.v1): wall paint #rrggbb, which room, which head. All optional. */
+  wallPaint?: string | null;
+  /** False on production for normal players: saved dev toggles (forced room, forced head) are ignored then. */
+  pilotControls?: boolean;
+  pilotRoom?: PilotRoomPref;
+  pilotHead?: PilotHeadPref;
 };
+
+/** Which painted room and sculpted head the pilot shows. room is null for the classic renderer. */
+export type PilotScene = { room: PilotSign | null; head: PilotSign; wallPaint: string };
 
 export type RoomScene = {
   sign: number;
@@ -152,6 +163,8 @@ export type RoomScene = {
   /** Goal prop: a planter that gains one plant per milestone (1..4). */
   goalPlants: number;
   letter: boolean;
+  /** Painted 2.5D room and painterly 3D companion pilot. room is null when this companion uses the classic room. */
+  pilot: PilotScene;
 };
 
 /** Room wording for the pose line, shared by the visible list and the aria label. */
@@ -180,7 +193,11 @@ export function roomScene(input: RoomInput): RoomScene {
   const poseLine = awayNow ? "" : poseLineFor(input.name, avatar);
   const rising = signIndex(input.natal.ascendant);
   const charm = parseCharmKey(input.charms?.[rising]);
+  const devControls = input.pilotControls ?? true;
+  const pilotRoom = pilotRoomFor(signIndex(venus), devControls ? input.pilotRoom ?? "auto" : "auto");
+  const pilotBase: PilotSign = pilotRoom ?? "taurus";
   return {
+    pilot: { room: pilotRoom, head: pilotHeadFor(pilotBase, devControls ? input.pilotHead ?? "auto" : "auto"), wallPaint: wallPaintFor(pilotBase, input.wallPaint) },
     presence,
     avatarVisible: !awayNow,
     listLine,

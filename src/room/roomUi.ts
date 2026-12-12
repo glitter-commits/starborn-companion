@@ -1,3 +1,4 @@
+import { pilotControlsHere } from "./pilotGate";
 import { tropicalLongitude, castChart } from "../chart";
 import { friendPins, onFriendPins } from "../share/friendCache";
 import { elementOf } from "../format";
@@ -89,6 +90,10 @@ export function mountRoom(deps: RoomDeps): { refresh(): void } {
         charms: prefs.charms,
         headMode: prefs.headMode,
         bodyMode: prefs.bodyMode,
+        wallPaint: prefs.wallPaint,
+        pilotControls: pilotControlsHere(),
+        pilotRoom: prefs.pilotRoom,
+        pilotHead: prefs.pilotHead,
       },
       current: companion,
       roster: deps.roster(),
