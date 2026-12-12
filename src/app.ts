@@ -20,6 +20,9 @@ import { composeDaily } from "./reading";
 import { dayNumber } from "./seed";
 import { statusLine } from "./status";
 import { loadRoster, saveRoster, THEME_KEY, type Companion, type KeyValueStore } from "./storage";
+import { setFriendPins } from "./share/friendCache";
+import { CHART_VERSION } from "./share/chartCard";
+import { loadShareSave, needsMaintenance, SHARE_KEY } from "./share/shareStore";
 import { civilDateInput, noonInZone, parseCivilDate, shiftCivilDay, skyInstant, TIME_ZONES, zonedToUtc } from "./time";
 import { sigilSvg, wheelSvg } from "./wheel";
 
@@ -673,6 +676,27 @@ function mount(): void {
     qs<HTMLElement>("#cName").focus();
   });
   qs<HTMLButtonElement>("#newBtn").addEventListener("click", openHatch);
+  const friendsDeps = {
+    store,
+    current,
+    roster: () => roster.list,
+    now,
+    announce,
+    onFriends: setFriendPins,
+  };
+  const friendsDialog = qs<HTMLDialogElement>("#friendsDialog");
+  qs<HTMLButtonElement>("#friendsBtn").addEventListener("click", () => {
+    import("./share/friendsUi")
+      .then((mod) => mod.openFriends(friendsDeps))
+      .catch(() => announce("Friends did not load. Reload the page to try again."));
+  });
+  qs<HTMLButtonElement>("#friendsClose").addEventListener("click", () => friendsDialog.close());
+  friendsDialog.addEventListener("close", () => qs<HTMLButtonElement>("#friendsBtn").focus());
+  // Only players who have shared before have anything queued; nobody else makes a request.
+  if (store.getItem(SHARE_KEY) && needsMaintenance(loadShareSave(store), CHART_VERSION)) {
+    void import("./share/friendsUi").then((mod) => mod.maintainShares(friendsDeps)).catch(() => undefined);
+  }
+
   qs<HTMLButtonElement>("#letGo").addEventListener("click", () => {
     const companion = current();
     if (!companion) return;
@@ -704,6 +728,8 @@ function mount(): void {
       render();
     }
     if (leaving) {
+      // A shared companion's card is deleted from the server too (queued if offline).
+      if (loadShareSave(store).cards[leaving.id]) void import("./share/friendsUi").then((mod) => mod.letGoShared(friendsDeps, leaving.id)).catch(() => undefined);
       phone.forget(leaving.id);
       call.forget(leaving.id);
       announce(`${leaving.name} has left this browser.`);

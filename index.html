@@ -125,6 +125,7 @@
         <div class="form-actions phone-entry">
           <button type="button" class="button" id="phoneBtn" aria-haspopup="dialog" aria-controls="phoneDialog">Their phone<span id="phoneNew" class="phone-new" hidden> · new</span></button>
           <button type="button" class="button" id="callBtn" aria-haspopup="dialog" aria-controls="callDialog">Call</button>
+          <button type="button" class="button" id="friendsBtn" aria-haspopup="dialog" aria-controls="friendsDialog">Friends</button>
         </div>
       </article>
 
@@ -244,7 +245,17 @@
       <div id="callDock" class="call-dock"></div>
     </div>
   </dialog>
-  <footer class="site-footer">Kept in this browser only. Nothing spoils if you close the book.</footer>
+  <dialog id="friendsDialog" class="phone friends" aria-labelledby="friendsTitle">
+    <div class="phone-frame">
+      <div class="phone-bar">
+        <h2 id="friendsTitle" class="phone-title">Friends</h2>
+        <button type="button" class="icon-button" id="friendsClose" aria-label="Close Friends">✕</button>
+      </div>
+      <div id="friendsScreen" class="phone-screen friends-screen"></div>
+    </div>
+  </dialog>
+  <dialog id="sharePreview" class="phone friends share-dialog" aria-labelledby="sharePreviewTitle"></dialog>
+  <footer class="site-footer">Kept in this browser unless you choose to share a companion. Nothing spoils if you close the book. <a href="./privacy.html">Privacy</a></footer>
   <script type="module" src="/src/main.ts"></script>
 </body>
 </html>

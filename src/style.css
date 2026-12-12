@@ -939,3 +939,35 @@ summary.shade-title { min-height: 44px; display: flex; align-items: center; curs
 @media (forced-colors: active) {
   .call-notice, .call-transcript, .call-you { border: 1px solid ButtonText; }
 }
+
+/* ---------- Phase 4B: Friends ---------- */
+.friends-screen { padding: 16px; overflow-y: auto; }
+.share-panel { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; max-width: 640px; margin: 0 auto; }
+.share-dialog[open] { display: block; overflow-y: auto; }
+.share-preview { max-width: 560px; margin: 0 auto; padding: 20px 16px 28px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; }
+.share-preview > * { grid-column: 1 / -1; }
+.share-rows { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 14px; margin: 0; }
+.share-rows dt { font-weight: 600; color: var(--gold); }
+.share-rows dd { margin: 0; overflow-wrap: anywhere; }
+.share-note { font-size: 14px; }
+.share-privacy { margin: 0; padding: 10px 12px; border-left: 3px solid var(--gold); background: var(--field); }
+.share-label { font-family: Inter, sans-serif; font-size: 15px; font-weight: 700; color: var(--gold); margin: 0; }
+.share-link { color: var(--gold); justify-self: start; min-height: 44px; display: inline-flex; align-items: center; }
+.share-notice:empty { display: none; }
+.share-notice { margin: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--field); }
+.share-toggle[aria-checked="true"] { background: var(--gold); color: var(--on-gold); border-color: var(--gold); }
+.share-box { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--seal); }
+:root[data-theme="light"] .share-box { background: var(--field); }
+.share-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: end; }
+.share-form .hint { grid-column: 1 / -1; margin: 0; }
+.share-code { font-family: ui-monospace, "DejaVu Sans Mono", monospace; font-size: 14px; overflow-wrap: anywhere; padding: 8px 10px; border-radius: 10px; background: var(--field); border: 1px dashed var(--line); margin: 0; }
+.share-members { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.share-member { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 10px 0; border-top: 1px solid var(--line); }
+.share-member p { margin: 0; }
+.share-name { font-weight: 600; margin: 0; }
+.share-creator { color: var(--gold); }
+.share-prompt { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--gold); border-radius: 12px; background: var(--field); }
+.share-prompt p { margin: 0; }
+.share-gossip { margin: 0; }
+.site-footer a { color: var(--gold); }
+@media (max-width: 520px) { .share-form { grid-template-columns: 1fr; } }

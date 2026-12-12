@@ -595,7 +595,9 @@ describe("Phase 3C: wiring", () => {
     expect(lazySource).toContain("cloud service");
     for (const name of assets) {
       const source = readFileSync(path.join(out, "assets", name), "utf8");
-      expect(source, name).not.toMatch(/api[_-]?key|Authorization|XMLHttpRequest|getUserMedia/i);
+      // Phase 4B: the lazy sharing chunk sends the card owner token as a Bearer header, per the 4A contract.
+      const pattern = name.startsWith("friendsUi-") ? /api[_-]?key|XMLHttpRequest|getUserMedia/i : /api[_-]?key|Authorization|XMLHttpRequest|getUserMedia/i;
+      expect(source, name).not.toMatch(pattern);
     }
     expect(lazySource).not.toMatch(/fetch\(/);
   }, 90_000);
