@@ -769,6 +769,7 @@ span.phone-day[data-marked="true"] { border: 1px dashed var(--line); }
 }
 .home-stage[data-mode] { place-items: stretch; }
 .home-canvas, .home-flat, .home-flat svg, .home-globe-wrap { display: block; width: 100%; height: 100%; }
+.home-flat svg { object-fit: contain; }
 .home-globe-wrap { position: relative; }
 .home-canvas { touch-action: none; }
 .home-loading { position: absolute; inset: auto 0 12px; text-align: center; }
@@ -787,7 +788,11 @@ span.phone-day[data-marked="true"] { border: 1px dashed var(--line); }
   white-space: nowrap;
 }
 .shade-picker { display: grid; gap: 8px; border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+.shade-picker:not([open]) { gap: 0; }
 .shade-title { margin: 0; font-size: 14px; font-family: Inter, sans-serif; color: var(--dim); text-transform: uppercase; letter-spacing: 0.12em; }
+summary.shade-title { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--gold); }
+.room-flat .flat-camera { transition: transform 0.45s ease; }
+@media (prefers-reduced-motion: reduce) { .room-flat .flat-camera { transition: none; } }
 .shade-group { display: grid; gap: 4px; }
 .shade-caption { font-weight: 600; }
 .shade-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
@@ -871,6 +876,8 @@ span.phone-day[data-marked="true"] { border: 1px dashed var(--line); }
   .confirm { grid-row: 8; }
   .home-body { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: start; }
   .home-stage { aspect-ratio: 5 / 4; }
+  /* The room stays in view while the player scrolls the long Colours picker. Sticky needs no clipped ancestor; none of the parents clip. */
+  .home-stage { position: sticky; top: 16px; align-self: start; }
 }
 
 /* Phase 3C: Live Voice Call. Reuses the phone frame (28px radius) and the existing variables. */

@@ -12,7 +12,20 @@ import { arcPoints, latLonToVector, SLOT_POS, type ColorVar, type GlobeArc, type
 /** Lazy 3D chunk. Only loaded by roomView when the player opens Sky & Room or Shared Sky. Built-in geometry only. */
 
 export type Handle = { dispose(): void };
-export type RoomHandle = Handle & { setLook(room: RoomScene): void };
+export type RoomHandle = Handle & { setLook(room: RoomScene): void; setCloseUp(on: boolean): void };
+
+/** Room camera, and the close-up used while the Colours picker is open. Pure numbers, so tests can check the framing. */
+export const ROOM_CAMERA = { pos: [4.4, 3.9, 5.3] as const, target: [0, 0.8, 0] as const };
+export const CLOSE_UP = { standing: [-0.35, 0.8, 0.75] as const, asleep: [-1.35, 0.45, 1.1] as const, distance: 3.3, narrowDistance: 4.1 };
+
+/** Where the close-up camera sits and looks: on the avatar, from the same direction as the room camera. */
+export function closeUpView(asleep: boolean, aspect: number): { pos: [number, number, number]; target: [number, number, number] } {
+  const target = [...(asleep ? CLOSE_UP.asleep : CLOSE_UP.standing)] as [number, number, number];
+  const dir = ROOM_CAMERA.pos.map((v, i) => v - ROOM_CAMERA.target[i]!) as [number, number, number];
+  const len = Math.hypot(...dir) || 1;
+  const dist = aspect < 0.95 ? CLOSE_UP.narrowDistance : CLOSE_UP.distance;
+  return { pos: target.map((v, i) => v + (dir[i]! / len) * dist) as [number, number, number], target };
+}
 type Opts = { reducedMotion: boolean; onLost: () => void };
 
 function cssColor(name: ColorVar): Color {
@@ -294,7 +307,30 @@ export function createRoom3d(canvas: HTMLCanvasElement, room: RoomScene, opts: O
   };
   let live = mount(room);
 
+  // Close-up while the Colours picker is open: the camera glides toward the avatar, and back when the picker closes.
+  let closeWanted = false;
+  let blend = 0;
+  let blendAt = 0;
+  const lookNow = new Vector3();
+  const applyCamera = (t: number) => {
+    const want = closeWanted && room0Visible() ? 1 : 0;
+    if (opts.reducedMotion) blend = want;
+    else {
+      const dt = blendAt ? Math.min(0.1, Math.max(0, t - blendAt)) : 0;
+      blend += (want - blend) * Math.min(1, dt * 6);
+      if (Math.abs(want - blend) < 0.002) blend = want;
+    }
+    blendAt = t;
+    const close = closeUpView(live.asleep, camera.aspect || 1);
+    const e = blend * blend * (3 - 2 * blend);
+    camera.position.set(...(ROOM_CAMERA.pos.map((v, i) => v + (close.pos[i]! - v) * e) as [number, number, number]));
+    lookNow.set(...(ROOM_CAMERA.target.map((v, i) => v + (close.target[i]! - v) * e) as [number, number, number]));
+    camera.lookAt(lookNow);
+  };
+  const room0Visible = () => live.figure.visible;
+
   const loop = runLoop(canvas, renderer, scene, camera, opts, (t) => {
+    applyCamera(t);
     const s = room.avatar.idleSpeed;
     const { figure, ground, charm, asleep, baseY, charmY } = live;
     if (asleep) figure.scale.setScalar(1 + Math.sin(t * s * 2) * 0.015);
@@ -305,6 +341,11 @@ export function createRoom3d(canvas: HTMLCanvasElement, room: RoomScene, opts: O
   });
   return {
     dispose: loop.dispose,
+    /** Zoom onto the avatar while the Colours picker is open; false returns to the room view. */
+    setCloseUp: (on: boolean) => {
+      closeWanted = on;
+      if (opts.reducedMotion) loop.redraw();
+    },
     /** Swap the avatar's colours in place after the player picks a shade (no new WebGL context). */
     setLook: (next: RoomScene) => {
       for (const node of live.nodes) {

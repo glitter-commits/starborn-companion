@@ -554,3 +554,89 @@ describe("Big Three avatar: Moon head mode (crest or animal) and Sun body mode (
     expect(view).toContain("headMode");
   });
 });
+
+describe("Big Three avatar polish: close-up, sticky room, Sagittarius horse and Gemini twins", () => {
+  const animal = (moon) => avatarParts({ sun: 0, moon, rising: 4, shades: { ...DEFAULT_SHADES }, headMode: "animal" }).crest;
+
+  it("frames the close-up camera on the avatar, nearer than the room camera, from the same direction", async () => {
+    const { closeUpView, ROOM_CAMERA, CLOSE_UP } = await import("../src/room/scene3d");
+    const roomDist = Math.hypot(...ROOM_CAMERA.pos.map((v, i) => v - ROOM_CAMERA.target[i]));
+    for (const aspect of [1.25, 0.8]) {
+      const view = closeUpView(false, aspect);
+      const dist = Math.hypot(...view.pos.map((v, i) => v - view.target[i]));
+      expect(dist).toBeLessThan(roomDist * 0.6);
+      expect(view.target).toEqual([...CLOSE_UP.standing]);
+      const a = view.pos.map((v, i) => v - view.target[i]);
+      const b = ROOM_CAMERA.pos.map((v, i) => v - ROOM_CAMERA.target[i]);
+      const cross = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+      expect(Math.hypot(...cross)).toBeLessThan(1e-6);
+    }
+    expect(closeUpView(true, 1.25).target).toEqual([...CLOSE_UP.asleep]);
+    expect(Math.hypot(...closeUpView(false, 0.8).pos.map((v, i) => v - closeUpView(false, 0.8).target[i]))).toBeGreaterThan(Math.hypot(...closeUpView(false, 1.25).pos.map((v, i) => v - closeUpView(false, 1.25).target[i])));
+  });
+
+  it("wires the close-up to the Colours picker opening and closing, in 3D and flat view", () => {
+    const view = readFileSync(path.resolve("src/room/roomView.ts"), "utf8");
+    expect(view).toContain('el("details", "shade-picker")');
+    expect(view).toContain('addEventListener("toggle"');
+    expect(view).toContain("setCloseUp");
+    expect(view).toContain("roomSvg(flatScene, sigil, on)");
+    const scene = readFileSync(path.resolve("src/room/scene3d.ts"), "utf8");
+    expect(scene).toContain("setCloseUp");
+  });
+
+  it("zooms the flat view on the avatar only when the picker is open and the companion is home", () => {
+    const scene = roomScene(input({ status: "Lighting the room like it is a stage" }));
+    const wide = roomSvg(scene, SIGIL);
+    const close = roomSvg(scene, SIGIL, true);
+    if (scene.avatarVisible) {
+      expect(wide).toContain('data-closeup="false"');
+      expect(close).toContain('data-closeup="true"');
+      expect(close).toContain("scale(1.7)");
+      expect(close).not.toContain("NaN");
+    }
+    expect(roomSvg(scene, SIGIL, false)).toBe(wide);
+  });
+
+  it("keeps the desktop room panel sticky from 900px, with no clipping ancestor", () => {
+    const css = readFileSync(path.resolve("src/style.css"), "utf8");
+    const block = css.slice(css.indexOf("@media (min-width: 900px) {\n  .home-card"));
+    expect(block).toMatch(/\.home-stage \{ position: sticky; top: 16px; align-self: start; \}/);
+    expect(css).not.toMatch(/box-shadow/);
+  });
+
+  it("gives Sagittarius a horse head: long muzzle in front of the face, tall upright ears, mane and plume", () => {
+    const head = animal(8);
+    // The muzzle reaches well forward of the head (front is +z) and down toward the chin.
+    const front = Math.max(...head.map((p) => p.pos[2]));
+    expect(front).toBeGreaterThan(0.3);
+    const low = head.filter((p) => p.pos[1] < 1.3 && p.pos[2] > 0.25);
+    expect(low.length).toBeGreaterThan(0);
+    // Tall ears rise above the head.
+    expect(Math.max(...head.map((p) => p.pos[1]))).toBeGreaterThan(1.8);
+    expect(head.some((p) => p.role === "gold")).toBe(true);
+    for (const p of head) expect(p.pos.every(Number.isFinite)).toBe(true);
+  });
+
+  it("gives Gemini a two-tone split head with twin faces and twin stars", () => {
+    const head = animal(2);
+    const left = head.filter((p) => p.pos[0] < -0.05);
+    const right = head.filter((p) => p.pos[0] > 0.05);
+    expect(left.some((p) => p.role === "moon")).toBe(true);
+    expect(right.some((p) => p.role === "gold")).toBe(true);
+    // Twin stars hover above the head, one each side.
+    const high = head.filter((p) => p.pos[1] > 1.8);
+    expect(high.some((p) => p.pos[0] < 0)).toBe(true);
+    expect(high.some((p) => p.pos[0] > 0)).toBe(true);
+    // Two little faces on the brow.
+    expect(head.filter((p) => p.role === "eye").length).toBeGreaterThanOrEqual(4);
+  });
+
+  it("draws the new Sagittarius and Gemini heads in the flat view", () => {
+    for (const moon of [2, 8]) {
+      const scene = roomScene(input({ status: "Lighting the room like it is a stage", headMode: "animal" }));
+      const svg = roomSvg({ ...scene, look: { ...scene.look, moon, headMode: "animal" } }, SIGIL, true);
+      expect(svg).not.toContain("NaN");
+    }
+  });
+});

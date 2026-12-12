@@ -447,14 +447,38 @@ function animalHead(sign: number): AvatarPart[] {
       P("torus", [0.045, 0.011], [0, fy - 0.06, mz - 0.065], "gold", { rot: [deg(90), 0, 0], emit: 0.3 });
       break;
     }
-    case 2: // Gemini: two-tone split jester hood with twin stars
-      P("sphere", [0.17, 1, 1.05, 0.9], [-0.1, 0.02, hz + 0.1], c);
-      P("sphere", [0.17, 1, 1.05, 0.9], [0.1, 0.02, hz + 0.1], "gold");
-      P("torus", [0.215, 0.02], [0, 0.0, hz + 0.1], "ink");
+    case 2: // Gemini: twins. Crisp vertical 50/50 two-tone head, two paired twin faces nestled side by side on the brow, twin hovering stars
+      // Two-tone head: left half Moon colour, right half light. Each half is a sphere squashed to its own side, so the split runs straight down the middle.
+      P("sphere", [hr + 0.012, 0.5, 1.0, 1.03], [-(hr + 0.012) * 0.5, 0.0, hz], c, { seg: 20 });
+      P("sphere", [hr + 0.012, 0.5, 1.0, 1.03], [(hr + 0.012) * 0.5, 0.0, hz], "gold", { seg: 20, light: 0.5 });
+      P("box", [0.016, 0.03, hr * 1.9], [0, frontY(0, hz) - 0.004, hz], "ink");
+      P("box", [0.016, hr * 1.9, 0.03], [0, 0.0, hz + hr * 0.55], "ink");
+      // Twin faces on the brow, side by side: a serene crescent-moon face on the left, a smiling sun face on the right.
       for (const sx of [-1, 1]) {
-        P("cone", [0.06, 0.2], [sx * 0.17, 0.02, top + 0.0], sx < 0 ? c : "gold", { rot: [0, sx * deg(42), 0], seg: 8 });
-        P("ico", [0.04], [sx * 0.285, 0.02, top + 0.1], "ink", { emit: 0.7 });
-        P("sphere", [0.02], [sx * 0.285, 0.02, top + 0.1], sx < 0 ? c : "gold", { emit: 0.8 });
+        const fx = sx * 0.105;
+        const fz = hz + 0.13;
+        const fy = frontY(fx, fz) - 0.02;
+        P("sphere", [0.088, 1, 0.3, 1], [fx, fy, fz], sx < 0 ? "ink" : "goldLight", { seg: 16 });
+        for (const ex of [-0.032, 0.032]) P("sphere", [0.014], [fx + ex, fy - 0.024, fz + 0.016], "eye");
+        if (sx < 0) {
+          // serene: a small straight, calm mouth and a crescent mark above
+          P("box", [0.038, 0.009, 0.009], [fx, fy - 0.024, fz - 0.036], c);
+          P("torus", [0.034, 0.008], [fx + 0.004, fy - 0.022, fz + 0.052], c, { rot: [deg(90), 0, 0], seg: 12 });
+        } else {
+          // smiling: a little upturned mouth of three dots, and sun rays around the face
+          P("sphere", [0.01], [fx - 0.022, fy - 0.024, fz - 0.03], "nose");
+          P("sphere", [0.01], [fx, fy - 0.024, fz - 0.04], "nose");
+          P("sphere", [0.01], [fx + 0.022, fy - 0.024, fz - 0.03], "nose");
+          for (let i = 0; i < 7; i += 1) {
+            const ang = deg(-60 + i * 30);
+            P("box", [0.013, 0.01, 0.028], [fx + Math.sin(ang) * 0.108, fy, fz + Math.cos(ang) * 0.108], "gold", { rot: [0, ang, 0] });
+          }
+        }
+      }
+      // Twin stars hovering above, one over each half.
+      for (const sx of [-1, 1]) {
+        P("ico", [0.06], [sx * 0.13, 0.0, top + 0.15], sx < 0 ? "ink" : "gold", { emit: 0.7 });
+        for (const k of [0, 1]) P("box", [k ? 0.016 : 0.15, 0.016, k ? 0.15 : 0.016], [sx * 0.13, -0.005, top + 0.15], sx < 0 ? "ink" : "gold", { emit: 0.6 });
       }
       break;
     case 3: // Cancer: cute crab, shell cap, tiny eye stalks, cheek pincers
@@ -520,17 +544,28 @@ function animalHead(sign: number): AvatarPart[] {
       P("cone", [0.032, 0.12], [0, -0.01, top + 0.2], "gold", { rot: [deg(125), 0, 0], seg: 4 });
       break;
     }
-    case 8: { // Sagittarius: centaur-archer, pointed horse ears, hood, feather plume
-      P("sphere", [hr + 0.03, 1, 1, 0.78], [0, 0.07, hz + 0.06], c, { seg: 16 });
+    case 8: { // Sagittarius: horse / centaur. Long horse muzzle hanging forward and down, nostrils, bridle strap, tall upright horse ears, swept-back mane ridge, archer feather plume
+      // Long muzzle: a tapered column from the lower face down and forward, ending in a rounded nose. Seen from the front it reads as a horse's long face, not a flat pig disc.
+      P("cyl", [0.058, 0.34, 0.1], [0, -0.3, hz - 0.16], headC, { rot: [deg(52), 0, 0], seg: 12, light: 0.3 });
+      P("sphere", [0.06, 1.05, 0.8, 0.85], [0, -0.432, hz - 0.263], headC, { light: 0.3 });
+      // Nostrils on the front of the nose, and a slim bridle strap across the muzzle with cheek straps up to the ears.
+      for (const sx of [-1, 1]) P("sphere", [0.013, 1, 0.6, 1.3], [sx * 0.028, -0.474, hz - 0.25], "eye");
+      P("torus", [0.08, 0.011], [0, -0.34, hz - 0.19], "gold", { rot: [deg(52), 0, 0], seg: 14 });
+      for (const sx of [-1, 1]) P("box", [0.012, 0.012, 0.17], [sx * 0.115, -0.215, hz - 0.0], "gold", { rot: [deg(42), 0, sx * deg(-8)] });
+      // Tall upright pointed horse ears on top of the head.
       for (const sx of [-1, 1]) {
-        P("cone", [0.045, 0.15], [sx * 0.11, 0.02, top + 0.0], c, { rot: [0, sx * deg(14), 0], seg: 4 });
-        P("cone", [0.025, 0.1], [sx * 0.11, -0.012, top - 0.005], c, { rot: [0, sx * deg(14), 0], seg: 4, light: 0.45 });
+        P("cone", [0.045, 0.26], [sx * 0.1, 0.01, top + 0.08], c, { rot: [deg(-6), sx * deg(10), 0], seg: 8 });
+        P("cone", [0.024, 0.17], [sx * 0.1, -0.024, top + 0.075], c, { rot: [deg(-6), sx * deg(10), 0], seg: 8, light: 0.45 });
       }
-      P("sphere", [0.075, 1.2, 0.65, 0.85], [0, frontY(0, mz, -0.02), mz], headC, { light: 0.4 });
-      for (const sx of [-1, 1]) P("sphere", [0.013, 1, 0.6, 1.1], [sx * 0.03, frontY(sx * 0.03, mz, -0.02) - 0.048, mz + 0.01], "eye");
-      P("cyl", [0.008, 0.2], [0.17, 0.08, top - 0.04], "gold", { rot: [0, deg(42), 0] });
-      [[deg(50), "ink", 0.0], [deg(38), "gold", 0.02], [deg(26), c, 0.04]].forEach(([a, role, o]) => {
-        P("sphere", [0.04, 0.35, 0.15, 3.2], [0.18 + (o as number) * 0.6 + Math.sin(a as number) * 0.05, 0.085, top - 0.02 + Math.cos(a as number) * 0.07], role as AvatarRole, { rot: [0, a as number, 0], seg: 8 });
+      // Swept-back mane ridge: a row of tufts from between the ears over the crown and down the back of the head.
+      for (let i = 0; i < 6; i += 1) {
+        const ang = deg(-20 + i * 24);
+        P("cone", [0.04, 0.13 - i * 0.006], [0, 0.02 + Math.sin(ang) * (hr + 0.05), hz + 0.02 + Math.cos(ang) * (hr + 0.05)], c, { rot: [ang + deg(150), 0, 0], seg: 6, light: 0.12 });
+      }
+      // Archer feather plume, swept back from the side of the crown.
+      P("cyl", [0.007, 0.16], [0.12, 0.08, top + 0.02], "gold", { rot: [deg(-40), deg(24), 0] });
+      [[0.0, "gold"], [0.05, "ink"], [0.1, c]].forEach(([o, role], i) => {
+        P("sphere", [0.036 - i * 0.004, 0.35, 0.18, 3.0], [0.14 + (o as number) * 0.5, 0.11 + (o as number) * 0.8, top + 0.06 + (o as number) * 0.55], role as AvatarRole, { rot: [deg(-42), deg(22), 0], seg: 8 });
       });
       break;
     }

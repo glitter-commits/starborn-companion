@@ -34,6 +34,8 @@ export type HomeContext = {
 type Disposer = { dispose(): void };
 let active: Disposer | null = null;
 let lostOnce = false;
+/** Whether the Colours picker is unfolded. Remembered for this visit only, so a redraw (theme, flat view) keeps the close-up. */
+let pickerOpen = true;
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, text?: string): HTMLElementTagNameMap[K] {
   const node = document.createElement(tag);
@@ -49,13 +51,20 @@ const NOTES: Record<FallbackReason, string> = { none: "", chosen: FALLBACK_CHOSE
  * their Rising sign's three charms, with an "All 36 charms" list under it. A pick calls `apply` straight away,
  * so the avatar changes in both the 3D and flat views.
  */
-function appearancePicker(scene: RoomScene, apply: (prefs: AvatarPrefs) => void): HTMLElement {
+function appearancePicker(scene: RoomScene, apply: (prefs: AvatarPrefs) => void, onOpen?: (open: boolean) => void): HTMLDetailsElement {
   const prefs: AvatarPrefs = { shades: { ...scene.look.shades }, charms: {}, headMode: scene.look.headMode ?? "crest", bodyMode: scene.look.bodyMode ?? "outfit" };
   const wearing = charmOf(scene.look);
   prefs.charms[scene.look.rising] = charmKey(wearing);
-  const box = el("section", "shade-picker");
+  // The picker folds shut from its "Colours" heading. While it is open the room shows a close-up of the avatar.
+  const box = el("details", "shade-picker");
+  box.open = pickerOpen;
   box.setAttribute("aria-label", SHADE_TITLE);
-  box.append(el("h4", "shade-title", SHADE_TITLE), el("p", "hint", SHADE_HINT));
+  const summary = el("summary", "shade-title", SHADE_TITLE);
+  box.append(summary, el("p", "hint", SHADE_HINT));
+  box.addEventListener("toggle", () => {
+    pickerOpen = box.open;
+    onOpen?.(box.open);
+  });
   // Two modes: Moon head (crest or literal animal) and Sun body (sign outfit or clean element colour).
   const modeGroup = <T extends string>(title: string, choices: readonly (readonly [T, string])[], get: () => T, set: (value: T) => void, kind: string) => {
     const group = el("div", "shade-group");
@@ -216,9 +225,15 @@ function paintRoom(stage: HTMLElement, side: HTMLElement, ctx: HomeContext, mode
     el("li", "", fillRoom(ROOM_GOAL, { goal: ctx.input.goal.toLowerCase(), prop: "planter", step: scene.goalPlants })),
   );
   if (scene.letter) facts.append(el("li", "", ROOM_LETTER));
-  let live: { setLook?: (next: RoomScene) => void } = {};
+  let live: { setLook?: (next: RoomScene) => void; setCloseUp?: (on: boolean) => void } = {};
   let flatBox: HTMLElement | null = null;
   const sigil = sigilSvg(ctx.input.natal);
+  let flatScene = scene;
+  const showCloseUp = (on: boolean) => {
+    stage.dataset.closeup = on && scene.avatarVisible ? "true" : "false";
+    if (flatBox) flatBox.innerHTML = roomSvg(flatScene, sigil, on);
+    live.setCloseUp?.(on);
+  };
   const picker = appearancePicker(scene, (prefs) => {
     ctx.input.shades = prefs.shades;
     ctx.input.charms = prefs.charms;
@@ -226,17 +241,19 @@ function paintRoom(stage: HTMLElement, side: HTMLElement, ctx: HomeContext, mode
     ctx.input.bodyMode = prefs.bodyMode;
     ctx.onPrefs?.(prefs);
     const next = roomScene({ ...ctx.input, shades: prefs.shades, charms: prefs.charms, headMode: prefs.headMode, bodyMode: prefs.bodyMode });
-    if (flatBox) flatBox.innerHTML = roomSvg(next, sigil);
+    flatScene = next;
+    if (flatBox) flatBox.innerHTML = roomSvg(next, sigil, picker.open);
     live.setLook?.(next);
-  });
+  }, showCloseUp);
   side.append(facts, picker, note);
+  stage.dataset.closeup = picker.open && scene.avatarVisible ? "true" : "false";
 
   if (mode === "2d") {
     const flat = el("div", "home-flat");
     flat.setAttribute("role", "img");
     flat.setAttribute("aria-label", label);
     flat.dataset.avatar = scene.avatarVisible ? "home" : "away";
-    flat.innerHTML = roomSvg(scene, sigil);
+    flat.innerHTML = roomSvg(scene, sigil, picker.open);
     flatBox = flat;
     stage.append(flat);
     return;
@@ -256,6 +273,7 @@ function paintRoom(stage: HTMLElement, side: HTMLElement, ctx: HomeContext, mode
       const handle = mod.createRoom3d(canvas, scene, { reducedMotion: ctx.reducedMotion, onLost: () => fallBack(stage, side, ctx, true) });
       active = handle;
       live = handle;
+      handle.setCloseUp(picker.open);
     })
     .catch(() => {
       if (alive) fallBack(stage, side, ctx, false);
