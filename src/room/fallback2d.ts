@@ -153,7 +153,7 @@ export function avatarFlat(scene: RoomScene, sigil: string): FlatAvatar {
   return { ground, figure: layers.map((p) => p.svg).join("") };
 }
 
-export function roomSvg(scene: RoomScene, sigil: string): string {
+export function roomSvg(scene: RoomScene, sigil: string, closeUp = false): string {
   const parts: { z: number; svg: string }[] = [];
   for (const prop of scene.props) {
     const origin = SLOT_POS[prop.slot];
@@ -192,8 +192,16 @@ export function roomSvg(scene: RoomScene, sigil: string): string {
       figure = `<g class="avatar-aura" transform="translate(${f(fx)} ${f(fy)}) scale(${f(U)})">${flat.ground}</g><g class="avatar-figure" transform="translate(${f(fx)} ${f(fy)}) scale(${f(U)})">${flat.figure}</g>`;
     }
   }
-  return `<svg class="room-flat" viewBox="0 0 400 400" role="presentation" focusable="false" data-avatar="${present ? "home" : "away"}">
+  // Close-up while the Colours picker is open: the same drawing, framed closer on the avatar (CSS transitions the viewBox-like transform).
+  const zoom = closeUp && present;
+  const [ax, ay] = asleep ? project(-0.6, 0.15, 1.05) : project(-0.2, 0, 0.6);
+  const k = 1.7;
+  const tx = 200 - ax * k;
+  const ty = 200 - (ay - (asleep ? 10 : 50)) * k;
+  const camera = zoom ? `translate(${f(tx)} ${f(ty)}) scale(${k})` : "translate(0 0) scale(1)";
+  return `<svg class="room-flat" viewBox="0 0 400 400" data-closeup="${zoom ? "true" : "false"}" role="presentation" focusable="false" data-avatar="${present ? "home" : "away"}">
     <rect width="400" height="400" fill="var(--field)"/>
+    <g class="flat-camera" transform="${camera}">
     <path d="M40 30 H380 V318 H40z" fill="var(--panel)" stroke="var(--line)"/>
     <path d="M40 318 H380 L400 400 H0z" fill="var(--line)" fill-opacity="0.55" stroke="var(--line)"/>
     <ellipse cx="${f(project(0, 0, 0.7)[0])}" cy="${f(project(0, 0, 0.7)[1])}" rx="110" ry="22" fill="var(${scene.rug})" fill-opacity="0.35" stroke="var(--gold)" stroke-opacity="0.4"/>
@@ -202,6 +210,7 @@ export function roomSvg(scene: RoomScene, sigil: string): string {
     <path d="M${f(wx + 8)} ${f(wy - 34)} V${f(wy + 42)} M${f(wx - 40)} ${f(wy + 4)} H${f(wx + 56)}" stroke="var(--gold)" stroke-opacity="0.7"/>
     ${parts.map((p) => p.svg).join("")}
     ${figure}
+    </g>
   </svg>`;
 }
 
