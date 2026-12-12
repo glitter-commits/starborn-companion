@@ -9,7 +9,9 @@ import { addParts, avatarMat } from "./avatarMesh";
 import { ARM, AVATAR_SCALE, avatarParts, roleHex, type AvatarLook } from "./bigThreeAvatar";
 import { arcPoints, latLonToVector, SLOT_POS, type ColorVar, type GlobeArc, type GlobePin, type Part, type RoomScene } from "./roomData";
 
-/** Lazy 3D chunk. Only loaded by roomView when the player opens Sky & Room or Shared Sky. Built-in geometry only. */
+export { createPaintedCompanion3d, type CompanionHandle } from "./companion3d";
+
+/** Lazy 3D chunk. Only loaded by roomView when the player opens Sky & Room or Shared Sky. Built-in geometry, plus the painted-room pilot's sculpted companion, which lives in companion3d.ts and is re-exported here so it stays in this one lazy chunk. */
 
 export type Handle = { dispose(): void };
 export type RoomHandle = Handle & { setLook(room: RoomScene): void; setCloseUp(on: boolean): void };

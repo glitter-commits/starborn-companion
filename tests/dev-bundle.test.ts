@@ -30,7 +30,10 @@ describe("production bundle", () => {
     expect(entrySource).not.toContain("WebGLRenderer");
     expect(entrySource).not.toContain("THREE");
     expect(readFileSync(path.resolve("dist/assets", lazy), "utf8")).toMatch(/WebGL/);
-    // Built-in geometry only: no model, texture or CDN fetches in any chunk.
-    for (const name of assets) expect(readFileSync(path.resolve("dist/assets", name), "utf8")).not.toMatch(/\.(glb|gltf|hdr|ktx2)["'`]|cdn\.jsdelivr|unpkg\.com/);
+    // No texture, HDR or CDN fetches in any chunk. The only models are the painted-room pilot's own Draco parts (public/models/pilot).
+    for (const name of assets) {
+      const source = readFileSync(path.resolve("dist/assets", name), "utf8").replace(/[a-z-]+-draco\.glb/g, "");
+      expect(source, name).not.toMatch(/\.(glb|gltf|hdr|ktx2)["'\`]|cdn\.jsdelivr|unpkg\.com/);
+    }
   }, 60_000);
 });

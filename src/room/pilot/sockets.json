@@ -1,0 +1,76 @@
+{
+ "units": "metres-ish, glTF Y-up (Blender Z-up converted: [x,z,-y])",
+ "neck_socket": [
+  0,
+  0.98,
+  0
+ ],
+ "charm_socket": [
+  0.78,
+  1.42,
+  0.3
+ ],
+ "charm_node": "charm_socket (Rising sun charm children charm_*)",
+ "lights_threejs": [
+  {
+   "name": "candle_key",
+   "type": "RectAreaLight or PointLight",
+   "color": "#ffb468",
+   "position": [
+    -3.0,
+    2.4,
+    0.8
+   ],
+   "blender_area_watts": 380,
+   "suggested_three_intensity": 2.4
+  },
+  {
+   "name": "lantern_fill",
+   "type": "RectAreaLight or PointLight",
+   "color": "#ffaa55",
+   "position": [
+    3.4,
+    2.8,
+    -0.6
+   ],
+   "blender_area_watts": 90,
+   "suggested_three_intensity": 0.7
+  },
+  {
+   "name": "moon_rim",
+   "type": "RectAreaLight or PointLight",
+   "color": "#8faeff",
+   "position": [
+    0.6,
+    4.0,
+    -3.2
+   ],
+   "blender_area_watts": 360,
+   "suggested_three_intensity": 1.6
+  },
+  {
+   "name": "ambient",
+   "type": "HemisphereLight",
+   "sky": "#4a3a5c",
+   "ground": "#2a1c26",
+   "intensity": 0.6
+  }
+ ],
+ "camera": {
+  "type": "Orthographic (locked)",
+  "yaw_deg": -28,
+  "pitch_deg": 27,
+  "target": [
+   0,
+   1.2,
+   0
+  ],
+  "frustum_height_units": 3.6,
+  "zoom": "allow 1.0-1.3x gentle zoom only",
+  "perspective_alternative": {
+   "fov_deg": 18,
+   "distance": 11.5
+  }
+ },
+ "interaction": "drag rotates the companion root about Y only; camera and lights never move"
+}

@@ -1,0 +1,182 @@
+{
+  "roomSize": [
+    1024,
+    768
+  ],
+  "windowRect": [
+    312,
+    123,
+    138,
+    216
+  ],
+  "wallTintSamples": {
+    "taurus": "#d9cbb8",
+    "pisces": "#8e73a8"
+  },
+  "wallTintBlend": "multiply",
+  "renderOrder": [
+    "layer0-sky(code)",
+    "room-walls-neutral.png(multiply tint)",
+    "room-floor-rim.png",
+    "<sign>/back-left.png",
+    "<sign>/sofa-rug.png",
+    "<sign>/window-dressing.png",
+    "<sign>/front-table.png",
+    "companion: body -> head -> charm",
+    "layer4-fx(code)"
+  ],
+  "companionRoomAnchor": {
+    "x": 528,
+    "y": 588
+  },
+  "companionRoomScale": 0.5,
+  "propSlots": {
+    "taurus": {
+      "back-left": "taurus/back-left.png",
+      "sofa-rug": "taurus/sofa-rug.png",
+      "window-dressing": "taurus/window-dressing.png",
+      "front-table": "taurus/front-table.png"
+    },
+    "pisces": {
+      "back-left": "pisces/back-left.png",
+      "sofa-rug": "pisces/sofa-rug.png",
+      "window-dressing": "pisces/window-dressing.png",
+      "front-table": "pisces/front-table.png"
+    }
+  },
+  "poses": {
+    "standing": {
+      "file": "companion/body-standing.png",
+      "size": [
+        265,
+        281
+      ],
+      "footAnchor": [
+        87,
+        275
+      ],
+      "headAnchor": [
+        91,
+        48
+      ],
+      "charmAnchor": [
+        210,
+        24
+      ],
+      "headScale": 1.0,
+      "headRotationDeg": 0
+    },
+    "busy": {
+      "file": "companion/body-busy.png",
+      "size": [
+        214,
+        274
+      ],
+      "footAnchor": [
+        139,
+        268
+      ],
+      "headAnchor": [
+        96,
+        48
+      ],
+      "charmAnchor": [
+        211,
+        3
+      ],
+      "headScale": 1.0,
+      "headRotationDeg": 0
+    },
+    "asleep": {
+      "file": "companion/body-asleep.png",
+      "size": [
+        215,
+        217
+      ],
+      "footAnchor": [
+        132,
+        211
+      ],
+      "headAnchor": [
+        100,
+        42
+      ],
+      "charmAnchor": [
+        186,
+        -10
+      ],
+      "headScale": 1.0,
+      "headRotationDeg": -10
+    },
+    "late": {
+      "file": "companion/body-late.png",
+      "size": [
+        293,
+        263
+      ],
+      "footAnchor": [
+        186,
+        257
+      ],
+      "headAnchor": [
+        157,
+        48
+      ],
+      "charmAnchor": [
+        49,
+        1
+      ],
+      "headScale": 1.0,
+      "headRotationDeg": 6
+    }
+  },
+  "heads": {
+    "taurus": {
+      "file": "companion/head-taurus.png",
+      "size": [
+        236,
+        191
+      ],
+      "neckAnchor": [
+        122,
+        186
+      ]
+    },
+    "pisces": {
+      "file": "companion/head-pisces.png",
+      "size": [
+        234,
+        196
+      ],
+      "neckAnchor": [
+        122,
+        182
+      ]
+    }
+  },
+  "charms": {
+    "sun": {
+      "file": "companion/charm-sun.png",
+      "size": [
+        71,
+        82
+      ],
+      "centerAnchor": [
+        35,
+        35
+      ]
+    },
+    "crescent": {
+      "file": "companion/charm-crescent.png",
+      "size": [
+        65,
+        69
+      ],
+      "centerAnchor": [
+        32,
+        34
+      ]
+    }
+  },
+  "notes": "All companion anchors are in each sprite's own pixel space. Head: place neckAnchor on pose.headAnchor, scale headScale, rotate headRotationDeg around neckAnchor. Charm: place centerAnchor on pose.charmAnchor (may lie outside the body bounds = floating). Companion: place pose.footAnchor on companionRoomAnchor after scaling by companionRoomScale."
+}
