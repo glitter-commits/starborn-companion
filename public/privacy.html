@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy · Starborn Companion</title>
+  <meta name="description" content="What Starborn Companion keeps on your device, what it shares when you choose to, and how delete, block, remove and leave work.">
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <style>
+    :root { color-scheme: dark; --bg: #07110c; --panel: #0e2219; --line: #3c5a3f; --ink: #e8e4d4; --dim: #a3ad9c; --gold: #d4b46a; --field: #0a1912; }
+    @media (prefers-color-scheme: light) {
+      :root { color-scheme: light; --bg: #eef1ea; --panel: #fffcf6; --line: #c4ad72; --ink: #10231a; --dim: #3e5248; --gold: #7a5b12; --field: #f7f5ee; }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.6 Inter, "Segoe UI", system-ui, sans-serif; }
+    main { max-width: 720px; margin: 0 auto; padding: 32px 20px 64px; }
+    h1, h2 { font-family: Cinzel, Georgia, serif; line-height: 1.2; }
+    h1 { font-size: 30px; margin: 0 0 8px; }
+    h2 { font-size: 21px; margin: 32px 0 8px; color: var(--gold); }
+    .lead { font-size: 21px; font-weight: 700; margin: 16px 0 8px; }
+    .honest { padding: 12px 14px; border-left: 3px solid var(--gold); background: var(--field); border-radius: 0 12px 12px 0; }
+    .note { padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+    ul { padding-left: 22px; }
+    li { margin: 4px 0; }
+    a { color: var(--gold); }
+    .back { display: inline-flex; align-items: center; min-height: 44px; }
+  </style>
+</head>
+<body>
+  <main>
+    <a class="back" href="./">Back to Starborn</a>
+    <h1>Privacy</h1>
+    <p class="lead" id="never">Your birth date and time are never sent.</p>
+    <p class="honest" id="honest">Your birth date and time stay on this device. Friends' devices get your companion's chart (rounded planet positions), which an astrologer could use to estimate roughly when it was born.</p>
+
+    <h2>What stays in your browser</h2>
+    <p>Starborn keeps your companions in this browser. Unless you choose to share a companion, nothing about it leaves this device. These always stay here:</p>
+    <ul>
+      <li>your companions and their birth dates and birth times</li>
+      <li>diaries, moods, goals and progress</li>
+      <li>their phone: Notes, Calendar, Photos, Wallet and StarFeed</li>
+      <li>call summaries, and anything you say or type in a call</li>
+      <li>the exact birth place you entered</li>
+    </ul>
+
+    <h2>What is shared when you turn sharing on</h2>
+    <p>Sharing is off for every companion until you turn it on, one companion at a time, after you see exactly what will be sent. Only this basic card is saved on the Starborn server:</p>
+    <ul>
+      <li>the companion's name</li>
+      <li>its chart: planet positions rounded to whole degrees</li>
+      <li>its birth city, rounded to the city (or to a 0.1° grid if no city is nearby)</li>
+      <li>the day it was hatched in the app (not a birthday)</li>
+    </ul>
+    <p>Friends in your circle see the companion's name, its signs and its birth city only. They never see a birth date or a birth time. Only people with your circle's invite code can see it. There are no public circles, no search and no messages between people.</p>
+
+    <h2>Delete, block, remove and leave</h2>
+    <ul>
+      <li><strong>Delete shared card</strong> removes that card from the server straight away. Your companion stays in this browser.</li>
+      <li><strong>Delete everything I've shared</strong> removes every card this device shared, and their circle memberships. If you look after a circle that still has other members, it is handed over to the member who has been in it longest instead of being deleted. A circle is deleted only if you are its only member.</li>
+      <li><strong>Block</strong> hides a companion's card on this device only. Nothing is sent and nobody is told.</li>
+      <li><strong>Remove</strong> lets the person who looks after a circle take a card out of it. After removing someone, rotate the invite code so the old code stops working.</li>
+      <li><strong>Leave circle</strong> takes your companion out of a circle. Its card stays shared for any other circles.</li>
+      <li>Shared cards and circles with no activity for 12 months are deleted automatically.</li>
+      <li>When you share a card you get a <strong>recovery code</strong>. Keep it, and you can still delete that card if this browser's data is ever cleared.</li>
+    </ul>
+
+    <h2>Limits on requests</h2>
+    <p id="ipnote">To stop people guessing invite codes, the server counts requests for about a minute. Your IP address is turned into a scrambled code using a salt that changes every day, and raw IP addresses are never stored. Those counts are deleted within minutes. The app never stores IP addresses, browser details or request logs with your cards.</p>
+
+    <h2>For kids</h2>
+    <p class="note" id="parent">A parent creates the circle. If you are a kid, ask a parent or carer to set up the circle and share the invite code only with friends you know in real life.</p>
+  </main>
+</body>
+</html>

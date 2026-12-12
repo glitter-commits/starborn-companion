@@ -3,16 +3,17 @@ import { castChart } from "../chart";
 import { statusNow } from "../status";
 import type { ElementName } from "../format";
 import type { Companion } from "../storage";
+import type { FriendPin } from "../share/friendCache";
 import { sigilSvg } from "../wheel";
 import { charmIconSvg, globeSvg, roomSvg } from "./fallback2d";
 import {
-  AWAY_ROOM, BODY_MINIMAL, BODY_OUTFIT, BODY_TITLE, CHARM_ALL, CHARM_ARIA, HEAD_ANIMAL, HEAD_CREST, HEAD_TITLE, CHARM_GROUP, CHARM_TITLE, SHADE_ARIA, SHADE_AWAY, SHADE_ELEMENT, SHADE_GROUP, SHADE_HINT, SHADE_ROLE, SHADE_TITLE, BIRTH_NOTE, BIRTH_PLACES, CONNECTIONS, FALLBACK_CHOSEN, FALLBACK_LOST, FALLBACK_NO_3D, fillRoom, GLOBE_ARIA,
+  AWAY_ROOM, BODY_MINIMAL, BODY_OUTFIT, BODY_TITLE, CHARM_ALL, CHARM_ARIA, HEAD_ANIMAL, HEAD_CREST, HEAD_TITLE, CHARM_GROUP, CHARM_TITLE, SHADE_ARIA, SHADE_AWAY, SHADE_ELEMENT, SHADE_GROUP, SHADE_HINT, SHADE_ROLE, SHADE_TITLE, BIRTH_NOTE, BIRTH_PLACES, FRIEND_PIN, GLOBE_ARIA_FRIENDS, CONNECTIONS, FALLBACK_CHOSEN, FALLBACK_LOST, FALLBACK_NO_3D, fillRoom, GLOBE_ARIA,
   GLOBE_TITLE, LOADING_3D, NO_CONNECTIONS, ROOM_ARIA, ROOM_GOAL, ROOM_HOME,
   ROOM_LETTER, SHOWING_NOW, VISIT,
 } from "./roomCopy";
 import type { AvatarPrefs, BodyMode, HeadMode, ShadeIndex } from "./avatarStore";
 import { charmKey, charmName, charmOf, ELEMENT_SHADES, elementOfSign, parseCharmKey, SIGN_NAMES, type AvatarLook, type CharmRef } from "./bigThreeAvatar";
-import { chooseMode, globeArcs, globePins, roomScene, type FallbackReason, type RoomInput, type RoomScene } from "./roomData";
+import { chooseMode, friendGlobePins, globeArcs, globePins, roomScene, type FallbackReason, type RoomInput, type RoomScene } from "./roomData";
 
 /** Lazy chunk (no three.js). Decides 3D or flat, and owns the pin list. Never writes any save. */
 
@@ -21,6 +22,8 @@ export type HomeContext = {
   input: RoomInput;
   current: Companion;
   roster: readonly Companion[];
+  /** Friends' companions from shared circles (Phase 4B). Birth places only, never a live location. */
+  friends?: readonly FriendPin[];
   now: Date;
   view: HomeView;
   flat: boolean;
@@ -289,7 +292,7 @@ function chartOf(companion: Companion): NatalChart | null {
 }
 
 function paintGlobe(stage: HTMLElement, side: HTMLElement, ctx: HomeContext, mode: "3d" | "2d", note: HTMLElement): void {
-  const pins = globePins(ctx.roster, ctx.current.id);
+  const pins = [...globePins(ctx.roster, ctx.current.id), ...friendGlobePins(ctx.friends ?? [])];
   const arcs = globeArcs(ctx.roster);
   const facing = { lat: ctx.current.place.lat, lon: ctx.current.place.lon };
   const heading = el("h3", "home-globe-title", GLOBE_TITLE);
@@ -310,6 +313,12 @@ function paintGlobe(stage: HTMLElement, side: HTMLElement, ctx: HomeContext, mod
   const show = (id: string) => {
     const pin = pins.find((item) => item.id === id);
     const companion = ctx.roster.find((item) => item.id === id);
+    if (pin && !companion && pin.friend) {
+      list.querySelectorAll("button").forEach((button) => button.setAttribute("aria-pressed", button.dataset.pin === id ? "true" : "false"));
+      card.replaceChildren();
+      card.append(el("p", "home-pin-name", pin.name), el("p", "hint", pin.label), el("p", "hint", fillRoom(FRIEND_PIN, { circle: pin.friend })));
+      return;
+    }
     if (!pin || !companion) return;
     list.querySelectorAll("button").forEach((button) => button.setAttribute("aria-pressed", button.dataset.pin === id ? "true" : "false"));
     card.replaceChildren();
@@ -347,7 +356,7 @@ function paintGlobe(stage: HTMLElement, side: HTMLElement, ctx: HomeContext, mod
   side.append(heading, legend, birthNote, lines, note, listTitle, list, card);
   show(ctx.current.id);
 
-  const label = fillRoom(GLOBE_ARIA, { count: pins.length });
+  const label = ctx.friends && ctx.friends.length > 0 ? fillRoom(GLOBE_ARIA_FRIENDS, { count: pins.length }) : fillRoom(GLOBE_ARIA, { count: pins.length });
   if (mode === "2d") {
     const flat = el("div", "home-flat");
     flat.setAttribute("role", "img");

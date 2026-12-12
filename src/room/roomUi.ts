@@ -1,4 +1,5 @@
 import { tropicalLongitude, castChart } from "../chart";
+import { friendPins, onFriendPins } from "../share/friendCache";
 import { elementOf } from "../format";
 import type { IslandLife } from "../island";
 import { composeDaily } from "../reading";
@@ -91,6 +92,7 @@ export function mountRoom(deps: RoomDeps): { refresh(): void } {
       },
       current: companion,
       roster: deps.roster(),
+      friends: friendPins(),
       now,
       view,
       flat,
@@ -129,6 +131,9 @@ export function mountRoom(deps: RoomDeps): { refresh(): void } {
     paint();
   });
   if (flatButton) flatButton.setAttribute("aria-pressed", flat ? "true" : "false");
+  onFriendPins(() => {
+    if (view === "globe") paint();
+  });
   new MutationObserver(() => paint()).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 
   document.querySelector("#hubGoal")?.addEventListener("click", () => highlight("#goalCard", ".section-title"));

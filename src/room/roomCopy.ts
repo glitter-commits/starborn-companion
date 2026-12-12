@@ -28,6 +28,9 @@ export const ROOM_GOAL = "The goal: {goal}. The {prop} shows step {step} of 4.";
 export const ROOM_LETTER = "There is a letter on the table from today's gossip.";
 export const ROOM_ARIA = "{name}'s room. {pose}";
 export const GLOBE_ARIA = "Shared Sky globe with birth places for {count} companions on this device.";
+/** Phase 4B: friends' companions from a shared circle also show their birth city (rounded), never a live location. */
+export const GLOBE_ARIA_FRIENDS = "Shared Sky globe with birth places for {count} companions, including friends' companions from your circles.";
+export const FRIEND_PIN = "A friend's companion in {circle}";
 export const SHADE_TITLE = "Colours";
 export const SHADE_HINT = "Pick a shade for each element in their chart, and a charm. Your choices stay on this device.";
 export const SHADE_GROUP = "{roles}: {element}";
@@ -69,7 +72,7 @@ export function allRoomLines(): string[] {
     ...HUB_LABELS, HUB_TITLE, GLOBE_TITLE, HUB_SUB, ROOM_TAB, SHOW_HOME, FLAT_VIEW, DEPTH_VIEW, LOADING_3D,
     BIRTH_PLACES, BIRTH_NOTE, BORN_IN, PIN_ARIA, VISIT, SHOWING_NOW, CONNECTIONS, NO_CONNECTIONS,
     FALLBACK_NO_3D, FALLBACK_LOST, FALLBACK_CHOSEN, ROOM_RIGHT_NOW, AWAY_LINE, AWAY_ROOM, ROOM_HOME, ROOM_GOAL, ROOM_LETTER,
-    ROOM_ARIA, GLOBE_ARIA, SHADE_TITLE, SHADE_HINT, SHADE_GROUP, SHADE_ARIA, SHADE_AWAY, CHARM_TITLE, CHARM_GROUP, CHARM_ARIA, CHARM_ALL, HEAD_TITLE, HEAD_CREST, HEAD_ANIMAL, BODY_TITLE, BODY_OUTFIT, BODY_MINIMAL,
+    ROOM_ARIA, GLOBE_ARIA, GLOBE_ARIA_FRIENDS, FRIEND_PIN, SHADE_TITLE, SHADE_HINT, SHADE_GROUP, SHADE_ARIA, SHADE_AWAY, CHARM_TITLE, CHARM_GROUP, CHARM_ARIA, CHARM_ALL, HEAD_TITLE, HEAD_CREST, HEAD_ANIMAL, BODY_TITLE, BODY_OUTFIT, BODY_MINIMAL,
     ...Object.values(SHADE_ROLE), ...Object.values(SHADE_ELEMENT), ...Object.values(POSE_LINES), POSE_BUSY_EMPTY, ...Object.values(POSTURE_LINES),
   ];
 }
