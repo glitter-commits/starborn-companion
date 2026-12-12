@@ -11,13 +11,29 @@
   0.3
  ],
  "charm_node": "charm_socket (Rising sun charm children charm_*)",
+ "seam_check": {
+  "taurus": {
+   "head_bottom_y": 0.93,
+   "collar_top_y": 1.0704,
+   "overlap": 0.1404,
+   "gap": 0,
+   "note": "rounded underside sinks 0.05 below neck_socket; checked side/back renders"
+  },
+  "pisces": {
+   "head_bottom_y": 0.93,
+   "collar_top_y": 1.0704,
+   "overlap": 0.1404,
+   "gap": 0,
+   "note": "rounded underside sinks 0.05 below neck_socket; checked side/back renders"
+  }
+ },
  "lights_threejs": [
   {
    "name": "candle_key",
    "type": "RectAreaLight or PointLight",
    "color": "#ffd2a6",
    "position": [
-    -3.0,
+    -3,
     2.4,
     0.8
    ],
@@ -42,7 +58,7 @@
    "color": "#a3bcff",
    "position": [
     0.6,
-    4.0,
+    4,
     -3.2
    ],
    "blender_area_watts": 420,
@@ -79,5 +95,108 @@
   "how": "Three.js >=r155 no longer multiplies punctual lights by pi, so lights_threejs intensities (candle_key, lantern_fill, moon_rim and the hemisphere ambient) rendered ~3x too dark and read blue-grey. Multiply those by pi (in pilot.ts set LIGHT_SOFTEN = Math.PI; the code-side AmbientLight 0.22 flat fill stays as is). Head albedo maps were recalibrated for exactly this rig.",
   "verified": "head-colour-parity-verify.png"
  },
- "notes_head_colour_parity": "head-pisces*.glb / head-taurus*.glb albedo maps recalibrated in linear light against pilot-25d/companion/head-*.png under the PR rig x pi; baseColorFactor [1,1,1,1], metallic 0, roughness unchanged, geometry/neck socket untouched. Originals in src/backup_pre_parity/. KHR_materials_sheen removed from head materials (it washed hair/skin toward white)."
+ "notes_head_colour_parity": "head-pisces*.glb / head-taurus*.glb albedo maps recalibrated in linear light against pilot-25d/companion/head-*.png under the PR rig x pi; baseColorFactor [1,1,1,1], metallic 0, roughness unchanged, geometry/neck socket untouched. Originals in src/backup_pre_parity/. KHR_materials_sheen removed from head materials (it washed hair/skin toward white).",
+ "runtime_budget": {
+  "body+pisces+taurus_draco_bytes": 534892,
+  "budget_bytes": 2000000
+ },
+ "heads": {
+  "pisces": {
+   "source": "raw-tripo/head-pisces-tripo-raw.glb (Tripo image-to-model from pilot-25d/companion/head-pisces.png)",
+   "structure": "root node neck_socket (translation [0,0.98,0]) -> mesh head_pisces whose local origin is the bottom-centre neck base; loads at rig origin and snaps with no code change",
+   "triangles": 22499,
+   "vertices": 11250,
+   "bounds_world_min": [
+    -0.8644,
+    0.93,
+    -0.8588
+   ],
+   "bounds_world_max": [
+    0.8085,
+    2.108,
+    0.8411
+   ],
+   "bounds_local_min": [
+    -0.8644,
+    -0.05,
+    -0.8588
+   ],
+   "bounds_local_max": [
+    0.8085,
+    1.128,
+    0.8411
+   ],
+   "scale_from_tripo": 1.7,
+   "forward": "+Z",
+   "up": "+Y",
+   "decimation": "welded (2 open edges left from the source), Blender Decimate COLLAPSE ~1M -> 22.5k tris; UVs per-loop kept",
+   "material": {
+    "baseColorFactor": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "metallicFactor": 0,
+    "roughnessFactor": 0.9,
+    "baseColorTexture": "1024x1024 JPEG, embedded",
+    "other_textures": "none"
+   },
+   "albedo_gain_linear_rgb": [
+    1.085,
+    0.979,
+    1.078
+   ],
+   "draco": "level 10, pos 14 / normal 10 / uv 12 bits"
+  },
+  "taurus": {
+   "source": "raw-tripo/head-taurus-tripo-raw.glb (Tripo image-to-model from pilot-25d/companion/head-taurus.png)",
+   "structure": "root node neck_socket (translation [0,0.98,0]) -> mesh head_taurus whose local origin is the bottom-centre neck base; loads at rig origin and snaps with no code change",
+   "triangles": 22499,
+   "vertices": 11248,
+   "bounds_world_min": [
+    -0.8252,
+    0.93,
+    -0.5874
+   ],
+   "bounds_world_max": [
+    0.8249,
+    2.0644,
+    0.6386
+   ],
+   "bounds_local_min": [
+    -0.8252,
+    -0.05,
+    -0.5874
+   ],
+   "bounds_local_max": [
+    0.8249,
+    1.0844,
+    0.6386
+   ],
+   "scale_from_tripo": 1.65,
+   "forward": "+Z",
+   "up": "+Y",
+   "decimation": "welded (2 open edges left from the source), Blender Decimate COLLAPSE ~1M -> 22.5k tris; UVs per-loop kept",
+   "material": {
+    "baseColorFactor": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "metallicFactor": 0,
+    "roughnessFactor": 0.9,
+    "baseColorTexture": "1024x1024 JPEG, embedded",
+    "other_textures": "none"
+   },
+   "albedo_gain_linear_rgb": [
+    0.747,
+    1.123,
+    2.37
+   ],
+   "draco": "level 10, pos 14 / normal 10 / uv 12 bits"
+  }
+ },
+ "notes_tripo_heads": "12 Dec 2026: procedural heads replaced by Tripo heads (originals in backup-procedural-heads/). Albedo mean-matched in linear light to the 2.5D sprites under the PR rig x pi. Verification: tripo-heads-verification-sheet.png."
 }
