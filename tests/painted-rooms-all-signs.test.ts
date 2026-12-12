@@ -112,10 +112,10 @@ describe("painted rooms: 3D heads stay on Taurus and Pisces only", () => {
     expect(companionRoute("standing", { present: false, webgl: true, sculpted: false })).toBe("hidden");
   });
 
-  it("ships exactly the three existing .glb files and no Hunyuan3D output", () => {
+  it("ships exactly the three pilot .glb files plus the Shared Sky crescent, and no Hunyuan3D output", () => {
     const files = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? files(path.join(dir, e.name)) : [path.join(dir, e.name)]));
     const all = files(path.resolve("public")).map((f) => path.relative(path.resolve("public"), f));
-    expect(all.filter((f) => /\.(glb|gltf|obj|fbx)$/i.test(f)).sort()).toEqual(["models/pilot/body-base-draco.glb", "models/pilot/head-pisces-draco.glb", "models/pilot/head-taurus-draco.glb"]);
+    expect(all.filter((f) => /\.(glb|gltf|obj|fbx)$/i.test(f)).sort()).toEqual(["models/crescent-moon-draco.glb", "models/pilot/body-base-draco.glb", "models/pilot/head-pisces-draco.glb", "models/pilot/head-taurus-draco.glb"]);
     expect(all.filter((f) => /hunyuan|trellis|-hi\.png$|tripo-input/i.test(f))).toEqual([]);
     expect(all.filter((f) => /^art\/pilot\/companion\/head-.*\.png$/.test(f))).toEqual([]);
     expect(Object.keys(HEAD_GLB).sort()).toEqual(["pisces", "taurus"]);
