@@ -163,9 +163,14 @@ export const PILOT_PX_PER_UNIT = 96;
 /** Kojima's parity note: Three.js no longer multiplies punctual lights by pi, so the manifest intensities are scaled by pi (the 0.22 flat fill stays). */
 export const LIGHT_SOFTEN = Math.PI;
 export type PilotLight = { name: string; color: string; position: V3; intensity: number };
+/**
+ * The moon light stands behind the companion and grazes every silhouette edge. At the manifest's strength (1.8 x pi = 5.7) it
+ * burns the cream face, ears, hair and horns to a pale halo along their edges, so it only gives a faint cool separation here.
+ */
+export const MOON_RIM_SOFTEN = 0.25;
 export const PILOT_LIGHTS: readonly PilotLight[] = socketsJson.lights_threejs
   .filter((light) => light.type !== "HemisphereLight")
-  .map((light) => ({ name: light.name, color: light.color as string, position: light.position as unknown as V3, intensity: Math.round(light.suggested_three_intensity! * LIGHT_SOFTEN * 1000) / 1000 }));
+  .map((light) => ({ name: light.name, color: light.color as string, position: light.position as unknown as V3, intensity: Math.round(light.suggested_three_intensity! * LIGHT_SOFTEN * (light.name === "moon_rim" ? MOON_RIM_SOFTEN : 1) * 1000) / 1000 }));
 const hemi = socketsJson.lights_threejs.find((light) => light.type === "HemisphereLight")!;
 export const PILOT_AMBIENT = { sky: hemi.sky as string, ground: hemi.ground as string, intensity: Math.round(hemi.intensity! * LIGHT_SOFTEN * 1000) / 1000 };
 

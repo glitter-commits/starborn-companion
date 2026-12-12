@@ -4,7 +4,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { AVATAR_KEY, emptyPrefs, loadAvatarPrefs, saveAvatarPrefs } from "../src/room/avatarStore";
 import {
-  BODY_GLB, HEAD_GLB, PILOT_CAMERA, PILOT_LIGHTS, PROP_SLOTS, SOCKETS, WALL_PAINTS, COMPANION_ANCHOR, DEFAULT_WALL_PAINT,
+  BODY_GLB, HEAD_GLB, MOON_RIM_SOFTEN, PILOT_CAMERA, PILOT_LIGHTS, PROP_SLOTS, SOCKETS, WALL_PAINTS, COMPANION_ANCHOR, DEFAULT_WALL_PAINT,
   modelUrls, pilotHeadFor, pilotRoomFor, roomLayers, spriteLayout, wallPaintFor,
 } from "../src/room/pilot";
 
@@ -95,6 +95,10 @@ describe("painted room pilot: modular 3D companion", () => {
     expect(PILOT_CAMERA).toMatchObject({ yawDeg: -28, pitchDeg: 27, zoomMin: 1, zoomMax: 1.28 });
     const key = PILOT_LIGHTS.find((l) => l.name === "candle_key")!;
     expect(key.intensity).toBeCloseTo(1.6 * Math.PI, 2);
+    // The moon light that grazes every edge is softened so it cannot burn a pale halo onto the cream heads.
+    const rim = PILOT_LIGHTS.find((l) => l.name === "moon_rim")!;
+    expect(rim.intensity).toBeCloseTo(1.8 * Math.PI * MOON_RIM_SOFTEN, 2);
+    expect(rim.intensity).toBeLessThan(key.intensity);
   });
 
   it("ships Draco models well under 2 MB with a self-hosted decoder", () => {
