@@ -154,19 +154,12 @@ export const PILOT_CAMERA = {
 export const PILOT_PX_PER_UNIT = 96;
 
 /** The Blender preview ran 35-40% hot on the face, so the room's lights run this much softer. */
-export const LIGHT_SOFTEN = 0.62;
+/** Kojima re-issued the rig (18:06) already softened and neutralised, so the values are used as given. */
+export const LIGHT_SOFTEN = 1;
 export type PilotLight = { name: string; color: string; position: V3; intensity: number };
-/**
- * The candle and lantern keep their warm hue but lean toward white, so a cool koi head still reads blue under them
- * instead of turning olive. The moon rim keeps its own colour.
- */
-function toward(hex: string, white: number): string {
-  const channel = (i: number) => Math.round(parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16) * (1 - white) + 255 * white);
-  return "#" + [0, 1, 2].map((i) => channel(i).toString(16).padStart(2, "0")).join("");
-}
 export const PILOT_LIGHTS: readonly PilotLight[] = socketsJson.lights_threejs
   .filter((light) => light.type !== "HemisphereLight")
-  .map((light) => ({ name: light.name, color: light.name === "moon_rim" ? (light.color as string) : toward(light.color as string, 0.45), position: light.position as unknown as V3, intensity: Math.round(light.suggested_three_intensity! * LIGHT_SOFTEN * 1000) / 1000 }));
+  .map((light) => ({ name: light.name, color: light.color as string, position: light.position as unknown as V3, intensity: Math.round(light.suggested_three_intensity! * LIGHT_SOFTEN * 1000) / 1000 }));
 const hemi = socketsJson.lights_threejs.find((light) => light.type === "HemisphereLight")!;
 export const PILOT_AMBIENT = { sky: hemi.sky as string, ground: hemi.ground as string, intensity: Math.round(hemi.intensity! * LIGHT_SOFTEN * 1000) / 1000 };
 

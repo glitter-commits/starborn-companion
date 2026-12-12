@@ -135,7 +135,12 @@ export function paintedRoom(scene: RoomScene, wallHex: string): PaintedRoom {
   const companion = el("div", "pr-companion");
   const sprites = el("div", "pr-sprites");
   sprites.setAttribute("role", "presentation");
-  const ring = el("div", "pr-ring");
+  const ring = el("div", "pr-glow");
+  for (let i = 0; i < 7; i += 1) {
+    const mote = el("i", "pr-glow-mote");
+    mote.style.cssText = "left:" + (12 + ((i * 31) % 76)) + "%;top:" + (-30 - ((i * 47) % 120)) + "%;animation-delay:" + (i * 1.3).toFixed(1) + "s;animation-duration:" + (6 + (i % 3) * 1.5).toFixed(1) + "s";
+    ring.append(mote);
+  }
   ring.style.left = pctX(COMPANION_ANCHOR.x) + "%";
   ring.style.top = pctY(COMPANION_ANCHOR.y - 4) + "%";
   sprites.append(ring);
@@ -159,7 +164,7 @@ export function paintedRoom(scene: RoomScene, wallHex: string): PaintedRoom {
       img.src = layout[key].url;
       placeBox(img, layout[key]);
     }
-    ring.style.setProperty("--ring", roleHex("rising", next.look));
+    ring.style.setProperty("--glow", roleHex("rising", next.look));
     frame.dataset.pose = pose;
     sprites.dataset.pose = pose;
     sprites.hidden = !standIn || !present;

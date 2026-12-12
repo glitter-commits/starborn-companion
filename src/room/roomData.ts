@@ -132,6 +132,8 @@ export type RoomInput = {
   bodyMode?: BodyMode;
   /** Painted-room pilot (starborn.avatar.v1): wall paint #rrggbb, which room, which head. All optional. */
   wallPaint?: string | null;
+  /** False on production for normal players: saved dev toggles (forced room, forced head) are ignored then. */
+  pilotControls?: boolean;
   pilotRoom?: PilotRoomPref;
   pilotHead?: PilotHeadPref;
 };
@@ -191,10 +193,11 @@ export function roomScene(input: RoomInput): RoomScene {
   const poseLine = awayNow ? "" : poseLineFor(input.name, avatar);
   const rising = signIndex(input.natal.ascendant);
   const charm = parseCharmKey(input.charms?.[rising]);
-  const pilotRoom = pilotRoomFor(signIndex(venus), input.pilotRoom ?? "auto");
+  const devControls = input.pilotControls ?? true;
+  const pilotRoom = pilotRoomFor(signIndex(venus), devControls ? input.pilotRoom ?? "auto" : "auto");
   const pilotBase: PilotSign = pilotRoom ?? "taurus";
   return {
-    pilot: { room: pilotRoom, head: pilotHeadFor(pilotBase, input.pilotHead ?? "auto"), wallPaint: wallPaintFor(pilotBase, input.wallPaint) },
+    pilot: { room: pilotRoom, head: pilotHeadFor(pilotBase, devControls ? input.pilotHead ?? "auto" : "auto"), wallPaint: wallPaintFor(pilotBase, input.wallPaint) },
     presence,
     avatarVisible: !awayNow,
     listLine,

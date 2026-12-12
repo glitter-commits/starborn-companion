@@ -1,11 +1,11 @@
 import {
   AmbientLight, Box3, Color, DirectionalLight, Group, HemisphereLight, Mesh, Object3D, OrthographicCamera, Scene,
-  Texture, Vector3, WebGLRenderer, type Material,
+  CanvasTexture, CircleGeometry, MeshBasicMaterial, Sprite, SpriteMaterial, Texture, Vector3, WebGLRenderer, type Material,
 } from "three";
 import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { addParts } from "./avatarMesh";
-import { avatarParts, CHARM_AT, type AvatarLook } from "./bigThreeAvatar";
+import { avatarParts, CHARM_AT, roleHex, type AvatarLook } from "./bigThreeAvatar";
 import {
   BAKED_CHARM_PREFIX, BODY_GLB, COMPANION_ANCHOR, DRACO_PATH, HEAD_GLB, PILOT_AMBIENT, PILOT_CAMERA, PILOT_LIGHTS, PILOT_PX_PER_UNIT,
   ROOM_H, ROOM_W, SOCKETS, SPIN_PER_PX, type PilotSign,
@@ -80,30 +80,79 @@ function freeGpu(root: Object3D): void {
 /** The old avatar is 1.15 units to the neck, the sculpted one 0.98: the procedural parts shrink to fit. */
 const FIT = SOCKETS.neck[1] / 1.15;
 /**
- * The sculpted tunic is wider than the old cloak (0.57 against 0.3), so the aura parts that hugged the old body would sit
- * inside it. The halo disc stands behind the head and shoulders and the ground ring circles the hem, both sized to the new body.
+ * The sculpted tunic is wider than the old cloak (0.57 against 0.3), so the halo that hugged the old shoulders would sit
+ * inside it. The halo disc stands behind the head and shoulders, sized to the new body.
  */
-const HALO_SCALE = 1.9;
 const HALO_CENTRE = { y: 1.3, z: -0.55 };
-const GROUND_SCALE = 1.55;
 
-type Extras = { halo: Group; ground: Group; charm: Group };
+/**
+ * Painted rooms use a soft painted glow pool under the companion and a few gentle drifting light motes, instead of the
+ * classic room's procedural ground ring and element confetti (which read as green cubes on the rug).
+ */
+let glowTexture: CanvasTexture | null = null;
+function softDisc(): CanvasTexture {
+  if (glowTexture) return glowTexture;
+  const size = 128;
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = size;
+  const ctx = canvas.getContext("2d")!;
+  const g = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+  g.addColorStop(0, "rgba(255,255,255,1)");
+  g.addColorStop(0.35, "rgba(255,255,255,0.62)");
+  g.addColorStop(0.7, "rgba(255,255,255,0.18)");
+  g.addColorStop(1, "rgba(255,255,255,0)");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, size, size);
+  glowTexture = new CanvasTexture(canvas);
+  return glowTexture;
+}
+
+type Mote = { sprite: Sprite; angle: number; radius: number; base: number; speed: number; phase: number };
+
+type Extras = { halo: Group; ground: Group; charm: Group; motes: Mote[]; owned: Material[] };
 function extras(look: AvatarLook): Extras {
   const set = avatarParts(look);
+  // Painted rooms: a soft painted halo glow behind the head instead of the classic procedural halo
+  // (whose earth version is a ring of small green cubes).
   const halo = new Group();
-  halo.name = "aura-halo";
-  const haloInner = new Group();
-  haloInner.scale.setScalar(HALO_SCALE);
-  // The parts are drawn about the old shoulders (1.1 up, 0.2 behind): move that point behind the sculpted head.
-  haloInner.position.set(0, HALO_CENTRE.y - 1.1 * HALO_SCALE, HALO_CENTRE.z + 0.2 * HALO_SCALE);
-  addParts(haloInner, set.halo, look);
-  halo.add(haloInner);
+  halo.name = "aura-halo painted-glow";
+  const risingGlow = new Color(roleHex("rising", look));
+  const owned: Material[] = [];
+  const haloMat = new SpriteMaterial({ map: softDisc(), color: risingGlow.clone().lerp(new Color("#fff1c8"), 0.35), transparent: true, opacity: 0.42, depthWrite: false });
+  const haloGlow = new Sprite(haloMat);
+  haloGlow.scale.set(1.35, 1.35, 1);
+  haloGlow.position.set(0, HALO_CENTRE.y + 0.12, HALO_CENTRE.z);
+  halo.add(haloGlow);
+  owned.push(haloMat);
   const ground = new Group();
-  ground.name = "aura-ground";
-  const groundInner = new Group();
-  groundInner.scale.setScalar(GROUND_SCALE);
-  addParts(groundInner, set.ground, look);
-  ground.add(groundInner);
+  ground.name = "aura-ground glow-pool";
+  const rising = new Color(roleHex("rising", look));
+  // Soft pool of light on the rug, a warm candle gold centre fading into the Rising colour and out to nothing.
+  const poolMat = new MeshBasicMaterial({ map: softDisc(), color: rising.clone().lerp(new Color("#ffd79a"), 0.45), transparent: true, opacity: 0.8, depthWrite: false });
+  const pool = new Mesh(new CircleGeometry(0.98, 48), poolMat);
+  pool.rotation.x = -Math.PI / 2;
+  pool.scale.set(1, 1, 0.72);
+  pool.position.y = 0.012;
+  const coreMat = new MeshBasicMaterial({ map: softDisc(), color: new Color("#ffe6b0"), transparent: true, opacity: 0.6, depthWrite: false });
+  const core = new Mesh(new CircleGeometry(0.62, 40), coreMat);
+  core.rotation.x = -Math.PI / 2;
+  core.scale.set(1, 1, 0.72);
+  core.position.y = 0.016;
+  ground.add(pool, core);
+  owned.push(poolMat, coreMat);
+  // Gentle drifting motes: warm candlelight gold and the soft Rising / moonlight colour, floating around the companion.
+  const motes: Mote[] = [];
+  const gold = new Color("#ffd28a");
+  const cool = rising.clone().lerp(new Color("#bcd0ff"), 0.5);
+  for (let i = 0; i < 10; i += 1) {
+    const mat = new SpriteMaterial({ map: softDisc(), color: i % 2 ? gold : cool, transparent: true, opacity: 0.7, depthWrite: false });
+    const sprite = new Sprite(mat);
+    const scale = 0.11 + (i % 3) * 0.035;
+    sprite.scale.set(scale, scale, 1);
+    owned.push(mat);
+    ground.add(sprite);
+    motes.push({ sprite, angle: (i / 10) * Math.PI * 2, radius: 0.62 + (i % 4) * 0.09, base: 0.25 + ((i * 7) % 10) * 0.13, speed: 0.12 + (i % 3) * 0.05, phase: i * 0.9 });
+  }
   // The charm hovers on the body's charm socket. Its parts are drawn around CHARM_AT, so move that point onto the socket.
   const charm = new Group();
   charm.name = "charm";
@@ -113,7 +162,7 @@ function extras(look: AvatarLook): Extras {
   charmInner.position.set(-CHARM_AT[0] * FIT, -CHARM_AT[1] * FIT, -CHARM_AT[2] * FIT);
   charm.add(charmInner);
   charm.position.set(...SOCKETS.charm);
-  return { halo, ground, charm };
+  return { halo, ground, charm, motes, owned };
 }
 
 /* ---------- The scene ---------- */
@@ -199,6 +248,7 @@ export function createPaintedCompanion3d(canvas: HTMLCanvasElement, first: RoomS
         if (node instanceof Mesh) node.geometry.dispose();
       });
     }
+    for (const material of old.owned) material.dispose();
   };
   mountExtras(ex);
   root.visible = first.avatarVisible;
@@ -208,7 +258,11 @@ export function createPaintedCompanion3d(canvas: HTMLCanvasElement, first: RoomS
       // A slow idle bob, the ring turning, the charm drifting, and a faint candle flicker.
       const bob = Math.abs(Math.sin(t * current.avatar.idleSpeed * 2));
       spin.position.y = bob * 0.025;
-      ex.ground.rotation.y = t * 0.25;
+      for (const mote of ex.motes) {
+        const a = mote.angle + t * mote.speed;
+        mote.sprite.position.set(Math.cos(a) * mote.radius, mote.base + Math.sin(t * 0.6 + mote.phase) * 0.12, Math.sin(a) * mote.radius * 0.72);
+        (mote.sprite.material as SpriteMaterial).opacity = 0.35 + 0.4 * (0.5 + 0.5 * Math.sin(t * 0.9 + mote.phase));
+      }
       ex.charm.position.y = SOCKETS.charm[1] + Math.sin(t * 1.4) * 0.025;
       const key = lightByName.get("candle_key");
       const base = PILOT_LIGHTS.find((spec) => spec.name === "candle_key")?.intensity ?? 1;

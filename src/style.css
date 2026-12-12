@@ -973,10 +973,18 @@ summary.shade-title { min-height: 44px; display: flex; align-items: center; curs
 .pr-sprites { position: absolute; inset: 0; pointer-events: none; }
 .pr-sprites[hidden] { display: none; }
 .pr-sprite { position: absolute; display: block; max-width: none; }
-.pr-ring {
-  position: absolute; width: 17cqw; aspect-ratio: 3.6; transform: translate(-50%, -50%); border-radius: 50%;
-  border: 0.3cqw solid var(--ring, #8fb6ff); filter: drop-shadow(0 0 0.9cqw var(--ring, #8fb6ff));
+.pr-glow {
+  position: absolute; width: 21cqw; aspect-ratio: 3.4; transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none;
+  background: radial-gradient(ellipse at center, rgba(255, 226, 170, 0.55) 0%, color-mix(in srgb, var(--glow, #bcd0ff) 45%, transparent) 42%, transparent 74%);
+  filter: blur(0.35cqw);
 }
+.pr-glow-mote {
+  position: absolute; width: 0.9cqw; height: 0.9cqw; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 240, 200, 0.95) 0%, color-mix(in srgb, var(--glow, #bcd0ff) 70%, transparent) 45%, transparent 75%);
+  animation: pr-mote-float 7s ease-in-out infinite alternate;
+}
+@keyframes pr-mote-float { from { transform: translate(0, 0); opacity: 0.25; } to { transform: translate(0.8cqw, -1.6cqw); opacity: 0.9; } }
+.pr-canvas[hidden] { display: none; }
 .pilot-group { display: grid; gap: 8px; padding: 8px 0; border-top: 1px dashed var(--line); border-bottom: 1px dashed var(--line); }
 .wall-custom { width: 36px; height: 36px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: none; cursor: pointer; }
 

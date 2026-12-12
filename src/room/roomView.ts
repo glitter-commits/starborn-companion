@@ -6,7 +6,7 @@ import type { Companion } from "../storage";
 import { sigilSvg } from "../wheel";
 import { charmIconSvg, globeSvg, roomSvg } from "./fallback2d";
 import {
-  AWAY_ROOM, BODY_MINIMAL, BODY_OUTFIT, BODY_TITLE, CHARM_ALL, CHARM_ARIA, HEAD_ANIMAL, HEAD_CREST, HEAD_TITLE, PILOT_HEAD_AUTO, PILOT_HEAD_PISCES, PILOT_HEAD_TAURUS, PILOT_HEAD_TITLE, PILOT_HINT, PILOT_ROOM_ARIA, PILOT_ROOM_AUTO, PILOT_ROOM_CLASSIC, PILOT_ROOM_PISCES, PILOT_ROOM_TAURUS, PILOT_ROOM_TITLE, PILOT_TITLE, PILOT_TURN_ARIA, WALL_ARIA, WALL_CUSTOM, WALL_TITLE, CHARM_GROUP, CHARM_TITLE, SHADE_ARIA, SHADE_AWAY, SHADE_ELEMENT, SHADE_GROUP, SHADE_HINT, SHADE_ROLE, SHADE_TITLE, BIRTH_NOTE, BIRTH_PLACES, CONNECTIONS, FALLBACK_CHOSEN, FALLBACK_LOST, FALLBACK_NO_3D, fillRoom, GLOBE_ARIA,
+  AWAY_ROOM, BODY_MINIMAL, BODY_OUTFIT, BODY_TITLE, CHARM_ALL, CHARM_ARIA, HEAD_ANIMAL, HEAD_CREST, HEAD_TITLE, PILOT_HEAD_AUTO, PILOT_HEAD_PISCES, PILOT_HEAD_TAURUS, PILOT_HEAD_TITLE, PILOT_HINT, PAINTED_ROOM_ARIA, PAINTED_ROOM_AWAY, PILOT_ROOM_AUTO, PILOT_ROOM_CLASSIC, PILOT_ROOM_PISCES, PILOT_ROOM_TAURUS, PILOT_ROOM_TITLE, PILOT_TITLE, PILOT_TURN_ARIA, WALL_ARIA, WALL_CUSTOM, WALL_TITLE, CHARM_GROUP, CHARM_TITLE, SHADE_ARIA, SHADE_AWAY, SHADE_ELEMENT, SHADE_GROUP, SHADE_HINT, SHADE_ROLE, SHADE_TITLE, BIRTH_NOTE, BIRTH_PLACES, CONNECTIONS, FALLBACK_CHOSEN, FALLBACK_LOST, FALLBACK_NO_3D, fillRoom, GLOBE_ARIA,
   GLOBE_TITLE, LOADING_3D, NO_CONNECTIONS, ROOM_ARIA, ROOM_GOAL, ROOM_HOME,
   ROOM_LETTER, SHOWING_NOW, VISIT,
 } from "./roomCopy";
@@ -14,6 +14,7 @@ import type { AvatarPrefs, BodyMode, HeadMode, ShadeIndex } from "./avatarStore"
 import { charmKey, charmName, charmOf, ELEMENT_SHADES, elementOfSign, parseCharmKey, SIGN_NAMES, type AvatarLook, type CharmRef } from "./bigThreeAvatar";
 import { paintedRoom, type PaintedRoom } from "./pilotRoom";
 import { WALL_PAINTS, type PilotHeadPref, type PilotRoomPref } from "./pilot";
+import { companionRoute, pilotControlsHere } from "./pilotGate";
 import { chooseMode, globeArcs, globePins, roomScene, type FallbackReason, type RoomInput, type RoomScene } from "./roomData";
 
 /** Lazy chunk (no three.js). Decides 3D or flat, and owns the pin list. Never writes any save. */
@@ -53,7 +54,7 @@ const NOTES: Record<FallbackReason, string> = { none: "", chosen: FALLBACK_CHOSE
  * their Rising sign's three charms, with an "All 36 charms" list under it. A pick calls `apply` straight away,
  * so the avatar changes in both the 3D and flat views.
  */
-function appearancePicker(scene: RoomScene, saved: Pick<AvatarPrefs, "wallPaint" | "pilotRoom" | "pilotHead">, apply: (prefs: AvatarPrefs) => void, onOpen?: (open: boolean) => void): HTMLDetailsElement {
+function appearancePicker(devControls: boolean, scene: RoomScene, saved: Pick<AvatarPrefs, "wallPaint" | "pilotRoom" | "pilotHead">, apply: (prefs: AvatarPrefs) => void, onOpen?: (open: boolean) => void): HTMLDetailsElement {
   const prefs: AvatarPrefs = { shades: { ...scene.look.shades }, charms: {}, headMode: scene.look.headMode ?? "crest", bodyMode: scene.look.bodyMode ?? "outfit", wallPaint: saved.wallPaint, pilotRoom: saved.pilotRoom, pilotHead: saved.pilotHead };
   const wearing = charmOf(scene.look);
   prefs.charms[scene.look.rising] = charmKey(wearing);
@@ -94,6 +95,7 @@ function appearancePicker(scene: RoomScene, saved: Pick<AvatarPrefs, "wallPaint"
   modeGroup<HeadMode>(HEAD_TITLE, [["crest", HEAD_CREST], ["animal", HEAD_ANIMAL]], () => prefs.headMode, (value) => { prefs.headMode = value; }, "head");
   modeGroup<BodyMode>(BODY_TITLE, [["outfit", BODY_OUTFIT], ["minimal", BODY_MINIMAL]], () => prefs.bodyMode, (value) => { prefs.bodyMode = value; }, "body");
   // Painted-room pilot: which room, which sculpted head, and the wall paint (only while the painted room is showing).
+  if (devControls) {
   const pilotBox = el("div", "pilot-group");
   pilotBox.append(el("span", "shade-caption", PILOT_TITLE), el("p", "hint", PILOT_HINT));
   const pilotBefore = box.childElementCount;
@@ -102,6 +104,7 @@ function appearancePicker(scene: RoomScene, saved: Pick<AvatarPrefs, "wallPaint"
   const pilotGroups = [...box.children].slice(pilotBefore) as HTMLElement[];
   pilotBox.append(...pilotGroups);
   box.append(pilotBox);
+  }
   if (scene.pilot.room) {
     const wall = el("div", "shade-group");
     wall.setAttribute("role", "group");
@@ -291,7 +294,7 @@ function paintRoom(stage: HTMLElement, side: HTMLElement, ctx: HomeContext, mode
     live.setCloseUp?.(on);
   };
   let pilotView: PaintedRoom | null = null;
-  const picker = appearancePicker(scene, { wallPaint: ctx.input.wallPaint ?? null, pilotRoom: ctx.input.pilotRoom ?? "auto", pilotHead: ctx.input.pilotHead ?? "auto" }, (prefs) => {
+  const picker = appearancePicker(pilotControlsHere(), scene, { wallPaint: ctx.input.wallPaint ?? null, pilotRoom: ctx.input.pilotRoom ?? "auto", pilotHead: ctx.input.pilotHead ?? "auto" }, (prefs) => {
     ctx.input.shades = prefs.shades;
     ctx.input.charms = prefs.charms;
     ctx.input.headMode = prefs.headMode;
@@ -365,11 +368,10 @@ type Live = { setLook?: (next: RoomScene) => void; setCloseUp?: (on: boolean) =>
  */
 function paintPilot(stage: HTMLElement, side: HTMLElement, ctx: HomeContext, mode: "3d" | "2d", scene: RoomScene, name: string, adopt: (view: PaintedRoom, live: Live) => void): void {
   stage.dataset.pilot = "true";
-  const room = scene.pilot.room ?? "taurus";
   const view = paintedRoom(scene, scene.pilot.wallPaint);
   const label = scene.avatarVisible
-    ? fillRoom(PILOT_ROOM_ARIA, { name, room: room === "taurus" ? "Taurus" : "Pisces", pose: scene.poseLine })
-    : fillRoom(AWAY_ROOM, { name });
+    ? fillRoom(PAINTED_ROOM_ARIA, { name, pose: scene.poseLine })
+    : fillRoom(PAINTED_ROOM_AWAY, { name });
   view.frame.dataset.avatar = scene.avatarVisible ? "home" : "away";
   adopt(view, {});
   let alive = true;
@@ -389,6 +391,18 @@ function paintPilot(stage: HTMLElement, side: HTMLElement, ctx: HomeContext, mod
   canvas.setAttribute("aria-label", fillRoom(PILOT_TURN_ARIA, { name }));
   canvas.dataset.avatar = "home";
   view.companion.append(canvas);
+  // 3D only while standing; asleep, late and busy show the matching painted sprite. The canvas stays mounted (its WebGL
+  // context is kept, just hidden) so a later standing pose comes straight back without reloading.
+  let route = companionRoute(scene.avatar.pose, { present: scene.avatarVisible, webgl: true });
+  let ready3d = false;
+  const applyRoute = () => {
+    const use3d = route === "3d";
+    canvas.hidden = !use3d;
+    canvas.dataset.route = route;
+    view.frame.dataset.companion = route;
+    view.setSpritesVisible(!use3d || !ready3d);
+    if (!use3d) loading.remove();
+  };
   view.setSpritesVisible(true);
   const loading = el("p", "hint home-loading", LOADING_3D);
   stage.append(view.frame, loading);
@@ -399,15 +413,23 @@ function paintPilot(stage: HTMLElement, side: HTMLElement, ctx: HomeContext, mod
         reducedMotion: ctx.reducedMotion,
         onLost: () => fallBack(stage, side, ctx, true),
         onReady: () => {
+          ready3d = true;
           loading.remove();
-          view.setSpritesVisible(false);
+          applyRoute();
         },
         onFail: () => {
           if (alive) fallBack(stage, side, ctx, false);
         },
       });
       active = { dispose: () => { alive = false; handle.dispose(); view.dispose(); } };
-      adopt(view, { setLook: (next) => handle.update(next) });
+      applyRoute();
+      adopt(view, {
+        setLook: (next) => {
+          handle.update(next);
+          route = companionRoute(next.avatar.pose, { present: next.avatarVisible, webgl: true });
+          applyRoute();
+        },
+      });
     })
     .catch(() => {
       if (alive) fallBack(stage, side, ctx, false);

@@ -1,3 +1,4 @@
+import { pilotControlsHere } from "./pilotGate";
 import { tropicalLongitude, castChart } from "../chart";
 import { elementOf } from "../format";
 import type { IslandLife } from "../island";
@@ -89,6 +90,7 @@ export function mountRoom(deps: RoomDeps): { refresh(): void } {
         headMode: prefs.headMode,
         bodyMode: prefs.bodyMode,
         wallPaint: prefs.wallPaint,
+        pilotControls: pilotControlsHere(),
         pilotRoom: prefs.pilotRoom,
         pilotHead: prefs.pilotHead,
       },

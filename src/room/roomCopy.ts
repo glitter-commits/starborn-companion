@@ -56,7 +56,8 @@ export const PILOT_HEAD_PISCES = "Pisces";
 export const WALL_TITLE = "Wall paint";
 export const WALL_CUSTOM = "Custom colour";
 export const WALL_ARIA = "Wall paint: {paint}";
-export const PILOT_ROOM_ARIA = "{name} in the painted {room} room. {pose}";
+export const PAINTED_ROOM_ARIA = "{name} at home. {pose}";
+export const PAINTED_ROOM_AWAY = "{name}'s room. {name} is out, so the room is empty for now.";
 export const PILOT_TURN_ARIA = "Turn {name}: drag sideways, or use the left and right arrow keys.";
 export const SHADE_AWAY = "They are out right now, so a new shade shows when they are home.";
 export const SHADE_ROLE = { sun: "Body", moon: "Head crest and scarf", rising: "Aura and charm" } as const;
@@ -87,7 +88,7 @@ export function allRoomLines(): string[] {
     FALLBACK_NO_3D, FALLBACK_LOST, FALLBACK_CHOSEN, ROOM_RIGHT_NOW, AWAY_LINE, AWAY_ROOM, ROOM_HOME, ROOM_GOAL, ROOM_LETTER,
     ROOM_ARIA, GLOBE_ARIA, SHADE_TITLE, SHADE_HINT, SHADE_GROUP, SHADE_ARIA, SHADE_AWAY, CHARM_TITLE, CHARM_GROUP, CHARM_ARIA, CHARM_ALL, HEAD_TITLE, HEAD_CREST, HEAD_ANIMAL, BODY_TITLE, BODY_OUTFIT, BODY_MINIMAL,
     PILOT_TITLE, PILOT_HINT, PILOT_ROOM_TITLE, PILOT_ROOM_AUTO, PILOT_ROOM_TAURUS, PILOT_ROOM_PISCES, PILOT_ROOM_CLASSIC, PILOT_HEAD_TITLE, PILOT_HEAD_AUTO, PILOT_HEAD_TAURUS, PILOT_HEAD_PISCES,
-    WALL_TITLE, WALL_CUSTOM, WALL_ARIA, PILOT_ROOM_ARIA, PILOT_TURN_ARIA,
+    WALL_TITLE, WALL_CUSTOM, WALL_ARIA, PAINTED_ROOM_ARIA, PAINTED_ROOM_AWAY, PILOT_TURN_ARIA,
     ...Object.values(SHADE_ROLE), ...Object.values(SHADE_ELEMENT), ...Object.values(POSE_LINES), POSE_BUSY_EMPTY, ...Object.values(POSTURE_LINES),
   ];
 }
