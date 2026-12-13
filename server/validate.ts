@@ -24,12 +24,16 @@ export type CardInput = {
   lat: number;
   lon: number;
   hatchedOn: string;
+  /** "Show in the Starborn gallery" (off by default). Undefined when the body leaves it out. */
+  showcase?: boolean;
 };
 
 export type Invalid = { ok: false; error: string };
 export type Valid<T> = { ok: true; value: T };
 
 const CARD_FIELDS = ["name", "chartPositions", "chartVersion", "placeLabel", "lat", "lon", "hatchedOn"] as const;
+/** The one optional card field: the gallery tickbox. Anything else is still rejected. */
+const CARD_OPTIONAL_FIELDS = ["showcase"] as const;
 
 export function isPlainObject(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value) && Object.getPrototypeOf(value) === Object.prototype;
@@ -87,7 +91,8 @@ export function checkPlaceLabel(raw: unknown): string | null {
 }
 
 export function validateCard(body: unknown, now: Date): Valid<CardInput> | Invalid {
-  if (!onlyFields(body, CARD_FIELDS)) return { ok: false, error: "invalid_fields" };
+  if (!onlyFields(body, [...CARD_FIELDS, ...CARD_OPTIONAL_FIELDS], CARD_FIELDS)) return { ok: false, error: "invalid_fields" };
+  if (body.showcase !== undefined && typeof body.showcase !== "boolean") return { ok: false, error: "invalid_fields" };
   const name = checkSharedName(body.name, COMPANION_NAME_MAX);
   if (!name.ok) return { ok: false, error: name.reason === "blocked" ? "name_not_allowed" : "invalid_name" };
   if (!validChartVersion(body.chartVersion)) return { ok: false, error: "invalid_chart_version" };
@@ -111,6 +116,7 @@ export function validateCard(body: unknown, now: Date): Valid<CardInput> | Inval
       lat: Math.round(body.lat * 10) / 10,
       lon: Math.round(body.lon * 10) / 10,
       hatchedOn: body.hatchedOn,
+      ...(typeof body.showcase === "boolean" ? { showcase: body.showcase } : {}),
     },
   };
 }

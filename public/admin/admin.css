@@ -1,0 +1,34 @@
+:root { color-scheme: dark; --bg: #080d1f; --panel: #111a36; --line: #3a4d85; --ink: #ecebf5; --dim: #9fb0d6; --gold: #d4b46a; --field: #0c1430; --danger: #e86a58; }
+@media (prefers-color-scheme: light) {
+  :root { color-scheme: light; --bg: #eef1ea; --panel: #fffcf6; --line: #c4ad72; --ink: #10231a; --dim: #3e5248; --gold: #7a5b12; --field: #f7f5ee; --danger: #b2382a; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 Inter, "Segoe UI", system-ui, sans-serif; }
+main { max-width: 1180px; margin: 0 auto; padding: 24px 16px 64px; }
+h1 { font-family: Cinzel, Georgia, serif; margin: 0 0 4px; }
+.dim { color: var(--dim); margin: 0 0 16px; }
+button { font: inherit; min-height: 40px; padding: 6px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--field); color: var(--ink); cursor: pointer; }
+button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.tabs { display: flex; gap: 8px; }
+.tabs [aria-selected="true"] { background: var(--gold); color: var(--bg); border-color: var(--gold); }
+.pill { position: sticky; top: 8px; z-index: 2; display: block; margin: 12px auto; border-radius: 999px; background: var(--gold); color: var(--bg); border-color: var(--gold); font-weight: 700; }
+.pill[hidden] { display: none; }
+.status:empty { display: none; }
+.status { padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--field); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; margin-top: 12px; }
+.card { display: grid; gap: 6px; padding: 12px; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); }
+.card[data-hidden="true"] { opacity: 0.7; border-style: dashed; }
+.card p { margin: 0; overflow-wrap: anywhere; }
+.name { font-weight: 700; font-size: 18px; }
+.signs { color: var(--gold); }
+.meta { color: var(--dim); font-size: 14px; }
+.badges { display: flex; flex-wrap: wrap; gap: 6px; }
+.badge { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--gold); color: var(--gold); }
+.badge.off { border-color: var(--line); color: var(--dim); }
+.badge.hidden { border-color: var(--danger); color: var(--danger); }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.danger { border-color: var(--danger); color: var(--danger); }
+.confirm { display: grid; gap: 8px; padding: 10px; border: 1px solid var(--danger); border-radius: 12px; background: var(--field); }
+.art { width: 100%; max-width: 180px; max-height: 260px; margin: 0 auto; display: flex; justify-content: center; }
+.art canvas { display: block; height: 100%; width: auto; max-width: 100%; object-fit: contain; }
+.more { display: flex; justify-content: center; margin-top: 16px; }

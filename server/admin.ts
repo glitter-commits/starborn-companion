@@ -1,0 +1,126 @@
+/**
+ * Admin API (ADMIN-AND-GALLERY-SPEC.md section 3), under /api/v1/admin/. Protected by Cloudflare Access and
+ * checked again here (server/adminAuth.ts); not counted against the player rate limits. Same origin only for
+ * anything that changes data. Hide, unhide and delete always write an admin_audit row (who, what, when; no card
+ * contents). List and gallery looks are logged on page open or tab switch, at most once per 10 minutes, and never for
+ * the background poll.
+ * The admin view never includes owner token hashes or lat/lon.
+ */
+import { adminEmail } from "./adminAuth";
+import { isId } from "./crypto";
+import type { D1Database, Env } from "./env";
+import { deleteCardsWithHandover } from "./handover";
+
+const SIGNS = ["Aries","Taurus","Gemini","Cancer","Leo","Virgo","Libra","Scorpio","Sagittarius","Capricorn","Aquarius","Pisces"];
+const sign = (deg: number) => SIGNS[Math.floor((((deg % 360) + 360) % 360) / 30)];
+
+export type AdminRow = { id: string; name: string; chart_positions: string; place_label: string; hatched_on: string;
+  created_at: string; showcase: number; showcase_at: string | null; hidden_by_admin: number; circles: number };
+
+/** What the admin sees. Never owner token hashes, never lat/lon. */
+export function adminView(r: AdminRow) {
+  const c = JSON.parse(r.chart_positions) as { sun: number; moon: number; ascendant: number };
+  return { id: r.id, name: r.name, sun: sign(c.sun), moon: sign(c.moon), rising: sign(c.ascendant),
+    birthCity: r.place_label, hatchedOn: r.hatched_on, sharedAt: r.created_at,
+    gallery: r.showcase === 1, galleryAt: r.showcase_at, hidden: r.hidden_by_admin === 1, circles: Number(r.circles) };
+}
+
+const SELECT = `SELECT c.id, c.name, c.chart_positions, c.place_label, c.hatched_on, c.created_at,
+  c.showcase, c.showcase_at, c.hidden_by_admin,
+  (SELECT COUNT(*) FROM circle_members m WHERE m.card_id = c.id) AS circles FROM shared_cards c`;
+
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff", "x-robots-tag": "noindex" },
+  });
+
+/** A page open or tab switch is logged at most once per admin and action in this window; background polls are never logged. */
+export const LOOK_LOG_WINDOW_MS = 10 * 60_000;
+
+/** Log a list or gallery look: skipped for the 30-second poll (?poll=1), and for repeat looks inside the window. Hide, unhide and delete always call audit directly. */
+async function auditLook(db: D1Database, email: string, action: "list" | "gallery", poll: boolean, now: Date) {
+  if (poll) return;
+  const since = new Date(now.getTime() - LOOK_LOG_WINDOW_MS).toISOString();
+  const recent = await db.prepare("SELECT 1 AS yes FROM admin_audit WHERE admin_email = ? AND action = ? AND at > ? LIMIT 1").bind(email, action, since).first();
+  if (!recent) await audit(db, email, action, null, now);
+}
+
+async function audit(db: D1Database, email: string, action: string, cardId: string | null, now: Date) {
+  await db.prepare("INSERT INTO admin_audit (at, admin_email, action, card_id) VALUES (?, ?, ?, ?)")
+    .bind(now.toISOString(), email, action, cardId).run();
+}
+
+/**
+ * Admin removal of a card that breaks the rules: the same handover + delete path as the owner's single-card
+ * delete (server/handover.ts), minus the owner-token check, so every circle keeps a creator.
+ */
+export async function adminDeleteCard(db: D1Database, id: string, now: Date): Promise<boolean> {
+  if (!isId(id)) return false;
+  const exists = await db.prepare("SELECT 1 AS yes FROM shared_cards WHERE id = ?").bind(id).first();
+  if (!exists) return false;
+  await deleteCardsWithHandover(db, [id], now.toISOString());
+  return true;
+}
+
+/** Non-GET admin calls must come from a page on the same origin (the admin page itself). */
+function sameOrigin(request: Request): boolean {
+  const origin = request.headers.get("Origin");
+  if (origin === null || origin !== new URL(request.url).origin) return false;
+  const site = request.headers.get("Sec-Fetch-Site");
+  return site === null || site === "same-origin";
+}
+
+export async function handleAdmin(request: Request, env: Env, segments: string[], now = new Date()): Promise<Response> {
+  let email: string | null;
+  try { email = await adminEmail(request, env, now); } catch { return json({ error: "admin_not_configured" }, 503); }
+  if (!email) return json({ error: "not_found" }, 404); // looks the same as a missing route
+
+  const method = request.method.toUpperCase();
+  if (method !== "GET" && !sameOrigin(request)) return json({ error: "origin_not_allowed" }, 403);
+  const db = env.DB;
+  if (!db) return json({ error: "unavailable" }, 503);
+
+  try {
+    const url = new URL(request.url);
+    const limit = Math.min(Math.max(Math.floor(Number(url.searchParams.get("limit"))) || 50, 1), 100);
+    const before = url.searchParams.get("before");
+    const poll = url.searchParams.get("poll") === "1";
+    const [a, id, verb, extra] = segments; // e.g. ["cards"], ["gallery"], ["cards", id, "hide"]
+    if (extra !== undefined) return json({ error: "not_found" }, 404);
+
+    if (method === "GET" && a === "cards" && !id) {
+      const q = before ? `${SELECT} WHERE c.created_at < ? ORDER BY c.created_at DESC, c.id DESC LIMIT ?` : `${SELECT} ORDER BY c.created_at DESC, c.id DESC LIMIT ?`;
+      const rows = await (before ? db.prepare(q).bind(before, limit) : db.prepare(q).bind(limit)).all<AdminRow>();
+      await auditLook(db, email, "list", poll, now);
+      return json({ cards: rows.results.map(adminView) });
+    }
+    if (method === "GET" && a === "gallery" && !id) {
+      const where = `WHERE c.showcase = 1 AND c.hidden_by_admin = 0${before ? " AND c.showcase_at < ?" : ""}`;
+      const q = `${SELECT} ${where} ORDER BY c.showcase_at DESC, c.id DESC LIMIT ?`;
+      const rows = await (before ? db.prepare(q).bind(before, limit) : db.prepare(q).bind(limit)).all<AdminRow>();
+      await auditLook(db, email, "gallery", poll, now);
+      return json({ cards: rows.results.map(adminView) });
+    }
+    if (method === "POST" && a === "cards" && id && verb === "hide") {
+      if (!isId(id)) return json({ error: "not_found" }, 404);
+      const body = (await request.json().catch(() => null)) as { hidden?: unknown } | null;
+      if (!body || typeof body !== "object" || Object.keys(body).some((k) => k !== "hidden") || typeof body.hidden !== "boolean") {
+        return json({ error: "bad_request" }, 400);
+      }
+      const r = await db.prepare("UPDATE shared_cards SET hidden_by_admin = ? WHERE id = ?").bind(body.hidden ? 1 : 0, id).run();
+      if (!r.meta.changes) return json({ error: "not_found" }, 404);
+      await audit(db, email, body.hidden ? "hide" : "unhide", id, now);
+      return json({ ok: true });
+    }
+    if (method === "DELETE" && a === "cards" && id && !verb) {
+      const deleted = await adminDeleteCard(db, id, now);
+      if (!deleted) return json({ error: "not_found" }, 404);
+      await audit(db, email, "delete", id, now);
+      return json({ ok: true });
+    }
+    return json({ error: "not_found" }, 404);
+  } catch {
+    return json({ error: "server_error" }, 500);
+  }
+}

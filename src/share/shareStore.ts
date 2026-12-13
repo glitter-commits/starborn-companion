@@ -15,6 +15,8 @@ export type ShareEntry = {
   chartVersion: number;
   circles: SharedCircle[];
   pendingDelete?: boolean;
+  /** "Show in the Starborn gallery" as last sent to the server. Missing means off. */
+  showcase?: boolean;
 };
 export type ShareSave = {
   version: 1;
@@ -45,7 +47,8 @@ function isEntry(value: unknown): value is ShareEntry {
     typeof v.shared === "boolean" &&
     typeof v.chartVersion === "number" && Number.isInteger(v.chartVersion) && v.chartVersion >= 1 &&
     Array.isArray(v.circles) && v.circles.every(isCircle) &&
-    (v.pendingDelete === undefined || typeof v.pendingDelete === "boolean")
+    (v.pendingDelete === undefined || typeof v.pendingDelete === "boolean") &&
+    (v.showcase === undefined || typeof v.showcase === "boolean")
   );
 }
 

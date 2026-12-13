@@ -14,7 +14,6 @@
   --earth: #c5d59a;
   --air: #d5e2f2;
   --water: #8ec0e0;
-  --seal: #0c1430;
   --danger: #e58a8a;
   --friend-pin: #8ec0e0;
   /* Hatchery egg orb: midnight indigo in dark; the old deep green is kept for the light theme. */
@@ -205,6 +204,10 @@ input, select {
   color: var(--ink);
   font-size: 16px;
   accent-color: var(--gold);
+}
+
+[aria-invalid="true"] {
+  border-color: var(--ember);
 }
 
 .choice {
@@ -991,7 +994,7 @@ summary.shade-title { min-height: 44px; display: flex; align-items: center; curs
   .call-notice, .call-transcript, .call-you { border: 1px solid ButtonText; }
 }
 
-/* Painted room pilot: the Painted 2.5D Storybook Room, with the painterly matte 3D companion on a transparent canvas over it. */
+/* Bespoke layered Venus rooms: live sky -> room-back -> companion sprite -> front-props, all on one 1024x768 grid. */
 .home-stage[data-pilot="true"] { aspect-ratio: 4 / 3; max-height: none; background: #0b0d22; }
 .pr-frame { position: absolute; inset: 0; overflow: hidden; container-type: inline-size; }
 .pr-inner { position: absolute; inset: 0; transition: transform 0.5s ease; will-change: transform; }
@@ -1007,26 +1010,23 @@ summary.shade-title { min-height: 44px; display: flex; align-items: center; curs
   position: absolute; width: 4.6cqw; aspect-ratio: 1; border-radius: 50%; transform: rotate(-24deg);
   background: radial-gradient(circle at 70% 42%, transparent 0 56%, #f7ebbd 58%); filter: drop-shadow(0 0 0.9cqw rgba(247, 235, 189, 0.6));
 }
-.pr-walls, .pr-layer { position: absolute; inset: 0; width: 100%; height: 100%; display: block; user-select: none; -webkit-user-drag: none; }
-.pr-beam { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen; }
-.pr-beam-shape {
-  position: absolute; inset: 0; opacity: 0.55; filter: blur(0.9cqw);
-  clip-path: polygon(31% 20%, 44% 20%, 71% 78%, 47% 88%);
-  background: linear-gradient(165deg, rgba(160, 190, 255, 0), rgba(160, 190, 255, 0.4) 18%, rgba(160, 190, 255, 0.1) 70%, rgba(160, 190, 255, 0));
-}
-.pr-mote { position: absolute; width: 0.45cqw; height: 0.45cqw; border-radius: 50%; background: #dfe9ff; opacity: 0.7; animation: pr-drift 7s ease-in-out infinite alternate; }
-@keyframes pr-drift { from { transform: translate(0, 0); opacity: 0.2; } to { transform: translate(1.6cqw, 1.2cqw); opacity: 0.85; } }
+.pr-layer { position: absolute; inset: 0; width: 100%; height: 100%; display: block; user-select: none; -webkit-user-drag: none; }
 .pr-companion { position: absolute; inset: 0; }
-.pr-canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; cursor: default; background: transparent; }
-.pr-canvas[data-over="true"] { cursor: grab; }
-.pr-canvas[data-dragging="true"] { cursor: grabbing; }
-.pr-canvas:focus-visible { outline: 3px solid var(--gold); outline-offset: -3px; }
-.pr-sprites { position: absolute; inset: 0; pointer-events: none; }
-.pr-sprites[hidden] { display: none; }
+.pr-companion { pointer-events: none; }
+.pr-companion[hidden] { display: none; }
 .pr-sprite { position: absolute; display: block; max-width: none; }
+canvas.pr-sprite[data-ready="false"] { opacity: 0; }
+canvas.pr-sprite { transition: opacity 0.25s ease; }
+.pr-sprite-charm { animation: pr-charm-bob 4.5s ease-in-out infinite alternate; }
+@keyframes pr-charm-bob { from { transform: translateY(0); } to { transform: translateY(-0.6cqw); } }
+/* Soft contact shadow under the feet so the companion sits on the rug. */
+.pr-shadow {
+  position: absolute; width: 15cqw; aspect-ratio: 4.2; transform: translate(-50%, -45%); border-radius: 50%; pointer-events: none;
+  background: radial-gradient(ellipse at center, rgba(8, 6, 20, 0.62) 0%, rgba(8, 6, 20, 0.32) 45%, transparent 72%);
+}
 /* The foot light: a warm gold hoop on a faint warm pool, the same as the 3D companion's. Never tinted by the Rising colour, so it cannot stain a rug green or teal. */
 .pr-glow {
-  position: absolute; width: 21cqw; aspect-ratio: 3.4; transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none;
+  position: absolute; width: 19cqw; aspect-ratio: 3.4; transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none;
   background: radial-gradient(ellipse at center, rgba(255, 222, 160, 0.34) 0%, rgba(255, 210, 130, 0.14) 45%, transparent 72%);
 }
 .pr-glow::before {
@@ -1041,9 +1041,7 @@ summary.shade-title { min-height: 44px; display: flex; align-items: center; curs
   animation: pr-mote-float 7s ease-in-out infinite alternate;
 }
 @keyframes pr-mote-float { from { transform: translate(0, 0); opacity: 0.25; } to { transform: translate(0.8cqw, -1.6cqw); opacity: 0.9; } }
-.pr-canvas[hidden] { display: none; }
 .pilot-group { display: grid; gap: 8px; padding: 8px 0; border-top: 1px dashed var(--line); border-bottom: 1px dashed var(--line); }
-.wall-custom { width: 36px; height: 36px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: none; cursor: pointer; }
 
 
 /* ---------- Phase 4B: Friends ---------- */
@@ -1060,10 +1058,13 @@ summary.shade-title { min-height: 44px; display: flex; align-items: center; curs
 .share-label { font-family: Inter, sans-serif; font-size: 15px; font-weight: 700; color: var(--gold); margin: 0; }
 .share-link { color: var(--gold); justify-self: start; min-height: 44px; display: inline-flex; align-items: center; }
 .share-notice:empty { display: none; }
+.share-gallery { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: start; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--field); }
+.share-gallery input { width: 22px; height: 22px; margin: 2px 0 0; accent-color: var(--gold); }
+.share-gallery-label { display: block; cursor: pointer; }
+.share-gallery-label .hint { display: block; margin-top: 2px; }
 .share-notice { margin: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--field); }
 .share-toggle[aria-checked="true"] { background: var(--gold); color: var(--on-gold); border-color: var(--gold); }
-.share-box { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--seal); }
-:root[data-theme="light"] .share-box { background: var(--field); }
+.share-box { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); }
 .share-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: end; }
 .share-form .hint { grid-column: 1 / -1; margin: 0; }
 .share-code { font-family: ui-monospace, "DejaVu Sans Mono", monospace; font-size: 14px; overflow-wrap: anywhere; padding: 8px 10px; border-radius: 10px; background: var(--field); border: 1px dashed var(--line); margin: 0; }

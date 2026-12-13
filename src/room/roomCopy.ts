@@ -14,6 +14,15 @@ export const BIRTH_NOTE = "Each pin is where a companion was born. It is not whe
 export const BORN_IN = "Born in {place}";
 export const PIN_ARIA = "{name}, born in {place}";
 export const VISIT = "Visit {name}";
+/** Phase 5A: a friend's pin on the Shared Sky. Shown only when that card is still cached. */
+export const VISIT_THEIR_ROOM = "Visit {name}'s room";
+export const VISIT_BACK = "Back to the Shared Sky";
+/** A visit was open when the next circle refresh dropped the card. No blame. */
+export const VISIT_CLOSED = "That room is not on the Shared Sky right now.";
+/** Names the friend's companion and the Venus room. */
+export const VISIT_ARIA = "{name}'s room, {room}.";
+/** Calm visiting pose. The standing sprite is the drawing; the visit screen does not print this as a status. */
+export const VISIT_POSE = "{name} is here, settled and quiet.";
 export const SHOWING_NOW = "You are with {name} now.";
 export const CONNECTIONS = "Gold lines join companions whose charts get on.";
 export const NO_CONNECTIONS = "No gold lines yet. Hatch another companion to see who gets on.";
@@ -52,19 +61,12 @@ export const HEAD_ANIMAL = "Animal";
 export const BODY_TITLE = "Body";
 export const BODY_OUTFIT = "Sign outfit";
 export const BODY_MINIMAL = "Element colour";
-export const PILOT_TITLE = "Painted room pilot";
-export const PILOT_HINT = "Try any of the twelve painted rooms and heads on any companion. Taurus and Pisces also have a sculpted 3D companion you can drag to turn.";
+export const PILOT_TITLE = "Venus rooms (dev)";
+export const PILOT_HINT = "Try any of the twelve Venus rooms on any companion.";
 export const PILOT_ROOM_TITLE = "Room";
 export const PILOT_ROOM_AUTO = "Their own";
-export const PILOT_ROOM_CLASSIC = "Classic";
-export const PILOT_HEAD_TITLE = "Head";
-export const PILOT_HEAD_AUTO = "Match the room";
-export const WALL_TITLE = "Wall paint";
-export const WALL_CUSTOM = "Custom colour";
-export const WALL_ARIA = "Wall paint: {paint}";
 export const PAINTED_ROOM_ARIA = "{name} at home. {pose}";
 export const PAINTED_ROOM_AWAY = "{name}'s room. {name} is out, so the room is empty for now.";
-export const PILOT_TURN_ARIA = "Turn {name}: drag sideways, or use the left and right arrow keys.";
 export const SHADE_AWAY = "They are out right now, so a new shade shows when they are home.";
 export const SHADE_ROLE = { sun: "Body", moon: "Head crest and scarf", rising: "Aura and charm" } as const;
 export const SHADE_ELEMENT = { fire: "Fire", earth: "Earth", air: "Air", water: "Water" } as const;
@@ -83,6 +85,78 @@ export const POSTURE_LINES = {
   window: "Turned to the window.",
 } as const;
 
+/**
+ * One visit line per synastry tag. {friend} is the friend's companion (at home).
+ * {name} is the player's companion, named in the line only. {element} is filled
+ * only when both Suns share an element; those lines are skipped otherwise.
+ */
+export const VISIT_LINES: Record<string, readonly string[]> = {
+  "same-candles": [
+    "{friend} shows {name} the window. They like the same light.",
+    "{friend} and {name} stand in the same warm glow.",
+    "{friend} sets a second cup where {name} can reach it.",
+  ],
+  rivals: [
+    "{friend} and {name} take the two chairs and smile about it.",
+    "{friend} shows {name} the chair, and neither sits first.",
+    "{friend} and {name} share the room like a race that already ended in a draw.",
+  ],
+  "fiercely-loyal": [
+    "{friend} keeps the good seat for {name}.",
+    "{friend} and {name} share the quiet and let it stand.",
+    "{friend} shows {name} the window seat. There is room for both.",
+  ],
+  "same-fight": [
+    "{friend} and {name} take the same side of the room.",
+    "{friend} shows {name} the room, then the good chair.",
+    "{friend} and {name} settle the afternoon by staying put.",
+  ],
+  "soft-spot": [
+    "{friend} shows {name} the window seat. The light is gentle.",
+    "{friend} and {name} share one long quiet hour.",
+    "{friend} shifts aside so {name} can see the window.",
+  ],
+  "kitchen-sparks": [
+    "{friend} and {name} share the warm side of the room.",
+    "{friend} shows {name} the warm light and the good chair.",
+    "{friend} and {name} let the afternoon grow quiet.",
+  ],
+  "in-step": [
+    "{friend} and {name} stand in the same patch of light.",
+    "{friend} shows {name} the room at an unhurried pace.",
+    "{friend} and {name} turn toward the window together.",
+  ],
+  "weather-twins": [
+    "{friend} shows {name} the window seat. Two {element} signs, one long quiet afternoon.",
+    "{friend} and {name} watch the same weather from this window.",
+    "{friend} and {name} keep the same kind of afternoon.",
+  ],
+  "easy-company": [
+    "{friend} shows {name} the window seat. The afternoon stays unhurried.",
+    "{friend} and {name} share the room and leave the quiet as it is.",
+    "{friend} shows {name} the room, and the quiet does the rest.",
+  ],
+  "spicy-company": [
+    "{friend} and {name} trade the good chair with a fond look.",
+    "{friend} shows {name} the room and keeps the remarks fond.",
+    "{friend} and {name} share a bright, lively quiet.",
+  ],
+};
+
+/** No synastry tag: still one line about the two companions. */
+export const VISIT_QUIET: readonly string[] = [
+  "{friend} shows {name} the window seat.",
+  "{friend} and {name} share a quiet afternoon in this room.",
+  "{friend} keeps the room open, and {name} takes it in.",
+];
+
+/** No current companion: a welcome that names only the friend's companion. */
+export const VISIT_WELCOME: readonly string[] = [
+  "{name} has the window open, and the room is quiet.",
+  "{name} is home, with the chair in the light.",
+  "{name}'s room keeps a calm afternoon.",
+];
+
 export function fillRoom(template: string, values: Record<string, string | number>): string {
   return template.replace(/\{(\w+)\}/g, (whole, key: string) => (key in values ? String(values[key]) : whole));
 }
@@ -93,9 +167,11 @@ export function allRoomLines(): string[] {
     BIRTH_PLACES, BIRTH_NOTE, BORN_IN, PIN_ARIA, VISIT, SHOWING_NOW, CONNECTIONS, NO_CONNECTIONS, NO_CONNECTIONS_FRIENDS, LEGEND_SHOWING_NOW, LEGEND_YOUR_COMPANIONS, LEGEND_OTHER_COMPANIONS, LEGEND_FRIENDS,
     FALLBACK_NO_3D, FALLBACK_LOST, FALLBACK_CHOSEN, ROOM_RIGHT_NOW, AWAY_LINE, AWAY_ROOM, ROOM_HOME, ROOM_GOAL, ROOM_LETTER,
     ROOM_ARIA, GLOBE_ARIA, SHADE_TITLE, SHADE_HINT, SHADE_GROUP, SHADE_ARIA, SHADE_AWAY, CHARM_TITLE, CHARM_GROUP, CHARM_ARIA, CHARM_ALL, HEAD_TITLE, HEAD_CREST, HEAD_ANIMAL, BODY_TITLE, BODY_OUTFIT, BODY_MINIMAL,
-    PILOT_TITLE, PILOT_HINT, PILOT_ROOM_TITLE, PILOT_ROOM_AUTO, PILOT_ROOM_CLASSIC, PILOT_HEAD_TITLE, PILOT_HEAD_AUTO,
-    WALL_TITLE, WALL_CUSTOM, WALL_ARIA, PAINTED_ROOM_ARIA, PAINTED_ROOM_AWAY, PILOT_TURN_ARIA,
+    PILOT_TITLE, PILOT_HINT, PILOT_ROOM_TITLE, PILOT_ROOM_AUTO,
+    PAINTED_ROOM_ARIA, PAINTED_ROOM_AWAY,
     ROOM_ARIA, GLOBE_ARIA, GLOBE_ARIA_FRIENDS, FRIEND_PIN, SHADE_TITLE, SHADE_HINT, SHADE_GROUP, SHADE_ARIA, SHADE_AWAY, CHARM_TITLE, CHARM_GROUP, CHARM_ARIA, CHARM_ALL, HEAD_TITLE, HEAD_CREST, HEAD_ANIMAL, BODY_TITLE, BODY_OUTFIT, BODY_MINIMAL,
     ...Object.values(SHADE_ROLE), ...Object.values(SHADE_ELEMENT), ...Object.values(POSE_LINES), POSE_BUSY_EMPTY, ...Object.values(POSTURE_LINES),
+    VISIT_THEIR_ROOM, VISIT_BACK, VISIT_CLOSED, VISIT_ARIA, VISIT_POSE,
+    ...Object.values(VISIT_LINES).flat(), ...VISIT_QUIET, ...VISIT_WELCOME,
   ];
 }
