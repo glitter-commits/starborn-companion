@@ -6,7 +6,7 @@ What has landed in Starborn Companion, newest first. Each note follows this repo
 
 ### Their phone looks like a phone
 
-Look & feel. Pull request #35.
+Look & feel. Pull request #36.
 
 - Their phone now looks like a glossy phone from around 2009: a status bar, a glossy top bar with a **Home** pill, glossy app icons with badges, a glass dock and a **glide to wake** bar on the lock screen. Nothing copies a real phone maker.
 - Two phone themes, **Dark Pink** (the default) and **Teal**, chosen in the phone's new **Settings** screen. One theme covers the whole phone, and the phone stays a dark device in both app modes.
