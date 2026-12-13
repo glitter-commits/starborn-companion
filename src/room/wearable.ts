@@ -141,8 +141,28 @@ export function wearPoint(moon: PilotSign, pose: SpritePose, sun: PilotSign, roo
 
 /** The lowered hand of every standing outfit (they share one 265x281 canvas), in outfit pixels. */
 export const STANDING_HAND: Pt = pt(wearableJson.standingHand);
-/** The raised palm of the standing outfits, where the Rising charm floats. */
-export const STANDING_CHARM: Pt = pt(wearableJson.standingCharm);
+type CharmAnchorSpec = { from: string; point?: number[]; offset?: number[] };
+/**
+ * Where the Rising charm floats, per pose, in body pixels. standing keeps the raised palm of the standing outfits.
+ * busy floats beside the right shoulder (above the notebook). late holds the lantern in the right hand, so the charm
+ * floats by the opposite (left) shoulder, clear of the lantern and of wide heads' ears and fins. asleep floats beside
+ * the right side of the sleeping head. busy, late and asleep are offsets from the body's headAnchor, so they follow
+ * each outfit's own canvas.
+ */
+export function charmAnchor(sun: PilotSign, pose: SpritePose): Pt {
+  const spec = (wearableJson.charmAnchors as Record<SpritePose, CharmAnchorSpec>)[pose];
+  if (spec.from === "outfit" && spec.point) return pt(spec.point);
+  const head: Pt = pose === "asleep" ? pt(wearableJson.asleepBody.headAnchor) : outfitPose(sun, pose).headAnchor;
+  const off = spec.offset ?? [0, 0];
+  return [head[0] + off[0]!, head[1] + off[1]!];
+}
+
+/** Which side of the body's centre line the charm floats on: -1 left, 1 right. */
+export function charmSide(sun: PilotSign, pose: SpritePose): -1 | 1 {
+  const lay = wearLayout(sun, pose, sun);
+  const a = charmAnchor(sun, pose);
+  return a[0] + lay.body.x < lay.foot[0] ? -1 : 1;
+}
 
 /* ---------- Chin shadow (pure pixel maths) ---------- */
 

@@ -1,6 +1,6 @@
 import { PILOT_SIGNS, ROOM_H, ROOM_W, pctX, pctY, roomAnchors, roomLayers, type SpritePose } from "./pilot";
 import { charmBoxAt, heldBoxAt, heldLayer, heldUrl, HELD_SHARE } from "./paintedItems";
-import { STANDING_CHARM, STANDING_HAND, wearBox, wearPoint } from "./wearable";
+import { STANDING_HAND, charmAnchor, wearBox, wearPoint } from "./wearable";
 import { paintCharmSprite } from "./paintedIcons";
 import type { RoomScene } from "./roomData";
 import { charmOf } from "./bigThreeAvatar";
@@ -148,11 +148,9 @@ export function paintedRoom(scene: RoomScene): PaintedRoom {
     const wearKey = moonSign + "_" + pose + "_" + sun;
     // Every saved body choice wears the Sun outfit in the painted room (the old element-colour robe sprites are gone).
     const box = wearBox(moonName, pose, sunName, room);
-    // The charm's centre point by the raised palm. The painted sprite puts its balance point there; the SVG fallback is centred on it.
-    let cx = box.x + box.w * 0.86 + CHARM_BOX_PX / 2;
-    let cy = box.y + box.h * 0.36 + CHARM_BOX_PX / 2;
-    if (pose === "standing") [cx, cy] = wearPoint(moonName, pose, sunName, room, STANDING_CHARM);
-    else [cx, cy] = [box.x + box.w * 0.92, box.y + box.h * 0.42];
+    // The charm's centre point, from the pose's charm anchor. The painted sprite puts its balance point there; the SVG fallback is centred on it.
+    // Per-pose charm anchor (wearable.json charmAnchors): late floats by the shoulder opposite the lantern.
+    const [cx, cy] = wearPoint(moonName, pose, sunName, room, charmAnchor(sunName, pose));
     const placeFallback = () => {
       charmSlot.dataset.painted = "false";
       place(charmSlot, cx - CHARM_BOX_PX / 2, cy - CHARM_BOX_PX / 2, CHARM_BOX_PX, CHARM_BOX_PX);

@@ -4,7 +4,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { PILOT_SIGNS, SPRITE_POSES, roomAnchors } from "../src/room/pilot";
-import { CHIN_SHADOW, WEAR_POSES, chinShadowAlpha, collarFrontUrl, headData, headRotDeg, headUrl, outfitPose, wearBox, wearFiles, wearLayout, wearOutfitUrl } from "../src/room/wearable";
+import { CHIN_SHADOW, charmAnchor, charmSide, WEAR_POSES, chinShadowAlpha, collarFrontUrl, headData, headRotDeg, headUrl, outfitPose, wearBox, wearFiles, wearLayout, wearOutfitUrl } from "../src/room/wearable";
 import { AVATAR_KEY, loadAvatarPrefs } from "../src/room/avatarStore";
 import wearableJson from "../src/room/art/wearable.json";
 
@@ -108,5 +108,38 @@ describe("wearable Starlings in the room and saved prefs", () => {
     expect(room).not.toMatch(/dressedSprite|spriteBox|bodyMode !== "minimal"/);
     const view = readFileSync(path.resolve("src/room/roomView.ts"), "utf8");
     expect(view).toContain("wearableSprite(scene.look.moon, previewPose, scene.look.sun)");
+  });
+});
+
+describe("per-pose Rising charm anchors", () => {
+  it("has one charm anchor per pose in wearable.json", () => {
+    expect(Object.keys(wearableJson.charmAnchors).sort()).toEqual(["asleep", "busy", "late", "standing"]);
+    expect(wearableJson.charmAnchors.standing).toEqual({ from: "outfit", point: [210, 24] });
+    expect(wearableJson.charmAnchors.late.from).toBe("head");
+    expect(wearableJson.charmAnchors.late.offset[0]).toBeLessThan(0);
+  });
+
+  it("floats the late charm by the shoulder opposite the lantern, on the left of the body, for every Sun outfit", () => {
+    for (const sun of PILOT_SIGNS) {
+      const late = charmAnchor(sun, "late");
+      const o = outfitPose(sun, "late");
+      expect(charmSide(sun, "late"), sun).toBe(-1);
+      expect(late[0], sun).toBeLessThan(o.headAnchor[0] - 120);
+      // The lantern hangs from the raised hand on the right, well to the right of the head anchor.
+      expect(late[0], sun).toBeLessThan(o.footAnchor[0]);
+      for (const pose of ["standing", "busy"] as const) expect(charmSide(sun, pose), sun + " " + pose).toBe(1);
+      expect(charmAnchor(sun, "busy")[0]).toBeGreaterThan(outfitPose(sun, "busy").headAnchor[0]);
+    }
+  });
+
+  it("keeps the standing charm on the raised palm and puts every anchor inside the room", () => {
+    for (const sun of PILOT_SIGNS) expect(charmAnchor(sun, "standing")).toEqual([210, 24]);
+    for (const sun of PILOT_SIGNS) for (const pose of SPRITE_POSES) {
+      const a = charmAnchor(sun, pose);
+      expect(Number.isFinite(a[0]) && Number.isFinite(a[1]), sun + " " + pose).toBe(true);
+    }
+    const room = readFileSync(path.resolve("src/room/pilotRoom.ts"), "utf8");
+    expect(room).toContain("charmAnchor(sunName, pose)");
+    expect(room).not.toContain("box.w * 0.92");
   });
 });

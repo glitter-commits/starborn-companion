@@ -848,8 +848,34 @@
   27,
   178
  ],
- "standingCharm": [
-  210,
-  24
- ]
+ "charmAnchors": {
+  "standing": {
+   "from": "outfit",
+   "point": [
+    210,
+    24
+   ]
+  },
+  "busy": {
+   "from": "head",
+   "offset": [
+    100,
+    30
+   ]
+  },
+  "late": {
+   "from": "head",
+   "offset": [
+    -198,
+    88
+   ]
+  },
+  "asleep": {
+   "from": "head",
+   "offset": [
+    96,
+    -30
+   ]
+  }
+ }
 }
