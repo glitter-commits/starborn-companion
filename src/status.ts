@@ -9,8 +9,11 @@ export type Presence = "home" | "away";
 
 /** What the avatar is doing in the room. */
 export type StatusPose = "asleep" | "late" | "standing" | "busy";
-/** What the avatar holds. The notebook is only drawn when a line says so. */
-export type StatusHeld = "notebook" | null;
+/**
+ * What the avatar holds. Each is only drawn when a line says so: the notebook (painted into the busy sprites), and
+ * Kojima's painted mug, lantern and star-phone in the standing companion's lowered hand.
+ */
+export type StatusHeld = "notebook" | "mug" | "lantern" | "star-phone" | null;
 
 /**
  * Every status line, with where it puts the companion and how the avatar looks while it shows.
@@ -19,9 +22,10 @@ export type StatusHeld = "notebook" | null;
  * e.g. "out on the reef" -> "Nyx is out on the reef." Away entries still carry a valid pose
  * (the avatar is hidden while away).
  */
-export type StatusEntry = { text: string; presence: Presence; pose: StatusPose; held: StatusHeld; awayPhrase?: string };
+export type StatusEntry = { text: string; presence: Presence; pose: StatusPose; held: StatusHeld; awayPhrase?: string; earlier?: readonly string[] };
 
-const home = (text: string, pose: StatusPose, held: StatusHeld = null): StatusEntry => ({ text, presence: "home", pose, held });
+/** earlier: the line's older wording, so a status written before a reword still finds its entry (old saves keep working). */
+const home = (text: string, pose: StatusPose, held: StatusHeld = null, earlier?: readonly string[]): StatusEntry => ({ text, presence: "home", pose, held, ...(earlier ? { earlier } : {}) });
 const away = (text: string, awayPhrase: string, pose: StatusPose = "standing"): StatusEntry => ({ text, presence: "away", pose, held: null, awayPhrase });
 
 const LINES: Record<DayBand, Record<ElementName, StatusEntry>> = {
@@ -35,7 +39,7 @@ const LINES: Record<DayBand, Record<ElementName, StatusEntry>> = {
     fire: away("Out on the path before the cove is", "out on the path"),
     earth: home("Arguing with the kettle, gently", "busy"),
     air: home("Reading the night's notes out loud", "busy", "notebook"),
-    water: home("On the step, watching the tide come in", "standing"),
+    water: home("On the step with a warm mug, watching the tide come in", "standing", "mug", ["On the step, watching the tide come in"]),
   },
   afternoon: {
     fire: away("Out on the reef", "out on the reef"),
@@ -46,8 +50,8 @@ const LINES: Record<DayBand, Record<ElementName, StatusEntry>> = {
   evening: {
     fire: home("Lighting the room like it is a stage", "standing"),
     earth: home("Bread in the oven, boots by the door", "busy"),
-    air: home("Telling the day back to the window", "standing"),
-    water: home("Lamp low, listening to the weather", "standing"),
+    air: home("Telling the day to a friend on the star-phone", "standing", "star-phone", ["Telling the day back to the window"]),
+    water: home("Lantern low, listening to the weather", "standing", "lantern", ["Lamp low, listening to the weather"]),
   },
 };
 
@@ -91,8 +95,10 @@ export function presenceOfLine(line: string): Presence {
 export function statusEntryOfLine(line: string): StatusEntry | null {
   const trimmed = line.trim().replace(/\.$/, "");
   for (const entry of allStatusEntries()) {
-    const pattern = new RegExp(`^${entry.text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace("\\{sign\\}", ".+")}$`);
-    if (pattern.test(trimmed)) return entry;
+    for (const text of [entry.text, ...(entry.earlier ?? [])]) {
+      const pattern = new RegExp(`^${text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace("\\{sign\\}", ".+")}$`);
+      if (pattern.test(trimmed)) return entry;
+    }
   }
   return null;
 }

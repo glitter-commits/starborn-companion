@@ -8,9 +8,11 @@ import type { FriendCard } from "../share/api";
 import { civilDateInput } from "../time";
 import { sigilSvg } from "../wheel";
 import { CENTREPIECE_CUTOUT, dataSaverOn } from "./centrepiece";
-import { charmIconSvg, globeSvg } from "./fallback2d";
+import { globeSvg } from "./fallback2d";
+import { paintCharmIcon } from "./paintedIcons";
+import { OUTFIT_CANVAS, outfitUrl } from "./paintedItems";
 import {
-  BODY_MINIMAL, BODY_OUTFIT, BODY_TITLE, CHARM_ALL, CHARM_ARIA, HEAD_ANIMAL, HEAD_CREST, HEAD_TITLE, PILOT_HINT, PAINTED_ROOM_ARIA, PAINTED_ROOM_AWAY, PILOT_ROOM_AUTO, PILOT_ROOM_TITLE, PILOT_TITLE, CHARM_GROUP, CHARM_TITLE, SHADE_ARIA, SHADE_AWAY, SHADE_ELEMENT, SHADE_GROUP, SHADE_HINT, SHADE_ROLE, SHADE_TITLE, BIRTH_NOTE, BIRTH_PLACES, FRIEND_PIN, GLOBE_ARIA_FRIENDS, LEGEND_SHOWING_NOW, LEGEND_YOUR_COMPANIONS, LEGEND_OTHER_COMPANIONS, LEGEND_FRIENDS, CONNECTIONS, FALLBACK_CHOSEN, FALLBACK_LOST, FALLBACK_NO_3D, fillRoom, GLOBE_ARIA,
+  BODY_MINIMAL, BODY_OUTFIT, BODY_TITLE, OUTFIT_PREVIEW, OUTFIT_PREVIEW_ALT, CHARM_ALL, CHARM_ARIA, HEAD_ANIMAL, HEAD_CREST, HEAD_TITLE, PILOT_HINT, PAINTED_ROOM_ARIA, PAINTED_ROOM_AWAY, PILOT_ROOM_AUTO, PILOT_ROOM_TITLE, PILOT_TITLE, CHARM_GROUP, CHARM_TITLE, SHADE_ARIA, SHADE_AWAY, SHADE_ELEMENT, SHADE_GROUP, SHADE_HINT, SHADE_ROLE, SHADE_TITLE, BIRTH_NOTE, BIRTH_PLACES, FRIEND_PIN, GLOBE_ARIA_FRIENDS, LEGEND_SHOWING_NOW, LEGEND_YOUR_COMPANIONS, LEGEND_OTHER_COMPANIONS, LEGEND_FRIENDS, CONNECTIONS, FALLBACK_CHOSEN, FALLBACK_LOST, FALLBACK_NO_3D, fillRoom, GLOBE_ARIA,
   GLOBE_TITLE, LOADING_3D, NO_CONNECTIONS, NO_CONNECTIONS_FRIENDS, ROOM_GOAL, ROOM_HOME,
   ROOM_LETTER, SHOWING_NOW, VISIT, VISIT_ARIA, VISIT_BACK, VISIT_CLOSED, VISIT_THEIR_ROOM,
 } from "./roomCopy";
@@ -119,6 +121,20 @@ function appearancePicker(devControls: boolean, scene: RoomScene, saved: Pick<Av
   };
   modeGroup<HeadMode>(HEAD_TITLE, [["crest", HEAD_CREST], ["animal", HEAD_ANIMAL]], () => prefs.headMode, (value) => { prefs.headMode = value; }, "head");
   modeGroup<BodyMode>(BODY_TITLE, [["outfit", BODY_OUTFIT], ["minimal", BODY_MINIMAL]], () => prefs.bodyMode, (value) => { prefs.bodyMode = value; }, "body");
+  // Kojima's painted Sun-sign outfit for this companion, as a wardrobe preview. Lazy: fetched only while the picker is open.
+  const sunName = SIGN_NAMES[scene.look.sun] ?? "";
+  const outfit = el("figure", "outfit-preview");
+  const outfitImg = el("img", "outfit-preview-img");
+  outfitImg.src = outfitUrl(PILOT_SIGNS[scene.look.sun]!);
+  outfitImg.alt = fillRoom(OUTFIT_PREVIEW_ALT, { sign: sunName });
+  outfitImg.width = OUTFIT_CANVAS[0];
+  outfitImg.height = OUTFIT_CANVAS[1];
+  outfitImg.loading = "lazy";
+  outfitImg.decoding = "async";
+  outfitImg.addEventListener("error", () => outfit.remove(), { once: true });
+  outfit.dataset.outfit = PILOT_SIGNS[scene.look.sun]!;
+  outfit.append(outfitImg, el("figcaption", "hint", fillRoom(OUTFIT_PREVIEW, { sign: sunName })));
+  box.append(outfit);
   // Dev controls only: force any of the twelve Venus rooms on this companion.
   if (devControls) {
     const pilotBox = el("div", "pilot-group");
@@ -199,7 +215,7 @@ function appearancePicker(devControls: boolean, scene: RoomScene, saved: Pick<Av
     for (const button of choices) {
       const ref = parseCharmKey(button.dataset.charm);
       const slot = button.querySelector<HTMLElement>(".charm-icon-slot");
-      if (ref && slot) slot.innerHTML = charmIconSvg(ref, look);
+      if (ref && slot) paintCharmIcon(slot, ref, look);
     }
   };
   const charmGroup = el("div", "shade-group");

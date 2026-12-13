@@ -8,7 +8,7 @@ import { DEFAULT_SHADES, type AvatarShades, type BodyMode, type CharmPicks, type
 import { parseCharmKey, type AvatarLook } from "./bigThreeAvatar";
 import { pilotRoomFor } from "./pilot";
 import type { PilotRoomPref, PilotSign } from "./pilotPrefs";
-import { AWAY_LINE, BORN_IN, fillRoom, PIN_ARIA, POSE_BUSY_EMPTY, POSE_LINES, POSTURE_LINES, ROOM_RIGHT_NOW } from "./roomCopy";
+import { AWAY_LINE, BORN_IN, fillRoom, HELD_STANDING_LINES, PIN_ARIA, POSE_BUSY_EMPTY, POSE_LINES, POSTURE_LINES, ROOM_RIGHT_NOW } from "./roomCopy";
 
 /** Colours are CSS variable names only (DESIGN.md: no new colours). */
 export type ColorVar = "--fire" | "--earth" | "--air" | "--water" | "--gold" | "--ember" | "--friend-pin" | "--line" | "--panel" | "--field" | "--ink" | "--dim";
@@ -93,7 +93,7 @@ export function propKit(venusLongitude: number): PlacedProp[] {
 
 export type Pose = "asleep" | "late" | "standing" | "busy";
 export type Posture = "bouncy" | "relaxed" | "folded" | "window";
-export type HeldProp = "notebook" | null;
+export type HeldProp = "notebook" | "mug" | "lantern" | "star-phone" | null;
 /** `held` is the prop in the avatar's hands. It comes from the status line, so a busy avatar may hold nothing. */
 export type AvatarState = { pose: Pose; posture: Posture; idleSpeed: number; held: HeldProp };
 const POSTURE_SPEED: Record<Posture, number> = { bouncy: 2.2, relaxed: 1, folded: 0.6, window: 0.8 };
@@ -166,7 +166,12 @@ export type RoomScene = {
 
 /** Room wording for the pose line, shared by the visible list and the aria label. */
 export function poseLineFor(name: string, avatar: AvatarState): string {
-  const template = avatar.pose === "busy" && avatar.held !== "notebook" ? POSE_BUSY_EMPTY : POSE_LINES[avatar.pose];
+  const held = avatar.held;
+  const template = avatar.pose === "busy" && held !== "notebook"
+    ? POSE_BUSY_EMPTY
+    : avatar.pose === "standing" && held !== null && held !== "notebook"
+      ? HELD_STANDING_LINES[held]
+      : POSE_LINES[avatar.pose];
   return `${fillRoom(template, { name })} ${avatar.pose === "asleep" ? "" : POSTURE_LINES[avatar.posture]}`.trim();
 }
 

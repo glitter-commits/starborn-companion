@@ -78,6 +78,15 @@ export const POSE_LINES = {
 } as const;
 /** Busy pose when the status line gives the avatar nothing to hold (e.g. "Arguing with the kettle, gently"). */
 export const POSE_BUSY_EMPTY = "{name} is busy around the room.";
+/** Standing pose when the status line puts one of the painted items in their lowered hand. */
+export const HELD_STANDING_LINES = {
+  mug: "{name} is standing about the room with a warm mug.",
+  lantern: "{name} is standing about the room, a lantern in hand.",
+  "star-phone": "{name} is standing about the room, star-phone in hand.",
+} as const;
+/** Caption under the painted Sun-sign outfit in the Colours picker. */
+export const OUTFIT_PREVIEW = "{sign} Sun outfit";
+export const OUTFIT_PREVIEW_ALT = "Painted {sign} Sun-sign outfit";
 export const POSTURE_LINES = {
   bouncy: "Light on their feet.",
   relaxed: "Easy and loose.",
@@ -170,7 +179,7 @@ export function allRoomLines(): string[] {
     PILOT_TITLE, PILOT_HINT, PILOT_ROOM_TITLE, PILOT_ROOM_AUTO,
     PAINTED_ROOM_ARIA, PAINTED_ROOM_AWAY,
     ROOM_ARIA, GLOBE_ARIA, GLOBE_ARIA_FRIENDS, FRIEND_PIN, SHADE_TITLE, SHADE_HINT, SHADE_GROUP, SHADE_ARIA, SHADE_AWAY, CHARM_TITLE, CHARM_GROUP, CHARM_ARIA, CHARM_ALL, HEAD_TITLE, HEAD_CREST, HEAD_ANIMAL, BODY_TITLE, BODY_OUTFIT, BODY_MINIMAL,
-    ...Object.values(SHADE_ROLE), ...Object.values(SHADE_ELEMENT), ...Object.values(POSE_LINES), POSE_BUSY_EMPTY, ...Object.values(POSTURE_LINES),
+    ...Object.values(SHADE_ROLE), ...Object.values(SHADE_ELEMENT), ...Object.values(POSE_LINES), POSE_BUSY_EMPTY, ...Object.values(HELD_STANDING_LINES), OUTFIT_PREVIEW, OUTFIT_PREVIEW_ALT, ...Object.values(POSTURE_LINES),
     VISIT_THEIR_ROOM, VISIT_BACK, VISIT_CLOSED, VISIT_ARIA, VISIT_POSE,
     ...Object.values(VISIT_LINES).flat(), ...VISIT_QUIET, ...VISIT_WELCOME,
   ];

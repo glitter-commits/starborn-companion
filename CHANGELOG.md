@@ -12,6 +12,15 @@ Coming Soon. Pull request #37.
 - A **Coming Soon / In Development** section sits below the hatchery and the companion cards, in the Velvet Plum & Gold and Moonlit Pearl colours. It lists six ideas taking shape: mini-games with your Starling, exploring planets, room decorating and a cozy shop, a wardrobe and earnable outfits, visiting friends' rooms, and daily transit quests and keepsakes.
 - None of those six is in the app yet.
 
+### Painted storybook charms, held items and Sun-sign outfits
+
+Companion. Pull request #35.
+
+- All **36 Rising charms** are now hand-painted. The charm floating by the companion's raised palm is the painted one, balanced on its own centre, and the Colours picker shows painted icons too.
+- Some status lines now put a painted item in the companion's free hand: a **warm mug** on the step at the tide, a **lantern** while listening to the weather, and the **star-phone** while telling the day to a friend. Older saved status lines still work.
+- The Colours picker shows the companion's painted **Sun-sign outfit** as a wardrobe preview. The room keeps the full-body hooded companions.
+- Every new picture loads only when it is needed, so the room opens just as fast.
+
 ### Velvet Plum & Gold, and Moonlit Pearl
 
 Look & feel. Pull request #34.
