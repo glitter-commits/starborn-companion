@@ -145,10 +145,12 @@ function appearancePicker(devControls: boolean, scene: RoomScene, saved: Pick<Av
     pilotBox.append(...([...box.children].slice(pilotBefore) as HTMLElement[]));
     box.append(pilotBox);
   }
-  const roles: { role: keyof typeof SHADE_ROLE; sign: number }[] = [
+  // Sun and Moon only. The Rising shade used to colour the aura and the flat charm, but the painted room shows neither:
+  // the foot light is always warm gold and the painted charms keep their own colours. A saved Rising-element shade is
+  // still loaded and kept in starborn.avatar.v1, it just has no swatches of its own unless Sun or Moon share that element.
+  const roles: { role: "sun" | "moon"; sign: number }[] = [
     { role: "sun", sign: scene.look.sun },
     { role: "moon", sign: scene.look.moon },
-    { role: "rising", sign: scene.look.rising },
   ];
   const groups = new Map<ElementName, string[]>();
   for (const { role, sign } of roles) {
