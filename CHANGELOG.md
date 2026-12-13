@@ -4,6 +4,15 @@ What has landed in Starborn Companion, newest first. Each note follows this repo
 
 ## 13 December 2026
 
+### Their phone looks like a phone
+
+Look & feel. Pull request #35.
+
+- Their phone now looks like a glossy phone from around 2009: a status bar, a glossy top bar with a **Home** pill, glossy app icons with badges, a glass dock and a **glide to wake** bar on the lock screen. Nothing copies a real phone maker.
+- Two phone themes, **Dark Pink** (the default) and **Teal**, chosen in the phone's new **Settings** screen. One theme covers the whole phone, and the phone stays a dark device in both app modes.
+- Notes, Calendar, Photos, Wallet and StarFeed keep all their content with a new look: a parchment calendar header, printed photos, a stitched leather wallet card and posts with letter avatars.
+- New icons on the home screen open the diary, the goal and Sky & Room, and the dock starts a call. Tap, click, Enter or a drag along the bar wakes the phone.
+
 ### Velvet Plum & Gold, and Moonlit Pearl
 
 Look & feel. Pull request #34.

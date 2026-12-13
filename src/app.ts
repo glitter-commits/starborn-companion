@@ -129,6 +129,16 @@ function mount(): void {
       title.scrollIntoView({ block: "start" });
       qs<HTMLButtonElement>("#cheer").focus();
     },
+    // Phone restyle: the dock's Call icon starts the same call flow as #callBtn.
+    openCall: () => call.open(qs<HTMLButtonElement>("#callBtn")),
+    // Phone restyle P4: the Sky icon scrolls to the Sky & Room card.
+    openSky: () => {
+      const card = qs<HTMLElement>("#homeCard");
+      card.scrollIntoView({ block: "start" });
+      const heading = qs<HTMLElement>("#homeTitle");
+      if (!heading.hasAttribute("tabindex")) heading.tabIndex = -1;
+      heading.focus();
+    },
   });
 
   const call = mountCall({

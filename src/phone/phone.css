@@ -1,0 +1,530 @@
+/*
+ * Phone restyle (Retro Gloss, Pink and Teal). Everything here is scoped to #phoneDialog, so the call dialog (#callDialog), which
+ * shares .phone and .phone-frame, is untouched. Gradients and shadows are allowed inside the phone only (DESIGN.md exception D3).
+ * The phone is its own dark device in both app modes (P2), so it pins the dark gold, ink and ember values for itself.
+ */
+#phoneDialog {
+  color-scheme: only dark;
+  --ink: #f8effa;
+  --gold: #ecc472;
+  --on-gold: #1a1408;
+  --ember: #ff8a4c;
+  --on-ember: #1a1008;
+  --fire: #e0703a;
+  --earth: #c5d59a;
+  --air: #d5e2f2;
+  --water: #8ec0e0;
+  --ph-title: #ffffff;
+  --ph-gold-1: #f8dc8e;
+  --ph-gold-2: #ecc472;
+  --ph-gold-3: #c99a3c;
+  --bg: var(--ph-bg);
+  --field: var(--ph-field);
+  --panel: var(--ph-panel);
+  --line: var(--ph-line);
+  --dim: var(--ph-dim);
+  background: var(--ph-bg);
+  color: var(--ink);
+}
+
+#phoneDialog[data-phone-theme="pink"] {
+  --ph-bg: #14040e;
+  --ph-field: #1c0614;
+  --ph-panel: #2a0a1e;
+  --ph-panel-2: #33102a;
+  --ph-bubble-1: #4a1236;
+  --ph-bubble-2: #260a1c;
+  --ph-glow: #8e1660;
+  --ph-glow-2: #5a0f3e;
+  --ph-line: #7a2a5c;
+  --ph-divider: #3d1530;
+  --ph-bar-1: #e0469b;
+  --ph-bar-2: #be2380;
+  --ph-bar-3: #9c1a69;
+  --ph-bar-4: #7a1352;
+  --ph-btn-1: #c22f85;
+  --ph-btn-2: #7a1352;
+  --ph-btn-3: #5a0d3c;
+  --ph-btn-edge: #2a0418;
+  --ph-status-1: #3a1430;
+  --ph-status-2: #0a0207;
+  --ph-dim: #d4b3c6;
+  --ph-ok: #ffb3dc;
+  --ph-accent: #ff6fb8;
+  --ph-accent-2: #be2380;
+}
+
+#phoneDialog[data-phone-theme="teal"] {
+  --ph-bg: #021616;
+  --ph-field: #031d1d;
+  --ph-panel: #062a2a;
+  --ph-panel-2: #083333;
+  --ph-bubble-1: #0b4545;
+  --ph-bubble-2: #052626;
+  --ph-glow: #006a6a;
+  --ph-glow-2: #004444;
+  --ph-line: #2a7a7a;
+  --ph-divider: #134040;
+  --ph-bar-1: #2bb5b5;
+  --ph-bar-2: #008080;
+  --ph-bar-3: #006a6a;
+  --ph-bar-4: #005555;
+  --ph-btn-1: #129393;
+  --ph-btn-2: #005555;
+  --ph-btn-3: #004040;
+  --ph-btn-edge: #002222;
+  --ph-status-1: #123a3a;
+  --ph-status-2: #010808;
+  --ph-dim: #a8cccc;
+  --ph-ok: #7fe8dc;
+  --ph-accent: #40e0d0;
+  --ph-accent-2: #008080;
+}
+
+#phoneDialog .phone-frame { position: relative; background: var(--ph-bg); border-color: #000; }
+
+#phoneDialog :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+/* Status bar: 22px, signal and STARNET on the left, the time in the middle (a padlock on the lock screen), battery on the right. */
+#phoneDialog .phone-statusbar {
+  position: relative;
+  z-index: 3;
+  flex: 0 0 22px;
+  height: 22px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 0 52px 0 12px;
+  font: 600 12px/1 Inter, sans-serif;
+  letter-spacing: 0.06em;
+  color: #ffffff;
+  background: linear-gradient(to bottom, var(--ph-status-1), var(--ph-status-2));
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.08);
+}
+#phoneDialog[data-screen="lock"] .phone-statusbar, #phoneDialog[data-screen="home"] .phone-statusbar { background: linear-gradient(to bottom, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.15)); box-shadow: none; }
+#phoneDialog .phone-status-net { display: inline-flex; align-items: center; gap: 5px; }
+#phoneDialog .phone-status-net svg { width: 16px; height: 11px; fill: currentColor; }
+#phoneDialog .phone-status-mid { display: inline-flex; align-items: center; justify-content: center; }
+#phoneDialog .phone-status-padlock { display: none; width: 10px; height: 12px; fill: currentColor; }
+#phoneDialog[data-screen="lock"] .phone-status-time { display: none; }
+#phoneDialog[data-screen="lock"] .phone-status-padlock { display: block; }
+#phoneDialog .phone-status-battery { justify-self: end; display: inline-flex; }
+#phoneDialog .phone-status-battery svg { width: 24px; height: 11px; fill: currentColor; }
+
+/* Close: a small glossy round button. In the status bar row on lock and home, at the right of the top bar in apps. 44px hit area. */
+#phoneDialog .phone-close {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #ffffff;
+}
+#phoneDialog .phone-close svg {
+  width: 26px;
+  height: 26px;
+  padding: 6px;
+  border-radius: 50%;
+  background: linear-gradient(to bottom, #6b6470, #3a353f 50%, #24202a 51%, #121015);
+  border: 1px solid rgba(0, 0, 0, 0.6);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+#phoneDialog .phone-statusbar .phone-close { position: absolute; top: 0; right: 4px; }
+#phoneDialog .phone-bar .phone-close { grid-column: 3; justify-self: end; }
+
+/* Glossy top bar: app screens only, 48px, four stops with a hard split at 50%. */
+#phoneDialog .phone-bar {
+  position: relative;
+  z-index: 2;
+  flex: 0 0 48px;
+  height: 48px;
+  grid-template-columns: 96px minmax(0, 1fr) 96px;
+  gap: 4px;
+  padding: 0 6px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.55);
+  background: linear-gradient(to bottom, var(--ph-bar-1), var(--ph-bar-2) 50%, var(--ph-bar-3) 51%, var(--ph-bar-4));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 2px 4px rgba(0, 0, 0, 0.45);
+}
+#phoneDialog[data-screen="lock"] .phone-bar, #phoneDialog[data-screen="home"] .phone-bar { display: none; }
+#phoneDialog[data-screen="feed"] .phone-bar { background: linear-gradient(to bottom, #6a4fb0, #4b3690 50%, #3b2a76 51%, #251852); }
+/* 19px Cinzel 700 counts as large text. Its glyphs start below the lighter top of the bar (see tests/phone-restyle.test.ts). */
+#phoneDialog .phone-bar-label {
+  grid-column: 2;
+  margin: 0;
+  padding-top: 4px;
+  font: 700 19px/1 Cinzel, Georgia, serif;
+  color: var(--ph-title);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.45);
+}
+
+/* Back: a pill with a drawn chevron and the word Home. 32px visible, 44px hit area. */
+#phoneDialog .phone-back {
+  grid-column: 1;
+  justify-self: start;
+  display: grid;
+  align-items: center;
+  min-width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #ffffff;
+}
+#phoneDialog .phone-back-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 32px;
+  min-width: 44px;
+  padding: 2px 12px 0 9px;
+  border: 1px solid var(--ph-btn-edge);
+  border-radius: 16px;
+  font: 600 14px/1 Inter, sans-serif;
+  background: linear-gradient(to bottom, var(--ph-btn-1), var(--ph-btn-2) 50%, var(--ph-btn-3));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 1px 1px rgba(255, 255, 255, 0.2);
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.5);
+}
+#phoneDialog .phone-back-pill svg { width: 8px; height: 13px; }
+
+#phoneDialog .phone-screen { padding: 14px; background: var(--ph-field); }
+#phoneDialog[data-screen="lock"] .phone-screen, #phoneDialog[data-screen="home"] .phone-screen { background: var(--ph-bg); padding: 12px 14px 14px; display: flex; flex-direction: column; }
+
+/* P6: no Home bar on lock and home; a slim bar on app screens, kept for keyboard users. */
+#phoneDialog[data-screen="lock"] .phone-home-bar, #phoneDialog[data-screen="home"] .phone-home-bar { display: none; }
+#phoneDialog .phone-home-bar { min-height: 0; padding: 0; border-top: 0; background: var(--ph-field); }
+#phoneDialog .phone-home-bar .button {
+  position: relative;
+  min-width: 140px;
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  font-size: 0;
+  color: transparent;
+}
+#phoneDialog .phone-home-bar .button::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 120px;
+  height: 5px;
+  border-radius: 3px;
+  transform: translate(-50%, -50%);
+  background: rgba(255, 255, 255, 0.55);
+}
+
+/* Glass: translucent, hard split at 50%, 1px top highlight. */
+#phoneDialog .phone-glass {
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.07) 50%, rgba(0, 0, 0, 0.28) 51%, rgba(0, 0, 0, 0.4));
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 16px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 4px 12px rgba(0, 0, 0, 0.45);
+}
+
+/* Lock */
+#phoneDialog .phone-lock { flex: 1 1 auto; display: flex; flex-direction: column; align-items: stretch; gap: 10px; padding-top: 4px; }
+#phoneDialog .phone-lock-clock { display: grid; justify-items: center; padding: 10px 12px 12px; }
+#phoneDialog .phone-clock { font: 500 64px/1 Cinzel, Georgia, serif; color: var(--gold); text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6); }
+#phoneDialog .phone-date { margin-top: 4px; color: var(--ink); }
+#phoneDialog .phone-island { color: var(--ph-dim); }
+#phoneDialog .phone-count { align-self: center; margin-top: 2px; padding: 3px 12px; border-radius: 999px; background: rgba(0, 0, 0, 0.45); border: 1px solid rgba(255, 255, 255, 0.14); }
+#phoneDialog .phone-notice {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+  padding: 10px 12px;
+  border: 1px solid var(--ph-line);
+  border-radius: 14px;
+  background: linear-gradient(to bottom, var(--ph-bubble-1), var(--ph-bubble-2));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 2px 6px rgba(0, 0, 0, 0.5);
+}
+#phoneDialog .phone-notice-head { font-size: 13px; }
+#phoneDialog .phone-bubble-icon { position: relative; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; color: #ffffff; overflow: hidden; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.6); }
+#phoneDialog .phone-bubble-icon svg { width: 20px; height: 20px; }
+#phoneDialog .phone-bubble-icon[data-source="feed"] { background: linear-gradient(#8e6fd8, #4a2f98); }
+#phoneDialog .phone-bubble-icon[data-source="gossip"] { background: linear-gradient(#7cc4f0, #2f6fb0); }
+#phoneDialog .phone-bubble-icon[data-source="goal"] { background: linear-gradient(#ff8a72, #c2442e); }
+#phoneDialog .phone-bubble-icon[data-source="diary"] { background: linear-gradient(#d9a84a, #8a5e16); }
+#phoneDialog .phone-bubble-icon::after, #phoneDialog .phone-icon::after, #phoneDialog .phone-avatar::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 50% 0;
+  border-radius: inherit;
+  border-bottom-left-radius: 50% 18%;
+  border-bottom-right-radius: 50% 18%;
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.12));
+  pointer-events: none;
+}
+#phoneDialog .phone-more { color: var(--ph-dim); }
+
+/* Glide to wake: a glass bar pinned to the bottom with a gold knob. */
+#phoneDialog .phone-glide {
+  position: relative;
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 60px;
+  padding: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 14px;
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.06) 50%, rgba(0, 0, 0, 0.35) 51%, rgba(0, 0, 0, 0.5));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 4px 10px rgba(0, 0, 0, 0.5);
+  color: var(--ink);
+  touch-action: pan-y;
+  font: 600 18px/1 Inter, sans-serif;
+}
+#phoneDialog .phone-glide-knob {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  flex: 0 0 64px;
+  height: 46px;
+  border-radius: 10px;
+  color: var(--on-gold);
+  background: linear-gradient(to bottom, var(--ph-gold-1), var(--ph-gold-2) 50%, var(--ph-gold-3) 51%, #a87c2a);
+  border: 1px solid #6b4c12;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 2px 4px rgba(0, 0, 0, 0.5);
+  transition: transform 120ms ease-out;
+}
+#phoneDialog .phone-glide-knob svg { width: 22px; height: 22px; }
+#phoneDialog .phone-glide-text {
+  flex: 1 1 auto;
+  text-align: center;
+  padding-right: 64px;
+  color: #e8dcec;
+  background: linear-gradient(90deg, #b9a8c0 0%, #b9a8c0 40%, #ffffff 50%, #b9a8c0 60%, #b9a8c0 100%);
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: phone-shimmer 2.6s linear infinite;
+}
+@keyframes phone-shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
+
+/* Home */
+#phoneDialog .phone-home { position: relative; flex: 1 1 auto; display: flex; flex-direction: column; gap: 14px; }
+#phoneDialog .phone-home-top { display: grid; gap: 2px; justify-content: start; }
+#phoneDialog .phone-owner { font: 700 22px/1.1 Cinzel, Georgia, serif; color: var(--gold); text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7); }
+#phoneDialog .phone-signs { font: 500 14px/1.3 Inter, sans-serif; color: var(--ink); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8); }
+#phoneDialog .phone-apps { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 6px; margin-top: 4px; }
+#phoneDialog .phone-app {
+  min-height: 84px;
+  gap: 5px;
+  align-content: start;
+  padding: 2px 0;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: #ffffff;
+}
+#phoneDialog .phone-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 14px;
+  border: 1px solid rgba(0, 0, 0, 0.45);
+  color: #ffffff;
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+#phoneDialog .phone-icon svg { width: 32px; height: 32px; position: relative; }
+#phoneDialog .phone-icon-label { font: 600 11px/1.2 Inter, sans-serif; color: #ffffff; text-shadow: 0 1px 2px #000, 0 0 4px rgba(0, 0, 0, 0.8); }
+#phoneDialog .phone-icon[data-icon="calendar"] { overflow: hidden; align-content: stretch; grid-template-rows: 18px 1fr; background: linear-gradient(#fffaf0, #e9dfc4); color: #2a1a10; }
+#phoneDialog .phone-icon-weekday { display: grid; place-items: center; width: 100%; font: 700 10px/1 Inter, sans-serif; letter-spacing: 0.06em; text-transform: uppercase; color: #ffffff; background: linear-gradient(#ff8a4c, #c94f1e); }
+#phoneDialog .phone-icon-day { display: grid; place-items: center; font: 700 26px/1 Cinzel, Georgia, serif; }
+#phoneDialog .phone-icon[data-icon="photos"] { background: linear-gradient(#8fd0f5, #2f7fc0); }
+#phoneDialog .phone-icon[data-icon="wallet"] { background: linear-gradient(#a8693a, #5a3418); }
+#phoneDialog .phone-icon[data-icon="diary"] { background: linear-gradient(var(--ph-accent), var(--ph-accent-2)); }
+#phoneDialog .phone-icon[data-icon="goal"] { background: linear-gradient(#ff9a80, #d9503a); }
+#phoneDialog .phone-icon[data-icon="sky"] { background: linear-gradient(#b3b8f5, #5b62c8); }
+#phoneDialog .phone-icon[data-icon="settings"], #phoneDialog .phone-icon[data-icon="lock"] { background: linear-gradient(#9a9fa8, #3d4048); }
+#phoneDialog .phone-icon[data-icon="call"] { background: linear-gradient(#f8dc8e, #c08f2a); color: #2a1a06; }
+#phoneDialog .phone-icon[data-icon="notes"] { background: linear-gradient(#fdf0bd, #d9b44a); color: #3a2a08; }
+#phoneDialog .phone-icon[data-icon="feed"] { background: linear-gradient(#9a7ce0, #4a2f98); }
+#phoneDialog .phone-badge {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  z-index: 1;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 6px;
+  display: grid;
+  place-items: center;
+  border: 2px solid #ffffff;
+  border-radius: 12px;
+  font: 700 12px/1 Inter, sans-serif;
+  color: var(--on-ember);
+  background: radial-gradient(circle at 50% 25%, #ffc29a, #ff8a4c 55%, #d9602a);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+}
+#phoneDialog .phone-today { display: grid; gap: 4px; padding: 12px 14px; }
+#phoneDialog .phone-today-title { font: 700 15px/1.2 Cinzel, Georgia, serif; color: var(--gold); }
+#phoneDialog .phone-today .hint { color: var(--ph-dim); }
+#phoneDialog .phone-status { margin-top: 2px; }
+#phoneDialog .phone-dock {
+  margin: auto -14px -14px;
+  padding: 10px 8px 12px;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  border-top: 2px solid var(--gold);
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.08) 50%, rgba(0, 0, 0, 0.3) 51%, rgba(0, 0, 0, 0.5));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+#phoneDialog .phone-dock .phone-app { min-height: 80px; }
+
+/* App screens: grouped lists, gold gloss pills */
+#phoneDialog .phone-app-sub { font: 700 15px/1.2 Cinzel, Georgia, serif; color: var(--gold); margin: 18px 4px 8px; }
+#phoneDialog .phone-list {
+  border: 1px solid var(--ph-line);
+  border-radius: 12px;
+  overflow: hidden;
+  background: linear-gradient(to bottom, var(--ph-panel-2), var(--ph-panel) 64px, var(--ph-panel));
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+}
+#phoneDialog .phone-row { padding: 10px 12px; border-top: 1px solid var(--ph-divider); }
+#phoneDialog .phone-row:first-child { border-top: 0; }
+#phoneDialog .phone-row .hint { color: var(--ph-dim); }
+#phoneDialog .phone-count-line { margin: 0 4px 8px; color: var(--ph-dim); }
+#phoneDialog .phone-row-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; }
+#phoneDialog .phone-state { font-weight: 700; }
+#phoneDialog .phone-state[data-state="open"] { color: var(--ember); }
+#phoneDialog .phone-state[data-state="half"] { color: var(--gold); }
+#phoneDialog .phone-state[data-state="done"] { color: var(--ph-ok); }
+#phoneDialog .phone-row[data-state="done"] .phone-note-text { color: var(--ph-dim); text-decoration: line-through; }
+#phoneDialog .phone-link {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid #6b4c12;
+  border-radius: 22px;
+  color: var(--on-gold);
+  font-weight: 700;
+  background: linear-gradient(to bottom, var(--ph-gold-1), var(--ph-gold-2) 50%, var(--ph-gold-3) 51%, #a87c2a);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 2px 3px rgba(0, 0, 0, 0.5);
+}
+
+/* Calendar: parchment header, gold gloss diary days, an ember ring for today, dashed future days. */
+#phoneDialog .phone-cal { border: 1px solid var(--ph-line); border-radius: 12px; overflow: hidden; background: var(--ph-panel); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45); }
+#phoneDialog .phone-month caption { caption-side: top; margin: 0; padding: 10px 12px 2px; font: 700 19px/1.2 Cinzel, Georgia, serif; color: #2a1a10; background: #fffaf0; text-align: center; }
+#phoneDialog .phone-month thead tr { background: linear-gradient(#fbf3df, #e9dfc4); }
+#phoneDialog .phone-month th { padding: 4px 0 6px; color: #4a3520; font-size: 12px; }
+#phoneDialog .phone-month td { padding: 3px; }
+#phoneDialog .phone-day { min-height: 44px; color: var(--ink); border-radius: 10px; }
+#phoneDialog button.phone-day {
+  border: 1px solid #6b4c12;
+  color: var(--on-gold);
+  font-weight: 700;
+  background: linear-gradient(to bottom, var(--ph-gold-1), var(--ph-gold-2) 50%, var(--ph-gold-3) 51%, #a87c2a);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+#phoneDialog span.phone-day[data-marked="true"] { border: 1px dashed var(--ph-dim); }
+#phoneDialog .phone-month td[data-today="true"] .phone-day { outline: 0; box-shadow: 0 0 0 2px var(--ember), 0 0 8px rgba(255, 138, 76, 0.6); }
+#phoneDialog .phone-cal-key { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin: 8px 4px 0; font-size: 13px; color: var(--ph-dim); }
+#phoneDialog .phone-key { display: inline-block; width: 12px; height: 12px; border-radius: 3px; }
+#phoneDialog .phone-key[data-key="past"] { background: linear-gradient(var(--ph-gold-1), var(--ph-gold-3)); }
+#phoneDialog .phone-key[data-key="today"] { box-shadow: 0 0 0 2px var(--ember); }
+#phoneDialog .phone-key[data-key="ahead"] { border: 1px dashed var(--ph-dim); }
+#phoneDialog .phone-row-dated { grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; column-gap: 10px; }
+#phoneDialog .phone-row-date { text-align: right; white-space: nowrap; }
+
+/* Photos: printed snapshots */
+#phoneDialog .phone-photos { gap: 16px 12px; padding: 4px; }
+#phoneDialog .phone-photo {
+  gap: 6px;
+  padding: 8px 8px 10px;
+  border-radius: 3px;
+  background: #fbf6ea;
+  color: #2a2030;
+  transform: rotate(var(--tilt, 0deg));
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.6);
+}
+#phoneDialog .phone-photo svg { border: 0; border-radius: 1px; }
+#phoneDialog .phone-photo .hint { color: #5a4a4a; }
+#phoneDialog .phone-photo .phone-caption { color: #2a2030; }
+#phoneDialog .phone-photo .phone-link { font-size: 13px; padding: 0 10px; }
+
+/* Wallet: a stitched leather card, the same in both themes */
+#phoneDialog .phone-leather {
+  position: relative;
+  padding: 18px 20px;
+  border-radius: 14px;
+  background: linear-gradient(160deg, #8a5430, #5a3418 60%, #3e220f);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 4px 10px rgba(0, 0, 0, 0.55);
+}
+#phoneDialog .phone-leather::before { content: ""; position: absolute; inset: 7px; border: 1.5px dashed #d9b45a; border-radius: 9px; pointer-events: none; }
+#phoneDialog .phone-leather-label { font: 600 13px/1 Inter, sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: #f1dcb8; }
+#phoneDialog .phone-balance { margin: 6px 0 0; color: #f8dc8e; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); }
+#phoneDialog .phone-leather + .hint { margin: 10px 4px 0; color: var(--ph-dim); }
+#phoneDialog .phone-receipt { grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; }
+#phoneDialog .phone-receipt > .hint:first-child { grid-column: auto; }
+#phoneDialog .phone-receipt > .hint:last-child { grid-column: 1 / -1; }
+#phoneDialog .phone-amount { font-family: Cinzel, Georgia, serif; text-align: right; }
+#phoneDialog .phone-amount[data-sign="plus"] { color: var(--ph-ok); }
+#phoneDialog .phone-amount[data-sign="minus"] { color: var(--gold); }
+
+/* StarFeed: gold gloss chips and posts with glossy letter avatars */
+#phoneDialog .phone-chip {
+  border: 1px solid #6b4c12;
+  border-radius: 999px;
+  color: var(--on-gold);
+  background: linear-gradient(to bottom, var(--ph-gold-1), var(--ph-gold-2) 50%, var(--ph-gold-3) 51%, #a87c2a);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+#phoneDialog .phone-post { grid-template-columns: 40px minmax(0, 1fr); column-gap: 10px; align-items: start; }
+#phoneDialog .phone-post-words { display: grid; gap: 3px; min-width: 0; }
+#phoneDialog .phone-avatar { position: relative; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; overflow: hidden; font: 700 18px/1 Cinzel, Georgia, serif; color: #ffffff; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.6); }
+#phoneDialog .phone-avatar[data-shade="0"] { background: linear-gradient(#e86a9a, #9a1f56); }
+#phoneDialog .phone-avatar[data-shade="1"] { background: linear-gradient(#5aa6e0, #1f5a9a); }
+#phoneDialog .phone-avatar[data-shade="2"] { background: linear-gradient(#e0a24a, #9a5a12); }
+#phoneDialog .phone-avatar[data-shade="3"] { background: linear-gradient(#8e6fd8, #4a2f98); }
+#phoneDialog .phone-saved { font-size: 13px; font-weight: 700; color: var(--gold); }
+
+/* Settings */
+#phoneDialog .phone-fieldset { margin: 0; padding: 0; border: 0; display: grid; gap: 4px; }
+#phoneDialog .phone-legend { padding: 0 0 6px; font: 700 15px/1.2 Cinzel, Georgia, serif; color: var(--gold); }
+#phoneDialog .phone-radio { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 600; cursor: pointer; }
+#phoneDialog .phone-radio input { width: 20px; height: 20px; margin: 0; accent-color: var(--gold); }
+#phoneDialog .phone-swatch { width: 22px; height: 22px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, 0.5); }
+#phoneDialog .phone-radio[data-theme="pink"] .phone-swatch { background: linear-gradient(#e0469b, #be2380 50%, #9c1a69 51%, #7a1352); }
+#phoneDialog .phone-radio[data-theme="teal"] .phone-swatch { background: linear-gradient(#2bb5b5, #008080 50%, #006a6a 51%, #005555); }
+
+/* Wide screens: the frame gets a device bezel (10px dark border, 44px outer radius, soft drop shadow). */
+@media (min-width: 900px) {
+  #phoneDialog {
+    width: 410px;
+    height: min(864px, calc(100vh - 28px));
+    padding: 10px;
+    border-radius: 44px;
+    background: #0b080d;
+    box-shadow: 0 0 0 1px #2a2430, 0 18px 50px rgba(0, 0, 0, 0.6);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #phoneDialog .phone-glide-text { animation: none; background: none; -webkit-text-fill-color: currentColor; }
+  #phoneDialog .phone-glide-knob { transition: none; }
+  #phoneDialog .phone-photo { transform: none; }
+}
+
+/* Forced colours: drop the gradients and shadows, keep borders. */
+@media (forced-colors: active) {
+  #phoneDialog *, #phoneDialog *::before, #phoneDialog *::after { background-image: none !important; box-shadow: none !important; text-shadow: none !important; }
+  #phoneDialog .phone-glide-text { -webkit-text-fill-color: CanvasText; }
+  #phoneDialog .phone-glide, #phoneDialog .phone-icon, #phoneDialog .phone-back-pill, #phoneDialog .phone-list, #phoneDialog .phone-badge { border: 1px solid ButtonText; }
+}
