@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Changelog · Starborn Companion</title>
   <meta name="description" content="What has landed in Starborn Companion, newest first, from the hatchery through visits.">
-  <meta name="theme-color" content="#080d1f">
+  <meta name="color-scheme" content="only dark">
+  <meta name="theme-color" content="#150c1f">
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <script>
     (function () {
@@ -15,8 +16,11 @@
           ? stored
           : (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
         document.documentElement.setAttribute("data-theme", theme);
-        var meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.setAttribute("content", theme === "light" ? "#eef1ea" : "#080d1f");
+        var light = theme === "light";
+        var color = document.querySelector('meta[name="theme-color"]');
+        if (color) color.setAttribute("content", light ? "#f3effa" : "#150c1f");
+        var scheme = document.querySelector('meta[name="color-scheme"]');
+        if (scheme) scheme.setAttribute("content", light ? "only light" : "only dark");
       } catch (error) {
         document.documentElement.setAttribute("data-theme", "dark");
       }
@@ -49,6 +53,19 @@
     <section aria-labelledby="day-2026-12-13">
       <h2 id="day-2026-12-13" class="changelog-day"><time datetime="2026-12-13">13 December 2026</time></h2>
       <ol class="changelog">
+        <li>
+          <article class="card changelog-entry">
+            <p class="kicker">Look &amp; feel</p>
+            <h3 class="section-title">Velvet Plum &amp; Gold, and Moonlit Pearl</h3>
+            <ul>
+              <li>Dark mode, the default, is now <strong>Velvet Plum &amp; Gold</strong>: a deep plum night with gold line-work. The selected pill, such as the companion you are looking at, is a plum fill with a gold border.</li>
+              <li>Light mode is now <strong>Moonlit Pearl</strong>: a soft lavender-white day with antique gold, in place of the warm paper look.</li>
+              <li>The Shared Sky globe, the hatchery egg, the companion sigil, the tab icon, the Privacy page, this Changelog and the private admin view all follow the new colours.</li>
+              <li>Phone browsers with Force Dark Mode (Samsung Internet) no longer re-invert the light theme into a muddy brown. Each theme now tells the browser to leave its colours alone, and the browser's address-bar colour changes with the theme.</li>
+            </ul>
+            <p class="hint">From pull request #34.</p>
+          </article>
+        </li>
         <li>
           <article class="card changelog-entry">
             <p class="kicker">Look &amp; feel</p>

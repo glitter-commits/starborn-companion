@@ -1,8 +1,8 @@
-# Star-Born Companion
+# Starborn Companion
 
 A small hatchery. You name a companion, and the real sky at that minute and place becomes their natal chart. Today's planets set the mood and the one text they send.
 
-This is its own repository. Zodiac Islands is left untouched, and this project can be deleted on its own if the idea stops here. The working title is Star-Born Companion.
+This is its own repository. Zodiac Islands is left untouched, and this project can be deleted on its own if the idea stops here. The working title is Starborn Companion.
 
 ## Run
 

@@ -24,6 +24,7 @@ import { setFriendPins } from "./share/friendCache";
 import { CHART_VERSION } from "./share/chartCard";
 import { loadShareSave, needsMaintenance, SHARE_KEY } from "./share/shareStore";
 import { civilDateInput, noonInZone, parseCivilDate, shiftCivilDay, skyInstant, TIME_ZONES, zonedToUtc } from "./time";
+import { applyThemeMeta } from "./theme";
 import { sigilSvg, wheelSvg } from "./wheel";
 
 type View = "hatch" | "companion";
@@ -190,7 +191,7 @@ function mount(): void {
     document.documentElement.dataset.theme = theme;
     themeButton.textContent = theme === "dark" ? "Light mode" : "Dark mode";
     themeButton.setAttribute("aria-label", theme === "dark" ? "Switch to light mode" : "Switch to dark mode");
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme === "light" ? "#eef1ea" : "#080d1f");
+    applyThemeMeta(theme);
     if (!persistTheme) return;
     try {
       localStorage.setItem(THEME_KEY, theme);

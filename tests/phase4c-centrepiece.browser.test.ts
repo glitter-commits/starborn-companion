@@ -167,7 +167,7 @@ describe("Phase 4C centrepiece (browser)", () => {
     });
     expect(look.pressed).toBe("true");
     expect(look.flatBg).not.toBe(look.tabBg);
-    expect(look.tabBg).toBe("rgb(212, 180, 106)"); // the selected tab is the solid gold one
+    expect(look.tabBg).toBe("rgb(69, 37, 89)"); // the selected tab is the solid plum pill (#452559, Velvet Plum & Gold)
     expect(look.flatBorder).not.toBe(look.tabBorder === "solid" ? "dashed" : "solid"); // pressed: solid outline
 
     expect(s.models).toEqual(["crescent-moon-cutout.webp"]);
