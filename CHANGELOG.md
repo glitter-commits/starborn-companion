@@ -4,6 +4,15 @@ What has landed in Starborn Companion, newest first. Each note follows this repo
 
 ## 13 December 2026
 
+### The Starverse Almanac
+
+Rooms. Pull request #39.
+
+- Every painted room now has a glowing book on the floor, **The Starverse Almanac**. It glows softly in gold and plum and floats a little. Tap or click it, or reach it with Tab and press Enter, to open it.
+- The cover flips open into a parchment spread with one planet on each page: Sun, Moon, Rising, Mercury, Venus, Mars, Jupiter, Saturn and Midheaven, each with what it controls for your Starling and a little Starverse lore. Uranus, Neptune and Pluto are marked **Coming soon**.
+- Turn pages with Next and Prev, the arrow keys or a swipe, or jump straight to a planet with the 12 glyph tabs. Escape, the close button or a tap outside the book closes it. Phones show one page at a time.
+- With reduced motion on, the book stays still and pages change without the flip. The cover and pages load only when you open the book.
+
 ### Coming Soon / In Development, and the Starlings name
 
 Coming Soon. Pull request #37.

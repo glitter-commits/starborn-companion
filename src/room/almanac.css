@@ -102,7 +102,7 @@ dialog.almanac::backdrop { background: rgba(21, 12, 31, 0.72); }
 .alm-leaf[data-single="true"][data-dir="prev"][data-turning="true"] { transform: rotateY(0deg); opacity: 1; }
 .alm-face {
   position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden;
-  background-image: var(--alm-spread-url); background-size: 200% 100%; background-repeat: no-repeat;
+  background-size: 200% 100%; background-repeat: no-repeat;
 }
 .alm-face[data-side="left"] { background-position: left center; }
 .alm-face[data-side="right"] { background-position: right center; }

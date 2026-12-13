@@ -303,6 +303,7 @@ function marks(a: Almanac): void {
 function face(key: string | undefined, side: "left" | "right", which: "front" | "back"): HTMLElement {
   const node = el("div", "alm-face alm-face-" + which);
   node.dataset.side = side;
+  node.style.backgroundImage = 'url("' + new URL(SPREAD_URL, document.baseURI).href + '")';
   if (key) node.append(pageNode(key, side, "-turning"));
   return node;
 }
@@ -400,7 +401,6 @@ export async function openAlmanac(opener: HTMLElement | null = null): Promise<vo
   if (!a.cover.getAttribute("src")) {
     a.cover.src = COVER_URL;
     a.spread.style.backgroundImage = 'url("' + SPREAD_URL + '")';
-    a.dialog.style.setProperty("--alm-spread-url", 'url("' + SPREAD_URL + '")');
   }
   a.book.dataset.state = "closed";
   a.dialog.dataset.leaving = "false";
