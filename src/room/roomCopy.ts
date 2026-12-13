@@ -48,7 +48,7 @@ export const LEGEND_OTHER_COMPANIONS = "Your other companions";
 export const LEGEND_FRIENDS = "Friends";
 export const FRIEND_PIN = "A friend's companion in {circle}";
 export const SHADE_TITLE = "Colours";
-export const SHADE_HINT = "Pick a shade for each element in their chart, and a charm. Your choices stay on this device.";
+export const SHADE_HINT = "Pick a shade for their Sun and Moon elements, and a charm. Your choices stay on this device.";
 export const SHADE_GROUP = "{roles}: {element}";
 export const SHADE_ARIA = "{element} shade: {shade}";
 export const CHARM_TITLE = "Charm";
@@ -68,7 +68,7 @@ export const PILOT_ROOM_AUTO = "Their own";
 export const PAINTED_ROOM_ARIA = "{name} at home. {pose}";
 export const PAINTED_ROOM_AWAY = "{name}'s room. {name} is out, so the room is empty for now.";
 export const SHADE_AWAY = "They are out right now, so a new shade shows when they are home.";
-export const SHADE_ROLE = { sun: "Body", moon: "Head crest and scarf", rising: "Aura and charm" } as const;
+export const SHADE_ROLE = { sun: "Body", moon: "Head crest and scarf" } as const;
 export const SHADE_ELEMENT = { fire: "Fire", earth: "Earth", air: "Air", water: "Water" } as const;
 export const POSE_LINES = {
   asleep: "{name} is asleep.",
