@@ -1,0 +1,10 @@
+# Cloudflare Pages headers. The admin page sits behind Cloudflare Access (ADMIN-AND-GALLERY-SPEC.md section 2).
+/admin/*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
+  Referrer-Policy: no-referrer
+  X-Frame-Options: DENY
+  Content-Security-Policy: frame-ancestors 'none'
+/admin
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store

@@ -4,7 +4,8 @@
  * removals cascade. A circle whose creator card is removed passes to the
  * longest-standing remaining member through the shared handover (server/handover.ts),
  * and is deleted only if no members remain. No query binds more than 90 parameters
- * (D1 allows 100): card ids are only ever matched through subqueries or chunked lists. Stale rate-limit rows and salts are pruned too.
+ * (D1 allows 100): card ids are only ever matched through subqueries or chunked lists. Stale rate-limit rows and salts are pruned too,
+ * and admin_audit rows older than 12 months are deleted.
  */
 import type { D1Database } from "./env";
 import { planCreatorHandover } from "./handover";
@@ -37,6 +38,7 @@ export async function runCleanup(db: D1Database, now: Date): Promise<CleanupResu
     db.prepare("DELETE FROM circles WHERE last_activity_at < ?").bind(cutoff),
     db.prepare("DELETE FROM rate_counters WHERE window_start < ?").bind(windowFloor),
     db.prepare("DELETE FROM rate_salts WHERE day < ?").bind(day),
+    db.prepare("DELETE FROM admin_audit WHERE at < ?").bind(cutoff),
   ]);
   return {
     cardsDeleted: inactiveIds.length,

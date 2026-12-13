@@ -8,7 +8,8 @@ import { CIRCLE_NAME_MAX, checkSharedName } from "../src/share/names";
 import { constantTimeEqual, isId, isToken, newId, newInviteCode, newToken, normaliseInviteCode, sha256Hex } from "./crypto";
 import type { D1Database, Env } from "./env";
 import { allowRequest, pepperConfigured, type Bucket } from "./rateLimit";
-import { planCreatorHandover } from "./handover";
+import { handleAdmin } from "./admin";
+import { deleteCardsWithHandover, planCreatorHandover } from "./handover";
 import { onlyFields, validateCard } from "./validate";
 
 export const MAX_BODY_BYTES = 2048;
@@ -129,7 +130,7 @@ async function isMember(db: D1Database, circleId: string, cardId: string): Promi
   return row !== null;
 }
 
-/** Friends' view (section 1.2a): never a birth date, a birth time or a token hash. */
+/** Friends' view (section 1.2a): never a birth date, a birth time or a token hash, and never showcase or hidden_by_admin (friends don't need them). */
 export function friendView(card: CardRow) {
   const chartPositions = JSON.parse(card.chart_positions) as ChartPositions;
   // v1 rows stored whole-degree Rising and Midheaven: serve them sign only.
@@ -167,10 +168,11 @@ async function createCard(db: D1Database, request: Request, now: Date): Promise<
   const stamp = now.toISOString();
   await db
     .prepare(
-      "INSERT INTO shared_cards (id, owner_token_hash, name, chart_positions, chart_version, place_label, lat, lon, hatched_on, created_at, updated_at, last_activity_at) " +
-        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+      "INSERT INTO shared_cards (id, owner_token_hash, name, chart_positions, chart_version, place_label, lat, lon, hatched_on, created_at, updated_at, last_activity_at, showcase, showcase_at) " +
+        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
     )
-    .bind(id, await sha256Hex(ownerToken), card.name, JSON.stringify(card.chartPositions), card.chartVersion, card.placeLabel, card.lat, card.lon, card.hatchedOn, stamp, stamp, stamp)
+    .bind(id, await sha256Hex(ownerToken), card.name, JSON.stringify(card.chartPositions), card.chartVersion, card.placeLabel, card.lat, card.lon, card.hatchedOn, stamp, stamp, stamp,
+      card.showcase ? 1 : 0, card.showcase ? stamp : null)
     .run();
   return json(201, { cardId: id, ownerToken });
 }
@@ -187,23 +189,22 @@ async function updateCard(db: D1Database, request: Request, cardId: string, now:
     )
     .bind(card.name, JSON.stringify(card.chartPositions), card.chartVersion, card.placeLabel, card.lat, card.lon, card.hatchedOn, stamp, stamp, cardId)
     .run();
+  // Gallery tickbox: left as it is when the body has no showcase field (for example a chart_version refresh).
+  // Ticked: showcase_at is set when it changes to 1 and kept while it stays 1. Unticked: 0 and null, so it leaves the gallery at once.
+  if (card.showcase !== undefined) {
+    const on = card.showcase ? 1 : 0;
+    await db
+      .prepare("UPDATE shared_cards SET showcase = ?, showcase_at = CASE WHEN ? = 0 THEN NULL WHEN showcase = 1 AND showcase_at IS NOT NULL THEN showcase_at ELSE ? END WHERE id = ?")
+      .bind(on, on, stamp, cardId)
+      .run();
+  }
   return json(200, { cardId, chartVersion: card.chartVersion });
-}
-
-/** Hard delete statements for one card: memberships and removals cascade. Creator roles are settled first by planCreatorHandover. */
-function deleteCardStatements(db: D1Database, cardId: string) {
-  return [
-    db.prepare("DELETE FROM circle_members WHERE card_id = ?").bind(cardId),
-    db.prepare("DELETE FROM circle_removals WHERE card_id = ?").bind(cardId),
-    db.prepare("DELETE FROM shared_cards WHERE id = ?").bind(cardId),
-  ];
 }
 
 async function deleteCard(db: D1Database, request: Request, cardId: string): Promise<Response> {
   await requireOwner(db, request, cardId);
   // (a) single card delete: shared handover for every circle this card leads.
-  const plan = await planCreatorHandover(db, { deletedCards: [cardId] });
-  await db.batch([...plan.statements, ...deleteCardStatements(db, cardId)]);
+  await deleteCardsWithHandover(db, [cardId]);
   return noContent();
 }
 
@@ -230,10 +231,9 @@ async function deleteAll(db: D1Database, request: Request, now: Date): Promise<R
   let handedOver = 0;
   let circlesDeleted = 0;
   if (owned.length > 0) {
-    const plan = await planCreatorHandover(db, { deletedCards: owned, stamp: now.toISOString() });
+    const plan = await deleteCardsWithHandover(db, owned, now.toISOString());
     handedOver = plan.handedOver.length;
     circlesDeleted = plan.circlesDeleted.length;
-    await db.batch([...plan.statements, ...owned.flatMap((cardId) => deleteCardStatements(db, cardId))]);
   }
   return json(200, { cardsDeleted: owned.length, circlesHandedOver: handedOver, circlesDeleted });
 }
@@ -395,6 +395,12 @@ async function route(db: D1Database, request: Request, segments: string[], now: 
 /** Entry point for functions/api/v1/[[path]].ts. */
 export async function handleApi(request: Request, env: Env, now: Date = new Date()): Promise<Response> {
   try {
+    // Admin routes (ADMIN-AND-GALLERY-SPEC.md section 3): before the player Origin check and the rate limiter.
+    // Protected by Cloudflare Access, checked again in handleAdmin, which also requires same-origin for non-GET.
+    const adminPath = new URL(request.url).pathname;
+    if (adminPath === "/api/v1/admin" || adminPath.startsWith("/api/v1/admin/")) {
+      return await handleAdmin(request, env, adminPath.slice("/api/v1/admin".length).split("/").filter(Boolean), now);
+    }
     if (!originAllowed(request.headers.get("Origin"), env)) return fail(403, "origin_not_allowed");
     const db = env.DB;
     if (!db) return fail(503, "unavailable");

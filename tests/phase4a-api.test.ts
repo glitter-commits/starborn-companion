@@ -64,16 +64,19 @@ beforeEach(() => {
 describe("Phase 4A schema (migrations)", () => {
   it("has no birth date, birth time, born_utc, offset, time zone, IP or device column anywhere", () => {
     const tables = raw.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all().map((row) => row.name);
-    expect(tables.sort()).toEqual(["circle_members", "circle_removals", "circles", "rate_counters", "rate_salts", "shared_cards"]);
+    expect(tables.sort()).toEqual(["admin_audit", "circle_members", "circle_removals", "circles", "rate_counters", "rate_salts", "shared_cards", "sqlite_sequence"]);
     for (const table of tables) {
       const columns = raw.prepare("PRAGMA table_info(" + table + ")").all().map((row) => row.name);
       for (const column of columns) {
+        // admin_audit.admin_email is the Starborn team member's Access email (migration 0003), never a player's.
+        if (table === "admin_audit" && column === "admin_email") continue;
         expect(column).not.toMatch(/born|birth|time_?zone|\btz\b|offset|utc|^ip$|_ip|ip_|user_agent|agent|device|email|diary|note/i);
       }
     }
     const cardColumns = raw.prepare("PRAGMA table_info(shared_cards)").all().map((row) => row.name);
     expect(cardColumns).toEqual([
       "id", "owner_token_hash", "name", "chart_positions", "chart_version", "place_label", "lat", "lon", "hatched_on", "created_at", "updated_at", "last_activity_at",
+      "showcase", "showcase_at", "hidden_by_admin",
     ]);
   });
 

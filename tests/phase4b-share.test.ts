@@ -193,7 +193,8 @@ describe("ShareService against the live 4A server (in-process)", () => {
     expect(result.ok).toBe(true);
     expect(server.log).toHaveLength(1);
     const sent = JSON.parse(server.log[0].body);
-    expect(sent).toEqual(buildShareCard(c).body);
+    // The preview card exactly, plus the gallery tickbox from the same dialog (unticked unless the player ticks it).
+    expect(sent).toEqual({ ...buildShareCard(c).body, showcase: false });
     expect(server.log[0].url).toBe("/api/v1/cards");
     const dump = dumpAll(server.raw);
     for (const forbidden of ["1990", "05:37", "born", "31.95", "115.86", "Australia/Perth", c.id]) expect(dump).not.toContain(forbidden);
