@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "note": "One entry per zodiac island, in zodiac order. Island names, finds and keepsakes are working titles until Kimi approves them. Rulers are traditional so every ruler is a body the chart engine already casts.",
+  "note": "One entry per zodiac island, in zodiac order. Island names, both keepsakes and the system each island unlocks are the final picks (Phase 6 decision I6). Find names are still working titles. Rulers are traditional so every ruler is a body the chart engine already casts.",
   "activities": {
     "gather": { "name": "Beachcombing", "kind": "gather" },
     "garden": { "name": "Gardening", "kind": "garden" },
@@ -13,7 +13,7 @@
   "islands": [
     {
       "id": "aries",
-      "name": "Kindle Rock",
+      "name": "Mount Basquiat",
       "element": "fire",
       "modality": "cardinal",
       "ruler": "Mars",
@@ -24,11 +24,15 @@
         { "id": "ram-horn-shell", "name": "Ram's-horn shell" }
       ],
       "activities": ["gather", "craft", "stargazing"],
-      "keepsake": { "id": "aries-first-spark", "name": "First Spark lantern" }
+      "keepsakes": [
+        { "id": "aries-backpack", "name": "Backpack" },
+        { "id": "aries-chest", "name": "Chest" }
+      ],
+      "unlocks": "Inventory"
     },
     {
       "id": "taurus",
-      "name": "Vinehollow",
+      "name": "Prosperity Gardens",
       "element": "earth",
       "modality": "fixed",
       "ruler": "Venus",
@@ -39,11 +43,15 @@
         { "id": "vine-cutting", "name": "Vine cutting" }
       ],
       "activities": ["gather", "garden", "tea-making"],
-      "keepsake": { "id": "taurus-velvet-bloom", "name": "Velvet Bloom planter" }
+      "keepsakes": [
+        { "id": "taurus-anzac-biscuits", "name": "Anzac Biscuits" },
+        { "id": "taurus-greenhouse-seed-cabinet", "name": "Greenhouse Seed Cabinet" }
+      ],
+      "unlocks": "Gardening"
     },
     {
       "id": "gemini",
-      "name": "Twinbreeze Cay",
+      "name": "Jojo's Bazaar",
       "element": "air",
       "modality": "mutable",
       "ruler": "Mercury",
@@ -54,11 +62,15 @@
         { "id": "twin-acorn", "name": "Twin acorn" }
       ],
       "activities": ["gather", "craft", "tarot-pull"],
-      "keepsake": { "id": "gemini-letter-kite", "name": "Letter kite" }
+      "keepsakes": [
+        { "id": "gemini-ladybug-coin", "name": "Ladybug coin" },
+        { "id": "gemini-palm-tree-coin", "name": "Palm tree Coin" }
+      ],
+      "unlocks": "Trading"
     },
     {
       "id": "cancer",
-      "name": "Moonshell Cove",
+      "name": "Cherry Cove",
       "element": "water",
       "modality": "cardinal",
       "ruler": "Moon",
@@ -69,11 +81,15 @@
         { "id": "sea-lavender", "name": "Sea lavender" }
       ],
       "activities": ["gather", "garden", "tea-making"],
-      "keepsake": { "id": "cancer-hearth-quilt", "name": "Hearth quilt" }
+      "keepsakes": [
+        { "id": "cancer-listening-shell", "name": "Listening shell" },
+        { "id": "cancer-cosmic-paintbrush", "name": "Cosmic Paintbrush" }
+      ],
+      "unlocks": "Decorating"
     },
     {
       "id": "leo",
-      "name": "Goldmane Isle",
+      "name": "Castle Freyja",
       "element": "fire",
       "modality": "fixed",
       "ruler": "Sun",
@@ -84,11 +100,15 @@
         { "id": "stage-sequin", "name": "Stage sequin" }
       ],
       "activities": ["gather", "garden", "stargazing"],
-      "keepsake": { "id": "leo-velvet-curtain", "name": "Velvet stage curtain" }
+      "keepsakes": [
+        { "id": "leo-rhinestone-sun-crown", "name": "Rhinestone Sun Crown" },
+        { "id": "leo-gilded-tarot-deck", "name": "Gilded Tarot Deck" }
+      ],
+      "unlocks": "Wardrobe & dress-up"
     },
     {
       "id": "virgo",
-      "name": "Sagebank",
+      "name": "Karri Tall Timbers",
       "element": "earth",
       "modality": "mutable",
       "ruler": "Mercury",
@@ -99,11 +119,15 @@
         { "id": "glass-vial", "name": "Sea-glass vial" }
       ],
       "activities": ["gather", "garden", "craft"],
-      "keepsake": { "id": "virgo-herb-press", "name": "Herb press" }
+      "keepsakes": [
+        { "id": "virgo-pressed-flower-grimoire", "name": "Pressed-Flower Grimoire" },
+        { "id": "virgo-starverse-encyclopaedia", "name": "Starverse Encyclopaedia" }
+      ],
+      "unlocks": "Collections album"
     },
     {
       "id": "libra",
-      "name": "Teacup Key",
+      "name": "Diemond Valley",
       "element": "air",
       "modality": "cardinal",
       "ruler": "Venus",
@@ -114,11 +138,15 @@
         { "id": "balance-stone", "name": "Balance stone" }
       ],
       "activities": ["gather", "tea-making", "tarot-pull"],
-      "keepsake": { "id": "libra-twin-teacups", "name": "Twin teacups" }
+      "keepsakes": [
+        { "id": "libra-pocket-saxophone", "name": "Pocket saxophone" },
+        { "id": "libra-rose-quartz-music-box", "name": "Rose-Quartz Music Box" }
+      ],
+      "unlocks": "Events"
     },
     {
       "id": "scorpio",
-      "name": "Deepwell Isle",
+      "name": "Blackwood Abyss",
       "element": "water",
       "modality": "fixed",
       "ruler": "Mars",
@@ -129,11 +157,15 @@
         { "id": "night-kelp", "name": "Night kelp" }
       ],
       "activities": ["gather", "craft", "tarot-pull"],
-      "keepsake": { "id": "scorpio-alchemist-flask", "name": "Alchemist's flask" }
+      "keepsakes": [
+        { "id": "scorpio-black-opal-skeleton-key", "name": "Black-Opal Skeleton Key" },
+        { "id": "scorpio-velvet-batwing-choker", "name": "Velvet Batwing Choker" }
+      ],
+      "unlocks": "Secrets & hidden areas"
     },
     {
       "id": "sagittarius",
-      "name": "Farshot Reach",
+      "name": "Sienna's Comet",
       "element": "fire",
       "modality": "mutable",
       "ruler": "Jupiter",
@@ -144,11 +176,15 @@
         { "id": "map-scrap", "name": "Map scrap" }
       ],
       "activities": ["gather", "craft", "constellation-puzzle"],
-      "keepsake": { "id": "sagittarius-globe", "name": "Traveller's globe" }
+      "keepsakes": [
+        { "id": "sagittarius-neon-mirror", "name": "Neon Mirror" },
+        { "id": "sagittarius-infinite-atlas", "name": "Infinite Atlas" }
+      ],
+      "unlocks": "Expeditions & map"
     },
     {
       "id": "capricorn",
-      "name": "Summitstone",
+      "name": "Waratah Summit",
       "element": "earth",
       "modality": "cardinal",
       "ruler": "Saturn",
@@ -159,11 +195,15 @@
         { "id": "alpine-moss", "name": "Alpine moss" }
       ],
       "activities": ["gather", "garden", "stargazing"],
-      "keepsake": { "id": "capricorn-brass-telescope", "name": "Brass telescope" }
+      "keepsakes": [
+        { "id": "capricorn-ruby-moth-lantern", "name": "Ruby Moth Lantern" },
+        { "id": "capricorn-solstice-compass", "name": "Solstice compass" }
+      ],
+      "unlocks": "Upgrades & building"
     },
     {
       "id": "aquarius",
-      "name": "Skyvane Atoll",
+      "name": "Nova Atoll",
       "element": "air",
       "modality": "fixed",
       "ruler": "Saturn",
@@ -174,11 +214,15 @@
         { "id": "static-feather", "name": "Static feather" }
       ],
       "activities": ["gather", "craft", "constellation-puzzle"],
-      "keepsake": { "id": "aquarius-orrery", "name": "Tinker's orrery" }
+      "keepsakes": [
+        { "id": "aquarius-star-static-prism", "name": "Star-static prism" },
+        { "id": "aquarius-hologram-orrery", "name": "Hologram Orrery" }
+      ],
+      "unlocks": "Pets"
     },
     {
       "id": "pisces",
-      "name": "Driftdream Shoals",
+      "name": "Silverfin Lagoon",
       "element": "water",
       "modality": "mutable",
       "ruler": "Jupiter",
@@ -189,7 +233,11 @@
         { "id": "tidepool-glass", "name": "Tidepool glass" }
       ],
       "activities": ["gather", "garden", "stargazing"],
-      "keepsake": { "id": "pisces-dream-net", "name": "Dream net" }
+      "keepsakes": [
+        { "id": "pisces-pirate-ship-alarm-clock", "name": "Pirate ship alarm clock" },
+        { "id": "pisces-deadmau5-head", "name": "Deadmau5 Head" }
+      ],
+      "unlocks": "Music & dreams"
     }
   ]
 }

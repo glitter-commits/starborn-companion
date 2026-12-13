@@ -2,18 +2,28 @@
 
 What has landed in Starborn Companion, newest first. Each note follows this repository. Dates are the days the work joined `main`. The same record is on the site at `changelog.html`.
 
+## 14 December 2026
+
+### Island names and keepsakes
+
+Islands. Pull request #44.
+
+- The twelve zodiac islands now have their final names: Mount Basquiat, Prosperity Gardens, Jojo's Bazaar, Cherry Cove, Castle Freyja, Karri Tall Timbers, Diemond Valley, Blackwood Abyss, Sienna's Comet, Waratah Summit, Nova Atoll and Silverfin Lagoon.
+- Each island now has two seasonal keepsakes with their final names, and each pair unlocks a system, from Inventory on Mount Basquiat to Music & dreams on Silverfin Lagoon.
+- Tonight's sky in Sky & Room uses the new island names, and reads "It's Sagittarius season on Sienna's Comet."
+- In the southern hemisphere, the little Moon in Tonight's sky is now drawn the way it looks from there: the waxing Moon is lit on the left.
+
 ## 13 December 2026
 
 ### Tonight's sky in Sky & Room
 
 Sky & Room. Pull request #43.
 
-- Sky & Room has a new **Tonight's sky** line under its heading. It shows a small drawn Moon, the Moon's real phase, and the zodiac season with the island that goes with it, for example "Waxing Crescent Moon. Sagittarius season is on Farshot Reach."
+- Sky & Room has a new **Tonight's sky** line under its heading. It shows a small drawn Moon, the Moon's real phase, and the zodiac season with the island that goes with it, for example "Waxing Crescent Moon. It's Sagittarius season on Sienna's Comet."
 - On a New Moon or Full Moon night the line adds one warm sentence, and the little Moon wears a soft gold halo. With reduced motion on, the halo stays still.
 - The phase and season are worked out from the real sky, on your device, with the same astronomy code the natal charts use. Nothing is sent anywhere.
 - It reads well in Velvet Plum & Gold and in Moonlit Pearl, where it takes the rose and berry accents of the Your Starlings strip.
 - The Coming Soon card about transit quests and keepsakes now says **seasonal** room items, so nothing about it is a race against the clock.
-- The island names shown are working titles and may change.
 
 ### Wearable Sun-sign outfits with Moon heads
 

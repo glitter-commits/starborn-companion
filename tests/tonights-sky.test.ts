@@ -8,7 +8,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { ISLANDS } from "../src/islands/islandConfig";
 import { MOON_PHASES, skyCalendarAt } from "../src/islands/skyCalendar";
-import { MOON_EVENT_NOTES, TONIGHTS_SKY_LABEL, moonLabel, moonLitPath, renderTonightsSky, signLabel, tonightsSky } from "../src/islands/tonightsSky";
+import { MOON_EVENT_NOTES, TONIGHTS_SKY_LABEL, isSouthernTimeZone, moonLabel, moonLitPath, renderTonightsSky, signLabel, tonightsSky } from "../src/islands/tonightsSky";
 
 const read = (file) => readFileSync(path.resolve(file), "utf8");
 const BANNED = /miss you|missed you|\bsad\b|come back|don't leave|do not leave|\bstreak\b|\bdecay\b|abandoned|\blonely\b|\bugly\b|\bfat\b|\bskinny\b|\bstupid\b|\bhate\b|\bworthless\b|\bpathetic\b|you were gone|while you were away/i;
@@ -24,10 +24,10 @@ describe("Tonight's sky wording", () => {
     const line = tonightsSky(sky(255, 300));
     expect(line.label).toBe("Tonight's sky");
     expect(line.moon).toBe("Waxing Crescent Moon.");
-    expect(line.season).toBe("Sagittarius season is on Farshot Reach.");
+    expect(line.season).toBe("It's Sagittarius season on Sienna's Comet.");
     expect(line.note).toBeNull();
     expect(line.event).toBeNull();
-    expect(line.summary).toBe("Tonight's sky. Waxing Crescent Moon. Sagittarius season is on Farshot Reach.");
+    expect(line.summary).toBe("Tonight's sky. Waxing Crescent Moon. It's Sagittarius season on Sienna's Comet.");
   });
 
   it("adds a warm note on a New Moon night", () => {
@@ -35,7 +35,7 @@ describe("Tonight's sky wording", () => {
     expect(line.event).toBe("new");
     expect(line.moon).toBe("New Moon.");
     expect(line.note).toBe("A dark, quiet sky, good for starting something small.");
-    expect(line.summary).toBe("Tonight's sky. New Moon. Sagittarius season is on Farshot Reach. A dark, quiet sky, good for starting something small.");
+    expect(line.summary).toBe("Tonight's sky. New Moon. It's Sagittarius season on Sienna's Comet. A dark, quiet sky, good for starting something small.");
   });
 
   it("adds a warm note on a Full Moon night", () => {
@@ -58,7 +58,7 @@ describe("Tonight's sky wording", () => {
   it("looks up the season island for all twelve signs", () => {
     ISLANDS.forEach((island, index) => {
       const line = tonightsSky(sky(index * 30 + 12, 100));
-      expect(line.season).toBe(`${signLabel(island.id)} season is on ${island.name}.`);
+      expect(line.season).toBe(`It's ${signLabel(island.id)} season on ${island.name}.`);
     });
   });
 
@@ -66,7 +66,7 @@ describe("Tonight's sky wording", () => {
     const real = skyCalendarAt(AT);
     expect(real.season.island.id).toBe("sagittarius");
     expect(real.moon.waxing).toBe(true);
-    expect(tonightsSky(real).season).toBe("Sagittarius season is on Farshot Reach.");
+    expect(tonightsSky(real).season).toBe("It's Sagittarius season on Sienna's Comet.");
   });
 
   it("is warm and plain: no emoji, no guilt wording, no pressure, no personal names", () => {
@@ -109,6 +109,49 @@ describe("the drawn Moon", () => {
   });
 });
 
+describe("Tonight's sky Moon and the hemisphere", () => {
+  it("knows southern time zones and treats everything else as northern", () => {
+    for (const zone of ["Australia/Perth", "Australia/Sydney", "Antarctica/Casey", "Pacific/Auckland", "Pacific/Chatham", "America/Argentina/Buenos_Aires", "America/Santiago", "America/Sao_Paulo", "Africa/Johannesburg"]) {
+      expect(isSouthernTimeZone(zone), zone).toBe(true);
+    }
+    for (const zone of ["Europe/London", "America/New_York", "Asia/Tokyo", "Pacific/Honolulu", "", undefined, null]) {
+      expect(isSouthernTimeZone(zone), String(zone)).toBe(false);
+    }
+  });
+
+  it("lights the waxing Moon on the right in the north and on the left in the south", () => {
+    expect(moonLitPath(0.2, true)).toMatch(/^M12 2 A10 10 0 0 1 12 22 /);
+    expect(moonLitPath(0.2, true, 10, 12, true)).toMatch(/^M12 2 A10 10 0 0 0 12 22 /);
+    expect(moonLitPath(0.2, true, 10, 12, true)).toBe(moonLitPath(0.2, false));
+  });
+
+  it("lights the waning Moon on the left in the north and on the right in the south", () => {
+    expect(moonLitPath(0.2, false)).toMatch(/^M12 2 A10 10 0 0 0 12 22 /);
+    expect(moonLitPath(0.2, false, 10, 12, true)).toMatch(/^M12 2 A10 10 0 0 1 12 22 /);
+    expect(moonLitPath(0.8, false, 10, 12, true)).toBe(moonLitPath(0.8, true));
+  });
+
+  it("draws the same full and new Moon in both hemispheres", () => {
+    expect(moonLitPath(1, true, 10, 12, true)).toBe(moonLitPath(1, false));
+    expect(moonLitPath(0, true, 10, 12, true)).toBe(moonLitPath(0, false));
+  });
+
+  it("renders the drawn Moon for the hemisphere it is given, waxing and waning", () => {
+    const host = document.createElement("div");
+    const d = () => host.querySelector(".ts-lit").getAttribute("d");
+    renderTonightsSky(host, sky(255, 300), false);
+    expect(host.dataset.hemisphere).toBe("north");
+    expect(d()).toMatch(/^M12 2 A10 10 0 0 1 12 22 /);
+    renderTonightsSky(host, sky(255, 300), true);
+    expect(host.dataset.hemisphere).toBe("south");
+    expect(d()).toMatch(/^M12 2 A10 10 0 0 0 12 22 /);
+    renderTonightsSky(host, sky(255, 200), false);
+    expect(d()).toMatch(/^M12 2 A10 10 0 0 0 12 22 /);
+    renderTonightsSky(host, sky(255, 200), true);
+    expect(d()).toMatch(/^M12 2 A10 10 0 0 1 12 22 /);
+  });
+});
+
 describe("Tonight's sky in Sky & Room (DOM)", () => {
   const html = read("index.html");
 
@@ -124,13 +167,13 @@ describe("Tonight's sky in Sky & Room (DOM)", () => {
   it("renders the label, Moon, season and a drawn Moon with the lit path", () => {
     const host = document.createElement("div");
     host.hidden = true;
-    const line = renderTonightsSky(host, sky(255, 300));
+    const line = renderTonightsSky(host, sky(255, 300), false);
     expect(host.hidden).toBe(false);
     expect(host.getAttribute("role")).toBe("group");
     expect(host.getAttribute("aria-label")).toBe("Tonight's sky");
     expect(host.querySelector(".ts-label").textContent).toBe("Tonight's sky");
     expect(host.querySelector(".ts-moon").textContent).toBe("Waxing Crescent Moon.");
-    expect(host.querySelector(".ts-season").textContent).toBe("Sagittarius season is on Farshot Reach.");
+    expect(host.querySelector(".ts-season").textContent).toBe("It's Sagittarius season on Sienna's Comet.");
     expect(host.querySelector(".ts-note")).toBeNull();
     expect(host.dataset.event).toBeUndefined();
     const svg = host.querySelector("svg.ts-moon-art");
@@ -156,7 +199,7 @@ describe("Tonight's sky in Sky & Room (DOM)", () => {
 
   it("builds text with textContent only, so island names are never parsed as HTML", () => {
     const host = document.createElement("div");
-    renderTonightsSky(host, sky(255, 300));
+    renderTonightsSky(host, sky(255, 300), false);
     expect(host.querySelectorAll("script, img")).toHaveLength(0);
     expect(read("src/islands/tonightsSky.ts")).not.toMatch(/innerHTML|insertAdjacentHTML/);
   });
@@ -216,13 +259,36 @@ describe("Phase 6 decisions and Coming Soon card VI", () => {
     for (const id of ["I1", "I2", "I3", "I4", "I5", "I7"]) expect(row(id), id).toMatch(/\*\*LOCKED\*\*\s*\|$/);
   });
 
-  it("holds I6 open with the working titles kept", () => {
-    expect(row("I6")).toContain("**OPEN.**");
-    expect(row("I6")).toContain("held pending Kimi's final pick");
-    expect(row("I6")).not.toContain("LOCKED");
-    expect(read("src/islands/islands.json")).toContain("Kindle Rock");
-    expect(read("src/islands/islands.json")).toContain("Driftdream Shoals");
+  it("locks I6 with the final island names, both keepsakes and the system each island unlocks", () => {
+    expect(row("I6")).toContain("**LOCKED.**");
+    expect(row("I6")).not.toContain("OPEN");
+    const names = [
+      ["aries", "Mount Basquiat", "Backpack", "Chest", "Inventory"],
+      ["taurus", "Prosperity Gardens", "Anzac Biscuits", "Greenhouse Seed Cabinet", "Gardening"],
+      ["gemini", "Jojo's Bazaar", "Ladybug coin", "Palm tree Coin", "Trading"],
+      ["cancer", "Cherry Cove", "Listening shell", "Cosmic Paintbrush", "Decorating"],
+      ["leo", "Castle Freyja", "Rhinestone Sun Crown", "Gilded Tarot Deck", "Wardrobe & dress-up"],
+      ["virgo", "Karri Tall Timbers", "Pressed-Flower Grimoire", "Starverse Encyclopaedia", "Collections album"],
+      ["libra", "Diemond Valley", "Pocket saxophone", "Rose-Quartz Music Box", "Events"],
+      ["scorpio", "Blackwood Abyss", "Black-Opal Skeleton Key", "Velvet Batwing Choker", "Secrets & hidden areas"],
+      ["sagittarius", "Sienna's Comet", "Neon Mirror", "Infinite Atlas", "Expeditions & map"],
+      ["capricorn", "Waratah Summit", "Ruby Moth Lantern", "Solstice compass", "Upgrades & building"],
+      ["aquarius", "Nova Atoll", "Star-static prism", "Hologram Orrery", "Pets"],
+      ["pisces", "Silverfin Lagoon", "Pirate ship alarm clock", "Deadmau5 Head", "Music & dreams"],
+    ];
+    const json = JSON.parse(read("src/islands/islands.json"));
+    expect(json.islands.map((island) => [island.id, island.name, island.keepsakes[0].name, island.keepsakes[1].name, island.unlocks])).toEqual(names);
+    for (const [, island, first, second] of names) {
+      expect(section4).toContain(island);
+      expect(section4).toContain(first);
+      expect(section4).toContain(second);
+    }
+    expect(section4).toContain("| # | Sign | Island | Keepsake | 2nd keepsake | Unlocks |");
+    for (const old of ["Kindle Rock", "Vinehollow", "Twinbreeze Cay", "Driftdream Shoals", "Farshot Reach", "First Spark lantern", "Dream net", "Atlas Castle", "Ruby Record Player", "Golden bee charm", "7th Ward Ember", "Ladybug Bazaar"]) {
+      expect(read("src/islands/islands.json")).not.toContain(old);
+    }
   });
+
 
   it("rewords Coming Soon card VI to seasonal room items, with no limited-time wording left", () => {
     const html = read("index.html");

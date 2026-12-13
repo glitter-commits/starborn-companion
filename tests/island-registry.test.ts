@@ -5,6 +5,7 @@ import { PILOT_SIGNS } from "../src/room/pilotPrefs";
 import {
   ISLANDS,
   ISLAND_CONFIG,
+  ISLAND_UNLOCKS,
   buildIslands,
   islandFor,
   islandsWithActivity,
@@ -43,7 +44,7 @@ describe("zodiac island registry", () => {
   });
 
   it("keeps every find and keepsake id unique across all islands", () => {
-    const ids = ISLANDS.flatMap((island) => [...island.finds.map((f) => f.id), island.keepsake.id]);
+    const ids = ISLANDS.flatMap((island) => [...island.finds.map((f) => f.id), ...island.keepsakes.map((k) => k.id)]);
     expect(new Set(ids).size).toBe(ids.length);
   });
 
@@ -85,6 +86,39 @@ describe("zodiac island registry", () => {
     expect(validateIslandConfig(badKind, ROOM_KEYS).join(" ")).toMatch(/unknown kind "grind"/);
   });
 
+it("gives every island exactly two keepsakes and the system it unlocks, with ids slugged from the names", () => {
+    expect(ISLANDS).toHaveLength(12);
+    ISLANDS.forEach((island, index) => {
+      expect(island.keepsakes, island.id).toHaveLength(2);
+      expect(island.keepsake, island.id).toEqual(island.keepsakes[0]);
+      expect(island.unlocks, island.id).toBe(ISLAND_UNLOCKS[index]);
+      for (const keepsake of island.keepsakes) {
+        const slug = keepsake.name.toLowerCase().replace(/'/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+        expect(keepsake.id, keepsake.name).toBe(island.id + "-" + slug);
+      }
+    });
+    expect(ISLANDS[11]!.keepsakes[1]).toEqual({ id: "pisces-deadmau5-head", name: "Deadmau5 Head" });
+    expect(new Set(ISLANDS.map((island) => island.unlocks)).size).toBe(12);
+  });
+
+  it("reports an island without two keepsakes, or with the wrong unlock, in plain words", () => {
+    const one = copy();
+    one.islands[4]!.keepsakes.pop();
+    expect(validateIslandConfig(one, ROOM_KEYS).join(" ")).toMatch(/should have exactly 2 keepsakes, found 1/);
+
+    const none = copy();
+    delete (none.islands[0] as { keepsakes?: unknown }).keepsakes;
+    expect(validateIslandConfig(none, ROOM_KEYS).join(" ")).toMatch(/should have exactly 2 keepsakes, found 0/);
+
+    const wrong = copy();
+    wrong.islands[2]!.unlocks = "Gardening";
+    expect(validateIslandConfig(wrong, ROOM_KEYS).join(" ")).toMatch(/unlocks should be "Trading"/);
+
+    const clash = copy();
+    clash.islands[1]!.keepsakes[1]!.id = clash.islands[0]!.keepsakes[0]!.id;
+    expect(validateIslandConfig(clash, ROOM_KEYS).join(" ")).toMatch(/used twice/);
+  });
+
   it("builds islands from any valid config, not only the shipped one", () => {
     const renamed = copy();
     renamed.islands[0]!.name = "Test Rock";
@@ -93,7 +127,7 @@ describe("zodiac island registry", () => {
   });
 
   it("uses guilt-free names only", () => {
-    const words = ISLANDS.flatMap((i) => [i.name, ...i.finds.map((f) => f.name), i.keepsake.name, ...i.activities.map((a) => a.name)]);
+    const words = ISLANDS.flatMap((i) => [i.name, ...i.finds.map((f) => f.name), ...i.keepsakes.map((k) => k.name), i.unlocks, ...i.activities.map((a) => a.name)]);
     for (const word of words) {
       expect(word).not.toMatch(BANNED);
       expect(word).not.toMatch(ILANDS);

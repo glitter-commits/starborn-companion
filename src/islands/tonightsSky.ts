@@ -17,7 +17,7 @@ export type TonightsSky = {
   label: string;
   /** "Waxing Crescent Moon." */
   moon: string;
-  /** "Sagittarius season is on Farshot Reach." */
+  /** "It's Sagittarius season on Sienna's Comet." */
   season: string;
   /** Only on a New or Full Moon night. */
   note: string | null;
@@ -41,7 +41,7 @@ export function signLabel(id: string): string {
 export function tonightsSky(calendar: SkyCalendar): TonightsSky {
   const { season, moon } = calendar;
   const moonText = `${moonLabel(moon.name)}.`;
-  const seasonText = `${signLabel(season.island.id)} season is on ${season.island.name}.`;
+  const seasonText = `It's ${signLabel(season.island.id)} season on ${season.island.name}.`;
   const note = moon.event ? MOON_EVENT_NOTES[moon.event] : null;
   const summary = [TONIGHTS_SKY_LABEL + ".", moonText, seasonText, note].filter(Boolean).join(" ");
   return { label: TONIGHTS_SKY_LABEL, moon: moonText, season: seasonText, note, event: moon.event, illumination: moon.illumination, waxing: moon.waxing, summary };
@@ -49,10 +49,12 @@ export function tonightsSky(calendar: SkyCalendar): TonightsSky {
 
 /**
  * The lit part of the Moon as an SVG path in a square box: the outer limb on the lit side, back along the terminator.
- * A new Moon has no area; a full Moon is the whole disc. Waxing is lit on the right, waning on the left.
+ * A new Moon has no area; a full Moon is the whole disc. In the northern hemisphere waxing is lit on the right and
+ * waning on the left; in the southern hemisphere the Moon is seen the other way up, so the sides swap.
  */
-export function moonLitPath(illumination: number, waxing: boolean, radius = 10, centre = 12): string {
+export function moonLitPath(illumination: number, waxing: boolean, radius = 10, centre = 12, southern = false): string {
   const k = Math.min(1, Math.max(0, illumination));
+  if (southern) waxing = !waxing;
   const rx = Math.abs(1 - 2 * k) * radius;
   const top = `${centre} ${centre - radius}`;
   const bottom = `${centre} ${centre + radius}`;
@@ -61,10 +63,39 @@ export function moonLitPath(illumination: number, waxing: boolean, radius = 10, 
   return `M${top} A${radius} ${radius} 0 0 ${limb} ${bottom} A${rx.toFixed(2)} ${radius} 0 0 ${terminator} ${top} Z`;
 }
 
+/**
+ * Southern-hemisphere time zones, by prefix or exact name. Anything not listed counts as northern, the default.
+ * Only the device time zone is read, never a location.
+ */
+const SOUTHERN_PREFIXES = ["Australia/", "Antarctica/", "America/Argentina/", "Atlantic/Stanley", "Indian/Kerguelen", "Indian/Reunion", "Indian/Mauritius"];
+const SOUTHERN_ZONES = new Set([
+  "Pacific/Auckland", "Pacific/Chatham", "Pacific/Fiji", "Pacific/Tongatapu", "Pacific/Noumea", "Pacific/Port_Moresby",
+  "Pacific/Guadalcanal", "Pacific/Efate", "Pacific/Apia", "Pacific/Tahiti", "Pacific/Rarotonga", "Pacific/Niue", "Pacific/Norfolk",
+  "America/Santiago", "America/Punta_Arenas", "America/Sao_Paulo", "America/Montevideo", "America/Asuncion", "America/La_Paz",
+  "America/Lima", "America/Buenos_Aires", "America/Coyhaique",
+  "Africa/Johannesburg", "Africa/Cape_Town", "Africa/Windhoek", "Africa/Gaborone", "Africa/Harare", "Africa/Maputo",
+  "Africa/Lusaka", "Africa/Maseru", "Africa/Mbabane", "Africa/Blantyre",
+  "Indian/Mahe", "Atlantic/South_Georgia",
+]);
+
+export function isSouthernTimeZone(zone: string | undefined | null): boolean {
+  if (!zone) return false;
+  return SOUTHERN_ZONES.has(zone) || SOUTHERN_PREFIXES.some((prefix) => zone.startsWith(prefix));
+}
+
+/** The device time zone, or an empty string if the browser will not say (then the northern view is used). */
+export function deviceTimeZone(): string {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone ?? "";
+  } catch {
+    return "";
+  }
+}
+
 const SVG_NS = "http://www.w3.org/2000/svg";
 
 /** Draws the line into `host`, replacing what was there. Builds nodes with textContent only, so nothing is parsed as HTML. */
-export function renderTonightsSky(host: HTMLElement, calendar: SkyCalendar): TonightsSky {
+export function renderTonightsSky(host: HTMLElement, calendar: SkyCalendar, southern = isSouthernTimeZone(deviceTimeZone())): TonightsSky {
   const sky = tonightsSky(calendar);
   host.replaceChildren();
   host.hidden = false;
@@ -86,7 +117,8 @@ export function renderTonightsSky(host: HTMLElement, calendar: SkyCalendar): Ton
   disc.setAttribute("r", "10");
   const lit = document.createElementNS(SVG_NS, "path");
   lit.setAttribute("class", "ts-lit");
-  lit.setAttribute("d", moonLitPath(sky.illumination, sky.waxing));
+  lit.setAttribute("d", moonLitPath(sky.illumination, sky.waxing, 10, 12, southern));
+  host.dataset.hemisphere = southern ? "south" : "north";
   svg.append(disc, lit);
 
   const art = document.createElement("span");

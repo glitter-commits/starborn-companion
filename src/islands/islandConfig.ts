@@ -14,6 +14,23 @@ export type ActivityKind = "gather" | "garden" | "craft" | "minigame";
 export type Activity = { id: string; name: string; kind: ActivityKind };
 export type Find = { id: string; name: string };
 
+/** A system an island's keepsakes open. One per island, in zodiac order. */
+export const ISLAND_UNLOCKS = [
+  "Inventory",
+  "Gardening",
+  "Trading",
+  "Decorating",
+  "Wardrobe & dress-up",
+  "Collections album",
+  "Events",
+  "Secrets & hidden areas",
+  "Expeditions & map",
+  "Upgrades & building",
+  "Pets",
+  "Music & dreams",
+] as const;
+export type IslandUnlock = (typeof ISLAND_UNLOCKS)[number];
+
 export type Island = {
   /** Lower-case sign name, the same key the painted rooms use. */
   id: PilotSign;
@@ -28,8 +45,12 @@ export type Island = {
   room: PilotSign;
   finds: readonly Find[];
   activities: readonly Activity[];
-  /** The seasonal keepsake for this sign's season. */
+  /** The two seasonal keepsakes for this sign's season: the main keepsake, then the second. */
+  keepsakes: readonly [Find, Find];
+  /** The main keepsake, the first of keepsakes. Kept for code that reads a single keepsake. */
   keepsake: Find;
+  /** The system this island's keepsakes open. */
+  unlocks: IslandUnlock;
 };
 
 const ELEMENT_ORDER: readonly IslandElement[] = ["fire", "earth", "air", "water"];
@@ -48,7 +69,8 @@ type RawIsland = {
   room: string;
   finds: { id: string; name: string }[];
   activities: string[];
-  keepsake: { id: string; name: string };
+  keepsakes: { id: string; name: string }[];
+  unlocks: string;
 };
 export type RawIslandConfig = { version: number; activities: Record<string, RawActivity>; islands: RawIsland[] };
 
@@ -81,7 +103,14 @@ export function validateIslandConfig(raw: RawIslandConfig, roomKeys: readonly st
     for (const activity of island.activities) {
       if (!(activity in raw.activities)) problems.push(`${where} lists activity "${activity}", which is not in the catalogue.`);
     }
-    for (const item of [...island.finds, island.keepsake]) {
+    const keepsakes = Array.isArray(island.keepsakes) ? island.keepsakes : [];
+    if (keepsakes.length !== 2) problems.push(where + " should have exactly 2 keepsakes, found " + keepsakes.length + ".");
+    if (island.unlocks !== ISLAND_UNLOCKS[index]) problems.push(where + " unlocks should be \"" + ISLAND_UNLOCKS[index] + "\", found \"" + island.unlocks + "\".");
+    for (const item of [...island.finds, ...keepsakes]) {
+      if (!item || typeof item.id !== "string" || typeof item.name !== "string") {
+        problems.push(where + " has a keepsake without an id and a name.");
+        continue;
+      }
       if (!ID.test(item.id)) problems.push(`${where} item id "${item.id}" is not lower-case-with-dashes.`);
       if (!item.name.trim()) problems.push(`${where} item "${item.id}" has no name.`);
       if (seen.has(item.id)) problems.push(`Item id "${item.id}" is used twice; ids must be unique across all islands.`);
@@ -103,7 +132,12 @@ export function buildIslands(raw: RawIslandConfig): readonly Island[] {
     room: island.room as PilotSign,
     finds: island.finds.map((find) => ({ id: find.id, name: find.name })),
     activities: island.activities.map((id) => ({ id, name: raw.activities[id]!.name, kind: raw.activities[id]!.kind as ActivityKind })),
-    keepsake: { id: island.keepsake.id, name: island.keepsake.name },
+    keepsakes: [
+      { id: island.keepsakes[0]!.id, name: island.keepsakes[0]!.name },
+      { id: island.keepsakes[1]!.id, name: island.keepsakes[1]!.name },
+    ],
+    keepsake: { id: island.keepsakes[0]!.id, name: island.keepsakes[0]!.name },
+    unlocks: island.unlocks as IslandUnlock,
   }));
 }
 
