@@ -377,3 +377,8 @@
 :root[data-theme="light"] .gal .gal-friend,
 :root[data-theme="light"] .gal .gal-friends,
 :root[data-theme="light"] .gal .gal-friend-scene { border-color: color-mix(in srgb, var(--gal-blush-line) 55%, var(--line)); }
+
+/* Light theme: the Sky & Room hub buttons (The goal, From the chart, Natal chart, Their phone) match the pink tabs above. */
+:root[data-theme="light"] .home-hub .button { border-color: #e8a8c7; color: #a32a68; }
+:root[data-theme="light"] .home-hub .button:hover { border-color: #b83276; background: #fce8f2; }
+:root[data-theme="light"] .home-hub .button:focus-visible { outline-color: #b83276; }

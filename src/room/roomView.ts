@@ -1,6 +1,6 @@
 import type { NatalChart } from "../chart";
 import { castChart } from "../chart";
-import { statusNow } from "../status";
+import { rosterStatusFor } from "../status";
 import type { ElementName } from "../format";
 import type { Companion } from "../storage";
 import { friendCardById, type FriendPin } from "../share/friendCache";
@@ -514,7 +514,7 @@ function paintGlobe(stage: HTMLElement, side: HTMLElement, ctx: HomeContext, mod
     const chart = chartOf(companion);
     if (chart) sigil.innerHTML = sigilSvg(chart);
     const words = el("div");
-    words.append(el("p", "home-pin-name", pin.name), el("p", "hint", pin.label), el("p", "status-line", statusNow(ctx.now, companion.place.tz).line));
+    words.append(el("p", "home-pin-name", pin.name), el("p", "hint", pin.label), el("p", "status-line", rosterStatusFor(ctx.roster, companion.id, ctx.now, companion.place.tz).line));
     top.append(sigil, words);
     card.append(top);
     const tags = arcs.filter((arc) => arc.from === ctx.current.id && arc.to === id || arc.to === ctx.current.id && arc.from === id).flatMap((arc) => arc.tags);

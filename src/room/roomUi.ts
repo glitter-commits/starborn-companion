@@ -4,7 +4,7 @@ import { friendPins, onFriendPins } from "../share/friendCache";
 import { elementOf } from "../format";
 import type { IslandLife } from "../island";
 import { composeDaily } from "../reading";
-import { dayBand, statusNow } from "../status";
+import { dayBand, rosterStatusFor } from "../status";
 import type { Companion } from "../storage";
 import { civilDateInput, zonedClock } from "../time";
 import { deviceStore, emptyPrefs, loadAvatarPrefs, saveAvatarPrefs, type AvatarPrefs } from "./avatarStore";
@@ -83,8 +83,8 @@ export function mountRoom(deps: RoomDeps): { refresh(): void; view(): HomeView }
         natal,
         band: dayBand(zonedClock(now, companion.place.tz).hour),
         statusElement: elementOf(tropicalLongitude("Moon", now)),
-        status: statusNow(now, companion.place.tz).line,
-        presence: statusNow(now, companion.place.tz).presence,
+        status: rosterStatusFor(deps.roster(), companion.id, now, companion.place.tz).line,
+        presence: rosterStatusFor(deps.roster(), companion.id, now, companion.place.tz).presence,
         moodNote: daily.moodNote,
         goal: life.goal.goal,
         goalStep: life.goal.step,

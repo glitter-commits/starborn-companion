@@ -1,7 +1,7 @@
 import "./gallery.css";
 import type { Companion, KeyValueStore } from "../storage";
 import { dressedSprite } from "./spriteArt";
-import { bigThreeOf, chartFor, liveStatus, portraitCrop } from "./starlingInfo";
+import { bigThreeOf, chartFor, portraitCrop, rosterLiveStatus } from "./starlingInfo";
 
 /**
  * Variant A: the "Your Starlings" portrait strip that upgrades the saved-Starlings bar (#roster).
@@ -112,7 +112,7 @@ export function mountRosterStrip(deps: RosterStripDeps): { render(): void } {
       button.setAttribute("aria-pressed", active ? "true" : "false");
       const natal = chartFor(companion);
       const three = natal ? bigThreeOf(natal) : null;
-      const status = liveStatus(now, companion.place.tz);
+      const status = rosterLiveStatus(list, companion, now);
       const portrait = el("span", "roster-portrait");
       portrait.dataset.element = three?.element ?? "air";
       portrait.setAttribute("aria-hidden", "true");

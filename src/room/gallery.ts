@@ -10,7 +10,7 @@ import { pctX, pctY, PILOT_SIGNS, roomAnchors, roomLayers, spriteBox, type Sprit
 import { fillRoom } from "./roomCopy";
 import { roomScene, type RoomInput, type RoomScene } from "./roomData";
 import { dressedSprite } from "./spriteArt";
-import { bigThreeOf, chartFor, liveStatus } from "./starlingInfo";
+import { bigThreeOf, chartFor, rosterLiveStatus } from "./starlingInfo";
 import { friendNatal, visitRoomScene } from "./visit";
 
 /**
@@ -65,11 +65,11 @@ function button(className: string, text: string, onClick: () => void): HTMLButto
 }
 
 /** The scene for another saved Starling: the same rules as their own room, with the player's shared picks. */
-export function sceneFor(companion: Companion, ctx: Pick<GalleryContext, "input" | "current" | "now">): RoomScene | null {
+export function sceneFor(companion: Companion, ctx: Pick<GalleryContext, "input" | "current" | "now" | "roster">): RoomScene | null {
   if (companion.id === ctx.current.id) return roomScene(ctx.input);
   const natal = chartFor(companion);
   if (!natal) return null;
-  const status = liveStatus(ctx.now, companion.place.tz);
+  const status = rosterLiveStatus(ctx.roster, companion, ctx.now);
   return roomScene({
     ...ctx.input,
     name: companion.name,
@@ -143,7 +143,7 @@ function starlingCard(companion: Companion, ctx: GalleryContext): HTMLElement | 
   const natal = chartFor(companion);
   if (!scene || !natal) return null;
   const three = bigThreeOf(natal);
-  const status = liveStatus(ctx.now, companion.place.tz);
+  const status = rosterLiveStatus(ctx.roster, companion, ctx.now);
   const open = companion.id === ctx.current.id && ctx.showingCompanion !== false;
   const card = el("article", "gal-card");
   card.dataset.id = companion.id;

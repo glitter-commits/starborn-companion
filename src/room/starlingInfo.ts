@@ -1,6 +1,6 @@
 import { castChart, type NatalChart } from "../chart";
 import { elementOf, SIGN_GLYPH, signIndex, signOf, type ElementName } from "../format";
-import { statusEntryOfLine, statusNow, type Presence, type StatusPose } from "../status";
+import { rosterStatusFor, statusEntryOfLine, type Presence, type StatusPose } from "../status";
 import type { Companion } from "../storage";
 
 /**
@@ -35,8 +35,18 @@ export const SHORT_STATUS: Readonly<Record<string, string>> = {
 export type PillKind = "home" | "away" | "asleep";
 export type LiveStatus = { line: string; short: string; presence: Presence; pose: StatusPose; kind: PillKind };
 
+/** The Starling's line on its own. */
 export function liveStatus(when: Date, timeZone: string): LiveStatus {
-  const now = statusNow(when, timeZone);
+  return liveStatusIn([], "", when, timeZone);
+}
+
+/** The Starling's line as shown across the roster: no two saved Starlings share a line while a free one is left. */
+export function rosterLiveStatus(roster: readonly Companion[], companion: Companion, when: Date): LiveStatus {
+  return liveStatusIn(roster, companion.id, when, companion.place.tz);
+}
+
+function liveStatusIn(roster: readonly Companion[], id: string, when: Date, timeZone: string): LiveStatus {
+  const now = rosterStatusFor(roster, id, when, timeZone);
   const entry = statusEntryOfLine(now.line);
   const pose: StatusPose = entry?.pose ?? "standing";
   const short = (entry && SHORT_STATUS[entry.text]) ?? (now.presence === "away" ? "Out" : "At home");
