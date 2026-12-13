@@ -34,6 +34,16 @@ function pick(look: SourceLook, source: SignSource | undefined, fallback: SignSo
   return look[use];
 }
 
+/**
+ * The source a part actually wears. A Rising pick with no known Rising falls back to the part's default (Moon head, Sun body),
+ * so a picker shows the fallback as chosen and never marks the unavailable Rising option as pressed.
+ */
+export function effectiveSource(look: Pick<SourceLook, "rising" | "risingKnown">, source: SignSource | undefined, part: "head" | "body"): SignSource {
+  const fallback = part === "head" ? DEFAULT_HEAD_SOURCE : DEFAULT_BODY_SOURCE;
+  const wanted = isSignSource(source) ? source : fallback;
+  return wanted === "rising" && !risingAvailable(look) ? fallback : wanted;
+}
+
 /** The sign whose painted head this Starling wears. Rising with no known Rising falls back to the Moon. */
 export function headSignOf(look: SourceLook): number {
   return pick(look, look.headSource, DEFAULT_HEAD_SOURCE);

@@ -167,7 +167,11 @@ export function mountRosterStrip(deps: RosterStripDeps): { render(): void } {
   }
 
   // The Colours picker in Sky & Room switches heads and bodies between Sun, Moon and Rising. The portraits follow it.
-  window.addEventListener(AVATAR_PREFS_EVENT, () => render());
+  // Guard: bind this listener once per strip element, even if mountRosterStrip is ever called again on the same nav.
+  if (nav.dataset.sourcesListener !== "true") {
+    nav.dataset.sourcesListener = "true";
+    window.addEventListener(AVATAR_PREFS_EVENT, () => render());
+  }
 
   return { render };
 }

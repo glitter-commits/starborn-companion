@@ -7,7 +7,7 @@ import { AVATAR_KEY, emptyPrefs, loadAvatarPrefs, saveAvatarPrefs } from "../src
 import { avatarParts } from "../src/room/bigThreeAvatar";
 import { allRoomLines } from "../src/room/roomCopy";
 import { roomScene } from "../src/room/roomData";
-import { bodySignOf, headSignOf, isSignSource, risingAvailable, SIGN_SOURCES } from "../src/room/signSources";
+import { bodySignOf, effectiveSource, headSignOf, isSignSource, risingAvailable, SIGN_SOURCES } from "../src/room/signSources";
 
 const perth = { lat: -31.9505, lon: 115.8605 };
 const natal = castChart(new Date("2001-06-15T03:00:00.000Z"), perth.lat, perth.lon);
@@ -141,5 +141,36 @@ describe("the picker toggle", () => {
     expect(room).toContain("headSignOf(next.look)");
     const gallery = readFileSync(path.resolve("src/room/gallery.ts"), "utf8");
     expect(gallery).toContain("wearableSprite(headSign, pose, bodySign)");
+  });
+});
+
+describe("review follow-ups", () => {
+  it("never shows the unavailable Rising option as chosen: the fallback is the effective source", () => {
+    const unknown = { ...trio, risingKnown: false };
+    expect(effectiveSource(unknown, "rising", "head")).toBe("moon");
+    expect(effectiveSource(unknown, "rising", "body")).toBe("sun");
+    expect(effectiveSource(unknown, "sun", "head")).toBe("sun");
+    expect(effectiveSource(unknown, "moon", "body")).toBe("moon");
+    expect(effectiveSource(trio, "rising", "head")).toBe("rising");
+    expect(effectiveSource(trio, undefined, "head")).toBe("moon");
+    const view = readFileSync(path.resolve("src/room/roomView.ts"), "utf8");
+    expect(view).toContain('button.setAttribute("aria-pressed", !off && shown() === value ? "true" : "false")');
+    expect(view).toContain("effectiveSource(scene.look, get(), part)");
+  });
+
+  it("visited rooms use the shared default sources", () => {
+    const visit = readFileSync(path.resolve("src/room/visit.ts"), "utf8");
+    expect(visit).toContain("headSource: DEFAULT_HEAD_SOURCE");
+    expect(visit).toContain("bodySource: DEFAULT_BODY_SOURCE");
+    expect(visit).not.toContain('headSource: "moon"');
+  });
+
+  it("only repaints the Your Starlings strip when a head or body source changed, and binds its listener once", () => {
+    const ui = readFileSync(path.resolve("src/room/roomUi.ts"), "utf8");
+    expect(ui).toContain("const sourcesChanged = prefs.headSource !== next.headSource || prefs.bodySource !== next.bodySource");
+    expect(ui).toContain("if (sourcesChanged) window.dispatchEvent");
+    const strip = readFileSync(path.resolve("src/room/rosterStrip.ts"), "utf8");
+    expect(strip).toContain('if (nav.dataset.sourcesListener !== "true")');
+    expect(strip.match(/addEventListener\(AVATAR_PREFS_EVENT/g)).toHaveLength(1);
   });
 });

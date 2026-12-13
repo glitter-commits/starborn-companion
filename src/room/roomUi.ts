@@ -138,10 +138,11 @@ export function mountRoom(deps: RoomDeps): { refresh(): void; view(): HomeView }
       },
       onHatch: () => deps.hatch?.(),
       onPrefs: (next: AvatarPrefs) => {
+        // The "Your Starlings" strip wears the same head and body signs, so it repaints, but only when one of those changed.
+        const sourcesChanged = prefs.headSource !== next.headSource || prefs.bodySource !== next.bodySource;
         prefs = next;
         if (store) saveAvatarPrefs(store, next);
-        // The "Your Starlings" strip wears the same head and body signs, so it repaints too.
-        window.dispatchEvent(new CustomEvent(AVATAR_PREFS_EVENT));
+        if (sourcesChanged) window.dispatchEvent(new CustomEvent(AVATAR_PREFS_EVENT));
       },
     };
     import("./roomView")

@@ -18,7 +18,7 @@ import {
   ROOM_LETTER, SHOWING_NOW, VISIT, VISIT_ARIA, VISIT_BACK, VISIT_BACK_GALLERY, VISIT_CLOSED, VISIT_THEIR_ROOM,
 } from "./roomCopy";
 import type { AvatarPrefs, BodyMode, HeadMode, ShadeIndex } from "./avatarStore";
-import { bodySignOf, headSignOf, risingAvailable, SIGN_SOURCES, type SignSource } from "./signSources";
+import { bodySignOf, effectiveSource, headSignOf, risingAvailable, SIGN_SOURCES, type SignSource } from "./signSources";
 import { charmKey, charmName, charmOf, ELEMENT_SHADES, elementOfSign, parseCharmKey, SIGN_NAMES, type AvatarLook, type CharmRef } from "./bigThreeAvatar";
 import { paintedRoom, type PaintedRoom } from "./pilotRoom";
 import { PILOT_SIGNS, roomAnchors, type PilotRoomPref } from "./pilot";
@@ -144,6 +144,8 @@ function appearancePicker(devControls: boolean, scene: RoomScene, saved: Pick<Av
   const liveLook = (): AvatarLook => ({ ...scene.look, headSource: prefs.headSource, bodySource: prefs.bodySource });
   let refreshPreview = (): void => undefined;
   const sourceGroup = (part: "head" | "body", title: string, get: () => SignSource, set: (value: SignSource) => void) => {
+    // Pressed follows the source the Starling actually wears: a saved Rising pick with no known Rising shows the fallback, not Rising.
+    const shown = (): SignSource => effectiveSource(scene.look, get(), part);
     const group = el("div", "shade-group source-group");
     group.setAttribute("role", "group");
     group.setAttribute("aria-label", title);
@@ -157,7 +159,7 @@ function appearancePicker(devControls: boolean, scene: RoomScene, saved: Pick<Av
       button.dataset.source = part;
       button.dataset.value = value;
       button.setAttribute("aria-label", fillRoom(SOURCE_ARIA, { part: SOURCE_PART[part], source: SOURCE_LABEL[value] }) + (off ? ". " + SOURCE_RISING_NOTE : ""));
-      button.setAttribute("aria-pressed", get() === value ? "true" : "false");
+      button.setAttribute("aria-pressed", !off && shown() === value ? "true" : "false");
       if (off) button.setAttribute("aria-disabled", "true");
       button.addEventListener("click", () => {
         if (off) return;
