@@ -266,8 +266,8 @@ describe("Phase 4C: the sculpture is decoration only", () => {
     expect(globeFn).toContain('pin.friend ? "--friend-pin" : pin.current ? "--ember" : "--gold"');
   });
 
-  it("reuses the companion's one GLTFLoader and DRACOLoader instead of adding a second", () => {
-    expect(scene).toContain('import { freeGpu, loadPart } from "./companion3d"');
+  it("keeps one GLTFLoader and DRACOLoader (gltfParts.ts) for the crescent", () => {
+    expect(scene).toContain('import { freeGpu, loadPart } from "./gltfParts"');
     const src = path.resolve("src");
     const hits: string[] = [];
     const walk = (dir: string) => {
@@ -278,7 +278,7 @@ describe("Phase 4C: the sculpture is decoration only", () => {
       }
     };
     walk(src);
-    expect(hits).toEqual(["room/companion3d.ts"]);
+    expect(hits).toEqual(["room/gltfParts.ts"]);
   });
 
   it("crops the sculpture at a clean line with a veil, and gives pins a larger invisible hit sphere", () => {

@@ -1,28 +1,22 @@
-import {
-  COMPANION_ANCHOR, ROOM_H, ROOM_W, WINDOW_RECT, pctX, pctY, roomLayers, spriteLayout, type CharmBox, type SpriteBox,
-} from "./pilot";
+import { PILOT_SIGNS, ROOM_H, ROOM_W, pctX, pctY, roomAnchors, roomLayers, spriteBox, type SpritePose } from "./pilot";
 import { charmIconSvg } from "./fallback2d";
 import type { RoomScene } from "./roomData";
 import { charmOf } from "./bigThreeAvatar";
+import { dressedSprite } from "./spriteArt";
 
 /**
- * The Painted 2.5D Storybook Room, as stacked layers on one 1024x768 grid (all positions are percentages, so the
- * whole painting scales together). Back to front:
- *   sky (live stars, moon)  ->  walls (neutral plaster, tinted to the wall paint)  ->  floor and rim (never tinted)
- *   ->  the four Venus prop layers  ->  moonlight beam and dust  ->  companion (3D canvas, or 2.5D sprites).
- * DOM only, no three.js. The 3D companion canvas is added by roomView into `.pr-companion`.
+ * The bespoke layered Venus room, on one 1024x768 grid (all positions are percentages, so the whole painting scales together).
+ * Back to front:
+ *   live sky (stars, moon; shows through the window cut out of room-back)  ->  room-back.webp
+ *   ->  soft contact shadow + gold foot hoop + full-body companion sprite (feet on the room's foot point, at its height)
+ *   ->  front-props.webp (the companion can stand partly behind it)  ->  effects.
+ * DOM and Canvas 2D only, no three.js. Only this room's two layers and the companion's current pose are fetched.
  */
 
 export type PaintedRoom = {
   frame: HTMLElement;
-  /** Where the transparent WebGL canvas goes. */
-  companion: HTMLElement;
-  /** Tint the walls. Floor and props stay as painted. */
-  setWallPaint(hex: string): void;
-  /** Redraw the 2.5D sprites (pose, head, charm) from a scene. */
+  /** Redraw the companion (pose, Sun dressing, charm) from a scene. Other poses load only when they are needed. */
   setSprites(scene: RoomScene): void;
-  /** The 3D companion is on screen, so the sprite stand-in steps aside (or comes back if it fails). */
-  setSpritesVisible(visible: boolean): void;
   dispose(): void;
 };
 
@@ -32,14 +26,14 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, className: string): H
   return node;
 }
 
-function layerImage(url: string, className: string, slot?: string): HTMLImageElement {
+function layerImage(url: string, className: string, slot: string): HTMLImageElement {
   const img = el("img", className);
   img.src = url;
   img.alt = "";
   img.decoding = "async";
   img.draggable = false;
   img.setAttribute("aria-hidden", "true");
-  if (slot) img.dataset.slot = slot;
+  img.dataset.slot = slot;
   return img;
 }
 
@@ -59,142 +53,110 @@ export function starField(count: number): { x: number; y: number; size: number; 
   }));
 }
 
-function placeBox(img: HTMLElement, box: SpriteBox | CharmBox): void {
-  img.style.left = pctX(box.x) + "%";
-  img.style.top = pctY(box.y) + "%";
-  img.style.width = pctX(box.w) + "%";
-  img.style.height = pctY(box.h) + "%";
-  if (box.rotate) {
-    img.style.transformOrigin = `${Math.round((box.originX / box.w) * 1000) / 10}% ${Math.round((box.originY / box.h) * 1000) / 10}%`;
-    img.style.transform = `rotate(${box.rotate}deg)`;
-  }
+function place(node: HTMLElement, x: number, y: number, w: number, h: number): void {
+  node.style.left = pctX(x) + "%";
+  node.style.top = pctY(y) + "%";
+  node.style.width = pctX(w) + "%";
+  node.style.height = pctY(h) + "%";
 }
 
-export function paintedRoom(scene: RoomScene, wallHex: string): PaintedRoom {
-  const room = scene.pilot.room ?? "taurus";
+/** The live charm floats beside the companion's shoulder, about this many room pixels across. */
+export const CHARM_BOX_PX = 44;
+
+export function paintedRoom(scene: RoomScene): PaintedRoom {
+  const room = scene.pilot.room;
+  const anchors = roomAnchors(room);
   const layers = roomLayers(room);
   const frame = el("div", "pr-frame");
   frame.dataset.room = room;
   const inner = el("div", "pr-inner");
-  inner.style.transformOrigin = `${pctX(COMPANION_ANCHOR.x)}% ${pctY(COMPANION_ANCHOR.y - 120)}%`;
+  inner.style.transformOrigin = `${pctX(anchors.foot.x)}% ${pctY(anchors.foot.y - anchors.height * 0.45)}%`;
 
-  // Layer 0: the night sky behind the room, with a moon in the arched window and a slow twinkle.
+  // Live sky behind the room. room-back.webp has its window glass cut out, so the stars and moon show through it.
   const sky = el("div", "pr-sky");
   sky.setAttribute("aria-hidden", "true");
-  for (const star of starField(70)) {
+  for (const star of starField(90)) {
     const dot = el("i", "pr-star");
     dot.style.cssText = `left:${star.x}%;top:${star.y}%;width:${star.size}px;height:${star.size}px;animation-delay:${star.delay}s;animation-duration:${star.dur}s`;
     sky.append(dot);
   }
-  const [wx, wy, ww, wh] = WINDOW_RECT as [number, number, number, number];
+  const [wx, wy, ww, wh] = anchors.window;
   const moon = el("div", "pr-moon");
-  moon.style.left = pctX(wx + ww * 0.42) + "%";
-  moon.style.top = pctY(wy + wh * 0.3) + "%";
+  moon.style.left = pctX(wx + ww * 0.5) + "%";
+  moon.style.top = pctY(wy + wh * 0.22) + "%";
   sky.append(moon);
 
-  // Layer 1: neutral plaster walls, multiplied by the wall paint on a canvas so the window cutout stays clear.
-  const walls = el("canvas", "pr-walls");
-  walls.width = ROOM_W;
-  walls.height = ROOM_H;
-  walls.setAttribute("aria-hidden", "true");
-  const wallImg = new Image();
-  let paint = wallHex;
-  const drawWalls = () => {
-    if (!wallImg.complete || wallImg.naturalWidth === 0) return;
-    const ctx = walls.getContext("2d");
-    if (!ctx) return;
-    ctx.clearRect(0, 0, ROOM_W, ROOM_H);
-    ctx.globalCompositeOperation = "source-over";
-    ctx.drawImage(wallImg, 0, 0, ROOM_W, ROOM_H);
-    ctx.globalCompositeOperation = "multiply";
-    ctx.fillStyle = paint;
-    ctx.fillRect(0, 0, ROOM_W, ROOM_H);
-    ctx.globalCompositeOperation = "destination-in";
-    ctx.drawImage(wallImg, 0, 0, ROOM_W, ROOM_H);
-    ctx.globalCompositeOperation = "source-over";
-    walls.dataset.paint = paint;
-  };
-  wallImg.addEventListener("load", drawWalls);
-  wallImg.src = layers.walls;
-  walls.dataset.paint = paint;
+  const back = layerImage(layers.back, "pr-layer pr-back", "room-back");
+  const front = layerImage(layers.front, "pr-layer pr-front", "front-props");
 
-  // Layers 2 and 3: the untinted floor and rim, then the Venus props.
-  const floor = layerImage(layers.floor, "pr-layer pr-floor");
-  const props = layers.props.map((prop) => layerImage(prop.url, "pr-layer pr-prop", prop.slot));
-
-  // Moonlight through the window onto the floor, with a little dust drifting in it.
-  const beam = el("div", "pr-beam");
-  beam.setAttribute("aria-hidden", "true");
-  for (let i = 0; i < 9; i += 1) {
-    const mote = el("i", "pr-mote");
-    mote.style.cssText = `left:${12 + ((i * 37) % 70)}%;top:${20 + ((i * 53) % 65)}%;animation-delay:${(i * 0.9).toFixed(1)}s`;
-    beam.append(mote);
-  }
-
-  // Companion: the 3D canvas goes in here; the sprites show until it is ready (or when 3D is off).
+  // Companion: contact shadow and gold hoop on the rug, then the dressed sprite, then the live Rising charm.
   const companion = el("div", "pr-companion");
-  const sprites = el("div", "pr-sprites");
-  sprites.setAttribute("role", "presentation");
+  companion.setAttribute("role", "presentation");
+  const shadow = el("div", "pr-shadow");
+  shadow.setAttribute("aria-hidden", "true");
   const ring = el("div", "pr-glow");
+  ring.setAttribute("aria-hidden", "true");
   for (let i = 0; i < 7; i += 1) {
     const mote = el("i", "pr-glow-mote");
     mote.style.cssText = "left:" + (12 + ((i * 31) % 76)) + "%;top:" + (-30 - ((i * 47) % 120)) + "%;animation-delay:" + (i * 1.3).toFixed(1) + "s;animation-duration:" + (6 + (i % 3) * 1.5).toFixed(1) + "s";
     ring.append(mote);
   }
-  ring.style.left = pctX(COMPANION_ANCHOR.x) + "%";
-  ring.style.top = pctY(COMPANION_ANCHOR.y - 4) + "%";
-  sprites.append(ring);
-  // The charm is drawn live from the player's chosen charm (the same parts as the 3D view), not a fixed sun picture.
+  for (const node of [shadow, ring]) {
+    node.style.left = pctX(anchors.foot.x) + "%";
+    node.style.top = pctY(anchors.foot.y) + "%";
+  }
+  const sprite = el("canvas", "pr-sprite");
+  sprite.setAttribute("aria-hidden", "true");
+  sprite.width = 1;
+  sprite.height = 1;
   const charmSlot = el("div", "pr-sprite pr-sprite-charm");
   charmSlot.setAttribute("aria-hidden", "true");
-  const spriteImgs = { body: layerImage("", "pr-sprite"), head: layerImage("", "pr-sprite") };
-  sprites.append(spriteImgs.body, spriteImgs.head, charmSlot);
-  companion.append(sprites);
+  companion.append(shadow, ring, sprite, charmSlot);
 
-  inner.append(sky, walls, floor, ...props, beam, companion);
+  inner.append(sky, back, companion, front);
   frame.append(inner);
 
-  // The sprites show for the first frames, then step aside once the 3D companion has drawn.
-  let standIn = true;
-  let present = scene.avatarVisible;
+  let alive = true;
+  let wanted = "";
   const setSprites = (next: RoomScene) => {
-    present = next.avatarVisible;
-    const pose = next.avatar.pose;
-    const layout = spriteLayout(pose, next.pilot.head);
-    for (const key of ["body", "head"] as const) {
-      const img = spriteImgs[key];
-      img.removeAttribute("style");
-      img.src = layout[key].url;
-      placeBox(img, layout[key]);
-    }
+    const pose: SpritePose = next.avatar.pose;
+    const { moon: moonSign, sun } = next.look;
+    frame.dataset.pose = pose;
+    companion.dataset.pose = pose;
+    companion.hidden = !next.avatarVisible;
     const chosen = charmOf(next.look);
     charmSlot.innerHTML = charmIconSvg(chosen, next.look);
     charmSlot.dataset.charm = chosen.sign + "." + chosen.variant;
-    charmSlot.removeAttribute("style");
-    placeBox(charmSlot, layout.charm);
-    frame.dataset.pose = pose;
-    sprites.dataset.pose = pose;
-    sprites.hidden = !standIn || !present;
+    if (!next.avatarVisible) return;
+    const box = spriteBox(pose, PILOT_SIGNS[moonSign]!, room);
+    place(charmSlot, box.x + box.w * 0.86, box.y + box.h * 0.36, CHARM_BOX_PX, CHARM_BOX_PX);
+    const key = moonSign + "_" + pose + "_" + sun;
+    if (key === wanted) return;
+    wanted = key;
+    sprite.dataset.ready = "false";
+    dressedSprite(moonSign, pose, sun)
+      .then((canvas) => {
+        if (!alive || wanted !== key) return;
+        sprite.width = canvas.width;
+        sprite.height = canvas.height;
+        sprite.getContext("2d")?.drawImage(canvas, 0, 0);
+        place(sprite, box.x, box.y, box.w, box.h);
+        sprite.dataset.sprite = key;
+        sprite.dataset.ready = "true";
+      })
+      .catch(() => {
+        if (alive && wanted === key) sprite.dataset.ready = "failed";
+      });
   };
   setSprites(scene);
 
   return {
     frame,
-    companion,
-    setWallPaint: (hex) => {
-      paint = hex;
-      drawWalls();
-      walls.dataset.paint = hex;
-    },
     setSprites,
-    setSpritesVisible: (visible) => {
-      standIn = visible;
-      sprites.dataset.standIn = visible ? "true" : "false";
-      sprites.hidden = !standIn || !present;
-    },
     dispose: () => {
-      wallImg.removeEventListener("load", drawWalls);
-      wallImg.src = "";
+      alive = false;
     },
   };
 }
+
+export { ROOM_H, ROOM_W };

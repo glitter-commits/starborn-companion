@@ -7,14 +7,13 @@ import {
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { CITIES } from "../places";
 import { addParts, avatarMat } from "./avatarMesh";
-import { freeGpu, loadPart } from "./companion3d";
+import { freeGpu, loadPart } from "./gltfParts";
 import { CENTREPIECE_CUTOUT, CENTREPIECE_GLB, CRADLE, createCentrepieceGate, cutoutPlacement, type CentrepieceMode } from "./centrepiece";
 import { ARM, AVATAR_SCALE, avatarParts, roleHex, type AvatarLook } from "./bigThreeAvatar";
 import { arcPoints, latLonToVector, SLOT_POS, type ColorVar, type GlobeArc, type GlobePin, type Part, type RoomScene } from "./roomData";
 
-export { createPaintedCompanion3d, type CompanionHandle } from "./companion3d";
 
-/** Lazy 3D chunk. Only loaded by roomView when the player opens Sky & Room or Shared Sky. Built-in geometry, plus the painted-room pilot's sculpted companion, which lives in companion3d.ts and is re-exported here so it stays in this one lazy chunk. */
+/** Lazy 3D chunk. Only loaded by roomView when the player opens Sky & Room or Shared Sky. Built-in geometry, plus the Shared Sky crescent, loaded through gltfParts.ts so the model loaders stay in this one lazy chunk. */
 
 export type Handle = { dispose(): void };
 export type RoomHandle = Handle & { setLook(room: RoomScene): void; setCloseUp(on: boolean): void };
@@ -546,7 +545,7 @@ export function createGlobe3d(
   const saveData = opts.saveData === true;
   const gate = createCentrepieceGate({ mode: "3d", saveData, reducedMotion: opts.reducedMotion, onChange: showCentre });
   if (!saveData) {
-    // Fetched only here, when Shared Sky opens in 3D. The parsed model is cached for the session (companion3d's loader).
+    // Fetched only here, when Shared Sky opens in 3D. The parsed model is cached for the session (gltfParts.ts).
     loadPart(CENTREPIECE_GLB).then(
       (root) => {
         modelRoot = root;

@@ -521,7 +521,7 @@ describe("Big Three avatar: Moon head mode (crest or animal) and Sun body mode (
     prefs.shades.water = 2;
     prefs.charms[3] = "9.2";
     expect(saveAvatarPrefs(store, prefs)).toBe(true);
-    expect(loadAvatarPrefs(store)).toEqual({ shades: { fire: 0, earth: 0, air: 0, water: 2 }, charms: { 3: "9.2" }, headMode: "animal", bodyMode: "minimal", wallPaint: null, pilotRoom: "auto", pilotHead: "auto" });
+    expect(loadAvatarPrefs(store)).toEqual({ shades: { fire: 0, earth: 0, air: 0, water: 2 }, charms: { 3: "9.2" }, headMode: "animal", bodyMode: "minimal", pilotRoom: "auto" });
     // Saving shades alone keeps the modes and the charm.
     saveAvatarShades(store, { fire: 1, earth: 1, air: 1, water: 1 });
     expect(loadAvatarPrefs(store)).toMatchObject({ headMode: "animal", bodyMode: "minimal", charms: { 3: "9.2" } });
@@ -579,8 +579,8 @@ describe("Big Three avatar polish: close-up, sticky room, Sagittarius horse and 
     const view = readFileSync(path.resolve("src/room/roomView.ts"), "utf8");
     expect(view).toContain('el("details", "shade-picker")');
     expect(view).toContain('addEventListener("toggle"');
-    expect(view).toContain("setCloseUp");
-    expect(view).toContain("roomSvg(flatScene, sigil, on)");
+    // The layered Venus room zooms by CSS (stage data-closeup) in both modes; the classic 3D scene keeps its own setCloseUp.
+    expect(view).toContain('stage.dataset.closeup = on && scene.avatarVisible ? "true" : "false"');
     const scene = readFileSync(path.resolve("src/room/scene3d.ts"), "utf8");
     expect(scene).toContain("setCloseUp");
   });
