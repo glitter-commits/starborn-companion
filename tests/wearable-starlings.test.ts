@@ -117,6 +117,7 @@ describe("per-pose Rising charm anchors", () => {
     expect(wearableJson.charmAnchors.standing).toEqual({ from: "outfit", point: [210, 24] });
     expect(wearableJson.charmAnchors.late.from).toBe("head");
     expect(wearableJson.charmAnchors.late.offset[0]).toBeLessThan(0);
+    expect(wearableJson.charmAnchors.late.offset).toEqual([-190, 40]);
   });
 
   it("floats the late charm by the shoulder opposite the lantern, on the left of the body, for every Sun outfit", () => {
@@ -143,3 +144,21 @@ describe("per-pose Rising charm anchors", () => {
     expect(room).not.toContain("box.w * 0.92");
   });
 });
+
+  it("keeps the late charm at shoulder height, level with the collar and just outside the left sleeve", () => {
+    for (const sun of PILOT_SIGNS) {
+      const late = charmAnchor(sun, "late");
+      const o = outfitPose(sun, "late");
+      // Shoulder / collar level: well above the old hip-height anchor (offset y 88), a little below the head anchor.
+      const dy = late[1] - o.headAnchor[1];
+      expect(dy, sun).toBeGreaterThanOrEqual(30);
+      expect(dy, sun).toBeLessThanOrEqual(50);
+      // Just outside the left sleeve: left of the head anchor by more than a shoulder's width, inside the outfit canvas.
+      expect(o.headAnchor[0] - late[0], sun).toBeGreaterThanOrEqual(170);
+      expect(late[0], sun).toBeGreaterThan(-110);
+    }
+    // The charm glow is one CSS rule on the painted charm, shared by every pose, so late gets the same soft gold glow.
+    const css = readFileSync(path.resolve("src/style.css"), "utf8");
+    expect(css).toContain("img.pr-charm-painted { display: block; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 0 0.5cqw rgba(255, 214, 140, 0.55)); }");
+    expect(css).not.toMatch(/data-pose="late"[^{]*\.pr-(sprite-charm|charm-painted)/);
+  });
