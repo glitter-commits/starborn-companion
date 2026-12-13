@@ -8,6 +8,13 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Starborn admin · Shared cards</title>
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <!-- Home-screen icon and manifest sit outside /admin/ so they load without the Cloudflare Access cookie. -->
+  <link rel="apple-touch-icon" href="../icons/admin-180.png">
+  <link rel="manifest" href="../admin.webmanifest">
+  <meta name="apple-mobile-web-app-title" content="Starborn Admin">
+  <meta name="theme-color" content="#080d1f">
+  <!-- Always the midnight-blue theme. Declaring dark stops browsers (e.g. Samsung Internet's dark mode) repainting a light version in their own colours. -->
+  <meta name="color-scheme" content="dark">
   <link rel="stylesheet" href="./admin.css">
   <script src="./admin.js" defer></script>
 </head>
@@ -20,6 +27,7 @@
         <button type="button" role="tab" id="tab-cards" aria-selected="true" aria-controls="grid">Newest shared</button>
         <button type="button" role="tab" id="tab-gallery" aria-selected="false" aria-controls="grid">Gallery</button>
       </nav>
+      <p id="totals" class="totals" aria-live="polite"></p>
     </header>
     <button type="button" id="newPill" class="pill" hidden></button>
     <p id="status" class="status" role="status"></p>
