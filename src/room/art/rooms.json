@@ -1,0 +1,183 @@
+{
+ "roomSize": [
+  1024,
+  768
+ ],
+ "renderOrder": [
+  "live sky (code, behind the window)",
+  "<venus>/room-back.webp",
+  "foot shadow + gold hoop + companion sprite (feet on foot, scaled to height)",
+  "<venus>/front-props.webp",
+  "effects (code)"
+ ],
+ "rooms": {
+  "aries": {
+   "name": "The Forge & Sparring Loft",
+   "window": [
+    369,
+    141,
+    71,
+    158
+   ],
+   "foot": {
+    "x": 515,
+    "y": 578
+   },
+   "height": 280
+  },
+  "taurus": {
+   "name": "Vine Hearth Conservatory",
+   "window": [
+    345,
+    129,
+    125,
+    225
+   ],
+   "foot": {
+    "x": 505,
+    "y": 585
+   },
+   "height": 280
+  },
+  "gemini": {
+   "name": "Curio & Chatter Parlour",
+   "window": [
+    345,
+    157,
+    72,
+    160
+   ],
+   "foot": {
+    "x": 515,
+    "y": 585
+   },
+   "height": 280
+  },
+  "cancer": {
+   "name": "Moonlit Hearth & Tide Nook",
+   "window": [
+    330,
+    130,
+    115,
+    211
+   ],
+   "foot": {
+    "x": 530,
+    "y": 590
+   },
+   "height": 280
+  },
+  "leo": {
+   "name": "Sunlit Velvet Stage",
+   "window": [
+    349,
+    158,
+    79,
+    186
+   ],
+   "foot": {
+    "x": 520,
+    "y": 582
+   },
+   "height": 280
+  },
+  "virgo": {
+   "name": "Apothecary & Herbarium",
+   "window": [
+    370,
+    148,
+    66,
+    171
+   ],
+   "foot": {
+    "x": 515,
+    "y": 590
+   },
+   "height": 280
+  },
+  "libra": {
+   "name": "Starlight Tea Salon",
+   "window": [
+    645,
+    139,
+    82,
+    186
+   ],
+   "foot": {
+    "x": 520,
+    "y": 595
+   },
+   "height": 280
+  },
+  "scorpio": {
+   "name": "Candlelit Alchemist's Vault",
+   "window": [
+    350,
+    171,
+    64,
+    166
+   ],
+   "foot": {
+    "x": 520,
+    "y": 600
+   },
+   "height": 280
+  },
+  "sagittarius": {
+   "name": "Cartographer's Attic",
+   "window": [
+    346,
+    197,
+    68,
+    154
+   ],
+   "foot": {
+    "x": 520,
+    "y": 585
+   },
+   "height": 280
+  },
+  "capricorn": {
+   "name": "Mountain Observatory Study",
+   "window": [
+    337,
+    154,
+    64,
+    178
+   ],
+   "foot": {
+    "x": 510,
+    "y": 585
+   },
+   "height": 280
+  },
+  "aquarius": {
+   "name": "Stargazer's Tinker Lab",
+   "window": [
+    189,
+    117,
+    305,
+    227
+   ],
+   "foot": {
+    "x": 500,
+    "y": 560
+   },
+   "height": 280
+  },
+  "pisces": {
+   "name": "Dreamweaver's Tidepool",
+   "window": [
+    356,
+    163,
+    70,
+    176
+   ],
+   "foot": {
+    "x": 515,
+    "y": 585
+   },
+   "height": 280
+  }
+ }
+}
