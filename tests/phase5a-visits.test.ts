@@ -250,6 +250,9 @@ describe("Phase 5A visits", () => {
     expect(welcome).not.toMatch(PHONE_BANNED);
 
     for (const tag of gossipTagIds()) expect(VISIT_LINES[tag]?.length ?? 0).toBeGreaterThan(0);
+    const roomSpecific = /\boven\b|\bbread\b|\blamp\b|\bblanket\b|sharp chair|\bthe door\b/i;
+    for (const line of Object.values(VISIT_LINES).flat()) expect(line, line).not.toMatch(roomSpecific);
+    expect(VISIT_LINES["same-fight"]).toContain("{friend} shows {name} the room, then the good chair.");
     for (const line of [...Object.values(VISIT_LINES).flat(), ...VISIT_QUIET, ...VISIT_WELCOME, ...allRoomLines()]) {
       expect(line, line).not.toMatch(BANNED);
       expect(line, line).not.toMatch(PHONE_BANNED);
@@ -267,6 +270,43 @@ describe("Phase 5A visits", () => {
     side.querySelector<HTMLButtonElement>("[data-visit]")?.click();
     expect(side.querySelector(".visit-line")?.textContent).toBe(shown);
     expect(ctx.now.toISOString()).toBe(now.toISOString());
+  });
+
+  it("closes back to the Shared Sky with a neutral line when the card drops mid-visit", () => {
+    const friend = card();
+    setFriendPins([pin(friend)], [friend]);
+    const ctx = mount();
+    openFriendCard();
+    side.querySelector<HTMLButtonElement>("[data-visit]")?.click();
+    expect(stage.dataset.visit).toBe("true");
+    setFriendPins([], []);
+    renderHome(stage, side, { ...ctx, friends: [] });
+    expect(stage.dataset.visit).toBeUndefined();
+    expect(stage.getAttribute("aria-label")).toBeNull();
+    expect(side.querySelector(".visit-line")).toBeNull();
+    const notice = side.querySelector<HTMLElement>("[data-visit-closed]");
+    expect(notice?.textContent).toBe(VISIT_CLOSED);
+    expect(notice?.getAttribute("role")).toBe("status");
+    expect(VISIT_CLOSED).not.toMatch(BANNED);
+    expect(VISIT_CLOSED).not.toMatch(PHONE_BANNED);
+    expect(VISIT_CLOSED).not.toMatch(/left you|they left|gone/i);
+  });
+
+  it("Escape closes the visit and returns focus to the Visit button", () => {
+    const friend = card();
+    setFriendPins([pin(friend)], [friend]);
+    mount();
+    openFriendCard();
+    const trigger = side.querySelector<HTMLButtonElement>("[data-visit]");
+    expect(trigger?.textContent).toBe("Visit Vela's room");
+    trigger?.click();
+    expect(stage.dataset.visit).toBe("true");
+    expect(document.activeElement?.textContent).toBe(VISIT_BACK);
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    expect(stage.dataset.visit).toBeUndefined();
+    const again = side.querySelector<HTMLButtonElement>("[data-visit]");
+    expect(again?.textContent).toBe("Visit Vela's room");
+    expect(document.activeElement).toBe(again);
   });
 
   it("makes no network request when opening or closing a visit", () => {

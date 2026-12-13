@@ -92,13 +92,13 @@ export const POSTURE_LINES = {
  */
 export const VISIT_LINES: Record<string, readonly string[]> = {
   "same-candles": [
-    "{friend} shows {name} the lamp. They like the same light.",
+    "{friend} shows {name} the window. They like the same light.",
     "{friend} and {name} stand in the same warm glow.",
     "{friend} sets a second cup where {name} can reach it.",
   ],
   rivals: [
     "{friend} and {name} take the two chairs and smile about it.",
-    "{friend} shows {name} the sharp chair, and neither sits first.",
+    "{friend} shows {name} the chair, and neither sits first.",
     "{friend} and {name} share the room like a race that already ended in a draw.",
   ],
   "fiercely-loyal": [
@@ -108,18 +108,18 @@ export const VISIT_LINES: Record<string, readonly string[]> = {
   ],
   "same-fight": [
     "{friend} and {name} take the same side of the room.",
-    "{friend} shows {name} the door, then the chair.",
+    "{friend} shows {name} the room, then the good chair.",
     "{friend} and {name} settle the afternoon by staying put.",
   ],
   "soft-spot": [
     "{friend} shows {name} the window seat. The light is gentle.",
     "{friend} and {name} share one long quiet hour.",
-    "{friend} folds the blanket back so {name} can see the window.",
+    "{friend} shifts aside so {name} can see the window.",
   ],
   "kitchen-sparks": [
     "{friend} and {name} share the warm side of the room.",
-    "{friend} shows {name} the oven glow and the good chair.",
-    "{friend} and {name} let the room smell like bread and grow quiet.",
+    "{friend} shows {name} the warm light and the good chair.",
+    "{friend} and {name} let the afternoon grow quiet.",
   ],
   "in-step": [
     "{friend} and {name} stand in the same patch of light.",
