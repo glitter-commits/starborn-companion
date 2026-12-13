@@ -1,5 +1,6 @@
 import { PILOT_SIGNS, ROOM_H, ROOM_W, pctX, pctY, roomAnchors, roomLayers, spriteBox, type SpritePose } from "./pilot";
-import { charmIconSvg } from "./fallback2d";
+import { charmBoxAt, heldBox, heldLayer, heldUrl } from "./paintedItems";
+import { paintCharmSprite } from "./paintedIcons";
 import type { RoomScene } from "./roomData";
 import { charmOf } from "./bigThreeAvatar";
 import { dressedSprite } from "./spriteArt";
@@ -60,8 +61,10 @@ function place(node: HTMLElement, x: number, y: number, w: number, h: number): v
   node.style.height = pctY(h) + "%";
 }
 
-/** The live charm floats beside the companion's shoulder, about this many room pixels across. */
+/** The flat SVG fallback charm floats beside the companion's shoulder, about this many room pixels across. */
 export const CHARM_BOX_PX = 44;
+/** Kojima's painted charm sprite (256px with soft padding) is drawn this many room pixels across, centred on the same point. */
+export const PAINTED_CHARM_PX = 66;
 
 export function paintedRoom(scene: RoomScene): PaintedRoom {
   const room = scene.pilot.room;
@@ -111,7 +114,14 @@ export function paintedRoom(scene: RoomScene): PaintedRoom {
   sprite.height = 1;
   const charmSlot = el("div", "pr-sprite pr-sprite-charm");
   charmSlot.setAttribute("aria-hidden", "true");
-  companion.append(shadow, ring, sprite, charmSlot);
+  // Held item (mug, lantern, star-phone) in the lowered hand. Created only when a status line gives one, so it costs nothing otherwise.
+  const held = el("img", "pr-sprite pr-held");
+  held.alt = "";
+  held.decoding = "async";
+  held.draggable = false;
+  held.hidden = true;
+  held.setAttribute("aria-hidden", "true");
+  companion.append(shadow, ring, sprite, held, charmSlot);
 
   inner.append(sky, back, companion, front);
   frame.append(inner);
@@ -125,11 +135,36 @@ export function paintedRoom(scene: RoomScene): PaintedRoom {
     companion.dataset.pose = pose;
     companion.hidden = !next.avatarVisible;
     const chosen = charmOf(next.look);
-    charmSlot.innerHTML = charmIconSvg(chosen, next.look);
+    const moonName = PILOT_SIGNS[moonSign]!;
+    const box = spriteBox(pose, moonName, room);
+    // The charm's centre point by the raised palm. The painted sprite puts its balance point there; the SVG fallback is centred on it.
+    const cx = box.x + box.w * 0.86 + CHARM_BOX_PX / 2;
+    const cy = box.y + box.h * 0.36 + CHARM_BOX_PX / 2;
+    const placeFallback = () => {
+      charmSlot.dataset.painted = "false";
+      place(charmSlot, cx - CHARM_BOX_PX / 2, cy - CHARM_BOX_PX / 2, CHARM_BOX_PX, CHARM_BOX_PX);
+    };
     charmSlot.dataset.charm = chosen.sign + "." + chosen.variant;
+    charmSlot.dataset.painted = "true";
+    paintCharmSprite(charmSlot, chosen, next.look, placeFallback);
+    const heldKey = next.avatar.held;
+    companion.dataset.held = heldKey ?? "";
+    if (heldLayer(heldKey, pose) && next.avatarVisible) {
+      const src = heldUrl(heldKey);
+      if (held.getAttribute("src") !== src) held.src = src;
+      held.dataset.held = heldKey;
+      held.hidden = false;
+      const hb = heldBox(heldKey, moonName, room);
+      place(held, hb.x, hb.y, hb.w, hb.h);
+    } else {
+      held.hidden = true;
+      delete held.dataset.held;
+    }
     if (!next.avatarVisible) return;
-    const box = spriteBox(pose, PILOT_SIGNS[moonSign]!, room);
-    place(charmSlot, box.x + box.w * 0.86, box.y + box.h * 0.36, CHARM_BOX_PX, CHARM_BOX_PX);
+    if (charmSlot.dataset.painted === "true") {
+      const cb = charmBoxAt(chosen, cx, cy, PAINTED_CHARM_PX);
+      place(charmSlot, cb.x, cb.y, cb.w, cb.h);
+    } else placeFallback();
     const key = moonSign + "_" + pose + "_" + sun;
     if (key === wanted) return;
     wanted = key;
