@@ -7,11 +7,12 @@
   "use strict";
   var API = "../api/v1/admin/";
   var REFRESH_MS = 30000;
-  var ART_BASE = "../art/pilot/";
-  /* Companion art, the same 2.5D sprites as the room on main: the Moon sign's head on the standing body, with the
-     robe tinted by the Sun's element (default element shade). Kept in step with src/room/pilot/anchors.json and
-     src/room/bigThreeAvatar.ts ELEMENT_SHADES by tests/admin-gallery.test.ts. */
-  var ART = {"body":{"file":"companion/body-standing.png","size":[265,281],"headAnchor":[91,48],"headScale":1.0,"headRotationDeg":0},"heads":{"aries":{"file":"companion/head-aries.png","size":[236,180],"neckAnchor":[118,174]},"taurus":{"file":"companion/head-taurus.png","size":[236,191],"neckAnchor":[122,186]},"gemini":{"file":"companion/head-gemini.png","size":[200,232],"neckAnchor":[100,227]},"cancer":{"file":"companion/head-cancer.png","size":[236,250],"neckAnchor":[118,231]},"leo":{"file":"companion/head-leo.png","size":[236,232],"neckAnchor":[120,219]},"virgo":{"file":"companion/head-virgo.png","size":[236,242],"neckAnchor":[124,232]},"libra":{"file":"companion/head-libra.png","size":[236,179],"neckAnchor":[120,174]},"scorpio":{"file":"companion/head-scorpio.png","size":[236,303],"neckAnchor":[118,284]},"sagittarius":{"file":"companion/head-sagittarius.png","size":[236,248],"neckAnchor":[136,243]},"capricorn":{"file":"companion/head-capricorn.png","size":[236,248],"neckAnchor":[144,234]},"aquarius":{"file":"companion/head-aquarius.png","size":[236,236],"neckAnchor":[117,230]},"pisces":{"file":"companion/head-pisces.png","size":[234,196],"neckAnchor":[122,182]}},"robe":{"fire":"#e86a58","earth":"#3db88c","air":"#9fa8ff","water":"#38b6e6"}};
+  var ART_BASE = "../art/companions/standing/";
+  /* Companion art, the same full-body standing sprite as the room on main: the Moon sign's sprite, with the cloth
+     inside its mask recoloured live in the Sun element's robe colour (the maths of src/room/spriteArt.ts dressPixels).
+     Sizes come from src/room/art/sprites.json, tints from src/room/pilot.ts ROBE_TINT; tests/admin-gallery.test.ts
+     keeps these in step. Earth keeps the painted robe, so no mask is fetched for it. */
+  var ART = {"standing":{"aries":[720,1044],"taurus":[708,1029],"gemini":[652,1122],"cancer":[680,1119],"leo":[651,1003],"virgo":[681,1086],"libra":[693,976],"scorpio":[624,1174],"sagittarius":[663,1091],"capricorn":[748,1140],"aquarius":[673,1077],"pisces":[739,1118]},"robeTint":{"fire":"#a63e36","earth":null,"air":"#525698","water":"#327082"},"lumRef":0.42};
   var SIGNS = ["Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo", "Libra", "Scorpio", "Sagittarius", "Capricorn", "Aquarius", "Pisces"];
   var ELEMENTS = ["fire", "earth", "air", "water"];
   var MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -33,43 +34,75 @@
     return node;
   }
   function say(text) { statusLine.textContent = text || ""; }
-  function pct(v, total) { return (Math.round((v / total) * 1e4) / 100) + "%"; }
-  function url(file) { return ART_BASE + file.replace(/\.png$/, ".webp"); }
+  function url(sign, mask) { return ART_BASE + sign + (mask ? "-mask" : "") + ".webp"; }
+  var images = {};
+  function loadImage(src) {
+    if (!images[src]) {
+      images[src] = new Promise(function (resolve, reject) {
+        var img = new Image();
+        img.decoding = "async";
+        img.onload = function () { resolve(img); };
+        img.onerror = function () { delete images[src]; reject(new Error("image")); };
+        img.src = src;
+      });
+    }
+    return images[src];
+  }
+  function pixels(img, w, h) {
+    var canvas = document.createElement("canvas");
+    canvas.width = w; canvas.height = h;
+    var ctx = canvas.getContext("2d", { willReadFrequently: true });
+    ctx.drawImage(img, 0, 0, w, h);
+    return { canvas: canvas, ctx: ctx, data: ctx.getImageData(0, 0, w, h) };
+  }
+  /* Same maths as dressPixels in src/room/spriteArt.ts: k = luminance / reference (highlights eased), target x k, blended by the mask. */
+  function dress(p, m, target, lumRef) {
+    var tr = parseInt(target.slice(1, 3), 16) / 255, tg = parseInt(target.slice(3, 5), 16) / 255, tb = parseInt(target.slice(5, 7), 16) / 255;
+    for (var i = 0; i < p.length; i += 4) {
+      var w = Math.min(1, m[i] / 255);
+      if (w < 0.004) continue;
+      var r = p[i] / 255, g = p[i + 1] / 255, b = p[i + 2] / 255;
+      var k = (0.2126 * r + 0.7152 * g + 0.0722 * b) / lumRef;
+      if (k > 1) k = 1 + (k - 1) * 0.8;
+      p[i] = (r + (Math.min(1, tr * k) - r) * w) * 255 + 0.5;
+      p[i + 1] = (g + (Math.min(1, tg * k) - g) * w) * 255 + 0.5;
+      p[i + 2] = (b + (Math.min(1, tb * k) - b) * w) * 255 + 0.5;
+    }
+  }
+  var dressed = {};
+  function dressedSprite(moon, sun) {
+    var element = ELEMENTS[SIGNS.indexOf(sun) % 4];
+    var key = moon + "_" + element;
+    if (dressed[key]) return dressed[key];
+    var tint = ART.robeTint[element];
+    var p = tint === null || tint === undefined
+      ? loadImage(url(moon, false)).then(function (img) { return pixels(img, img.naturalWidth, img.naturalHeight).canvas; })
+      : Promise.all([loadImage(url(moon, false)), loadImage(url(moon, true))]).then(function (both) {
+          var w = both[0].naturalWidth, h = both[0].naturalHeight;
+          var sprite = pixels(both[0], w, h);
+          dress(sprite.data.data, pixels(both[1], w, h).data.data, tint, ART.lumRef);
+          sprite.ctx.putImageData(sprite.data, 0, 0);
+          return sprite.canvas;
+        });
+    dressed[key] = p;
+    p.catch(function () { delete dressed[key]; });
+    return p;
+  }
 
   function art(card) {
     var moon = String(card.moon || "").toLowerCase();
-    var head = ART.heads[moon];
-    var body = ART.body;
+    var size = ART.standing[moon];
     var box = el("div", "art");
     box.setAttribute("role", "img");
-    box.setAttribute("aria-label", card.sun + " Sun robe, " + card.moon + " Moon head");
-    if (!head) return box;
-    var hs = body.headScale;
-    var hx = body.headAnchor[0] - head.neckAnchor[0] * hs;
-    var hy = body.headAnchor[1] - head.neckAnchor[1] * hs;
-    var hw = head.size[0] * hs, hh = head.size[1] * hs;
-    var minX = Math.min(0, hx), minY = Math.min(0, hy);
-    var w = Math.max(body.size[0], hx + hw) - minX, h = Math.max(body.size[1], hy + hh) - minY;
-    box.style.aspectRatio = w + " / " + h;
-    var place = function (node, x, y, bw, bh) {
-      node.style.left = pct(x - minX, w); node.style.top = pct(y - minY, h);
-      node.style.width = pct(bw, w); node.style.height = pct(bh, h);
-    };
-    var bodyImg = el("img"); bodyImg.alt = ""; bodyImg.decoding = "async"; bodyImg.loading = "lazy"; bodyImg.src = url(body.file);
-    place(bodyImg, 0, 0, body.size[0], body.size[1]);
-    var element = ELEMENTS[SIGNS.indexOf(card.sun) % 4] || "fire";
-    var robe = el("div", "robe");
-    robe.style.backgroundColor = ART.robe[element];
-    robe.style.maskImage = 'url("' + url(body.file) + '")';
-    robe.style.webkitMaskImage = robe.style.maskImage;
-    place(robe, 0, 0, body.size[0], body.size[1]);
-    var headImg = el("img"); headImg.alt = ""; headImg.decoding = "async"; headImg.loading = "lazy"; headImg.src = url(head.file);
-    place(headImg, hx, hy, hw, hh);
-    if (body.headRotationDeg) {
-      headImg.style.transformOrigin = pct(head.neckAnchor[0] * hs, hw) + " " + pct(head.neckAnchor[1] * hs, hh);
-      headImg.style.transform = "rotate(" + body.headRotationDeg + "deg)";
-    }
-    box.append(bodyImg, robe, headImg);
+    box.setAttribute("aria-label", card.sun + " Sun robe, " + card.moon + " Moon");
+    if (!size || SIGNS.indexOf(card.sun) < 0) return box;
+    box.style.aspectRatio = size[0] + " / " + size[1];
+    dressedSprite(moon, card.sun).then(function (canvas) {
+      var copy = el("canvas");
+      copy.width = canvas.width; copy.height = canvas.height;
+      copy.getContext("2d").drawImage(canvas, 0, 0);
+      box.append(copy);
+    }, function () { /* no art: the card still shows everything else */ });
     return box;
   }
 
@@ -145,9 +178,10 @@
     }, function () { var e = new Error("offline"); e.status = 0; throw e; });
   }
 
-  function listPath(before) {
+  /* poll = the 30-second background refresh. The server does not log those (page open and tab switches are logged, at most once per 10 minutes). */
+  function listPath(before, poll) {
     var base = state.tab === "gallery" ? "gallery" : "cards";
-    return base + "?limit=50" + (before ? "&before=" + encodeURIComponent(before) : "");
+    return base + "?limit=50" + (before ? "&before=" + encodeURIComponent(before) : "") + (poll ? "&poll=1" : "");
   }
   function cursor(card) { return state.tab === "gallery" ? card.galleryAt : card.sharedAt; }
 
@@ -166,7 +200,7 @@
   function refresh() {
     if (document.hidden || state.busy) return;
     var tab = state.tab;
-    call("GET", listPath()).then(function (data) {
+    call("GET", listPath(null, true)).then(function (data) {
       if (tab !== state.tab) return;
       var shown = new Map(state.cards.map(function (c) { return [c.id, c]; }));
       var fresh = new Set(data.cards.map(function (c) { return c.id; }));

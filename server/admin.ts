@@ -1,7 +1,9 @@
 /**
  * Admin API (ADMIN-AND-GALLERY-SPEC.md section 3), under /api/v1/admin/. Protected by Cloudflare Access and
  * checked again here (server/adminAuth.ts); not counted against the player rate limits. Same origin only for
- * anything that changes data. Every call writes one admin_audit row (who, what, when; no card contents).
+ * anything that changes data. Hide, unhide and delete always write an admin_audit row (who, what, when; no card
+ * contents). List and gallery looks are logged on page open or tab switch, at most once per 10 minutes, and never for
+ * the background poll.
  * The admin view never includes owner token hashes or lat/lon.
  */
 import { adminEmail } from "./adminAuth";
@@ -32,6 +34,17 @@ const json = (body: unknown, status = 200) =>
     status,
     headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff", "x-robots-tag": "noindex" },
   });
+
+/** A page open or tab switch is logged at most once per admin and action in this window; background polls are never logged. */
+export const LOOK_LOG_WINDOW_MS = 10 * 60_000;
+
+/** Log a list or gallery look: skipped for the 30-second poll (?poll=1), and for repeat looks inside the window. Hide, unhide and delete always call audit directly. */
+async function auditLook(db: D1Database, email: string, action: "list" | "gallery", poll: boolean, now: Date) {
+  if (poll) return;
+  const since = new Date(now.getTime() - LOOK_LOG_WINDOW_MS).toISOString();
+  const recent = await db.prepare("SELECT 1 AS yes FROM admin_audit WHERE admin_email = ? AND action = ? AND at > ? LIMIT 1").bind(email, action, since).first();
+  if (!recent) await audit(db, email, action, null, now);
+}
 
 async function audit(db: D1Database, email: string, action: string, cardId: string | null, now: Date) {
   await db.prepare("INSERT INTO admin_audit (at, admin_email, action, card_id) VALUES (?, ?, ?, ?)")
@@ -72,20 +85,21 @@ export async function handleAdmin(request: Request, env: Env, segments: string[]
     const url = new URL(request.url);
     const limit = Math.min(Math.max(Math.floor(Number(url.searchParams.get("limit"))) || 50, 1), 100);
     const before = url.searchParams.get("before");
+    const poll = url.searchParams.get("poll") === "1";
     const [a, id, verb, extra] = segments; // e.g. ["cards"], ["gallery"], ["cards", id, "hide"]
     if (extra !== undefined) return json({ error: "not_found" }, 404);
 
     if (method === "GET" && a === "cards" && !id) {
       const q = before ? `${SELECT} WHERE c.created_at < ? ORDER BY c.created_at DESC, c.id DESC LIMIT ?` : `${SELECT} ORDER BY c.created_at DESC, c.id DESC LIMIT ?`;
       const rows = await (before ? db.prepare(q).bind(before, limit) : db.prepare(q).bind(limit)).all<AdminRow>();
-      await audit(db, email, "list", null, now);
+      await auditLook(db, email, "list", poll, now);
       return json({ cards: rows.results.map(adminView) });
     }
     if (method === "GET" && a === "gallery" && !id) {
       const where = `WHERE c.showcase = 1 AND c.hidden_by_admin = 0${before ? " AND c.showcase_at < ?" : ""}`;
       const q = `${SELECT} ${where} ORDER BY c.showcase_at DESC, c.id DESC LIMIT ?`;
       const rows = await (before ? db.prepare(q).bind(before, limit) : db.prepare(q).bind(limit)).all<AdminRow>();
-      await audit(db, email, "gallery", null, now);
+      await auditLook(db, email, "gallery", poll, now);
       return json({ cards: rows.results.map(adminView) });
     }
     if (method === "POST" && a === "cards" && id && verb === "hide") {

@@ -12,8 +12,8 @@ import { runCleanup } from "../server/cleanup";
 import { createTestD1, dumpAll } from "./helpers/d1";
 import { COPY, allShareCopy } from "../src/share/shareCopy";
 import { parseShareSave } from "../src/share/shareStore";
-import anchorsJson from "../src/room/pilot/anchors.json";
-import { ELEMENT_SHADES } from "../src/room/bigThreeAvatar";
+import spritesJson from "../src/room/art/sprites.json";
+import { ROBE_LUM_REF, ROBE_TINT } from "../src/room/pilot";
 
 const NOW = new Date("2026-12-12T10:00:00Z");
 const TEAM = "starborn-test.cloudflareaccess.com";
@@ -275,21 +275,69 @@ describe("admin delete", () => {
 });
 
 describe("admin_audit", () => {
-  it("every admin call writes exactly one row (who, what, when; no card contents)", async () => {
+  const MIN = 60_000;
+  const at = (minutes) => new Date(NOW.getTime() + minutes * MIN);
+
+  it("hide, unhide and delete always write a row (who, what, when; no card contents), however fast they repeat", async () => {
     const card = await newCard({ showcase: true });
-    await admin("GET", "cards");
-    await admin("GET", "gallery");
-    await admin("POST", "cards/" + card.cardId + "/hide", { origin: SITE, body: { hidden: true } });
-    await admin("POST", "cards/" + card.cardId + "/hide", { origin: SITE, body: { hidden: false } });
+    for (let i = 0; i < 3; i++) {
+      await admin("POST", "cards/" + card.cardId + "/hide", { origin: SITE, body: { hidden: true } });
+      await admin("POST", "cards/" + card.cardId + "/hide", { origin: SITE, body: { hidden: false } });
+    }
     await admin("DELETE", "cards/" + card.cardId, { origin: SITE });
     const rows = auditRows();
-    expect(rows.map((r) => [r.action, r.card_id])).toEqual([["list", null], ["gallery", null], ["hide", card.cardId], ["unhide", card.cardId], ["delete", card.cardId]]);
+    expect(rows.map((r) => r.action)).toEqual(["hide", "unhide", "hide", "unhide", "hide", "unhide", "delete"]);
     for (const r of rows) {
+      expect(r.card_id).toBe(card.cardId);
       expect(r.admin_email).toBe(ADMIN);
       expect(r.at).toBe(NOW.toISOString());
       expect(Object.keys(r)).toEqual(["id", "at", "admin_email", "action", "card_id"]);
     }
     expect(JSON.stringify(rows)).not.toContain("Nyx");
+  });
+
+  it("a page open or tab switch writes a list or gallery row", async () => {
+    await admin("GET", "cards?limit=50");
+    await admin("GET", "gallery?limit=50");
+    expect(auditRows().map((r) => [r.action, r.card_id, r.admin_email])).toEqual([["list", null, ADMIN], ["gallery", null, ADMIN]]);
+  });
+
+  for (const [route, action] of [["cards", "list"], ["gallery", "gallery"]]) {
+    it("a second " + action + " within 10 minutes writes no duplicate; after 10 minutes it writes a new row", async () => {
+      await api("GET", "admin/" + route, { jwt: await sign({ exp: Math.floor(at(60).getTime() / 1000) }), now: at(0) });
+      for (const m of [0, 1, 5, 9.9]) {
+        const res = await api("GET", "admin/" + route, { jwt: await sign({ exp: Math.floor(at(60).getTime() / 1000) }), now: at(m) });
+        expect(res.status).toBe(200);
+      }
+      expect(auditRows().filter((r) => r.action === action)).toHaveLength(1);
+      await api("GET", "admin/" + route, { jwt: await sign({ exp: Math.floor(at(60).getTime() / 1000) }), now: at(10) });
+      expect(auditRows().filter((r) => r.action === action).map((r) => r.at)).toEqual([at(0).toISOString(), at(10).toISOString()]);
+    });
+  }
+
+  it("list and gallery are throttled separately, and per admin", async () => {
+    env = { ...env, ADMIN_EMAILS: ADMIN + ",second@example.com" };
+    await admin("GET", "cards");
+    await admin("GET", "gallery");
+    await api("GET", "admin/cards", { jwt: await sign({ email: "second@example.com" }) });
+    expect(auditRows().map((r) => [r.action, r.admin_email])).toEqual([["list", ADMIN], ["gallery", ADMIN], ["list", "second@example.com"]]);
+  });
+
+  it("a poll request (?poll=1) never writes a row, and does not use up the 10-minute window", async () => {
+    for (let i = 0; i < 5; i++) {
+      expect((await admin("GET", "cards?limit=50&poll=1")).status).toBe(200);
+      expect((await admin("GET", "gallery?limit=50&poll=1")).status).toBe(200);
+    }
+    expect(auditRows()).toHaveLength(0);
+    await admin("GET", "cards?limit=50");
+    expect(auditRows().map((r) => r.action)).toEqual(["list"]);
+    await admin("GET", "cards?limit=50&poll=1");
+    expect(auditRows()).toHaveLength(1);
+  });
+
+  it("only poll=1 counts as a poll", async () => {
+    await admin("GET", "cards?poll=0");
+    expect(auditRows()).toHaveLength(1);
   });
 
   it("the 12-month cleanup prunes audit rows older than 12 months", async () => {
@@ -401,16 +449,24 @@ describe("admin page", () => {
     expect(js).toContain('" Sun · "');
   });
 
-  it("rebuilds companion art from main's sprites: Moon head and standing body in step with anchors.json, Sun element robe", () => {
+  it("renders the full-body standing sprite for the Moon sign, with the live Sun robe tint, in step with sprites.json and ROBE_TINT", () => {
     const art = JSON.parse(/var ART = (\{.*\});/.exec(js)[1]);
-    const pose = anchorsJson.poses.standing;
-    expect(art.body).toEqual({ file: pose.file, size: pose.size, headAnchor: pose.headAnchor, headScale: pose.headScale, headRotationDeg: pose.headRotationDeg });
-    for (const [sign, head] of Object.entries(anchorsJson.heads)) {
-      expect(art.heads[sign]).toEqual({ file: head.file, size: head.size, neckAnchor: head.neckAnchor });
-      expect(existsSync(path.resolve("public/art/pilot", head.file.replace(/\.png$/, ".webp"))), sign).toBe(true);
+    expect(art.standing).toEqual(Object.fromEntries(Object.entries(spritesJson.poses.standing).map(([sign, s]) => [sign, s.size])));
+    expect(art.robeTint).toEqual(ROBE_TINT);
+    expect(art.lumRef).toBe(ROBE_LUM_REF);
+    for (const sign of Object.keys(spritesJson.poses.standing)) {
+      expect(existsSync(path.resolve("public/art/companions/standing", sign + ".webp")), sign).toBe(true);
+      expect(existsSync(path.resolve("public/art/companions/standing", sign + "-mask.webp")), sign + " mask").toBe(true);
     }
-    expect(existsSync(path.resolve("public/art/pilot", pose.file.replace(/\.png$/, ".webp")))).toBe(true);
-    for (const element of ["fire", "earth", "air", "water"]) expect(art.robe[element]).toBe(ELEMENT_SHADES[element][0].hex);
+    expect(js).toContain('"../art/companions/standing/"');
+    expect(js).not.toMatch(/art\/pilot|head-|body-standing|anchors/);
+  });
+
+  it("sends poll=1 only on the 30-second background refresh, not on page open, tab switch or load more", () => {
+    expect(js).toContain('(poll ? "&poll=1" : "")');
+    expect(js).toContain("call(\"GET\", listPath(null, true))");
+    expect(js).toMatch(/function load\(\)[\s\S]*?call\("GET", listPath\(\)\)/);
+    expect(js).toMatch(/function more\(\)[\s\S]*?call\("GET", listPath\(cursor\(last\)\)\)/);
   });
 
   it("no service worker caches /admin or /api/v1/admin", () => {

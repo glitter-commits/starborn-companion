@@ -29,7 +29,6 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
 .danger { border-color: var(--danger); color: var(--danger); }
 .confirm { display: grid; gap: 8px; padding: 10px; border: 1px solid var(--danger); border-radius: 12px; background: var(--field); }
-.art { position: relative; width: 100%; max-width: 200px; margin: 0 auto; border-radius: 50% 50% 14px 14px; }
-.art img, .art .robe { position: absolute; display: block; pointer-events: none; }
-.art .robe { mix-blend-mode: color; opacity: 0.6; mask-size: 100% 100%; -webkit-mask-size: 100% 100%; mask-repeat: no-repeat; -webkit-mask-repeat: no-repeat; }
+.art { width: 100%; max-width: 180px; max-height: 260px; margin: 0 auto; display: flex; justify-content: center; }
+.art canvas { display: block; height: 100%; width: auto; max-width: 100%; object-fit: contain; }
 .more { display: flex; justify-content: center; margin-top: 16px; }
