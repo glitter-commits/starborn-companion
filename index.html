@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Starborn Companion</title>
   <meta name="description" content="Hatch a companion born under the real sky. Their chart, mood, and the text they send come from the actual planets.">
-  <meta name="theme-color" content="#080d1f">
+  <meta name="color-scheme" content="only dark">
+  <meta name="theme-color" content="#150c1f">
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <script>
     (function () {
@@ -15,8 +16,11 @@
           ? stored
           : (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
         document.documentElement.setAttribute("data-theme", theme);
-        var meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.setAttribute("content", theme === "light" ? "#eef1ea" : "#080d1f");
+        var light = theme === "light";
+        var color = document.querySelector('meta[name="theme-color"]');
+        if (color) color.setAttribute("content", light ? "#f3effa" : "#150c1f");
+        var scheme = document.querySelector('meta[name="color-scheme"]');
+        if (scheme) scheme.setAttribute("content", light ? "only light" : "only dark");
       } catch (error) {
         document.documentElement.setAttribute("data-theme", "dark");
       }
@@ -27,7 +31,7 @@
   <a class="skip" href="#main">Skip to content</a>
   <header class="site-header">
     <div class="brand">
-      <p class="mark">Star-Born</p>
+      <p class="mark">Starborn</p>
       <p class="sub">Companion</p>
     </div>
     <nav id="roster" class="roster" aria-label="Saved companions" hidden></nav>
@@ -40,7 +44,7 @@
   </header>
   <p id="status" class="visually-hidden" aria-live="polite"></p>
   <noscript class="noscript">
-    <p>Star-Born Companion casts the chart in this browser, so it needs JavaScript switched on.</p>
+    <p>Starborn Companion casts the chart in this browser, so it needs JavaScript switched on.</p>
   </noscript>
   <main id="main" hidden>
     <section id="hatch" class="hatch" aria-labelledby="hatchTitle">
@@ -64,7 +68,7 @@
       </div>
       <div class="hatch-copy">
         <p class="kicker">The hatchery</p>
-        <h1 id="hatchTitle">Hatch a star-born companion</h1>
+        <h1 id="hatchTitle">Hatch a Starborn companion</h1>
         <p class="lede">Name them and pick a place. The minute you hatch them, their chart is cast from the real sky. That chart decides who they are, how they keep house, and the goal they are already chasing.</p>
         <form id="hatchForm" class="form" novalidate>
           <label class="field" for="fName">Name

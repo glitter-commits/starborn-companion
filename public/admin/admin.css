@@ -1,6 +1,8 @@
-:root { color-scheme: dark; --bg: #080d1f; --panel: #111a36; --line: #3a4d85; --ink: #ecebf5; --dim: #9fb0d6; --gold: #d4b46a; --field: #0c1430; --danger: #e86a58; }
+:root { color-scheme: only dark; --bg: #150c1f; --panel: #211330; --panel-soft: #2c1b40; --line: #5b3d75; --ink: #f8effa; --dim: #baa3c9; --gold: #ecc472; --field: #2c1b40; --pill-bg: #452559; --on-gold: #1a1408; --danger: #e86a58; }
+:root[data-theme="light"] { color-scheme: only light; --bg: #f3effa; --panel: #ffffff; --panel-soft: #f8f5fc; --line: #cfc3e6; --ink: #1e1836; --dim: #655b85; --gold: #9a6f1d; --field: #f8f5fc; --pill-bg: #ebe3fa; --on-gold: #fffaf0; --danger: #b2382a; }
+/* Without script, follow the device. */
 @media (prefers-color-scheme: light) {
-  :root { color-scheme: light; --bg: #eef1ea; --panel: #fffcf6; --line: #c4ad72; --ink: #10231a; --dim: #3e5248; --gold: #7a5b12; --field: #f7f5ee; --danger: #b2382a; }
+  :root:not([data-theme]) { color-scheme: only light; --bg: #f3effa; --panel: #ffffff; --panel-soft: #f8f5fc; --line: #cfc3e6; --ink: #1e1836; --dim: #655b85; --gold: #9a6f1d; --field: #f8f5fc; --pill-bg: #ebe3fa; --on-gold: #fffaf0; --danger: #b2382a; }
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 Inter, "Segoe UI", system-ui, sans-serif; }
@@ -10,8 +12,8 @@ h1 { font-family: Cinzel, Georgia, serif; margin: 0 0 4px; }
 button { font: inherit; min-height: 40px; padding: 6px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--field); color: var(--ink); cursor: pointer; }
 button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .tabs { display: flex; gap: 8px; }
-.tabs [aria-selected="true"] { background: var(--gold); color: var(--bg); border-color: var(--gold); }
-.pill { position: sticky; top: 8px; z-index: 2; display: block; margin: 12px auto; border-radius: 999px; background: var(--gold); color: var(--bg); border-color: var(--gold); font-weight: 700; }
+.tabs [aria-selected="true"] { background: var(--pill-bg); color: var(--gold); border-color: var(--gold); }
+.pill { position: sticky; top: 8px; z-index: 2; display: block; margin: 12px auto; border-radius: 999px; background: var(--gold); color: var(--on-gold); border-color: var(--gold); font-weight: 700; }
 .pill[hidden] { display: none; }
 .status:empty { display: none; }
 .status { padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--field); }

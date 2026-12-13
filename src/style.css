@@ -1,49 +1,57 @@
 :root {
-  color-scheme: dark;
-  --bg: #080d1f;
-  --panel: #111a36;
-  --line: #3a4d85;
-  --ink: #ecebf5;
-  --dim: #9fb0d6;
-  --gold: #d4b46a;
+  /* Velvet Plum & Gold, the default dark theme. "only dark" stops mobile browsers (Samsung Internet Force Dark Mode) from re-inverting it. */
+  color-scheme: only dark;
+  --bg: #150c1f;
+  --panel: #211330;
+  --panel-soft: #2c1b40;
+  --line: #5b3d75;
+  --ink: #f8effa;
+  --dim: #baa3c9;
+  --gold: #ecc472;
   --on-gold: #1a1408;
+  --pill-bg: #452559;
+  --pill-border: #ecc472;
   --ember: #ff8a4c;
   --on-ember: #1a1008;
-  --field: #0c1430;
+  --field: #2c1b40;
   --fire: #e0703a;
   --earth: #c5d59a;
   --air: #d5e2f2;
   --water: #8ec0e0;
   --danger: #e58a8a;
   --friend-pin: #8ec0e0;
-  /* Hatchery egg orb: midnight indigo in dark; the old deep green is kept for the light theme. */
-  --egg-core: #2c3f86;
-  --egg-edge: #080d1f;
-  --sigil-edge: #0c1430;
+  /* Hatchery egg orb and sigil: twilight amethyst fading into the plum night. */
+  --egg-core: #6b3a8f;
+  --egg-edge: #150c1f;
+  --sigil-edge: #150c1f;
 }
 
 :root[data-theme="light"] {
-  color-scheme: light;
-  --bg: #eef1ea;
-  --panel: #fffcf6;
-  --line: #c4ad72;
-  --ink: #10231a;
-  --dim: #3e5248;
-  --gold: #7a5b12;
+  /* Moonlit Pearl, the light theme. "only light" stops Force Dark Mode from turning it muddy brown-olive. */
+  color-scheme: only light;
+  --bg: #f3effa;
+  --panel: #ffffff;
+  --panel-soft: #f8f5fc;
+  --line: #cfc3e6;
+  --ink: #1e1836;
+  --dim: #655b85;
+  --gold: #9a6f1d;
   --on-gold: #fffaf0;
+  --pill-bg: #ebe3fa;
+  --pill-border: #9a6f1d;
   --ember: #b8431d;
   --on-ember: #fffaf0;
-  --field: #f7f5ee;
+  --field: #f8f5fc;
   --danger: #9b2c2c;
   --friend-pin: #0f4c6e;
-  --globe-fill: #f3e4b9;
+  --globe-fill: #e6dcf6;
   --fire: #9a3412;
   --earth: #3f6212;
   --air: #1e3a5f;
   --water: #0f4c6e;
-  --egg-core: #2a5340;
-  --egg-edge: #07110c;
-  --sigil-edge: #10231a;
+  --egg-core: #a283d2;
+  --egg-edge: #4b2f7e;
+  --sigil-edge: #4f3585;
 }
 
 * { box-sizing: border-box; }
@@ -191,9 +199,16 @@ a.brand {
 
 .roster-button { padding: 0 14px; white-space: nowrap; }
 
-.roster-button[aria-pressed="true"], .button.primary {
+.button.primary {
   background: var(--gold);
   color: var(--on-gold);
+}
+
+/* The active pill: a plum (dark) or pearl (light) fill with a gold border and gold text. */
+.roster-button[aria-pressed="true"], .home-tabs .button[aria-pressed="true"] {
+  background: var(--pill-bg);
+  border-color: var(--pill-border);
+  color: var(--gold);
 }
 
 .button { padding: 0 18px; }
@@ -295,8 +310,10 @@ input, select {
 .city-list [role="option"] { cursor: pointer; }
 
 .city-list [aria-selected="true"] {
-  background: var(--gold);
-  color: var(--on-gold);
+  background: var(--pill-bg);
+  color: var(--gold);
+  outline: 1px solid var(--pill-border);
+  outline-offset: -1px;
 }
 
 .chosen, .hint, .source, .why, .character, .positions, .site-footer {
@@ -806,7 +823,6 @@ span.phone-day[data-marked="true"] { border: 1px dashed var(--line); }
 .home-card { display: grid; gap: 14px; }
 .home-head { display: grid; gap: 4px; }
 .home-tabs, .home-hub { display: flex; flex-wrap: wrap; gap: 8px; }
-.home-tabs .button[aria-pressed="true"] { background: var(--gold); color: var(--on-gold); }
 .home-body { display: grid; gap: 14px; }
 .home-stage {
   position: relative;
@@ -1033,7 +1049,7 @@ summary.shade-title { min-height: 44px; display: flex; align-items: center; curs
 }
 
 /* Bespoke layered Venus rooms: live sky -> room-back -> companion sprite -> front-props, all on one 1024x768 grid. */
-.home-stage[data-pilot="true"] { aspect-ratio: 4 / 3; max-height: none; background: #0b0d22; }
+.home-stage[data-pilot="true"] { aspect-ratio: 4 / 3; max-height: none; background: #150c1f; }
 .pr-frame { position: absolute; inset: 0; overflow: hidden; container-type: inline-size; }
 .pr-inner { position: absolute; inset: 0; transition: transform 0.5s ease; will-change: transform; }
 /* The Colours picker is open: the whole painting and the companion on it zoom together (locked camera, gentle 1.28x). */

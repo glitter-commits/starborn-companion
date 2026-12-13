@@ -4,6 +4,15 @@ What has landed in Starborn Companion, newest first. Each note follows this repo
 
 ## 13 December 2026
 
+### Velvet Plum & Gold, and Moonlit Pearl
+
+Look & feel. Pull request #34.
+
+- Dark mode, the default, is now **Velvet Plum & Gold**: a deep plum night with gold line-work. The selected pill, such as the companion you are looking at, is a plum fill with a gold border.
+- Light mode is now **Moonlit Pearl**: a soft lavender-white day with antique gold, in place of the warm paper look.
+- The Shared Sky globe, the hatchery egg, the companion sigil, the tab icon, the Privacy page, the Changelog and the private admin view all follow the new colours.
+- Phone browsers with Force Dark Mode (Samsung Internet) no longer re-invert the Light theme into a muddy brown. Each theme now tells the browser to leave its colours alone, and the browser's address-bar colour changes with the theme.
+
 ### A midnight cosmic-blue night sky
 
 Look & feel. Pull request #26.

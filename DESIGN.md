@@ -1,44 +1,50 @@
 ---
 version: alpha
-name: Star-Born-Companion-design-system
-description: A goth-astro hatchery on a deep forest-green night canvas, with gold Cinzel main headings and line-work, ember-orange mood text, and a warm paper light mode. Every value in this file is taken from the app's own CSS and SVG code (src/style.css, index.html, src/wheel.ts, public/favicon.svg). Anything the code does not define is marked SUGGESTION.
+name: Starborn-Companion-design-system
+description: A goth-astro hatchery on a Velvet Plum & Gold night canvas, with gold Cinzel main headings and line-work, ember-orange mood text, and a Moonlit Pearl light mode. Every value in this file is taken from the app's own CSS and SVG code (src/style.css, index.html, src/wheel.ts, public/favicon.svg). Anything the code does not define is marked SUGGESTION.
 
 colors:
   # Dark theme is the default (:root in src/style.css)
-  dark-bg: "#07110c"
-  dark-panel: "#0e2219"
-  dark-line: "#3c5a3f"
-  dark-ink: "#e8e4d4"
-  dark-dim: "#a3ad9c"
-  dark-gold: "#d4b46a"
+  dark-bg: "#150c1f"
+  dark-panel: "#211330"
+  dark-panel-soft: "#2c1b40"
+  dark-line: "#5b3d75"
+  dark-ink: "#f8effa"
+  dark-dim: "#baa3c9"
+  dark-gold: "#ecc472"
   dark-on-gold: "#1a1408"
+  dark-pill-bg: "#452559"
   dark-ember: "#ff8a4c"
   dark-on-ember: "#1a1008"
-  dark-field: "#0a1912"
+  dark-field: "#2c1b40"
   dark-fire: "#e0703a"
   dark-earth: "#c5d59a"
   dark-air: "#d5e2f2"
   dark-water: "#8ec0e0"
-  seal: "#10231a"            # declared in :root, not used by any CSS rule
-  # Light theme (:root[data-theme="light"])
-  light-bg: "#eef1ea"
-  light-panel: "#fffcf6"
-  light-line: "#c4ad72"
-  light-ink: "#10231a"
-  light-dim: "#3e5248"
-  light-gold: "#7a5b12"
+  # Light theme, Moonlit Pearl (:root[data-theme="light"])
+  light-bg: "#f3effa"
+  light-panel: "#ffffff"
+  light-panel-soft: "#f8f5fc"
+  light-line: "#cfc3e6"
+  light-ink: "#1e1836"
+  light-dim: "#655b85"
+  light-gold: "#9a6f1d"
   light-on-gold: "#fffaf0"
+  light-pill-bg: "#ebe3fa"
   light-ember: "#b8431d"
   light-on-ember: "#fffaf0"
-  light-field: "#f7f5ee"
+  light-field: "#f8f5fc"
   light-fire: "#9a3412"
   light-earth: "#3f6212"
   light-air: "#1e3a5f"
   light-water: "#0f4c6e"
-  # Fixed colours inside illustrations (same in both themes)
-  egg-glow-inner: "#2a5340"
-  egg-glow-outer: "#07110c"
-  sigil-glow-outer: "#10231a"
+  # Illustrations: the egg and sigil are theme variables (--egg-core, --egg-edge, --sigil-edge); the Sun glyph is fixed
+  egg-core-dark: "#6b3a8f"
+  egg-core-light: "#a283d2"
+  egg-edge-dark: "#150c1f"
+  egg-edge-light: "#4b2f7e"
+  sigil-edge-dark: "#150c1f"
+  sigil-edge-light: "#4f3585"
   sigil-sun-glyph: "#f3e7c4"
   # Big Three avatar ("Celestial Jewel", avatar only, same in both themes; src/room/bigThreeAvatar.ts). Three shades per element, first is the default.
   avatar-fire: ["#e86a58", "#f26ca7", "#f59b8e"]      # Coral, Pink, Peach
@@ -230,21 +236,21 @@ components:
 
 ## Overview
 
-Star-Born Companion is a small static "hatchery". You name a companion, and the real sky at that minute and place becomes their natal chart. Today's planets set their mood and the one text they send.
+Starborn Companion is a small static "hatchery". You name a companion, and the real sky at that minute and place becomes their natal chart. Today's planets set their mood and the one text they send.
 
-The look, in the pitch's words, is **goth astro**: deep forest green and black, gold line-work, candlelit rooms and constellation skies. In the shipped code that comes out as:
+The look, in the pitch's words, is **goth astro**: deep plum and black, gold line-work, candlelit rooms and constellation skies. In the shipped code that comes out as:
 
-- A **near-black forest-green canvas** (`{colors.dark-bg}` #07110c) with two soft radial glows in the top corners: gold at 16% from the top-left and ember at 12% from the top-right. Dark is the default theme.
-- **Gold** (`{colors.dark-gold}` #d4b46a) for the brand, h1 headings, button outlines and chart line-work. It is the "candlelight" colour.
+- A **deep Velvet Plum canvas** (`{colors.dark-bg}` #150c1f) with two soft radial glows in the top corners: gold at 16% from the top-left and ember at 12% from the top-right. Dark is the default theme.
+- **Gold** (`{colors.dark-gold}` #ecc472) for the brand, h1 headings, button outlines and chart line-work. It is the "candlelight" colour.
 - **Ember orange** (`{colors.dark-ember}` #ff8a4c) for the mood line, the Mercury retrograde badge, the Ascendant/Midheaven axes on the wheel, focus rings and errors.
-- A **warm paper light mode** (`{colors.light-bg}` #eef1ea background, `{colors.light-panel}` #fffcf6 cards) with a darker antique gold (#7a5b12) and a deeper burnt ember (#b8431d).
+- A **Moonlit Pearl light mode** (`{colors.light-bg}` #f3effa background, `{colors.light-panel}` #ffffff cards) with a darker antique gold (#9a6f1d) and a deeper burnt ember (#b8431d).
 - **Cinzel**, a Roman-inscription serif, for every heading (h1 gold, h2 section titles in the main text colour), the brand and the mood. **Inter** for all body text and controls.
-- Cards are **outlined, not shadowed**: 1px lines in `{colors.dark-line}` #3c5a3f (dark) or `{colors.light-line}` #c4ad72 (light), with rounded 16px corners. There are no box-shadows anywhere in the CSS.
+- Cards are **outlined, not shadowed**: 1px lines in `{colors.dark-line}` #5b3d75 (dark) or `{colors.light-line}` #cfc3e6 (light), with rounded 16px corners. There are no box-shadows anywhere in the CSS.
 - The chart wheel, the egg and the sigil are drawn as **fine gold line-work** SVGs. Zodiac sign glyphs are tinted by element (fire, earth, air, water).
 
 **Key characteristics**
 
-- Dark forest night is the home look. Light mode is a warm paper version of the same layout, not a different design.
+- Dark plum night is the home look. Light mode is a pearl version of the same layout, not a different design.
 - Gold = identity and structure (brand, h1, buttons, wheel rings). Ember = feelings and alerts (mood, retrograde, errors, focus).
 - Big, calm Cinzel headings in uppercase-looking Roman capitals. Quiet Inter body text.
 - Phones first: all buttons and inputs are at least 44px tall (inputs 48px).
@@ -254,13 +260,13 @@ Source files: `src/style.css` (all layout and colour), `index.html` (page struct
 
 ## Colors
 
-All colours are CSS custom properties on `:root` (dark, the default) and are swapped by `:root[data-theme="light"]`. The theme is stored in `localStorage` under `starborn.theme`. If nothing is stored, the page follows the device's `prefers-color-scheme`, and falls back to dark.
+All colours are CSS custom properties on `:root` (dark, the default) and are swapped by `:root[data-theme="light"]`. The theme is stored in `localStorage` under `starborn.theme`. If nothing is stored, the page follows the device's `prefers-color-scheme`, and falls back to dark. Dark is **Velvet Plum & Gold**, light is **Moonlit Pearl** (locked 13 December 2026). Each theme sets `color-scheme: only dark` / `only light` and the matching `<meta name="color-scheme">` and `<meta name="theme-color">` (#150c1f / #f3effa), set before first paint and again on every toggle (`src/theme.ts`), so Samsung Internet Force Dark Mode cannot re-invert the page.
 
 ### Brand and accent
 
 | Token | Dark | Light | Role in the code |
 | --- | --- | --- | --- |
-| `--gold` | #d4b46a | #7a5b12 | Brand "Star-Born" mark, h1 (not h2), kicker, button borders and text, primary button fill, selected roster button, selected city, text bubble fill, event left bar, wheel rings and ticks, egg outline and stars, sigil rings and dots, top-left background glow |
+| `--gold` | #ecc472 | #9a6f1d | Brand "Starborn" mark, h1 (not h2), kicker, button borders and text, primary button fill, active pill text and border, text bubble fill, event left bar, wheel rings and ticks, egg outline and stars, sigil rings and dots, top-left background glow |
 | `--on-gold` | #1a1408 | #fffaf0 | Text on a gold fill (primary button, selected roster/city, text bubble) |
 | `--ember` | #ff8a4c | #b8431d | Mood line, retrograde badge fill, AC/MC axes and labels on the wheel, "R" retrograde mark, error text, focus outline, top-right background glow |
 | `--on-ember` | #1a1008 | #fffaf0 | Text on the ember retrograde badge |
@@ -269,24 +275,30 @@ All colours are CSS custom properties on `:root` (dark, the default) and are swa
 
 | Token | Dark | Light | Role in the code |
 | --- | --- | --- | --- |
-| `--bg` | #07110c | #eef1ea | Page background; also the browser theme-color meta |
-| `--panel` | #0e2219 | #fffcf6 | `.card` backgrounds, city list, confirm box |
-| `--field` | #0a1912 | #f7f5ee | Input and select backgrounds, `.letter` (the text card) background |
+| `--bg` | #150c1f | #f3effa | Page background; also the browser theme-color meta |
+| `--panel` | #211330 | #ffffff | `.card` backgrounds, city list, confirm box |
+| `--panel-soft` / `--field` | #2c1b40 | #f8f5fc | Input and select backgrounds, `.letter` (the text card) background |
 
 ### Lines and borders
 
 | Token | Dark | Light | Role in the code |
 | --- | --- | --- | --- |
-| `--line` | #3c5a3f | #c4ad72 | Card, letter, input, select, choice-label, city-list, big3 tile and confirm borders; header bottom and footer top rules; trait row dividers; inner hub circle on the wheel |
+| `--line` | #5b3d75 | #cfc3e6 | Card, letter, input, select, choice-label, city-list, big3 tile and confirm borders; header bottom and footer top rules; trait row dividers; inner hub circle on the wheel |
 
-Note: in dark mode the lines are a muted green. In light mode they turn to a pale antique gold.
+Note: in dark mode the lines are a muted amethyst. In light mode they are a pale lavender.
+
+### Active pill
+
+| Token | Dark | Light | Role in the code |
+| --- | --- | --- | --- |
+| `--pill-bg` | #452559 | #ebe3fa | Fill of the selected roster pill, Sky & Room tab and city option; the border is `--pill-border` (the theme's gold) and the text is `--gold` |
 
 ### Text
 
 | Token | Dark | Light | Role in the code |
 | --- | --- | --- | --- |
-| `--ink` | #e8e4d4 | #10231a | Main text, input text, planet glyphs and planet ticks on the wheel |
-| `--dim` | #a3ad9c | #3e5248 | Secondary text: hints, chosen city, trait source notes, "why they wrote", character line, positions list, footer, brand sub-line |
+| `--ink` | #f8effa | #1e1836 | Main text, input text, planet glyphs and planet ticks on the wheel |
+| `--dim` | #baa3c9 | #655b85 | Secondary text: hints, chosen city, trait source notes, "why they wrote", character line, positions list, footer, brand sub-line |
 
 ### Element colours (chart wheel and sigil)
 
@@ -299,14 +311,14 @@ Sign glyphs on the outer ring of the natal wheel are coloured by element (`ELEME
 | `--air` | #d5e2f2 | #1e3a5f | Air signs |
 | `--water` | #8ec0e0 | #0f4c6e | Water signs |
 
-### Fixed illustration colours (do not change with theme)
+### Illustration colours
 
-These hex values are written straight into the SVGs, so they stay the same in light mode:
+The egg and the sigil follow the theme variables. These hex values are written straight into the SVGs and stay the same in both themes:
 
-- Egg glow (index.html): radial gradient from #2a5340 to #07110c. This is why the egg stays a dark green orb in light mode.
-- Sigil glow outer stop (`src/wheel.ts`): #10231a. Inner stop is the Sun's element colour.
+- Egg glow (index.html): radial gradient from `--egg-core` to `--egg-edge` (#6b3a8f to #150c1f in dark, #a283d2 to #4b2f7e in light).
+- Sigil glow outer stop (`src/wheel.ts`): `--sigil-edge` (#150c1f in dark, #4f3585 in light). Inner stop is the Sun's element colour.
 - Sigil centre Sun glyph: #f3e7c4.
-- Favicon (`public/favicon.svg`): #07110c rounded square (rx 8), #d4b46a ring (1.4 stroke), #ff8a4c centre dot.
+- Favicon (`public/favicon.svg`): #150c1f rounded square (rx 8), #ecc472 ring (1.4 stroke), #ff8a4c centre dot.
 
 ### Background glows
 
@@ -331,7 +343,7 @@ background:
 | Style | Font | Size | Weight | Other |
 | --- | --- | --- | --- | --- |
 | h1 (hatch title, companion name) | Cinzel | `clamp(32px, 7vw, 48px)` | 700 | line-height 1.15, colour gold, `text-wrap: balance` |
-| Brand mark ".mark" (Star-Born) | Cinzel | `clamp(22px, 5vw, 30px)` | not set (inherits 400) | letter-spacing 0.03em, colour gold |
+| Brand mark ".mark" (Starborn) | Cinzel | `clamp(22px, 5vw, 30px)` | not set (inherits 400) | letter-spacing 0.03em, colour gold |
 | Brand sub ".sub" (Companion) | Inter | 12px | inherited | uppercase, letter-spacing 0.16em, colour dim, 2px top margin |
 | Kicker ".kicker" (The hatchery) | Cinzel | 13px | not set (inherits 400) | uppercase, letter-spacing 0.14em, colour gold |
 | Section title h2 ".section-title" | Cinzel | 20px | 700 (from h2) | |
@@ -494,7 +506,7 @@ No hover, active or disabled styles are defined.
 ### Do
 
 - Use the CSS variables (`var(--gold)`, `var(--panel)` …) for colour so both themes keep working. Don't hardcode hex in new CSS (the only hardcoded hexes are inside the fixed illustrations listed above).
-- Keep dark forest green as the default canvas, with the gold and ember corner glows.
+- Keep Velvet Plum as the default canvas, with the gold and ember corner glows.
 - Use Cinzel for headings, the brand, the mood and the Big 3 sign names; Inter for body, labels and controls.
 - Outline cards and controls with 1px `--line`; keep cards at 16px radius and controls at 10px.
 - Keep gold for identity and structure, ember for mood, retrograde, errors and focus.
@@ -513,9 +525,9 @@ No hover, active or disabled styles are defined.
 
 ## Prompt guide for coding agents
 
-Use this when asking a coding agent (Claude, Cursor, me) to build or extend a Star-Born screen:
+Use this when asking a coding agent (Claude, Cursor, me) to build or extend a Starborn screen:
 
-> Build this in the Star-Born Companion style. Use the CSS variables in src/style.css for every colour (dark default on :root, light on :root[data-theme="light"]). Page background is deep forest green #07110c in dark and warm paper #eef1ea in light, with the two soft corner glows (gold top-left, ember top-right). Headings, the brand and the mood use Cinzel, Georgia, serif; body, labels and buttons use Inter. The h1 and the brand are gold; h2 section titles stay in the main text colour; the mood line is ember. Cards: 1px solid var(--line), 16px radius, 18px padding, var(--panel) background, no shadows. Buttons and inputs: 1px gold or line border, 10px radius, at least 44px tall (inputs 48px); primary buttons are gold filled with var(--on-gold) text. Focus ring: 2px solid var(--ember), offset 2px. Chart and sigil art is fine gold SVG line-work, with sign glyphs coloured by element (--fire, --earth, --air, --water). Phones first; two columns from 800px (hatch) and 900px (companion). Respect prefers-reduced-motion. Do not add hover states, shadows or new colours without asking.
+> Build this in the Starborn Companion style. Use the CSS variables in src/style.css for every colour (dark default on :root, light on :root[data-theme="light"]). Page background is Velvet Plum #150c1f in dark and Moonlit Pearl #f3effa in light, with the two soft corner glows (gold top-left, ember top-right). Headings, the brand and the mood use Cinzel, Georgia, serif; body, labels and buttons use Inter. The h1 and the brand are gold; h2 section titles stay in the main text colour; the mood line is ember. Cards: 1px solid var(--line), 16px radius, 18px padding, var(--panel) background, no shadows. Buttons and inputs: 1px gold or line border, 10px radius, at least 44px tall (inputs 48px); primary buttons are gold filled with var(--on-gold) text. Focus ring: 2px solid var(--ember), offset 2px. Chart and sigil art is fine gold SVG line-work, with sign glyphs coloured by element (--fire, --earth, --air, --water). Phones first; two columns from 800px (hatch) and 900px (companion). Respect prefers-reduced-motion. Do not add hover states, shadows or new colours without asking.
 
 ## Known gaps and suggestions
 
