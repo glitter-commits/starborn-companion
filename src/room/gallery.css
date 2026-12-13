@@ -331,3 +331,49 @@
   .roster-strip .roster-card, .roster-fade { transition: none; }
   .roster-strip .roster-card:hover { transform: none; }
 }
+
+/* Light theme (Moonlit Pearl): the strip and the Gallery lean rose/berry instead of ochre. Dark theme above is unchanged.
+   --gal-accent is the berry for text, borders and fills; --gal-on-accent is the text on filled berry; blush tints for backgrounds. */
+:root[data-theme="light"] .roster-strip,
+:root[data-theme="light"] .gal { --gal-accent: #b83276; --gal-on-accent: #ffffff; --gal-blush: #fce8f2; --gal-blush-line: #e8a8c7; }
+
+/* Strip */
+:root[data-theme="light"] .roster-strip { border-color: color-mix(in srgb, var(--gal-blush-line) 70%, var(--line)); }
+:root[data-theme="light"] .roster-strip .roster-count { color: var(--gal-accent); }
+:root[data-theme="light"] .roster-strip .roster-toggle:hover { color: var(--gal-accent); border-color: var(--gal-accent); }
+:root[data-theme="light"] .roster-strip .roster-card { border-color: color-mix(in srgb, var(--gal-blush-line) 55%, var(--line)); }
+:root[data-theme="light"] .roster-strip .roster-card:hover { border-color: var(--gal-blush-line); }
+:root[data-theme="light"] .roster-strip .roster-card[aria-pressed="true"] {
+  border-color: var(--gal-accent);
+  background: var(--gal-blush);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--gal-accent) 16%, transparent);
+}
+:root[data-theme="light"] .roster-strip .roster-open-tag { background: var(--gal-accent); color: var(--gal-on-accent); }
+:root[data-theme="light"] .roster-strip .roster-portrait { border-color: var(--gal-blush-line); }
+:root[data-theme="light"] .roster-strip .roster-card[aria-pressed="true"] .roster-portrait { border-color: var(--gal-accent); }
+:root[data-theme="light"] .roster-strip .roster-pill { border-color: color-mix(in srgb, var(--gal-blush-line) 80%, transparent); background: color-mix(in srgb, var(--gal-blush) 70%, transparent); }
+:root[data-theme="light"] .roster-strip .roster-hatch { border-color: var(--gal-blush-line); color: var(--gal-accent); }
+:root[data-theme="light"] .roster-strip .roster-fade::after { background: var(--gal-accent); color: var(--gal-on-accent); }
+:root[data-theme="light"] .roster-strip :focus-visible,
+:root[data-theme="light"] .gal :focus-visible { outline-color: var(--gal-accent); }
+
+/* Sky & Room tabs beside the Gallery */
+:root[data-theme="light"] .home-tabs .button { border-color: color-mix(in srgb, var(--gal-blush-line) 80%, #9a6f1d); color: #a32a68; }
+:root[data-theme="light"] .home-tabs .button[aria-pressed="true"] { background: #fce8f2; border-color: #b83276; color: #a32a68; }
+:root[data-theme="light"] .home-tabs #homeFlat { border-color: #e8a8c7; }
+:root[data-theme="light"] .home-tabs #homeFlat::before { border-color: #c23b7e; }
+:root[data-theme="light"] .home-tabs #homeFlat[aria-pressed="true"] { background: #fce8f2; }
+:root[data-theme="light"] .home-tabs #homeFlat[aria-pressed="true"]::before { background: #c23b7e; }
+
+/* Gallery */
+:root[data-theme="light"] .gal .gal-filters { border-color: color-mix(in srgb, var(--gal-blush-line) 60%, var(--line)); }
+:root[data-theme="light"] .gal .gal-filter[aria-pressed="true"] { background: var(--gal-accent); color: var(--gal-on-accent); }
+:root[data-theme="light"] .gal .button.primary { background: var(--gal-accent); border-color: var(--gal-accent); color: var(--gal-on-accent); }
+:root[data-theme="light"] .gal .button:not(.primary) { border-color: var(--gal-blush-line); color: #a32a68; }
+:root[data-theme="light"] .gal .gal-card { border-color: color-mix(in srgb, var(--gal-blush-line) 55%, var(--line)); }
+:root[data-theme="light"] .gal .gal-card[data-open="true"] { border-color: var(--gal-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--gal-accent) 14%, transparent); }
+:root[data-theme="light"] .gal .gal-open-tag { background: var(--gal-accent); color: var(--gal-on-accent); }
+:root[data-theme="light"] .gal .gal-charm { border-color: var(--gal-blush-line); box-shadow: 0 0 12px color-mix(in srgb, var(--gal-blush-line) 60%, transparent); }
+:root[data-theme="light"] .gal .gal-friend,
+:root[data-theme="light"] .gal .gal-friends,
+:root[data-theme="light"] .gal .gal-friend-scene { border-color: color-mix(in srgb, var(--gal-blush-line) 55%, var(--line)); }
