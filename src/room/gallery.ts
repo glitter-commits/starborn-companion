@@ -11,7 +11,7 @@ import { wearBox } from "./wearable";
 import { fillRoom } from "./roomCopy";
 import { roomScene, type RoomInput, type RoomScene } from "./roomData";
 import { wearableSprite } from "./spriteArt";
-import { bodySignOf, headSignOf } from "./signSources";
+import { bodySignOf, DEFAULT_BODY_SOURCE, DEFAULT_HEAD_SOURCE, headSignOf } from "./signSources";
 import { bigThreeOf, chartFor, rosterLiveStatus } from "./starlingInfo";
 import { friendNatal, visitRoomScene } from "./visit";
 
@@ -72,8 +72,12 @@ export function sceneFor(companion: Companion, ctx: Pick<GalleryContext, "input"
   const natal = chartFor(companion);
   if (!natal) return null;
   const status = rosterLiveStatus(ctx.roster, companion, ctx.now);
+  const own = ctx.input.starlingSources && Object.prototype.hasOwnProperty.call(ctx.input.starlingSources, companion.id) ? ctx.input.starlingSources[companion.id] : undefined;
+  const device = ctx.input.deviceSources;
   return roomScene({
     ...ctx.input,
+    headSource: own?.headSource ?? device?.headSource ?? DEFAULT_HEAD_SOURCE,
+    bodySource: own?.bodySource ?? device?.bodySource ?? DEFAULT_BODY_SOURCE,
     name: companion.name,
     natal,
     band: dayBand(zonedClock(ctx.now, companion.place.tz).hour),

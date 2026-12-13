@@ -74,7 +74,10 @@ describe("Head sign and Body sign switch (browser)", () => {
     expect(await pressed(page, "head")).toBe("rising");
     expect(await pressed(page, "body")).toBe("moon");
     const saved = JSON.parse(await page.evaluate(() => localStorage.getItem("starborn.avatar.v1")));
-    expect(saved).toMatchObject({ headSource: "rising", bodySource: "moon" });
+    // Per-Starling: the pick is saved under the viewed Starling's id; the device-wide starting values stay at the defaults.
+    expect(saved.sourcesByStarling).toEqual({ v: { headSource: "rising", bodySource: "moon" } });
+    expect(saved.headSource).toBeUndefined();
+    expect(saved.bodySource).toBeUndefined();
     expect(await page.locator("#roster .roster-portrait-art[data-painted='true']").count()).toBe(1);
 
     await page.reload({ waitUntil: "load" });

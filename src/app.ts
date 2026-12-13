@@ -16,7 +16,7 @@ import { mountCall } from "./call/callEntry";
 import { TOPICS, withPhoneLine } from "./phone/phoneCopy";
 import { mountPhone } from "./phone/phoneUi";
 import { mountRoom } from "./room/roomUi";
-import { deviceStore, emptyPrefs, loadAvatarPrefs } from "./room/avatarStore";
+import { deviceStore, emptyPrefs, loadAvatarPrefs, sourcesForStarling } from "./room/avatarStore";
 import { mountRosterStrip } from "./room/rosterStrip";
 import { composeDaily } from "./reading";
 import { dayNumber } from "./seed";
@@ -201,10 +201,10 @@ function mount(): void {
       qs<HTMLElement>("#cName").focus({ preventScroll: true });
     },
     hatch: () => openHatch(),
-    signSources: () => {
+    signSources: (companion) => {
       const saved = deviceStore();
       const prefs = saved ? loadAvatarPrefs(saved) : emptyPrefs();
-      return { headSource: prefs.headSource, bodySource: prefs.bodySource };
+      return sourcesForStarling(prefs, companion.id);
     },
   });
 
