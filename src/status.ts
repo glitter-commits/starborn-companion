@@ -55,6 +55,51 @@ const LINES: Record<DayBand, Record<ElementName, StatusEntry>> = {
   },
 };
 
+/** The four status entries for a day band, in element order (fire, earth, air, water). */
+export function statusPool(band: DayBand): StatusEntry[] {
+  return [LINES[band].fire, LINES[band].earth, LINES[band].air, LINES[band].water];
+}
+
+/**
+ * Roster-wide status lines that do not repeat. Each Starling keeps its own line (by its local time and today's Moon)
+ * unless an earlier Starling in the roster already took that line. Then it takes the next free line in the same
+ * day band's pool, in element order, wrapping round. Deterministic for the same roster and moment.
+ * With five or more Starlings in one band, lines repeat only after all four are taken.
+ */
+export function rosterStatuses(list: readonly { id: string; place: { tz: string } }[], when: Date): Map<string, { line: string; presence: Presence; awayPhrase: string | null }> {
+  const out = new Map<string, { line: string; presence: Presence; awayPhrase: string | null }>();
+  const taken = new Set<string>();
+  for (const companion of list) {
+    const clock = zonedClock(when, companion.place.tz);
+    const band = dayBand(clock.hour);
+    const moon = tropicalLongitude("Moon", when);
+    const sign = signOf(moon);
+    const pool = statusPool(band);
+    const own = LINES[band][elementOf(moon)];
+    const start = pool.indexOf(own);
+    let chosen = own;
+    for (let step = 0; step < pool.length; step += 1) {
+      const candidate = pool[(start + step) % pool.length]!;
+      if (!taken.has(candidate.text)) {
+        chosen = candidate;
+        break;
+      }
+    }
+    taken.add(chosen.text);
+    out.set(companion.id, {
+      line: chosen.text.replaceAll("{sign}", sign),
+      presence: chosen.presence,
+      awayPhrase: chosen.presence === "away" ? (chosen.awayPhrase ?? null) : null,
+    });
+  }
+  return out;
+}
+
+/** One Starling's roster-wide status, or its own line when it is not in the roster. */
+export function rosterStatusFor(list: readonly { id: string; place: { tz: string } }[], id: string, when: Date, timeZone: string): { line: string; presence: Presence; awayPhrase: string | null } {
+  return rosterStatuses(list, when).get(id) ?? statusNow(when, timeZone);
+}
+
 export function dayBand(hour: number): DayBand {
   if (hour >= 5 && hour < 12) return "morning";
   if (hour >= 12 && hour < 17) return "afternoon";
