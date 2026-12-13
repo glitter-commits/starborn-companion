@@ -13,6 +13,13 @@ Rooms. Pull request #39.
 - Turn pages with Next and Prev, the arrow keys or a swipe, or jump straight to a planet with the 12 glyph tabs. Escape, the close button or a tap outside the book closes it. Phones show one page at a time.
 - With reduced motion on, the book stays still and pages change without the flip. The cover and pages load only when you open the book.
 
+### A tidier Colours picker
+
+Colours. Pull request #38.
+
+- The **Aura and charm** shade row is gone. Painted charms keep their own colours and the foot light is always warm gold, so that row no longer changed anything.
+- Shade picks you already saved are kept.
+
 ### Coming Soon / In Development, and the Starlings name
 
 Coming Soon. Pull request #37.
