@@ -6,6 +6,7 @@ import type { Companion } from "../storage";
 import { synastryTags } from "../synastry";
 import { DEFAULT_SHADES, type AvatarShades, type BodyMode, type CharmPicks, type HeadMode } from "./avatarStore";
 import { parseCharmKey, type AvatarLook } from "./bigThreeAvatar";
+import { DEFAULT_BODY_SOURCE, DEFAULT_HEAD_SOURCE, type SignSource } from "./signSources";
 import { pilotRoomFor } from "./pilot";
 import type { PilotRoomPref, PilotSign } from "./pilotPrefs";
 import { AWAY_LINE, BORN_IN, fillRoom, HELD_STANDING_LINES, PIN_ARIA, POSE_BUSY_EMPTY, POSE_LINES, POSTURE_LINES, ROOM_RIGHT_NOW } from "./roomCopy";
@@ -130,6 +131,11 @@ export type RoomInput = {
   headMode?: HeadMode;
   /** Sun body: the sign's "outfit" (default) or the clean "minimal" Element Colour cloak. */
   bodyMode?: BodyMode;
+  /** Which Big Three sign dresses the painted head (default "moon") and body (default "sun"). */
+  headSource?: SignSource;
+  bodySource?: SignSource;
+  /** False when the birth time is not known, so there is no Rising to offer. Missing means known. */
+  risingKnown?: boolean;
   /** False on production for normal players: a saved dev toggle (forced room) is ignored then. */
   pilotControls?: boolean;
   pilotRoom?: PilotRoomPref;
@@ -217,6 +223,9 @@ export function roomScene(input: RoomInput): RoomScene {
       ...(charm ? { charm } : {}),
       headMode: input.headMode ?? "crest",
       bodyMode: input.bodyMode ?? "outfit",
+      headSource: input.headSource ?? DEFAULT_HEAD_SOURCE,
+      bodySource: input.bodySource ?? DEFAULT_BODY_SOURCE,
+      risingKnown: input.risingKnown !== false && Number.isFinite(input.natal.ascendant),
     },
     avatar,
     band: input.band,

@@ -83,6 +83,8 @@ export function visitRoomScene(name: string, natal: NatalChart): RoomScene {
       shades: { ...DEFAULT_SHADES },
       headMode: "crest",
       bodyMode: "outfit",
+      headSource: "moon",
+      bodySource: "sun",
     },
   };
 }

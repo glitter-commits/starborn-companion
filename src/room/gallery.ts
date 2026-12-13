@@ -11,6 +11,7 @@ import { wearBox } from "./wearable";
 import { fillRoom } from "./roomCopy";
 import { roomScene, type RoomInput, type RoomScene } from "./roomData";
 import { wearableSprite } from "./spriteArt";
+import { bodySignOf, headSignOf } from "./signSources";
 import { bigThreeOf, chartFor, rosterLiveStatus } from "./starlingInfo";
 import { friendNatal, visitRoomScene } from "./visit";
 
@@ -104,8 +105,10 @@ function miniRoom(scene: RoomScene, className: string): HTMLElement {
   inner.append(back);
   if (scene.avatarVisible) {
     const pose = scene.avatar.pose as SpritePose;
-    const moonName = PILOT_SIGNS[scene.look.moon]!;
-    const box = wearBox(moonName, pose, PILOT_SIGNS[scene.look.sun]!, room);
+    const headSign = headSignOf(scene.look);
+    const bodySign = bodySignOf(scene.look);
+    const moonName = PILOT_SIGNS[headSign]!;
+    const box = wearBox(moonName, pose, PILOT_SIGNS[bodySign]!, room);
     const canvas = el("canvas", "gal-sprite");
     canvas.style.left = pctX(box.x) + "%";
     canvas.style.top = pctY(box.y) + "%";
@@ -113,7 +116,7 @@ function miniRoom(scene: RoomScene, className: string): HTMLElement {
     canvas.style.height = pctY(box.h) + "%";
     canvas.dataset.pose = pose;
     inner.append(canvas);
-    wearableSprite(scene.look.moon, pose, scene.look.sun)
+    wearableSprite(headSign, pose, bodySign)
       .then((sprite) => {
         canvas.width = sprite.width;
         canvas.height = sprite.height;

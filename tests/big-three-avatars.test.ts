@@ -521,7 +521,7 @@ describe("Big Three avatar: Moon head mode (crest or animal) and Sun body mode (
     prefs.shades.water = 2;
     prefs.charms[3] = "9.2";
     expect(saveAvatarPrefs(store, prefs)).toBe(true);
-    expect(loadAvatarPrefs(store)).toEqual({ shades: { fire: 0, earth: 0, air: 0, water: 2 }, charms: { 3: "9.2" }, headMode: "animal", bodyMode: "minimal", pilotRoom: "auto" });
+    expect(loadAvatarPrefs(store)).toEqual({ shades: { fire: 0, earth: 0, air: 0, water: 2 }, charms: { 3: "9.2" }, headMode: "animal", bodyMode: "minimal", headSource: "moon", bodySource: "sun", pilotRoom: "auto" });
     // Saving shades alone keeps the modes and the charm.
     saveAvatarShades(store, { fire: 1, earth: 1, air: 1, water: 1 });
     expect(loadAvatarPrefs(store)).toMatchObject({ headMode: "animal", bodyMode: "minimal", charms: { 3: "9.2" } });

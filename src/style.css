@@ -926,6 +926,7 @@ summary.shade-title { min-height: 44px; display: flex; align-items: center; curs
   font-weight: 600;
 }
 .mode-choice[aria-pressed="true"] { border: 2px solid var(--gold); background: var(--field); }
+.mode-choice[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; border-style: dashed; }
 .charm-row, .charm-all-row { display: flex; flex-wrap: wrap; gap: 8px; }
 .charm-choice {
   display: grid;

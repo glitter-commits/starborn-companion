@@ -7,7 +7,7 @@ import { composeDaily } from "../reading";
 import { dayBand, rosterStatusFor } from "../status";
 import type { Companion } from "../storage";
 import { civilDateInput, zonedClock } from "../time";
-import { deviceStore, emptyPrefs, loadAvatarPrefs, saveAvatarPrefs, type AvatarPrefs } from "./avatarStore";
+import { AVATAR_PREFS_EVENT, deviceStore, emptyPrefs, loadAvatarPrefs, saveAvatarPrefs, type AvatarPrefs } from "./avatarStore";
 import type { HomeView } from "./roomView";
 import { skyCalendarAt } from "../islands/skyCalendar";
 import { renderTonightsSky } from "../islands/tonightsSky";
@@ -108,6 +108,8 @@ export function mountRoom(deps: RoomDeps): { refresh(): void; view(): HomeView }
         charms: prefs.charms,
         headMode: prefs.headMode,
         bodyMode: prefs.bodyMode,
+        headSource: prefs.headSource,
+        bodySource: prefs.bodySource,
         pilotControls: pilotControlsHere(),
         pilotRoom: prefs.pilotRoom,
       },
@@ -138,6 +140,8 @@ export function mountRoom(deps: RoomDeps): { refresh(): void; view(): HomeView }
       onPrefs: (next: AvatarPrefs) => {
         prefs = next;
         if (store) saveAvatarPrefs(store, next);
+        // The "Your Starlings" strip wears the same head and body signs, so it repaints too.
+        window.dispatchEvent(new CustomEvent(AVATAR_PREFS_EVENT));
       },
     };
     import("./roomView")

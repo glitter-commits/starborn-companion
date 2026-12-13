@@ -2,6 +2,8 @@ import "./gallery.css";
 import type { Companion, KeyValueStore } from "../storage";
 import { PILOT_SIGNS } from "./pilot";
 import { wearableSprite } from "./spriteArt";
+import { AVATAR_PREFS_EVENT } from "./avatarStore";
+import { bodySignOf, headSignOf, type SignSource } from "./signSources";
 import { headData, wearLayout } from "./wearable";
 import { bigThreeOf, chartFor, rosterLiveStatus } from "./starlingInfo";
 
@@ -24,6 +26,8 @@ export type RosterStripDeps = {
   now: () => Date;
   pick: (id: string) => void;
   hatch: () => void;
+  /** Which sign dresses each Starling's head and body (the player's picks). Missing means Moon head and Sun body. */
+  signSources?: () => { headSource: SignSource; bodySource: SignSource };
 };
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, text?: string): HTMLElementTagNameMap[K] {
@@ -116,6 +120,7 @@ export function mountRosterStrip(deps: RosterStripDeps): { render(): void } {
     title.replaceChildren(document.createTextNode(STRIP_TITLE + " "), count);
     cards.replaceChildren();
     const now = deps.now();
+    const sources = deps.signSources?.();
     for (const companion of list) {
       const active = companion.id === deps.currentId() && deps.showingCompanion();
       const button = el("button", "roster-button roster-card");
@@ -132,7 +137,7 @@ export function mountRosterStrip(deps: RosterStripDeps): { render(): void } {
       canvas.width = 132;
       canvas.height = 132;
       portrait.append(canvas);
-      if (three) paintPortrait(canvas, three.moon, three.sun);
+      if (three) paintPortrait(canvas, headSignOf({ ...three, ...sources }), bodySignOf({ ...three, ...sources }));
       const info = el("span", "roster-info");
       const name = el("span", "roster-name", companion.name);
       const signs = el("span", "roster-signs", three?.glyphs ?? "");
@@ -160,6 +165,9 @@ export function mountRosterStrip(deps: RosterStripDeps): { render(): void } {
     applyCollapse();
     requestAnimationFrame(updateOverflow);
   }
+
+  // The Colours picker in Sky & Room switches heads and bodies between Sun, Moon and Rising. The portraits follow it.
+  window.addEventListener(AVATAR_PREFS_EVENT, () => render());
 
   return { render };
 }
