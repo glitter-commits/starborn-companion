@@ -116,7 +116,7 @@ export function sigilSvg(chart: NatalChart): string {
     <defs>
       <radialGradient id="sigilGlow" cx="40%" cy="35%">
         <stop offset="0" stop-color="${glow}"/>
-        <stop offset="1" stop-color="#10231a"/>
+        <stop offset="1" stop-color="var(--sigil-edge)"/>
       </radialGradient>
     </defs>
     <circle cx="60" cy="60" r="56" fill="url(#sigilGlow)" stroke="var(--gold)" stroke-width="1.5"/>

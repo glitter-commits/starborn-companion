@@ -190,7 +190,7 @@ function mount(): void {
     document.documentElement.dataset.theme = theme;
     themeButton.textContent = theme === "dark" ? "Light mode" : "Dark mode";
     themeButton.setAttribute("aria-label", theme === "dark" ? "Switch to light mode" : "Switch to dark mode");
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme === "light" ? "#eef1ea" : "#07110c");
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme === "light" ? "#eef1ea" : "#080d1f");
     if (!persistTheme) return;
     try {
       localStorage.setItem(THEME_KEY, theme);
@@ -370,7 +370,7 @@ function mount(): void {
     qs<HTMLElement>("#positions").textContent = describeChart(natal);
     paintSky(companion, natal);
     paintLife(companion, natal);
-    document.title = `${companion.name} · Star-Born Companion`;
+    document.title = `${companion.name} · Starborn Companion`;
   }
 
   function lifeFor(companion: Companion, refresh = false): IslandLife {
@@ -504,7 +504,7 @@ function mount(): void {
       hatch.hidden = false;
       companionSection.hidden = true;
       cancelHatch.hidden = roster.list.length === 0;
-      document.title = "Star-Born Companion";
+      document.title = "Starborn Companion";
       activeChart = null;
       return;
     }
