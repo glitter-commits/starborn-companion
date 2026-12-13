@@ -13,7 +13,7 @@
   "islands": [
     {
       "id": "aries",
-      "name": "7th Ward Ember",
+      "name": "Mount Basquiat",
       "element": "fire",
       "modality": "cardinal",
       "ruler": "Mars",
@@ -24,7 +24,7 @@
         { "id": "ram-horn-shell", "name": "Ram's-horn shell" }
       ],
       "activities": ["gather", "craft", "stargazing"],
-      "keepsake": { "id": "aries-cracked-ruby-lighter", "name": "Cracked Ruby Lighter" }
+      "keepsake": { "id": "aries-backpack", "name": "Backpack" }
     },
     {
       "id": "taurus",
@@ -43,7 +43,7 @@
     },
     {
       "id": "gemini",
-      "name": "Ladybug Bazaar",
+      "name": "Jojo's Bazaar",
       "element": "air",
       "modality": "mutable",
       "ruler": "Mercury",
@@ -54,7 +54,7 @@
         { "id": "twin-acorn", "name": "Twin acorn" }
       ],
       "activities": ["gather", "craft", "tarot-pull"],
-      "keepsake": { "id": "gemini-split-face-coin", "name": "Split-face coin" }
+      "keepsake": { "id": "gemini-ladybug-coin", "name": "Ladybug coin" }
     },
     {
       "id": "cancer",

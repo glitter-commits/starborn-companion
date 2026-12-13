@@ -8,8 +8,8 @@ What has landed in Starborn Companion, newest first. Each note follows this repo
 
 Islands. Pull request #44.
 
-- The twelve zodiac islands now have their final names: 7th Ward Ember, Prosperity Place, Ladybug Bazaar, Cherry Cove, Atlas Castle, Karri Tall Timbers, Diemond Valley, Blackwood Abyss, Sienna's Comet, Waratah Summit, Nova Atoll and Silverfin Lagoon.
-- Each island's seasonal keepsake has its final name too, from the Cracked Ruby Lighter on 7th Ward Ember to the Pirate ship alarm clock on Silverfin Lagoon.
+- The twelve zodiac islands now have their final names: Mount Basquiat, Prosperity Place, Jojo's Bazaar, Cherry Cove, Atlas Castle, Karri Tall Timbers, Diemond Valley, Blackwood Abyss, Sienna's Comet, Waratah Summit, Nova Atoll and Silverfin Lagoon.
+- Each island's seasonal keepsake has its final name too, from the Backpack on Mount Basquiat to the Pirate ship alarm clock on Silverfin Lagoon.
 - Tonight's sky in Sky & Room uses the new island names.
 
 ## 13 December 2026

@@ -72,9 +72,9 @@ Locked on 13 December 2026 (Kimi chose "all recommended"). **I6** was held open 
 
 | # | Sign | Island | Keepsake |
 | --- | --- | --- | --- |
-| 1 | Aries | 7th Ward Ember | Cracked Ruby Lighter |
+| 1 | Aries | Mount Basquiat | Backpack |
 | 2 | Taurus | Prosperity Place | Anzac Biscuits |
-| 3 | Gemini | Ladybug Bazaar | Split-face coin |
+| 3 | Gemini | Jojo's Bazaar | Ladybug coin |
 | 4 | Cancer | Cherry Cove | Ruby Record Player |
 | 5 | Leo | Atlas Castle | Gilded tarot card |
 | 6 | Virgo | Karri Tall Timbers | Pressed-Flower Grimoire |
@@ -86,6 +86,8 @@ Locked on 13 December 2026 (Kimi chose "all recommended"). **I6** was held open 
 | 12 | Pisces | Silverfin Lagoon | Pirate ship alarm clock |
 
 Island ids (the lower-case sign names) and find names are unchanged; find names are still working titles.
+
+**Two keepsakes open new systems.** The Backpack, the Aries keepsake from Mount Basquiat, introduces the inventory system. The Ladybug coin, the Gemini keepsake from Jojo's Bazaar, introduces trading.
 
 ## 5. Pull requests, smallest first
 

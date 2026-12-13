@@ -220,9 +220,9 @@ describe("Phase 6 decisions and Coming Soon card VI", () => {
     expect(row("I6")).toContain("**LOCKED.**");
     expect(row("I6")).not.toContain("OPEN");
     const names = [
-      ["aries", "7th Ward Ember", "Cracked Ruby Lighter"],
+      ["aries", "Mount Basquiat", "Backpack"],
       ["taurus", "Prosperity Place", "Anzac Biscuits"],
-      ["gemini", "Ladybug Bazaar", "Split-face coin"],
+      ["gemini", "Jojo's Bazaar", "Ladybug coin"],
       ["cancer", "Cherry Cove", "Ruby Record Player"],
       ["leo", "Atlas Castle", "Gilded tarot card"],
       ["virgo", "Karri Tall Timbers", "Pressed-Flower Grimoire"],
