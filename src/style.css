@@ -1185,3 +1185,84 @@ canvas.pr-sprite { transition: opacity 0.25s ease; }
 .home-legend-dot-current { background: var(--ember); border-color: var(--ember); }
 .home-legend-dot-other { background: var(--gold); border-color: var(--gold); }
 .home-legend-dot-friend { background: var(--friend-pin); border-color: var(--friend-pin); }
+
+/* Coming Soon / In Development: a quiet look ahead, below the hatchery and the companion cards. */
+.coming-soon {
+  margin-top: 48px;
+  padding: 32px 0 8px;
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 22px;
+}
+
+.coming-soon-head { display: grid; gap: 4px; max-width: 68ch; }
+.coming-soon-head .kicker { margin: 0; }
+
+.coming-soon-title {
+  margin: 0;
+  font-size: clamp(24px, 4.5vw, 34px);
+  color: var(--gold);
+}
+
+.coming-soon-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.coming-soon-card {
+  position: relative;
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  padding: 22px 20px 20px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: linear-gradient(160deg, var(--panel) 0%, var(--panel-soft) 100%);
+  min-width: 0;
+}
+
+.coming-soon-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 20px auto;
+  height: 2px;
+  border-radius: 0 0 2px 2px;
+  background: linear-gradient(90deg, var(--gold), transparent);
+  opacity: 0.7;
+}
+
+.coming-soon-index {
+  margin: 0;
+  font-family: Cinzel, Georgia, serif;
+  font-size: 13px;
+  letter-spacing: 0.18em;
+  color: var(--gold);
+}
+
+.coming-soon-card h3 {
+  margin: 0;
+  font-family: Cinzel, Georgia, serif;
+  font-size: 18px;
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+.coming-soon-card p:not(.coming-soon-index) {
+  margin: 0;
+  color: var(--dim);
+}
+
+.coming-soon-note { margin: 0; }
+.coming-soon-note a { color: var(--gold); }
+
+@media (min-width: 640px) {
+  .coming-soon-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (min-width: 960px) {
+  .coming-soon-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
