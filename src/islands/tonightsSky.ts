@@ -17,7 +17,7 @@ export type TonightsSky = {
   label: string;
   /** "Waxing Crescent Moon." */
   moon: string;
-  /** "Sagittarius season is on Farshot Reach." */
+  /** "Sagittarius season is on Sienna's Comet." */
   season: string;
   /** Only on a New or Full Moon night. */
   note: string | null;

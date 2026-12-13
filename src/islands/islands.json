@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "note": "One entry per zodiac island, in zodiac order. Island names, finds and keepsakes are working titles until Kimi approves them. Rulers are traditional so every ruler is a body the chart engine already casts.",
+  "note": "One entry per zodiac island, in zodiac order. Island names and keepsake names are the final picks (Phase 6 decision I6). Find names are still working titles. Rulers are traditional so every ruler is a body the chart engine already casts.",
   "activities": {
     "gather": { "name": "Beachcombing", "kind": "gather" },
     "garden": { "name": "Gardening", "kind": "garden" },
@@ -13,7 +13,7 @@
   "islands": [
     {
       "id": "aries",
-      "name": "Kindle Rock",
+      "name": "7th Ward Ember",
       "element": "fire",
       "modality": "cardinal",
       "ruler": "Mars",
@@ -24,11 +24,11 @@
         { "id": "ram-horn-shell", "name": "Ram's-horn shell" }
       ],
       "activities": ["gather", "craft", "stargazing"],
-      "keepsake": { "id": "aries-first-spark", "name": "First Spark lantern" }
+      "keepsake": { "id": "aries-cracked-ruby-lighter", "name": "Cracked Ruby Lighter" }
     },
     {
       "id": "taurus",
-      "name": "Vinehollow",
+      "name": "Prosperity Place",
       "element": "earth",
       "modality": "fixed",
       "ruler": "Venus",
@@ -39,11 +39,11 @@
         { "id": "vine-cutting", "name": "Vine cutting" }
       ],
       "activities": ["gather", "garden", "tea-making"],
-      "keepsake": { "id": "taurus-velvet-bloom", "name": "Velvet Bloom planter" }
+      "keepsake": { "id": "taurus-anzac-biscuits", "name": "Anzac Biscuits" }
     },
     {
       "id": "gemini",
-      "name": "Twinbreeze Cay",
+      "name": "Ladybug Bazaar",
       "element": "air",
       "modality": "mutable",
       "ruler": "Mercury",
@@ -54,11 +54,11 @@
         { "id": "twin-acorn", "name": "Twin acorn" }
       ],
       "activities": ["gather", "craft", "tarot-pull"],
-      "keepsake": { "id": "gemini-letter-kite", "name": "Letter kite" }
+      "keepsake": { "id": "gemini-split-face-coin", "name": "Split-face coin" }
     },
     {
       "id": "cancer",
-      "name": "Moonshell Cove",
+      "name": "Cherry Cove",
       "element": "water",
       "modality": "cardinal",
       "ruler": "Moon",
@@ -69,11 +69,11 @@
         { "id": "sea-lavender", "name": "Sea lavender" }
       ],
       "activities": ["gather", "garden", "tea-making"],
-      "keepsake": { "id": "cancer-hearth-quilt", "name": "Hearth quilt" }
+      "keepsake": { "id": "cancer-ruby-record-player", "name": "Ruby Record Player" }
     },
     {
       "id": "leo",
-      "name": "Goldmane Isle",
+      "name": "Atlas Castle",
       "element": "fire",
       "modality": "fixed",
       "ruler": "Sun",
@@ -84,11 +84,11 @@
         { "id": "stage-sequin", "name": "Stage sequin" }
       ],
       "activities": ["gather", "garden", "stargazing"],
-      "keepsake": { "id": "leo-velvet-curtain", "name": "Velvet stage curtain" }
+      "keepsake": { "id": "leo-gilded-tarot-card", "name": "Gilded tarot card" }
     },
     {
       "id": "virgo",
-      "name": "Sagebank",
+      "name": "Karri Tall Timbers",
       "element": "earth",
       "modality": "mutable",
       "ruler": "Mercury",
@@ -99,11 +99,11 @@
         { "id": "glass-vial", "name": "Sea-glass vial" }
       ],
       "activities": ["gather", "garden", "craft"],
-      "keepsake": { "id": "virgo-herb-press", "name": "Herb press" }
+      "keepsake": { "id": "virgo-pressed-flower-grimoire", "name": "Pressed-Flower Grimoire" }
     },
     {
       "id": "libra",
-      "name": "Teacup Key",
+      "name": "Diemond Valley",
       "element": "air",
       "modality": "cardinal",
       "ruler": "Venus",
@@ -114,11 +114,11 @@
         { "id": "balance-stone", "name": "Balance stone" }
       ],
       "activities": ["gather", "tea-making", "tarot-pull"],
-      "keepsake": { "id": "libra-twin-teacups", "name": "Twin teacups" }
+      "keepsake": { "id": "libra-pocket-saxophone", "name": "Pocket saxophone" }
     },
     {
       "id": "scorpio",
-      "name": "Deepwell Isle",
+      "name": "Blackwood Abyss",
       "element": "water",
       "modality": "fixed",
       "ruler": "Mars",
@@ -129,11 +129,11 @@
         { "id": "night-kelp", "name": "Night kelp" }
       ],
       "activities": ["gather", "craft", "tarot-pull"],
-      "keepsake": { "id": "scorpio-alchemist-flask", "name": "Alchemist's flask" }
+      "keepsake": { "id": "scorpio-velvet-batwing-choker", "name": "Velvet Batwing Choker" }
     },
     {
       "id": "sagittarius",
-      "name": "Farshot Reach",
+      "name": "Sienna's Comet",
       "element": "fire",
       "modality": "mutable",
       "ruler": "Jupiter",
@@ -144,11 +144,11 @@
         { "id": "map-scrap", "name": "Map scrap" }
       ],
       "activities": ["gather", "craft", "constellation-puzzle"],
-      "keepsake": { "id": "sagittarius-globe", "name": "Traveller's globe" }
+      "keepsake": { "id": "sagittarius-neon-mirror", "name": "Neon Mirror" }
     },
     {
       "id": "capricorn",
-      "name": "Summitstone",
+      "name": "Waratah Summit",
       "element": "earth",
       "modality": "cardinal",
       "ruler": "Saturn",
@@ -159,11 +159,11 @@
         { "id": "alpine-moss", "name": "Alpine moss" }
       ],
       "activities": ["gather", "garden", "stargazing"],
-      "keepsake": { "id": "capricorn-brass-telescope", "name": "Brass telescope" }
+      "keepsake": { "id": "capricorn-solstice-compass", "name": "Solstice compass" }
     },
     {
       "id": "aquarius",
-      "name": "Skyvane Atoll",
+      "name": "Nova Atoll",
       "element": "air",
       "modality": "fixed",
       "ruler": "Saturn",
@@ -174,11 +174,11 @@
         { "id": "static-feather", "name": "Static feather" }
       ],
       "activities": ["gather", "craft", "constellation-puzzle"],
-      "keepsake": { "id": "aquarius-orrery", "name": "Tinker's orrery" }
+      "keepsake": { "id": "aquarius-star-static-prism", "name": "Star-static prism" }
     },
     {
       "id": "pisces",
-      "name": "Driftdream Shoals",
+      "name": "Silverfin Lagoon",
       "element": "water",
       "modality": "mutable",
       "ruler": "Jupiter",
@@ -189,7 +189,7 @@
         { "id": "tidepool-glass", "name": "Tidepool glass" }
       ],
       "activities": ["gather", "garden", "stargazing"],
-      "keepsake": { "id": "pisces-dream-net", "name": "Dream net" }
+      "keepsake": { "id": "pisces-pirate-ship-alarm-clock", "name": "Pirate ship alarm clock" }
     }
   ]
 }

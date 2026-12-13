@@ -1,6 +1,6 @@
 # Starborn Companion: Phase 6 Roadmap (Zodiac Island Life)
 
-Draft, 13 December 2026. Written by Claude after reading `main` at the merge of pull request #41. Kimi locked section 4 on 13 December 2026, except I6 (island names), which is held open.
+Draft, 13 December 2026. Written by Claude after reading `main` at the merge of pull request #41. Section 4 was locked on 13 December 2026; I6 (island names) was locked with the final names on 14 December 2026.
 
 ## 1. Purpose
 
@@ -54,7 +54,7 @@ flowchart LR
 
 ## 4. Decisions for Kimi
 
-Locked on 13 December 2026 (Kimi chose "all recommended"), except **I6**, which is held open on purpose: Kimi said to hold on titles. Everything else below is settled, so later pull requests build on it and do not reopen it.
+Locked on 13 December 2026 (Kimi chose "all recommended"). **I6** was held open that night and is now locked with the final island and keepsake names. Everything below is settled, so later pull requests build on it and do not reopen it.
 
 | # | Question | Decision | Status |
 | --- | --- | --- | --- |
@@ -63,8 +63,29 @@ Locked on 13 December 2026 (Kimi chose "all recommended"), except **I6**, which 
 | **I3** | Seasonal keepsakes and Coming Soon card VI | **(a)** A keepsake can be found during its sign's season, is kept forever once found, and returns every year. Coming Soon card VI now says "seasonal" instead of "limited-time" *(done in 6.2)*. Nothing is truly limited-time. | **LOCKED** |
 | **I4** | What does care look like? | **(a)** Care is kind actions (tea, tidying, a walk) that add warm diary lines and memory. Nothing ever falls. | **LOCKED** |
 | **I5** | What is evolution? | **(a)** Visible, additive stages earned from finished goals (an aura, collar trim, a charm upgrade). Never by age or time away. | **LOCKED** |
-| **I6** | Island names | **OPEN.** The working titles in `islands.json` (Kindle Rock, Vinehollow, Twinbreeze Cay ... Driftdream Shoals) stay as placeholders, and so do the finds and keepsakes. Kimi said to hold on titles and will make the final pick. Renaming is a data change in `islands.json` only, so nothing else waits on it. 6.4 (the island map) should not ship final names until this closes. | **OPEN, held pending Kimi's final pick** |
+| **I6** | Island names | **LOCKED.** The final island and keepsake names are listed just below this table. Island ids stay the lower-case sign names. | **LOCKED** |
 | **I7** | Island art before painted island art lands | **(a)** A line-work SVG map in the `DESIGN.md` illustration style, entering the existing painted rooms. The painted map replaces it later without changing the data. | **LOCKED** |
+
+### I6 final island and keepsake names
+
+**LOCKED** (14 December 2026). The final island and keepsake names:
+
+| # | Sign | Island | Keepsake |
+| --- | --- | --- | --- |
+| 1 | Aries | 7th Ward Ember | Cracked Ruby Lighter |
+| 2 | Taurus | Prosperity Place | Anzac Biscuits |
+| 3 | Gemini | Ladybug Bazaar | Split-face coin |
+| 4 | Cancer | Cherry Cove | Ruby Record Player |
+| 5 | Leo | Atlas Castle | Gilded tarot card |
+| 6 | Virgo | Karri Tall Timbers | Pressed-Flower Grimoire |
+| 7 | Libra | Diemond Valley | Pocket saxophone |
+| 8 | Scorpio | Blackwood Abyss | Velvet Batwing Choker |
+| 9 | Sagittarius | Sienna's Comet | Neon Mirror |
+| 10 | Capricorn | Waratah Summit | Solstice compass |
+| 11 | Aquarius | Nova Atoll | Star-static prism |
+| 12 | Pisces | Silverfin Lagoon | Pirate ship alarm clock |
+
+Island ids (the lower-case sign names) and find names are unchanged; find names are still working titles.
 
 ## 5. Pull requests, smallest first
 
@@ -75,7 +96,7 @@ Each one is a draft PR with its own tests. No PR adds a dependency or calls a pa
 | **6.1** *(merged, #42)* | `islands.json` registry, `islandConfig.ts` (validate and look up), `skyCalendar.ts` (zodiac season and lunar phase from the real sky), tests | Nothing yet | — |
 | **6.2** *(this PR)* | A "Tonight's sky" line in Sky & Room: season island and Moon phase, with a note on New and Full Moon nights, light and dark, reduced motion. Also rewords Coming Soon card VI to "seasonal" (I3) | Yes | Copy approval |
 | **6.3** | `starborn.islands.v1` save and the open-island rule as pure functions | Nothing yet | I1 (locked) |
-| **6.4** | Island map: 12 islands, open ones enter their painted room | Yes | I1 and I7 (locked), I6 (open) |
+| **6.4** | Island map: 12 islands, open ones enter their painted room | Yes | I1, I6 and I7 (locked) |
 | **6.5** | Daily finds, seeded per Starling, island and day (same seeding as the diary), and a collection book | Yes | I2 |
 | **6.6** | Garden plot: plant a find, grows with days and the waxing Moon, never wilts | Yes | I2 |
 | **6.7** | Recipes in `islands.json`, crafted items feed Decor | Yes | I2 |

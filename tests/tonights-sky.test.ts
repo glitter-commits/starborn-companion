@@ -24,10 +24,10 @@ describe("Tonight's sky wording", () => {
     const line = tonightsSky(sky(255, 300));
     expect(line.label).toBe("Tonight's sky");
     expect(line.moon).toBe("Waxing Crescent Moon.");
-    expect(line.season).toBe("Sagittarius season is on Farshot Reach.");
+    expect(line.season).toBe("Sagittarius season is on Sienna's Comet.");
     expect(line.note).toBeNull();
     expect(line.event).toBeNull();
-    expect(line.summary).toBe("Tonight's sky. Waxing Crescent Moon. Sagittarius season is on Farshot Reach.");
+    expect(line.summary).toBe("Tonight's sky. Waxing Crescent Moon. Sagittarius season is on Sienna's Comet.");
   });
 
   it("adds a warm note on a New Moon night", () => {
@@ -35,7 +35,7 @@ describe("Tonight's sky wording", () => {
     expect(line.event).toBe("new");
     expect(line.moon).toBe("New Moon.");
     expect(line.note).toBe("A dark, quiet sky, good for starting something small.");
-    expect(line.summary).toBe("Tonight's sky. New Moon. Sagittarius season is on Farshot Reach. A dark, quiet sky, good for starting something small.");
+    expect(line.summary).toBe("Tonight's sky. New Moon. Sagittarius season is on Sienna's Comet. A dark, quiet sky, good for starting something small.");
   });
 
   it("adds a warm note on a Full Moon night", () => {
@@ -66,7 +66,7 @@ describe("Tonight's sky wording", () => {
     const real = skyCalendarAt(AT);
     expect(real.season.island.id).toBe("sagittarius");
     expect(real.moon.waxing).toBe(true);
-    expect(tonightsSky(real).season).toBe("Sagittarius season is on Farshot Reach.");
+    expect(tonightsSky(real).season).toBe("Sagittarius season is on Sienna's Comet.");
   });
 
   it("is warm and plain: no emoji, no guilt wording, no pressure, no personal names", () => {
@@ -130,7 +130,7 @@ describe("Tonight's sky in Sky & Room (DOM)", () => {
     expect(host.getAttribute("aria-label")).toBe("Tonight's sky");
     expect(host.querySelector(".ts-label").textContent).toBe("Tonight's sky");
     expect(host.querySelector(".ts-moon").textContent).toBe("Waxing Crescent Moon.");
-    expect(host.querySelector(".ts-season").textContent).toBe("Sagittarius season is on Farshot Reach.");
+    expect(host.querySelector(".ts-season").textContent).toBe("Sagittarius season is on Sienna's Comet.");
     expect(host.querySelector(".ts-note")).toBeNull();
     expect(host.dataset.event).toBeUndefined();
     const svg = host.querySelector("svg.ts-moon-art");
@@ -216,12 +216,32 @@ describe("Phase 6 decisions and Coming Soon card VI", () => {
     for (const id of ["I1", "I2", "I3", "I4", "I5", "I7"]) expect(row(id), id).toMatch(/\*\*LOCKED\*\*\s*\|$/);
   });
 
-  it("holds I6 open with the working titles kept", () => {
-    expect(row("I6")).toContain("**OPEN.**");
-    expect(row("I6")).toContain("held pending Kimi's final pick");
-    expect(row("I6")).not.toContain("LOCKED");
-    expect(read("src/islands/islands.json")).toContain("Kindle Rock");
-    expect(read("src/islands/islands.json")).toContain("Driftdream Shoals");
+  it("locks I6 with the final island and keepsake names", () => {
+    expect(row("I6")).toContain("**LOCKED.**");
+    expect(row("I6")).not.toContain("OPEN");
+    const names = [
+      ["aries", "7th Ward Ember", "Cracked Ruby Lighter"],
+      ["taurus", "Prosperity Place", "Anzac Biscuits"],
+      ["gemini", "Ladybug Bazaar", "Split-face coin"],
+      ["cancer", "Cherry Cove", "Ruby Record Player"],
+      ["leo", "Atlas Castle", "Gilded tarot card"],
+      ["virgo", "Karri Tall Timbers", "Pressed-Flower Grimoire"],
+      ["libra", "Diemond Valley", "Pocket saxophone"],
+      ["scorpio", "Blackwood Abyss", "Velvet Batwing Choker"],
+      ["sagittarius", "Sienna's Comet", "Neon Mirror"],
+      ["capricorn", "Waratah Summit", "Solstice compass"],
+      ["aquarius", "Nova Atoll", "Star-static prism"],
+      ["pisces", "Silverfin Lagoon", "Pirate ship alarm clock"],
+    ];
+    const json = JSON.parse(read("src/islands/islands.json"));
+    expect(json.islands.map((island) => [island.id, island.name, island.keepsake.name])).toEqual(names);
+    for (const [, island, keepsake] of names) {
+      expect(section4).toContain(island);
+      expect(section4).toContain(keepsake);
+    }
+    for (const old of ["Kindle Rock", "Vinehollow", "Twinbreeze Cay", "Driftdream Shoals", "Farshot Reach", "First Spark lantern", "Dream net"]) {
+      expect(read("src/islands/islands.json")).not.toContain(old);
+    }
   });
 
   it("rewords Coming Soon card VI to seasonal room items, with no limited-time wording left", () => {
