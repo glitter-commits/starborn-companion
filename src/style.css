@@ -1,21 +1,25 @@
 :root {
   color-scheme: dark;
-  --bg: #07110c;
-  --panel: #0e2219;
-  --line: #3c5a3f;
-  --ink: #e8e4d4;
-  --dim: #a3ad9c;
+  --bg: #080d1f;
+  --panel: #111a36;
+  --line: #3a4d85;
+  --ink: #ecebf5;
+  --dim: #9fb0d6;
   --gold: #d4b46a;
   --on-gold: #1a1408;
   --ember: #ff8a4c;
   --on-ember: #1a1008;
-  --field: #0a1912;
+  --field: #0c1430;
   --fire: #e0703a;
   --earth: #c5d59a;
   --air: #d5e2f2;
   --water: #8ec0e0;
   --danger: #e58a8a;
   --friend-pin: #8ec0e0;
+  /* Hatchery egg orb: midnight indigo in dark; the old deep green is kept for the light theme. */
+  --egg-core: #2c3f86;
+  --egg-edge: #080d1f;
+  --sigil-edge: #0c1430;
 }
 
 :root[data-theme="light"] {
@@ -37,6 +41,9 @@
   --earth: #3f6212;
   --air: #1e3a5f;
   --water: #0f4c6e;
+  --egg-core: #2a5340;
+  --egg-edge: #07110c;
+  --sigil-edge: #10231a;
 }
 
 * { box-sizing: border-box; }

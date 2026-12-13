@@ -1,4 +1,4 @@
-:root { color-scheme: dark; --bg: #07110c; --panel: #0e2219; --line: #3c5a3f; --ink: #e8e4d4; --dim: #a3ad9c; --gold: #d4b46a; --field: #0a1912; --danger: #e86a58; }
+:root { color-scheme: dark; --bg: #080d1f; --panel: #111a36; --line: #3a4d85; --ink: #ecebf5; --dim: #9fb0d6; --gold: #d4b46a; --field: #0c1430; --danger: #e86a58; }
 @media (prefers-color-scheme: light) {
   :root { color-scheme: light; --bg: #eef1ea; --panel: #fffcf6; --line: #c4ad72; --ink: #10231a; --dim: #3e5248; --gold: #7a5b12; --field: #f7f5ee; --danger: #b2382a; }
 }
