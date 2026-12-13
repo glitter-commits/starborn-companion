@@ -73,7 +73,7 @@ Locked on 13 December 2026 (Kimi chose "all recommended"). **I6** was held open 
 | # | Sign | Island | Keepsake | 2nd keepsake | Unlocks |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Aries | Mount Basquiat | Backpack | Chest | Inventory (introduces the inventory system) |
-| 2 | Taurus | Prosperity Place | Anzac Biscuits | Greenhouse Seed Cabinet | Gardening |
+| 2 | Taurus | Prosperity Gardens | Anzac Biscuits | Greenhouse Seed Cabinet | Gardening |
 | 3 | Gemini | Jojo's Bazaar | Ladybug coin | Palm tree Coin | Trading (introduces trading) |
 | 4 | Cancer | Cherry Cove | Listening shell | Cosmic Paintbrush | Decorating |
 | 5 | Leo | Castle Freyja | Rhinestone Sun Crown | Gilded Tarot Deck | Wardrobe & dress-up |

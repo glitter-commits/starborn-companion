@@ -221,7 +221,7 @@ describe("Phase 6 decisions and Coming Soon card VI", () => {
     expect(row("I6")).not.toContain("OPEN");
     const names = [
       ["aries", "Mount Basquiat", "Backpack", "Chest", "Inventory"],
-      ["taurus", "Prosperity Place", "Anzac Biscuits", "Greenhouse Seed Cabinet", "Gardening"],
+      ["taurus", "Prosperity Gardens", "Anzac Biscuits", "Greenhouse Seed Cabinet", "Gardening"],
       ["gemini", "Jojo's Bazaar", "Ladybug coin", "Palm tree Coin", "Trading"],
       ["cancer", "Cherry Cove", "Listening shell", "Cosmic Paintbrush", "Decorating"],
       ["leo", "Castle Freyja", "Rhinestone Sun Crown", "Gilded Tarot Deck", "Wardrobe & dress-up"],
