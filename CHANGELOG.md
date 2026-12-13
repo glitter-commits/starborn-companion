@@ -1,8 +1,16 @@
 # Changelog
 
-What has landed in Star-Born Companion, newest first. Each note follows this repository. Dates are the days the work joined `main`. The same record is on the site at `changelog.html`.
+What has landed in Starborn Companion, newest first. Each note follows this repository. Dates are the days the work joined `main`. The same record is on the site at `changelog.html`.
 
 ## 13 December 2026
+
+### A midnight cosmic-blue night sky
+
+Look & feel. Pull request #26.
+
+- Dark mode is a deep midnight cosmic blue (#080d1f), replacing the old forest green. The warm parchment light theme is unchanged.
+- The Shared Sky globe, the hatchery egg orb and the companion sigil use the new blue, and the Privacy page and the favicon background match it.
+- The browser tab title reads **Starborn Companion**.
 
 ### An optional place in the Starborn gallery
 
@@ -10,7 +18,9 @@ Sharing. Pull request #27.
 
 - When you share a companion, you can tick **Show in the Starborn gallery**. It stays off unless you tick it.
 - The Starborn team can see that companion's name, signs and art. Untick it, or delete the shared card, and it leaves the gallery straight away.
-- There is no public gallery. The same day, the team gained a private view of shared cards, so a card that breaks the rules can be hidden. Every look is logged.
+- There is no public gallery. Only the Starborn team can see it, through a private admin view protected by Cloudflare Access.
+- The same day, the team gained that private admin view of shared cards, so a card that breaks the rules can be hidden from the gallery or removed. Every look and every hide, restore or delete is logged in an audit log.
+- The Privacy page gained a "The Starborn gallery" section, and the share dialog says the Starborn team can see shared cards, to keep things safe.
 
 ### Visits
 
@@ -28,14 +38,19 @@ Phase 5A. Pull request #31.
 Hatchery. Pull request #30.
 
 - A hatchery field marked invalid keeps its border and turns that border ember, so it is easier to see which one to fix.
+- The README now describes the shipped app, including Friends calling the same-origin server, Shared Sky and the crescent. The unused seal colour token was removed.
 
 ### Full-length companions, in a room of their own
 
 Sky & Room. Pull request #28.
 
-- Each companion stands full length. The robe takes the colour of their Sun sign. Asleep, they wear that sign's night clothes.
-- The room is painted in two layers for their Venus sign, and the companion stands between them.
-- The trial 3D heads, and the older room pictures, are retired.
+- 48 full-body, hood-up companion sprites: standing, busy, late and asleep, for each of the 12 Moon signs.
+- Live Sun-element robe tinting for standing, busy and late: fire red, water teal, air indigo, and the painted sage for earth.
+- Asleep, the plain pyjamas take the Sun element's colour and the Sun sign's pattern as a live masked overlay, giving 144 Sun × Moon combinations. The Moon's pattern is never used.
+- 12 bespoke layered Venus-sign rooms, each with a live sky in its own window and foreground props in front of the companion.
+- The Rising charm floats beside the companion's shoulder. The wall paint swatches were removed, because the rooms are fully painted.
+- Per-player lazy loading: only the player's Venus room (two layers) and their Moon's current pose and mask are fetched. Other poses load when the pose changes, and the Sun pyjama tile only when asleep.
+- The old 3D head pilot and the legacy room and head art are retired. The Shared Sky 3D crescent is kept.
 
 ### A crescent under the Shared Sky
 

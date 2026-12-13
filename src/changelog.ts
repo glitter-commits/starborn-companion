@@ -27,7 +27,7 @@ function applyTheme(theme: ThemeName, persistTheme: boolean): void {
     themeButton.textContent = toLight ? "Light mode" : "Dark mode";
     themeButton.setAttribute("aria-label", toLight ? "Switch to light mode" : "Switch to dark mode");
   }
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme === "light" ? "#eef1ea" : "#07110c");
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme === "light" ? "#eef1ea" : "#080d1f");
   if (!persistTheme) return;
   try {
     localStorage.setItem(THEME_KEY, theme);
