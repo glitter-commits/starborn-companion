@@ -412,6 +412,7 @@ SUGGESTION: if a scale is wanted, 4 / 8 / 12 / 16 / 18 / 24 fits most of these; 
 ## Elevation and depth
 
 - **No shadows.** There is no `box-shadow` in `src/style.css`.
+- **Exception D3 (phone restyle, locked P5 on 13 Dec 2026):** inside the phone only (`#phoneDialog`, styled in `src/phone/phone.css`), gloss gradients, drop shadows and the phone's own `--ph-*` theme tokens (Dark Pink and Teal) are allowed. Nothing outside the phone changes, `src/style.css` still has no `box-shadow`, and forced-colors mode drops the phone's gradients and shadows.
 - Depth comes from **1px borders** (`--line`), **surface steps** (page → panel cards → darker field/letter) and **radial glows** (page background, egg, sigil).
 - Opacity on gold and ember strokes gives soft line-work: egg outer ring 0.45, wheel inner ring 0.7, wheel ticks 0.45, sign dividers 0.8, sigil dashed ring 0.55, opposite AC/MC line 0.35.
 
@@ -426,6 +427,7 @@ SUGGESTION: if a scale is wanted, 4 / 8 / 12 / 16 / 18 / 24 fits most of these; 
 | 12px | big 3 tiles, confirm box |
 | 16px | cards, letter |
 | 28px | the Phase 3A phone frame (`.phone-frame`) only, approved as D2. Nothing else uses it. |
+| 44px | the phone's device bezel on wide screens (`#phoneDialog`, ≥900px), part of exception D3. |
 
 ## Components
 
