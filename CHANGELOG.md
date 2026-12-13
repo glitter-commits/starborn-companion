@@ -4,14 +4,13 @@ What has landed in Starborn Companion, newest first. Each note follows this repo
 
 ## 13 December 2026
 
-<<<<<<< HEAD
 ### A tidier Colours picker
 
 Colours. Pull request #38.
 
 - The **Aura and charm** shade row is gone. Painted charms keep their own colours and the foot light is always warm gold, so that row no longer changed anything.
 - Shade picks you already saved are kept.
-=======
+
 ### Coming Soon / In Development, and the Starlings name
 
 Coming Soon. Pull request #37.
@@ -28,7 +27,6 @@ Look & feel. Pull request #36.
 - Two phone themes, **Dark Pink** (the default) and **Teal**, chosen in the phone's new **Settings** screen. One theme covers the whole phone, and the phone stays a dark device in both app modes.
 - Notes, Calendar, Photos, Wallet and StarFeed keep all their content with a new look: a parchment calendar header, printed photos, a stitched leather wallet card and posts with letter avatars.
 - New icons on the home screen open the diary, the goal and Sky & Room, and the dock starts a call. Tap, click, Enter or a drag along the bar wakes the phone.
->>>>>>> origin/main
 
 ### Painted storybook charms, held items and Sun-sign outfits
 
