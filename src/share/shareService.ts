@@ -38,24 +38,50 @@ export class ShareService {
     return Boolean(this.entry(companionId)?.shared);
   }
 
-  /** Upload the basic card (after the pre-share summary). Returns the recovery entry. */
-  async share(companion: Companion): Promise<Outcome<ShareEntry>> {
+  /**
+   * Upload the basic card (after the pre-share summary). Returns the recovery entry.
+   * showcase is the "Show in the Starborn gallery" tickbox, off unless the player ticked it.
+   */
+  async share(companion: Companion, options: { showcase?: boolean } = {}): Promise<Outcome<ShareEntry>> {
     const built = buildShareCard(companion);
     if (!built.ok) return { ok: false, code: built.reason === "chart" ? "server_error" : built.reason };
+    const showcase = options.showcase === true;
     const existing = this.entry(companion.id);
     try {
       if (existing) {
-        await this.api.updateCard(existing.cardId, existing.ownerToken, built.body);
+        await this.api.updateCard(existing.cardId, existing.ownerToken, { ...built.body, showcase });
         existing.shared = true;
         existing.chartVersion = built.body.chartVersion;
+        existing.showcase = showcase;
         this.persist();
         return ok(existing);
       }
-      const created = await this.api.createCard(built.body);
-      const entry: ShareEntry = { cardId: created.cardId, ownerToken: created.ownerToken, shared: true, chartVersion: built.body.chartVersion, circles: [] };
+      const created = await this.api.createCard({ ...built.body, showcase });
+      const entry: ShareEntry = { cardId: created.cardId, ownerToken: created.ownerToken, shared: true, chartVersion: built.body.chartVersion, circles: [], showcase };
       this.save.cards[companion.id] = entry;
       this.persist();
       return ok(entry);
+    } catch (error) {
+      return failed(error);
+    }
+  }
+
+  isShowcased(companionId: string): boolean {
+    return Boolean(this.entry(companionId)?.showcase);
+  }
+
+  /** Tick or untick "Show in the Starborn gallery" for a card that is already shared (Friends panel). */
+  async setShowcase(companion: Companion, showcase: boolean): Promise<Outcome<boolean>> {
+    const entry = this.entry(companion.id);
+    if (!entry || !entry.shared) return { ok: false, code: "not_shared" };
+    const built = buildShareCard(companion);
+    if (!built.ok) return { ok: false, code: built.reason === "chart" ? "server_error" : built.reason };
+    try {
+      await this.api.updateCard(entry.cardId, entry.ownerToken, { ...built.body, showcase });
+      entry.showcase = showcase;
+      entry.chartVersion = built.body.chartVersion;
+      this.persist();
+      return ok(showcase);
     } catch (error) {
       return failed(error);
     }

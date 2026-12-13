@@ -49,6 +49,25 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, t
   return node;
 }
 
+/**
+ * "Show in the Starborn gallery" tickbox (ADMIN-AND-GALLERY-SPEC.md section 4). Unticked unless the player
+ * ticks it. Hatchery mode for kids: the app has no kids/family setting today, so there is nothing to hide it
+ * behind yet. When one exists, skip this tickbox while it is on.
+ */
+function galleryTickbox(checked: boolean, onChange: (value: boolean) => void, idSuffix: string): HTMLElement {
+  const wrap = el("div", "share-gallery");
+  const input = el("input");
+  input.type = "checkbox";
+  input.id = "shareGallery-" + idSuffix;
+  input.checked = checked;
+  input.addEventListener("change", () => onChange(input.checked));
+  const label = el("label", "share-gallery-label");
+  label.htmlFor = input.id;
+  label.append(el("strong", undefined, COPY.galleryLabel), " ", el("span", "hint", COPY.galleryHint));
+  wrap.append(input, label);
+  return wrap;
+}
+
 function button(text: string, onClick: () => void, className = "button"): HTMLButtonElement {
   const node = el("button", className, text);
   node.type = "button";
@@ -137,6 +156,8 @@ export function openFriends(deps: FriendsDeps): void {
     row(COPY.previewChart, describePositions(body.chartPositions), COPY.previewChartNote);
     row(COPY.previewPlace, body.placeLabel, COPY.previewPlaceNote);
     row(COPY.previewHatched, longDate(body.hatchedOn), COPY.previewHatchedNote);
+    let showcase = false;
+    const gallery = galleryTickbox(false, (value) => { showcase = value; }, "preview");
     const stays = el("div");
     stays.append(el("p", "share-label", COPY.previewStays), el("p", "hint", COPY.previewStaysList));
     const actions = el("div", "form-actions");
@@ -147,11 +168,13 @@ export function openFriends(deps: FriendsDeps): void {
       title,
       el("p", undefined, COPY.previewLead),
       rows,
+      gallery,
       el("p", "share-privacy", PRIVACY_SENTENCE),
       stays,
       el("p", "hint", COPY.previewNote),
       el("p", "hint", COPY.previewDelete),
       el("p", "hint", COPY.previewInvite),
+      el("p", "hint", COPY.previewTeam),
       privacyLink(),
       actions,
     );
@@ -163,7 +186,7 @@ export function openFriends(deps: FriendsDeps): void {
         return;
       }
       void run(async () => {
-        const result = await svc.share(companion);
+        const result = await svc.share(companion, { showcase });
         if (result.ok) {
           showRecovery = true;
           say(fill(COPY.shared, { name: companion.name }));
@@ -488,6 +511,13 @@ export function openFriends(deps: FriendsDeps): void {
         if (shared) { askStop = true; paint(); } else openPreview(companion);
       });
       wrap.append(toggle, el("p", "hint", fill(shared ? COPY.toggleOn : COPY.toggleOff, { name: companion.name })));
+      if (entry && shared) {
+        // The same gallery tickbox, so the choice can be changed later.
+        wrap.append(galleryTickbox(Boolean(entry.showcase), (value) => void run(async () => {
+          const result = await svc.setShowcase(companion, value);
+          say(result.ok ? fill(result.value ? COPY.galleryOn : COPY.galleryOff, { name: companion.name }) : errorText(result.code));
+        }), "panel"));
+      }
       if (askStop) {
         const box = el("div", "share-prompt");
         const actions = el("div", "form-actions");

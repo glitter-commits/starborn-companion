@@ -1051,6 +1051,10 @@ canvas.pr-sprite { transition: opacity 0.25s ease; }
 .share-label { font-family: Inter, sans-serif; font-size: 15px; font-weight: 700; color: var(--gold); margin: 0; }
 .share-link { color: var(--gold); justify-self: start; min-height: 44px; display: inline-flex; align-items: center; }
 .share-notice:empty { display: none; }
+.share-gallery { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: start; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--field); }
+.share-gallery input { width: 22px; height: 22px; margin: 2px 0 0; accent-color: var(--gold); }
+.share-gallery-label { display: block; cursor: pointer; }
+.share-gallery-label .hint { display: block; margin-top: 2px; }
 .share-notice { margin: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--field); }
 .share-toggle[aria-checked="true"] { background: var(--gold); color: var(--on-gold); border-color: var(--gold); }
 .share-box { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); }

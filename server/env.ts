@@ -37,4 +37,10 @@ export interface Env {
   RATE_LIMIT_STRICT?: RateLimitBinding;
   RATE_LIMIT_WRITE?: RateLimitBinding;
   RATE_LIMIT_READ?: RateLimitBinding;
+  /** Cloudflare Access team domain for the admin view, for example greenxglitter.cloudflareaccess.com. */
+  ACCESS_TEAM_DOMAIN?: string;
+  /** The Access application's AUD tag. */
+  ACCESS_AUD?: string;
+  /** Comma-separated emails allowed into the admin view. */
+  ADMIN_EMAILS?: string;
 }

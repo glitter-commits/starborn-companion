@@ -5,6 +5,9 @@
 import type { ChartPositions } from "./chartCard";
 import type { CardBody } from "./shareCard";
 
+/** "Show in the Starborn gallery": off unless the player ticks it. Left out, the server keeps the current choice. */
+export type CardUpload = CardBody & { showcase?: boolean };
+
 export type FetchLike = (input: string, init?: RequestInit) => Promise<Response>;
 
 export class ShareApiError extends Error {
@@ -66,10 +69,11 @@ export class ShareApi {
     return data as T;
   }
 
-  createCard(body: CardBody) {
+  /** A card upload: the seven-field basic card, plus the optional gallery tickbox. */
+  createCard(body: CardUpload) {
     return this.request<{ cardId: string; ownerToken: string }>("POST", "/cards", undefined, body);
   }
-  updateCard(cardId: string, ownerToken: string, body: CardBody) {
+  updateCard(cardId: string, ownerToken: string, body: CardUpload) {
     return this.request<{ cardId: string; chartVersion: number }>("PUT", "/cards/" + cardId, { token: ownerToken }, body);
   }
   deleteCard(cardId: string, ownerToken: string) {

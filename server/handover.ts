@@ -1,7 +1,7 @@
 /**
  * One shared creator handover for every way a creator can leave a circle
  * (PR #16 review): (a) single card delete, (b) the creator leaving their own circle,
- * (c) the 12-month cleanup, and (d) POST /api/v1/cards/delete-all.
+ * (c) the 12-month cleanup, (d) POST /api/v1/cards/delete-all, and (e) an admin removing a card.
  *
  * When a circle's creator card is deleted or leaves, the creator role goes to the
  * longest-standing remaining member (earliest joined_at, then smallest card id) and the
@@ -98,4 +98,23 @@ export async function planCreatorHandover(db: D1Database, departing: Departing):
     );
   }
   return { statements, handedOver, circlesDeleted };
+}
+
+/** Hard delete statements for one card: memberships and removals go with it. Creator roles are settled first by planCreatorHandover. */
+export function deleteCardStatements(db: D1Database, cardId: string): D1PreparedStatement[] {
+  return [
+    db.prepare("DELETE FROM circle_members WHERE card_id = ?").bind(cardId),
+    db.prepare("DELETE FROM circle_removals WHERE card_id = ?").bind(cardId),
+    db.prepare("DELETE FROM shared_cards WHERE id = ?").bind(cardId),
+  ];
+}
+
+/**
+ * The one delete path for whole cards: shared creator handover for every circle they lead, then the hard
+ * deletes, in one batch. Used by the owner's single-card delete, delete-all and the admin remove.
+ */
+export async function deleteCardsWithHandover(db: D1Database, cardIds: string[], stamp?: string): Promise<HandoverPlan> {
+  const plan = await planCreatorHandover(db, { deletedCards: cardIds, stamp });
+  await db.batch([...plan.statements, ...cardIds.flatMap((cardId) => deleteCardStatements(db, cardId))]);
+  return plan;
 }

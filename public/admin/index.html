@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Starborn admin · Shared cards</title>
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./admin.css">
+  <script src="./admin.js" defer></script>
+</head>
+<body>
+  <main>
+    <header class="top">
+      <h1>Starborn admin</h1>
+      <p class="dim">Shared cards only. Companions that were never shared never leave the player's device. Every look is logged.</p>
+      <nav class="tabs" role="tablist" aria-label="Views">
+        <button type="button" role="tab" id="tab-cards" aria-selected="true" aria-controls="grid">Newest shared</button>
+        <button type="button" role="tab" id="tab-gallery" aria-selected="false" aria-controls="grid">Gallery</button>
+      </nav>
+    </header>
+    <button type="button" id="newPill" class="pill" hidden></button>
+    <p id="status" class="status" role="status"></p>
+    <section id="grid" class="grid" role="tabpanel" aria-live="polite"></section>
+    <div class="more"><button type="button" id="loadMore" hidden>Load more</button></div>
+  </main>
+</body>
+</html>
