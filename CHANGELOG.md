@@ -4,6 +4,14 @@ What has landed in Starborn Companion, newest first. Each note follows this repo
 
 ## 13 December 2026
 
+### Coming Soon / In Development, and the Starlings name
+
+Coming Soon. Pull request #37.
+
+- The companions now have their official species name, **Starlings**. The hatchery invites you to hatch a Starborn Starling.
+- A **Coming Soon / In Development** section sits below the hatchery and the companion cards, in the Velvet Plum & Gold and Moonlit Pearl colours. It lists six ideas taking shape: mini-games with your Starling, exploring planets, room decorating and a cozy shop, a wardrobe and earnable outfits, visiting friends' rooms, and daily transit quests and keepsakes.
+- None of those six is in the app yet.
+
 ### Their phone looks like a phone
 
 Look & feel. Pull request #36.
