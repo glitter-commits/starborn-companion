@@ -9,6 +9,9 @@ import type { Companion } from "../storage";
 import { civilDateInput, zonedClock } from "../time";
 import { deviceStore, emptyPrefs, loadAvatarPrefs, saveAvatarPrefs, type AvatarPrefs } from "./avatarStore";
 import type { HomeView } from "./roomView";
+import { skyCalendarAt } from "../islands/skyCalendar";
+import { renderTonightsSky } from "../islands/tonightsSky";
+import "../islands/tonightsSky.css";
 
 /**
  * Sky & Room hub (main bundle, kept tiny). Three.js and the room/globe code load through
@@ -62,7 +65,19 @@ export function mountRoom(deps: RoomDeps): { refresh(): void; view(): HomeView }
   const store = deviceStore();
   let prefs: AvatarPrefs = store ? loadAvatarPrefs(store) : emptyPrefs();
 
+  // Phase 6.2: the "Tonight's sky" line. It shows even before the home is opened, and reads the real sky only.
+  function paintSky(): void {
+    const host = document.querySelector<HTMLElement>("#tonightsSky");
+    if (!host) return;
+    try {
+      renderTonightsSky(host, skyCalendarAt(deps.now()));
+    } catch {
+      host.hidden = true;
+    }
+  }
+
   function paint(): void {
+    paintSky();
     const companion = deps.current();
     if (!opened || !companion || !stage || !side) return;
     let natal;
@@ -165,6 +180,10 @@ export function mountRoom(deps: RoomDeps): { refresh(): void; view(): HomeView }
   document.querySelector("#hubChart")?.addEventListener("click", () => highlight(".traits-card", ".section-title"));
   document.querySelector("#hubWheel")?.addEventListener("click", () => highlight(".wheel-card", ".section-title"));
   document.querySelector("#hubPhone")?.addEventListener("click", () => document.querySelector<HTMLButtonElement>("#phoneBtn")?.click());
+
+  paintSky();
+  // A tab left open across a Moon event or a new season catches up on its own.
+  window.setInterval(paintSky, 15 * 60 * 1000);
 
   return { refresh: paint, view: () => view };
 }

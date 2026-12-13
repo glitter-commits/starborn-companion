@@ -1,6 +1,6 @@
 # Starborn Companion: Phase 6 Roadmap (Zodiac Island Life)
 
-Draft, 13 December 2026. Written by Claude after reading `main` at the merge of pull request #41. Nothing here is locked until Kimi locks it in section 4.
+Draft, 13 December 2026. Written by Claude after reading `main` at the merge of pull request #41. Kimi locked section 4 on 13 December 2026, except I6 (island names), which is held open.
 
 ## 1. Purpose
 
@@ -54,15 +54,17 @@ flowchart LR
 
 ## 4. Decisions for Kimi
 
-| # | Question | Options | Recommendation |
+Locked on 13 December 2026 (Kimi chose "all recommended"), except **I6**, which is held open on purpose: Kimi said to hold on titles. Everything else below is settled, so later pull requests build on it and do not reopen it.
+
+| # | Question | Decision | Status |
 | --- | --- | --- | --- |
-| **I1** | How do islands "unlock" without a lock? | (a) All 12 open from the start; a first visit stamps a passport. (b) Your Starlings' Sun, Moon and Rising islands open at hatch, the current season's island is always open, and each finished goal opens one more of your choice. Once open, always open. (c) Unlock by milestones only. | **(b).** It feels like unlocking, but nobody is stuck: there are always at least three or four islands, and a missed season does not matter because the island opens again next year or through a goal. |
-| **I2** | Are finds spent? | (a) Finds go into a collection book and are never used up. A recipe opens once you have found its ingredients. (b) Crafting uses finds up. | **(a).** (b) turns finds into a currency, which section 1.1 rules out. |
-| **I3** | Seasonal keepsakes and Coming Soon card VI ("limited-time room items") | (a) A keepsake can be found during its sign's season, is kept forever once found, and comes back every year. Reword card VI to "seasonal". (b) Truly limited-time. | **(a).** Truly limited-time items push daily visits, which the no-guilt rule forbids. |
-| **I4** | What does care look like? | (a) Care actions (tea, tidying, a walk) add warm diary lines and memory. Nothing ever falls. (b) Tamagotchi-style needs that drop over time. | **(a).** (b) clashes with the `BANNED` rule (no decay) and with "staying away does not punish anyone". |
-| **I5** | What is evolution? | (a) Visible, additive stages from finished goals (aura, collar trim, a charm upgrade). (b) Stages by age. | **(a).** It rewards what the sky and the player did, never time away. |
-| **I6** | Island names | Working titles in `islands.json` (Kindle Rock, Vinehollow, Twinbreeze Cay ... Driftdream Shoals) | Approve or rename. Finds and keepsakes are working titles too. |
-| **I7** | Island art before Kojima's art lands | (a) Line-work SVG map in the `DESIGN.md` illustration style, entering the existing painted rooms. (b) Wait for painted island art. | **(a)** so the system ships and gets tested now. The painted map replaces it later without changing the data. |
+| **I1** | How do islands "unlock" without a lock? | **(b)** Your Starlings' Sun, Moon and Rising islands open at hatch, the current season's island is always open, and each finished goal opens one more of the player's choice. Once an island is open it stays open. Nobody is ever stuck: there are always at least three or four islands, and a missed season does not matter because the island opens again next year or through a goal. | **LOCKED** |
+| **I2** | Are finds spent? | **(a)** Finds go into a collection book and are never used up. A recipe opens once its ingredients have been found. There is no currency. | **LOCKED** |
+| **I3** | Seasonal keepsakes and Coming Soon card VI | **(a)** A keepsake can be found during its sign's season, is kept forever once found, and returns every year. Coming Soon card VI now says "seasonal" instead of "limited-time" *(done in 6.2)*. Nothing is truly limited-time. | **LOCKED** |
+| **I4** | What does care look like? | **(a)** Care is kind actions (tea, tidying, a walk) that add warm diary lines and memory. Nothing ever falls. | **LOCKED** |
+| **I5** | What is evolution? | **(a)** Visible, additive stages earned from finished goals (an aura, collar trim, a charm upgrade). Never by age or time away. | **LOCKED** |
+| **I6** | Island names | **OPEN.** The working titles in `islands.json` (Kindle Rock, Vinehollow, Twinbreeze Cay ... Driftdream Shoals) stay as placeholders, and so do the finds and keepsakes. Kimi said to hold on titles and will make the final pick. Renaming is a data change in `islands.json` only, so nothing else waits on it. 6.4 (the island map) should not ship final names until this closes. | **OPEN, held pending Kimi's final pick** |
+| **I7** | Island art before painted island art lands | **(a)** A line-work SVG map in the `DESIGN.md` illustration style, entering the existing painted rooms. The painted map replaces it later without changing the data. | **LOCKED** |
 
 ## 5. Pull requests, smallest first
 
@@ -70,10 +72,10 @@ Each one is a draft PR with its own tests. No PR adds a dependency or calls a pa
 
 | PR | What it adds | Player sees | Needs |
 | --- | --- | --- | --- |
-| **6.1** *(this PR)* | `islands.json` registry, `islandConfig.ts` (validate and look up), `skyCalendar.ts` (zodiac season and lunar phase from the real sky), tests | Nothing yet | — |
-| **6.2** | A "Tonight's sky" line in Sky & Room: season island and Moon phase, light and dark, reduced motion | Yes | Copy approval |
-| **6.3** | `starborn.islands.v1` save and the open-island rule as pure functions | Nothing yet | I1 |
-| **6.4** | Island map: 12 islands, open ones enter their painted room | Yes | I1, I6, I7 |
+| **6.1** *(merged, #42)* | `islands.json` registry, `islandConfig.ts` (validate and look up), `skyCalendar.ts` (zodiac season and lunar phase from the real sky), tests | Nothing yet | — |
+| **6.2** *(this PR)* | A "Tonight's sky" line in Sky & Room: season island and Moon phase, with a note on New and Full Moon nights, light and dark, reduced motion. Also rewords Coming Soon card VI to "seasonal" (I3) | Yes | Copy approval |
+| **6.3** | `starborn.islands.v1` save and the open-island rule as pure functions | Nothing yet | I1 (locked) |
+| **6.4** | Island map: 12 islands, open ones enter their painted room | Yes | I1 and I7 (locked), I6 (open) |
 | **6.5** | Daily finds, seeded per Starling, island and day (same seeding as the diary), and a collection book | Yes | I2 |
 | **6.6** | Garden plot: plant a find, grows with days and the waxing Moon, never wilts | Yes | I2 |
 | **6.7** | Recipes in `islands.json`, crafted items feed Decor | Yes | I2 |
