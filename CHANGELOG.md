@@ -4,6 +4,13 @@ What has landed in Starborn Companion, newest first. Each note follows this repo
 
 ## 13 December 2026
 
+### A tidier Colours picker
+
+Colours. Pull request #38.
+
+- The **Aura and charm** shade row is gone. Painted charms keep their own colours and the foot light is always warm gold, so that row no longer changed anything.
+- Shade picks you already saved are kept.
+
 ### Painted storybook charms, held items and Sun-sign outfits
 
 Companion. Pull request #35.
