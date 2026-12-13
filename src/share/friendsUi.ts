@@ -18,8 +18,11 @@ export type FriendsDeps = {
   roster: () => readonly Companion[];
   now: () => Date;
   announce: (text: string) => void;
-  /** Friends' birth places for the Shared Sky globe (session memory only). */
-  onFriends: (pins: { cardId: string; name: string; label: string; lat: number; lon: number; circle: string }[]) => void;
+  /** Friends' birth places, and the cards those places came from (session memory only). */
+  onFriends: (
+    pins: { cardId: string; name: string; label: string; lat: number; lon: number; circle: string }[],
+    cards: FriendCard[],
+  ) => void;
   fetchImpl?: typeof fetch;
 };
 
@@ -87,14 +90,16 @@ export function openFriends(deps: FriendsDeps): void {
 
   function pushPins(): void {
     const pins: Parameters<FriendsDeps["onFriends"]>[0] = [];
+    const cards: FriendCard[] = [];
     const mine = new Set(Object.values(svc.save.cards).map((entry) => entry.cardId));
     for (const view of views.values()) {
       for (const card of view.cards) {
         if (mine.has(card.cardId) || svc.save.blocked.includes(card.cardId) || pins.some((p) => p.cardId === card.cardId)) continue;
         pins.push({ cardId: card.cardId, name: card.name, label: card.birthPlace.label, lat: card.birthPlace.lat, lon: card.birthPlace.lon, circle: view.circle.name });
+        cards.push(card);
       }
     }
-    deps.onFriends(pins);
+    deps.onFriends(pins, cards);
   }
 
   async function loadCircles(companion: Companion): Promise<void> {

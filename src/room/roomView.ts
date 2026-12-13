@@ -3,21 +3,24 @@ import { castChart } from "../chart";
 import { statusNow } from "../status";
 import type { ElementName } from "../format";
 import type { Companion } from "../storage";
-import type { FriendPin } from "../share/friendCache";
+import { friendCardById, type FriendPin } from "../share/friendCache";
+import type { FriendCard } from "../share/api";
+import { civilDateInput } from "../time";
 import { sigilSvg } from "../wheel";
 import { CENTREPIECE_CUTOUT, dataSaverOn } from "./centrepiece";
 import { charmIconSvg, globeSvg } from "./fallback2d";
 import {
   BODY_MINIMAL, BODY_OUTFIT, BODY_TITLE, CHARM_ALL, CHARM_ARIA, HEAD_ANIMAL, HEAD_CREST, HEAD_TITLE, PILOT_HINT, PAINTED_ROOM_ARIA, PAINTED_ROOM_AWAY, PILOT_ROOM_AUTO, PILOT_ROOM_TITLE, PILOT_TITLE, CHARM_GROUP, CHARM_TITLE, SHADE_ARIA, SHADE_AWAY, SHADE_ELEMENT, SHADE_GROUP, SHADE_HINT, SHADE_ROLE, SHADE_TITLE, BIRTH_NOTE, BIRTH_PLACES, FRIEND_PIN, GLOBE_ARIA_FRIENDS, LEGEND_SHOWING_NOW, LEGEND_YOUR_COMPANIONS, LEGEND_OTHER_COMPANIONS, LEGEND_FRIENDS, CONNECTIONS, FALLBACK_CHOSEN, FALLBACK_LOST, FALLBACK_NO_3D, fillRoom, GLOBE_ARIA,
   GLOBE_TITLE, LOADING_3D, NO_CONNECTIONS, NO_CONNECTIONS_FRIENDS, ROOM_GOAL, ROOM_HOME,
-  ROOM_LETTER, SHOWING_NOW, VISIT,
+  ROOM_LETTER, SHOWING_NOW, VISIT, VISIT_ARIA, VISIT_BACK, VISIT_CLOSED, VISIT_THEIR_ROOM,
 } from "./roomCopy";
 import type { AvatarPrefs, BodyMode, HeadMode, ShadeIndex } from "./avatarStore";
 import { charmKey, charmName, charmOf, ELEMENT_SHADES, elementOfSign, parseCharmKey, SIGN_NAMES, type AvatarLook, type CharmRef } from "./bigThreeAvatar";
 import { paintedRoom, type PaintedRoom } from "./pilotRoom";
-import { PILOT_SIGNS, type PilotRoomPref } from "./pilot";
+import { PILOT_SIGNS, roomAnchors, type PilotRoomPref } from "./pilot";
 import { companionRoute, pilotControlsHere } from "./pilotGate";
 import { chooseMode, friendGlobePins, globeArcs, globePins, roomScene, type FallbackReason, type RoomInput, type RoomScene } from "./roomData";
+import { friendNatal, visitLine, visitRoomScene } from "./visit";
 
 /** Lazy chunk (no three.js). Decides 3D or flat, and owns the pin list. Never writes any save. */
 
@@ -43,6 +46,24 @@ let active: Disposer | null = null;
 let lostOnce = false;
 /** Whether the Colours picker is unfolded. Remembered for this visit only, so a redraw (theme, flat view) keeps the close-up. */
 let pickerOpen = true;
+/** The open Phase 5A visit. Nothing is saved. A redraw (theme, flat view) keeps the same room. */
+const visitSession: { cardId: string | null; focusBack: boolean; restoreId: string | null; closedLine: string | null } = {
+  cardId: null,
+  focusBack: false,
+  restoreId: null,
+  closedLine: null,
+};
+let lastHome: { stage: HTMLElement; side: HTMLElement; ctx: HomeContext } | null = null;
+
+function leaveVisit(focusTrigger: boolean): void {
+  const home = lastHome;
+  const id = visitSession.cardId;
+  visitSession.cardId = null;
+  visitSession.focusBack = false;
+  if (focusTrigger && id) visitSession.restoreId = id;
+  if (!home) return;
+  renderHome(home.stage, home.side, home.ctx);
+}
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, text?: string): HTMLElementTagNameMap[K] {
   const node = document.createElement(tag);
@@ -210,9 +231,13 @@ export function disposeHome(): void {
 }
 
 export function renderHome(stage: HTMLElement, side: HTMLElement, ctx: HomeContext, loadFailed = false): void {
+  lastHome = { stage, side, ctx };
   disposeHome();
   stage.replaceChildren();
   side.replaceChildren();
+  stage.removeAttribute("aria-label");
+  stage.removeAttribute("role");
+  delete stage.dataset.visit;
   const picked = chooseMode({ webgl: ctx.webgl, flat: ctx.flat, lost: lostOnce, loadFailed });
   stage.dataset.mode = picked.mode;
   delete stage.dataset.pilot;
@@ -220,6 +245,32 @@ export function renderHome(stage: HTMLElement, side: HTMLElement, ctx: HomeConte
   const note = el("p", "hint home-note", NOTES[picked.reason]);
   note.id = "homeNote";
   note.hidden = picked.reason === "none";
+
+  if (ctx.view !== "globe") {
+    visitSession.cardId = null;
+    visitSession.focusBack = false;
+    visitSession.restoreId = null;
+    visitSession.closedLine = null;
+  }
+
+  if (ctx.view === "globe" && visitSession.cardId) {
+    const card = friendCardById(visitSession.cardId);
+    let natal: NatalChart | null = null;
+    if (card) {
+      try {
+        natal = friendNatal(card);
+      } catch {
+        natal = null;
+      }
+    }
+    if (card && natal) {
+      paintVisit(stage, side, ctx, card, natal, note);
+      return;
+    }
+    visitSession.cardId = null;
+    visitSession.focusBack = false;
+    visitSession.closedLine = VISIT_CLOSED;
+  }
 
   if (ctx.view === "room") paintRoom(stage, side, ctx, picked.mode, note);
   else paintGlobe(stage, side, ctx, picked.mode, note);
@@ -282,6 +333,60 @@ function paintPilot(stage: HTMLElement, scene: RoomScene, name: string): Painted
   return view;
 }
 
+/** A friend's Venus room. Their sign defaults, a calm standing pose, always home. No status, diary, mood or goal planter. */
+function paintVisit(stage: HTMLElement, side: HTMLElement, ctx: HomeContext, card: FriendCard, natal: NatalChart, note: HTMLElement): void {
+  const scene = visitRoomScene(card.name, natal);
+  const label = fillRoom(VISIT_ARIA, { name: card.name, room: roomAnchors(scene.pilot.room).name });
+  stage.dataset.pilot = "true";
+  stage.dataset.visit = "true";
+  delete stage.dataset.closeup;
+  stage.setAttribute("role", "region");
+  stage.setAttribute("aria-label", label);
+
+  const view = paintedRoom(scene);
+  view.frame.dataset.pose = "visiting";
+  view.frame.dataset.avatar = "home";
+  const companion = view.frame.querySelector<HTMLElement>(".pr-companion");
+  if (companion) companion.dataset.pose = "visiting";
+  // The stage region carries the name. The painting is not a second label.
+  view.frame.setAttribute("role", "presentation");
+  view.frame.removeAttribute("aria-label");
+
+  const onKey = (event: KeyboardEvent) => {
+    if (event.key !== "Escape") return;
+    if (document.querySelector("dialog[open]")) return;
+    event.preventDefault();
+    leaveVisit(true);
+  };
+  document.addEventListener("keydown", onKey);
+  active = {
+    dispose: () => {
+      document.removeEventListener("keydown", onKey);
+      view.dispose();
+    },
+  };
+  stage.append(view.frame);
+
+  const line = el("p", "visit-line", visitLine({
+    cardId: card.cardId,
+    friendName: card.name,
+    natal,
+    companionId: ctx.current.id,
+    companionName: ctx.current.name,
+    companionNatal: ctx.input.natal,
+    date: civilDateInput(ctx.now, ctx.current.place.tz),
+  }));
+  const back = el("button", "button", VISIT_BACK);
+  back.type = "button";
+  back.addEventListener("click", () => leaveVisit(true));
+  side.append(line, back);
+  if (!note.hidden) side.append(note);
+  if (visitSession.focusBack) {
+    visitSession.focusBack = false;
+    back.focus();
+  }
+}
+
 function chartOf(companion: Companion): NatalChart | null {
   try {
     return castChart(new Date(companion.born), companion.place.lat, companion.place.lon);
@@ -335,6 +440,18 @@ function paintGlobe(stage: HTMLElement, side: HTMLElement, ctx: HomeContext, mod
       list.querySelectorAll("button").forEach((button) => button.setAttribute("aria-pressed", button.dataset.pin === id ? "true" : "false"));
       card.replaceChildren();
       card.append(el("p", "home-pin-name", pin.name), el("p", "hint", pin.label), el("p", "hint", fillRoom(FRIEND_PIN, { circle: pin.friend })));
+      const cardId = pin.id.startsWith("friend-") ? pin.id.slice("friend-".length) : "";
+      if (cardId && friendCardById(cardId)) {
+        const visit = el("button", "button", fillRoom(VISIT_THEIR_ROOM, { name: pin.name }));
+        visit.type = "button";
+        visit.dataset.visit = cardId;
+        visit.addEventListener("click", () => {
+          visitSession.cardId = cardId;
+          visitSession.focusBack = true;
+          renderHome(stage, side, ctx);
+        });
+        card.append(visit);
+      }
       return;
     }
     if (!pin || !companion) return;
@@ -372,7 +489,24 @@ function paintGlobe(stage: HTMLElement, side: HTMLElement, ctx: HomeContext, mod
     list.append(item);
   }
   side.append(heading, legend, birthNote, lines, note, listTitle, list, card);
-  show(ctx.current.id);
+  const reopen = visitSession.restoreId;
+  if (reopen) {
+    visitSession.restoreId = null;
+    show("friend-" + reopen);
+    side.querySelector<HTMLButtonElement>(`button[data-visit="${CSS.escape(reopen)}"]`)?.focus();
+  } else {
+    show(ctx.current.id);
+  }
+  if (visitSession.closedLine) {
+    const text = visitSession.closedLine;
+    visitSession.closedLine = null;
+    const closed = el("p", "hint", text);
+    closed.dataset.visitClosed = "true";
+    closed.setAttribute("role", "status");
+    closed.tabIndex = -1;
+    side.prepend(closed);
+    closed.focus();
+  }
 
   const label = ctx.friends && ctx.friends.length > 0 ? fillRoom(GLOBE_ARIA_FRIENDS, { count: pins.length }) : fillRoom(GLOBE_ARIA, { count: pins.length });
   if (mode === "2d") {
