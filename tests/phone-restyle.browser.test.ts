@@ -7,7 +7,7 @@ import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { chromium } from "playwright-core";
 
-const PORT = 4193;
+const PORT = 4203; // its own port: 4193 is the Phase 4C centrepiece test's, and two previews on one port broke whichever ran second
 const BASE = "http://127.0.0.1:" + PORT + "/";
 let preview;
 let browser;
