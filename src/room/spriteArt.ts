@@ -1,18 +1,20 @@
-import { PILOT_SIGNS, PJ_TINT, ROBE_LUM_REF, ROBE_TINT, elementOfSignIndex, pjTileUrl, spriteFiles, type PilotSign, type SpritePose } from "./pilot";
+import { CHIN_SHADOW, chinShadowAlpha, wearFiles, wearLayout } from "./wearable";
+import { PILOT_SIGNS, PJ_TINT, elementOfSignIndex, pjTileUrl, type PilotSign, type SpritePose } from "./pilot";
 
 /**
- * Live Sun-sign dressing of the full-body sprites (Canvas 2D, no three.js).
- *  - standing, busy, late: the robe inside {pose}/{moon}-mask.webp takes the Sun element's colour. Each masked pixel's
- *    luminance against the base robe scales the target colour, so folds, shadows and highlights survive.
- *  - asleep: the plain pyjamas take the SUN sign's colour (Option A) and its repeating motif tile, both masked strictly
- *    to the pyjama cloth, and the motif is shaded by the same fold luminance so it sits in the fabric.
- * Results are cached per "<moon>_<pose>_<sun>", so switching back never redraws or flickers. Images load on first use only.
+ * Wearable Starlings in Canvas 2D (no three.js). One canvas per Moon, pose and Sun:
+ *  - standing, busy, late: Sun outfit -> chin shadow (head alpha, blurred, clipped to the outfit alpha) -> Moon head
+ *    (rotated about its neck point) -> front collar strip at (0, 0) on the outfit.
+ *  - asleep: the plain PJ body takes the Sun sign's colour and its repeating motif tile, both masked strictly to the
+ *    pyjama cloth and shaded by the fold luminance, then the chin shadow and the Moon sign's closed-eye head.
+ * Results are cached, so switching back never redraws or flickers. Images load on first use only.
  */
 
 export const LUM = [0.2126, 0.7152, 0.0722] as const;
 const MAX_CACHE = 12;
 const images = new Map<string, Promise<HTMLImageElement>>();
-const dressed = new Map<string, Promise<HTMLCanvasElement>>();
+/** Fallback fold reference when a mask is empty. */
+const LUM_REF_FALLBACK = 0.42;
 
 function loadImage(url: string): Promise<HTMLImageElement> {
   let found = images.get(url);
@@ -51,13 +53,13 @@ export function maskedMedianLum(p: Uint8ClampedArray, m: Uint8ClampedArray): num
     bins[Math.round(LUM[0] * p[i]! + LUM[1] * p[i + 1]! + LUM[2] * p[i + 2]!)]! += 1;
     count += 1;
   }
-  if (count === 0) return ROBE_LUM_REF;
+  if (count === 0) return LUM_REF_FALLBACK;
   let seen = 0;
   for (let b = 0; b < 256; b += 1) {
     seen += bins[b]!;
     if (seen * 2 >= count) return Math.max(0.05, b / 255);
   }
-  return ROBE_LUM_REF;
+  return LUM_REF_FALLBACK;
 }
 
 /**
@@ -92,57 +94,105 @@ export function dressPixels(p: Uint8ClampedArray, m: Uint8ClampedArray, width: n
   }
 }
 
-/** The URLs one dressed sprite needs: the Moon's pose and mask, plus the Sun's pyjama tile only when asleep. */
-export function dressedUrls(moon: number, pose: SpritePose, sun: number): string[] {
-  const files = spriteFiles(pose, PILOT_SIGNS[moon]!);
-  const tinted = pose === "asleep" || ROBE_TINT[elementOfSignIndex(sun)] !== null;
-  return [files.sprite, ...(tinted ? [files.mask] : []), ...(pose === "asleep" ? [pjTileUrl(PILOT_SIGNS[sun]!)] : [])];
+/* ---------- Wearable Starlings (layered composite) ---------- */
+
+/** The PJ motif tile is drawn at this size on the small PJ body, so the motif reads at the same scale as before. */
+export const PJ_TILE_PX = 44;
+/** The URLs one wearable Starling needs, in fetch order (the PJ tile only when asleep). */
+export function wearableUrls(moon: number, pose: SpritePose, sun: number): string[] {
+  const f = wearFiles(PILOT_SIGNS[moon]!, pose, PILOT_SIGNS[sun]!);
+  return [f.body, f.head, ...(f.collar ? [f.collar] : []), ...(f.mask ? [f.mask, pjTileUrl(PILOT_SIGNS[sun]!)] : [])];
 }
 
-async function build(moon: PilotSign, pose: SpritePose, sun: number): Promise<HTMLCanvasElement> {
-  const files = spriteFiles(pose, moon);
-  const element = elementOfSignIndex(sun);
+const wearCache = new Map<string, Promise<HTMLCanvasElement>>();
+
+function alphaOf(ctx: CanvasRenderingContext2D, w: number, h: number): Uint8ClampedArray {
+  const d = ctx.getImageData(0, 0, w, h).data;
+  const a = new Uint8ClampedArray(w * h);
+  for (let i = 0; i < a.length; i += 1) a[i] = d[i * 4 + 3]!;
+  return a;
+}
+
+function blank(w: number, h: number): { canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D } {
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  if (!ctx) throw new Error("No 2D canvas");
+  return { canvas, ctx };
+}
+
+async function buildWear(moon: PilotSign, pose: SpritePose, sun: number): Promise<HTMLCanvasElement> {
+  const sunName = PILOT_SIGNS[sun]!;
+  const files = wearFiles(moon, pose, sunName);
+  const lay = wearLayout(moon, pose, sunName);
   const asleep = pose === "asleep";
-  const robe = ROBE_TINT[element];
-  if (!asleep && robe === null) {
-    // Earth Sun: the painted forest-sage robe is already right. No mask is fetched.
-    const img = await loadImage(files.sprite);
-    return pixels(img, img.naturalWidth, img.naturalHeight).canvas;
-  }
-  const [img, maskImg, tileImg] = await Promise.all([
-    loadImage(files.sprite),
-    loadImage(files.mask),
-    asleep ? loadImage(pjTileUrl(PILOT_SIGNS[sun]!)) : Promise.resolve(null),
+  const [bodyImg, headImg, collarImg, maskImg, tileImg] = await Promise.all([
+    loadImage(files.body),
+    loadImage(files.head),
+    files.collar ? loadImage(files.collar) : Promise.resolve(null),
+    files.mask ? loadImage(files.mask) : Promise.resolve(null),
+    asleep ? loadImage(pjTileUrl(sunName)) : Promise.resolve(null),
   ]);
-  const w = img.naturalWidth, h = img.naturalHeight;
-  const sprite = pixels(img, w, h);
-  const mask = pixels(maskImg, w, h).data.data;
-  const p = sprite.data.data;
-  if (asleep) {
-    const tile = tileImg ? pixels(tileImg, tileImg.naturalWidth, tileImg.naturalWidth).data.data : undefined;
-    dressPixels(p, mask, w, PJ_TINT[element], maskedMedianLum(p, mask), tile && tileImg ? { data: tile, size: tileImg.naturalWidth } : undefined, 1.35);
-  } else {
-    dressPixels(p, mask, w, robe!, ROBE_LUM_REF);
+  const { w, h } = lay;
+  // 1. Body: the Sun outfit as painted, or the PJ body dressed in the Sun's colour and motif.
+  let body: CanvasImageSource = bodyImg;
+  if (asleep && maskImg) {
+    const bw = bodyImg.naturalWidth, bh = bodyImg.naturalHeight;
+    const px = pixels(bodyImg, bw, bh);
+    const mask = pixels(maskImg, bw, bh).data.data;
+    let tile: { data: Uint8ClampedArray; size: number } | undefined;
+    if (tileImg) tile = { data: pixels(tileImg, PJ_TILE_PX, PJ_TILE_PX).data.data, size: PJ_TILE_PX };
+    dressPixels(px.data.data, mask, bw, PJ_TINT[elementOfSignIndex(sun)], maskedMedianLum(px.data.data, mask), tile, 1.2);
+    px.ctx.putImageData(px.data, 0, 0);
+    body = px.canvas;
   }
-  sprite.ctx.putImageData(sprite.data, 0, 0);
-  return sprite.canvas;
+  const out = blank(w, h);
+  out.ctx.drawImage(body, lay.body.x, lay.body.y, lay.body.w, lay.body.h);
+  // The head, drawn on its own layer so its alpha can make the chin shadow.
+  const head = blank(w, h);
+  head.ctx.translate(lay.neck[0], lay.neck[1]);
+  head.ctx.rotate((lay.rot * Math.PI) / 180);
+  head.ctx.scale(lay.headScale, lay.headScale);
+  head.ctx.drawImage(headImg, -lay.neckAnchor[0], -lay.neckAnchor[1], lay.headSize[0], lay.headSize[1]);
+  // 2. Chin shadow: head alpha, moved down, blurred, clipped to the body's alpha.
+  const bodyAlpha = alphaOf(out.ctx, w, h);
+  const shadowA = chinShadowAlpha(alphaOf(head.ctx, w, h), bodyAlpha, w, h);
+  const [sr, sg, sb] = [1, 3, 5].map((i) => parseInt(CHIN_SHADOW.color.slice(i, i + 2), 16));
+  const shadow = blank(w, h);
+  const sd = shadow.ctx.createImageData(w, h);
+  for (let i = 0; i < shadowA.length; i += 1) {
+    sd.data[i * 4] = sr!;
+    sd.data[i * 4 + 1] = sg!;
+    sd.data[i * 4 + 2] = sb!;
+    sd.data[i * 4 + 3] = shadowA[i]!;
+  }
+  shadow.ctx.putImageData(sd, 0, 0);
+  out.ctx.drawImage(shadow.canvas, 0, 0);
+  // 3. Head.  4. Front collar, at (0, 0) on the outfit, tucking the chin in.
+  out.ctx.drawImage(head.canvas, 0, 0);
+  if (collarImg) out.ctx.drawImage(collarImg, lay.body.x, lay.body.y, lay.body.w, lay.body.h);
+  return out.canvas;
 }
 
-/** The Moon sign's sprite for a pose, dressed for the Sun sign. Cached per moon, pose and sun. */
-export function dressedSprite(moon: number, pose: SpritePose, sun: number): Promise<HTMLCanvasElement> {
+/**
+ * A wearable Starling: the Moon head on the Sun outfit for a pose (or the Sun PJs when asleep). Cached per moon,
+ * pose and sun. Rejects if any of its files fail to load.
+ */
+export function wearableSprite(moon: number, pose: SpritePose, sun: number): Promise<HTMLCanvasElement> {
   const key = moon + "_" + pose + "_" + sun;
-  let found = dressed.get(key);
+  let found = wearCache.get(key);
   if (found) {
-    dressed.delete(key);
-    dressed.set(key, found);
+    wearCache.delete(key);
+    wearCache.set(key, found);
     return found;
   }
-  found = build(PILOT_SIGNS[moon]!, pose, sun);
-  found.catch(() => dressed.delete(key));
-  dressed.set(key, found);
-  while (dressed.size > MAX_CACHE) dressed.delete(dressed.keys().next().value!);
+  found = buildWear(PILOT_SIGNS[moon]!, pose, sun);
+  found.catch(() => wearCache.delete(key));
+  wearCache.set(key, found);
+  while (wearCache.size > MAX_CACHE) wearCache.delete(wearCache.keys().next().value!);
   return found;
 }
 
-/** For tests and the PR checks: which dressed sprites are cached. */
-export const dressedKeys = (): string[] => [...dressed.keys()];
+/** For tests and the PR checks: which wearable Starlings are cached. */
+export const wearableKeys = (): string[] => [...wearCache.keys()];

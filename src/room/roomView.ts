@@ -11,6 +11,7 @@ import { CENTREPIECE_CUTOUT, dataSaverOn } from "./centrepiece";
 import { globeSvg } from "./fallback2d";
 import { paintCharmIcon } from "./paintedIcons";
 import { OUTFIT_CANVAS, outfitUrl } from "./paintedItems";
+import { wearableSprite } from "./spriteArt";
 import {
   BODY_MINIMAL, BODY_OUTFIT, BODY_TITLE, OUTFIT_PREVIEW, OUTFIT_PREVIEW_ALT, CHARM_ALL, CHARM_ARIA, HEAD_ANIMAL, HEAD_CREST, HEAD_TITLE, PILOT_HINT, PAINTED_ROOM_ARIA, PAINTED_ROOM_AWAY, PILOT_ROOM_AUTO, PILOT_ROOM_TITLE, PILOT_TITLE, CHARM_GROUP, CHARM_TITLE, SHADE_ARIA, SHADE_AWAY, SHADE_ELEMENT, SHADE_GROUP, SHADE_HINT, SHADE_ROLE, SHADE_TITLE, BIRTH_NOTE, BIRTH_PLACES, FRIEND_PIN, GLOBE_ARIA_FRIENDS, LEGEND_SHOWING_NOW, LEGEND_YOUR_COMPANIONS, LEGEND_OTHER_COMPANIONS, LEGEND_FRIENDS, CONNECTIONS, FALLBACK_CHOSEN, FALLBACK_LOST, FALLBACK_NO_3D, fillRoom, GLOBE_ARIA,
   GLOBE_TITLE, LOADING_3D, NO_CONNECTIONS, NO_CONNECTIONS_FRIENDS, ROOM_GOAL, ROOM_HOME,
@@ -139,7 +140,8 @@ function appearancePicker(devControls: boolean, scene: RoomScene, saved: Pick<Av
   const sunName = SIGN_NAMES[scene.look.sun] ?? "";
   const outfit = el("figure", "outfit-preview");
   const outfitImg = el("img", "outfit-preview-img");
-  outfitImg.src = outfitUrl(PILOT_SIGNS[scene.look.sun]!);
+  // No src yet: the worn preview below replaces it. The plain outfit only loads if the worn preview fails.
+  const plainOutfit = () => { if (!outfitImg.getAttribute("src")) outfitImg.src = outfitUrl(PILOT_SIGNS[scene.look.sun]!); };
   outfitImg.alt = fillRoom(OUTFIT_PREVIEW_ALT, { sign: sunName });
   outfitImg.width = OUTFIT_CANVAS[0];
   outfitImg.height = OUTFIT_CANVAS[1];
@@ -149,6 +151,32 @@ function appearancePicker(devControls: boolean, scene: RoomScene, saved: Pick<Av
   outfit.dataset.outfit = PILOT_SIGNS[scene.look.sun]!;
   outfit.append(outfitImg, el("figcaption", "hint", fillRoom(OUTFIT_PREVIEW, { sign: sunName })));
   box.append(outfit);
+  // The preview shows this Starling wearing it: the Moon head on the Sun outfit, built only once the picker opens.
+  // It uses the room's current pose (standing while asleep), so it reuses the files the room already fetched.
+  // If any layer fails to load, the plain painted outfit shows instead.
+  let wornPreview = false;
+  const showWorn = () => {
+    if (wornPreview || !box.open) return;
+    wornPreview = true;
+    const previewPose = scene.avatar.pose === "asleep" ? "standing" : scene.avatar.pose;
+    wearableSprite(scene.look.moon, previewPose, scene.look.sun)
+      .then((built) => {
+        const worn = el("canvas", "outfit-preview-img outfit-preview-worn");
+        worn.width = built.width;
+        worn.height = built.height;
+        worn.getContext("2d")?.drawImage(built, 0, 0);
+        worn.setAttribute("role", "img");
+        worn.setAttribute("aria-label", outfitImg.alt);
+        outfit.dataset.worn = "true";
+        outfitImg.replaceWith(worn);
+      })
+      .catch(() => {
+        outfit.dataset.worn = "false";
+        plainOutfit();
+      });
+  };
+  box.addEventListener("toggle", showWorn);
+  showWorn();
   // Dev controls only: force any of the twelve Venus rooms on this companion.
   if (devControls) {
     const pilotBox = el("div", "pilot-group");

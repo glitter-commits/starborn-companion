@@ -1,7 +1,9 @@
 import "./gallery.css";
 import type { Companion, KeyValueStore } from "../storage";
-import { dressedSprite } from "./spriteArt";
-import { bigThreeOf, chartFor, portraitCrop, rosterLiveStatus } from "./starlingInfo";
+import { PILOT_SIGNS } from "./pilot";
+import { wearableSprite } from "./spriteArt";
+import { headData, wearLayout } from "./wearable";
+import { bigThreeOf, chartFor, rosterLiveStatus } from "./starlingInfo";
 
 /**
  * Variant A: the "Your Starlings" portrait strip that upgrades the saved-Starlings bar (#roster).
@@ -31,11 +33,21 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, t
   return node;
 }
 
-/** Draws the Sun-dressed standing sprite's head and shoulders into a small canvas. Leaves the glow showing if it fails. */
+/** Head-and-shoulders square of a wearable standing Starling: from the top of its head, centred on the head. */
+export function wearablePortraitCrop(moon: number, sun: number): { x: number; y: number; size: number } {
+  const m = PILOT_SIGNS[moon]!, sn = PILOT_SIGNS[sun]!;
+  const lay = wearLayout(m, "standing", sn);
+  const size = Math.round(lay.foot[1] * 0.66);
+  const headCentre = lay.neck[0] + (headData(m).size[0] / 2 - lay.neckAnchor[0]);
+  const x = Math.max(0, Math.min(lay.w - size, Math.round(headCentre - size / 2)));
+  return { x, y: 0, size };
+}
+
+/** Draws the wearable standing Starling's head and shoulders into a small canvas. Leaves the glow showing if it fails. */
 export function paintPortrait(canvas: HTMLCanvasElement, moon: number, sun: number): void {
-  dressedSprite(moon, "standing", sun)
+  wearableSprite(moon, "standing", sun)
     .then((sprite) => {
-      const crop = portraitCrop(sprite.width, sprite.height);
+      const crop = wearablePortraitCrop(moon, sun);
       const ctx = canvas.getContext("2d");
       if (!ctx) return;
       ctx.clearRect(0, 0, canvas.width, canvas.height);

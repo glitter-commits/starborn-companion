@@ -4,6 +4,17 @@ What has landed in Starborn Companion, newest first. Each note follows this repo
 
 ## 13 December 2026
 
+### Wearable Sun-sign outfits with Moon heads
+
+Rooms. Pull request #41.
+
+- Your Starling now wears its **Sun sign's outfit** in the room, with its **Moon sign's head** on top. Any Moon head goes with any Sun outfit, so all 144 pairs work.
+- Standing, busy and late each have their own painted outfit. The busy outfits hold the notebook and the late outfits carry a lantern. The head tips a little with each pose, cheerful and wide awake on late nights.
+- A soft shadow under the chin and a front collar that tucks the chin in make the head sit snugly on the body, with no gap at the neck.
+- Asleep, your Starling curls up in pyjamas in its Sun sign's colour and pattern, with a sleepy, closed-eye Moon head.
+- The Colours picker preview shows your Starling wearing the outfit, and the admin gallery shows the same art as the room.
+- The older full-body figures with a recoloured robe are gone. Only your own Starling's outfit, head and collar for the current pose load, about 95 to 195 KB.
+
 ### Your Starlings strip and the Gallery tab
 
 Starlings. Pull request #40.

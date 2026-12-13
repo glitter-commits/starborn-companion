@@ -1,0 +1,881 @@
+{
+ "note": "Wearable Starlings: Sun-sign outfits (standing, busy, late) with Moon heads and front collars. Head neckAnchor sits on the outfit headAnchor (plus nudge), rotated about neckAnchor by headRotDeg. footAnchor is the boot baseline. asleep uses the plain PJ body with the closed-eye head.",
+ "drawOrder": [
+  "outfit",
+  "chinShadow",
+  "head",
+  "collarFront"
+ ],
+ "chinShadow": {
+  "color": "#150c1f",
+  "opacity": 0.42,
+  "offset": [
+   0,
+   4
+  ],
+  "blur": 5,
+  "clipToOutfitAlpha": true
+ },
+ "headRotDeg": {
+  "standing": 0,
+  "busy": -5,
+  "late": 6,
+  "asleep": -10
+ },
+ "heads": {
+  "aries": {
+   "size": [
+    236,
+    180
+   ],
+   "neckAnchor": [
+    118,
+    160
+   ],
+   "scale": 1.0
+  },
+  "taurus": {
+   "size": [
+    236,
+    191
+   ],
+   "neckAnchor": [
+    122,
+    172
+   ],
+   "scale": 1.0
+  },
+  "gemini": {
+   "size": [
+    200,
+    232
+   ],
+   "neckAnchor": [
+    100,
+    205
+   ],
+   "scale": 1.0
+  },
+  "cancer": {
+   "size": [
+    236,
+    250
+   ],
+   "neckAnchor": [
+    118,
+    217
+   ],
+   "scale": 1.0
+  },
+  "leo": {
+   "size": [
+    236,
+    232
+   ],
+   "neckAnchor": [
+    120,
+    205
+   ],
+   "scale": 1.0
+  },
+  "virgo": {
+   "size": [
+    236,
+    242
+   ],
+   "neckAnchor": [
+    124,
+    218
+   ],
+   "scale": 1.0
+  },
+  "libra": {
+   "size": [
+    236,
+    179
+   ],
+   "neckAnchor": [
+    120,
+    155
+   ],
+   "scale": 1.0
+  },
+  "scorpio": {
+   "size": [
+    236,
+    303
+   ],
+   "neckAnchor": [
+    130,
+    251
+   ],
+   "scale": 1.0
+  },
+  "sagittarius": {
+   "size": [
+    236,
+    248
+   ],
+   "neckAnchor": [
+    136,
+    229
+   ],
+   "scale": 1.0
+  },
+  "capricorn": {
+   "size": [
+    236,
+    248
+   ],
+   "neckAnchor": [
+    144,
+    220
+   ],
+   "scale": 1.0
+  },
+  "aquarius": {
+   "size": [
+    236,
+    236
+   ],
+   "neckAnchor": [
+    117,
+    204
+   ],
+   "scale": 1.0
+  },
+  "pisces": {
+   "size": [
+    234,
+    196
+   ],
+   "neckAnchor": [
+    122,
+    158
+   ],
+   "scale": 1.0
+  }
+ },
+ "outfits": {
+  "aries": {
+   "standing": {
+    "size": [
+     265,
+     281
+    ],
+    "headAnchor": [
+     104,
+     48
+    ],
+    "footAnchor": [
+     87,
+     275
+    ],
+    "nudge": [
+     0,
+     0
+    ]
+   },
+   "busy": {
+    "size": [
+     199,
+     268
+    ],
+    "headAnchor": [
+     92,
+     17
+    ],
+    "footAnchor": [
+     135,
+     259
+    ],
+    "nudge": [
+     0,
+     0
+    ]
+   },
+   "late": {
+    "size": [
+     276,
+     278
+    ],
+    "headAnchor": [
+     102,
+     16
+    ],
+    "footAnchor": [
+     131,
+     268
+    ],
+    "nudge": [
+     0,
+     0
+    ]
+   }
+  },
+  "taurus": {
+   "standing": {
+    "size": [
+     265,
+     281
+    ],
+    "headAnchor": [
+     104,
+     48
+    ],
+    "footAnchor": [
+     87,
+     275
+    ],
+    "nudge": [
+     0,
+     0
+    ]
+   },
+   "busy": {
+    "size": [
+     196,
+     265
+    ],
+    "headAnchor": [
+     98,
+     16
+    ],
+    "footAnchor": [
+     141,
+     255
+    ],
+    "nudge": [
+     0,
+     0
+    ]
+   },
+   "late": {
+    "size": [
+     271,
+     270
+    ],
+    "headAnchor": [
+     118,
+     17
+    ],
+    "footAnchor": [
+     147,
+     261
+    ],
+    "nudge": [
+     0,
+     0
+    ]
+   }
+  },
+  "gemini": {
+   "standing": {
+    "size": [
+     265,
+     281
+    ],
+    "headAnchor": [
+     104,
+     48
+    ],
+    "footAnchor": [
+     87,
+     275
+    ],
+    "nudge": [
+     0,
+     0
+    ]
+   },
+   "busy": {
+    "size": [
+     223,
+     267
+    ],
+    "headAnchor": [
+     110,
+     17
+    ],
+    "footAnchor": [
+     153,
+     257
+    ],
+    "nudge": [
+     0,
+     0
+    ]
+   },
+   "late": {
+    "size": [
+     259,
+     264
+    ],
+    "headAnchor": [
+     108,
+     16
+    ],
+    "footAnchor": [
+     137,
+     254
+    ],
+    "nudge": [
+     0,
+     0
+    ]
+   }
+  },
+  "cancer": {
+   "standing": {
+    "size": [
+     265,
+     281
+    ],
+    "headAnchor": [
+     101,
+     48
+    ],
+    "footAnchor": [
+     87,
+     275
+    ],
+    "nudge": [
+     0,
+     0
+    ]
+   },
+   "busy": {
+    "size": [
+     206,
+     261
+    ],
+    "headAnchor": [
+     94,
+     16
+    ],
+    "footAnchor": [
+     137,
+     252
+    ],
+    "nudge": [
+     0,
+     0
+    ]
+   },
+   "late": {
+    "size": [
+     256,
+     267
+    ],
+    "headAnchor": [
+     106,
+     16
+    ],
+    "footAnchor": [
+     135,
+     257
+    ],
+    "nudge": [
+     0,
+     0
+    ]
+   }
+  },
+  "leo": {
+   "standing": {
+    "size": [
+     265,
+     281
+    ],
+    "headAnchor": [
+     91,
+     48
+    ],
+    "footAnchor": [
+     87,
+     275
+    ],
+    "nudge": [
+     0,
+     0
+    ]
+   },
+   "busy": {
+    "size": [
+     211,
+     265
+    ],
+    "headAnchor": [
+     101,
+     17
+    ],
+    "footAnchor": [
+     144,
+     255
+    ],
+    "nudge": [
+     0,
+     0
+    ]
+   },
+   "late": {
+    "size": [
+     251,
+     273
+    ],
+    "headAnchor": [
+     99,
+     17
+    ],
+    "footAnchor": [
+     128,
+     264
+    ],
+    "nudge": [
+     0,
+     0
+    ]
+   }
+  },
+  "virgo": {
+   "standing": {
+    "size": [
+     265,
+     281
+    ],
+    "headAnchor": [
+     99,
+     48
+    ],
+    "footAnchor": [
+     87,
+     275
+    ],
+    "nudge": [
+     0,
+     0
+    ]
+   },
+   "busy": {
+    "size": [
+     201,
+     274
+    ],
+    "headAnchor": [
+     100,
+     17
+    ],
+    "footAnchor": [
+     143,
+     264
+    ],
+    "nudge": [
+     0,
+     0
+    ]
+   },
+   "late": {
+    "size": [
+     246,
+     253
+    ],
+    "headAnchor": [
+     108,
+     17
+    ],
+    "footAnchor": [
+     137,
+     243
+    ],
+    "nudge": [
+     0,
+     0
+    ]
+   }
+  },
+  "libra": {
+   "standing": {
+    "size": [
+     265,
+     281
+    ],
+    "headAnchor": [
+     106,
+     48
+    ],
+    "footAnchor": [
+     87,
+     275
+    ],
+    "nudge": [
+     0,
+     0
+    ]
+   },
+   "busy": {
+    "size": [
+     222,
+     267
+    ],
+    "headAnchor": [
+     114,
+     17
+    ],
+    "footAnchor": [
+     157,
+     258
+    ],
+    "nudge": [
+     0,
+     0
+    ]
+   },
+   "late": {
+    "size": [
+     271,
+     276
+    ],
+    "headAnchor": [
+     125,
+     17
+    ],
+    "footAnchor": [
+     154,
+     266
+    ],
+    "nudge": [
+     0,
+     0
+    ]
+   }
+  },
+  "scorpio": {
+   "standing": {
+    "size": [
+     265,
+     281
+    ],
+    "headAnchor": [
+     102,
+     48
+    ],
+    "footAnchor": [
+     87,
+     275
+    ],
+    "nudge": [
+     0,
+     0
+    ]
+   },
+   "busy": {
+    "size": [
+     237,
+     260
+    ],
+    "headAnchor": [
+     112,
+     17
+    ],
+    "footAnchor": [
+     155,
+     251
+    ],
+    "nudge": [
+     0,
+     0
+    ]
+   },
+   "late": {
+    "size": [
+     250,
+     254
+    ],
+    "headAnchor": [
+     116,
+     16
+    ],
+    "footAnchor": [
+     145,
+     244
+    ],
+    "nudge": [
+     0,
+     0
+    ]
+   }
+  },
+  "sagittarius": {
+   "standing": {
+    "size": [
+     265,
+     281
+    ],
+    "headAnchor": [
+     94,
+     48
+    ],
+    "footAnchor": [
+     87,
+     275
+    ],
+    "nudge": [
+     0,
+     0
+    ]
+   },
+   "busy": {
+    "size": [
+     200,
+     277
+    ],
+    "headAnchor": [
+     92,
+     16
+    ],
+    "footAnchor": [
+     135,
+     267
+    ],
+    "nudge": [
+     0,
+     0
+    ]
+   },
+   "late": {
+    "size": [
+     245,
+     257
+    ],
+    "headAnchor": [
+     101,
+     16
+    ],
+    "footAnchor": [
+     130,
+     248
+    ],
+    "nudge": [
+     0,
+     0
+    ]
+   }
+  },
+  "capricorn": {
+   "standing": {
+    "size": [
+     265,
+     281
+    ],
+    "headAnchor": [
+     108,
+     48
+    ],
+    "footAnchor": [
+     87,
+     275
+    ],
+    "nudge": [
+     0,
+     0
+    ]
+   },
+   "busy": {
+    "size": [
+     209,
+     272
+    ],
+    "headAnchor": [
+     98,
+     17
+    ],
+    "footAnchor": [
+     141,
+     262
+    ],
+    "nudge": [
+     0,
+     0
+    ]
+   },
+   "late": {
+    "size": [
+     268,
+     262
+    ],
+    "headAnchor": [
+     116,
+     17
+    ],
+    "footAnchor": [
+     145,
+     252
+    ],
+    "nudge": [
+     0,
+     0
+    ]
+   }
+  },
+  "aquarius": {
+   "standing": {
+    "size": [
+     265,
+     281
+    ],
+    "headAnchor": [
+     91,
+     48
+    ],
+    "footAnchor": [
+     87,
+     275
+    ],
+    "nudge": [
+     0,
+     0
+    ]
+   },
+   "busy": {
+    "size": [
+     201,
+     272
+    ],
+    "headAnchor": [
+     99,
+     16
+    ],
+    "footAnchor": [
+     142,
+     262
+    ],
+    "nudge": [
+     0,
+     0
+    ]
+   },
+   "late": {
+    "size": [
+     253,
+     261
+    ],
+    "headAnchor": [
+     110,
+     16
+    ],
+    "footAnchor": [
+     139,
+     251
+    ],
+    "nudge": [
+     0,
+     0
+    ]
+   }
+  },
+  "pisces": {
+   "standing": {
+    "size": [
+     265,
+     281
+    ],
+    "headAnchor": [
+     91,
+     48
+    ],
+    "footAnchor": [
+     87,
+     275
+    ],
+    "nudge": [
+     0,
+     0
+    ]
+   },
+   "busy": {
+    "size": [
+     237,
+     272
+    ],
+    "headAnchor": [
+     114,
+     16
+    ],
+    "footAnchor": [
+     157,
+     262
+    ],
+    "nudge": [
+     0,
+     0
+    ]
+   },
+   "late": {
+    "size": [
+     254,
+     261
+    ],
+    "headAnchor": [
+     117,
+     17
+    ],
+    "footAnchor": [
+     146,
+     252
+    ],
+    "nudge": [
+     0,
+     0
+    ]
+   }
+  }
+ },
+ "asleepBody": {
+  "size": [
+   215,
+   217
+  ],
+  "headAnchor": [
+   100,
+   42
+  ],
+  "footAnchor": [
+   132,
+   211
+  ]
+ },
+ "standingHand": [
+  27,
+  178
+ ],
+ "charmAnchors": {
+  "standing": {
+   "from": "outfit",
+   "point": [
+    210,
+    24
+   ]
+  },
+  "busy": {
+   "from": "head",
+   "offset": [
+    100,
+    30
+   ]
+  },
+  "late": {
+   "from": "head",
+   "offset": [
+    -190,
+    40
+   ]
+  },
+  "asleep": {
+   "from": "head",
+   "offset": [
+    96,
+    -30
+   ]
+  }
+ }
+}

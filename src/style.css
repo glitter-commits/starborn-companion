@@ -1272,3 +1272,4 @@ img.pr-held[hidden] { display: none; }
 @media (min-width: 960px) {
   .coming-soon-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+.outfit-preview-worn { aspect-ratio: auto; width: 128px; height: auto; }

@@ -6,10 +6,11 @@ import type { Companion } from "../storage";
 import { zonedClock } from "../time";
 import { charmOf, SIGN_NAMES } from "./bigThreeAvatar";
 import { paintCharmIcon } from "./paintedIcons";
-import { pctX, pctY, PILOT_SIGNS, roomAnchors, roomLayers, spriteBox, type SpritePose } from "./pilot";
+import { pctX, pctY, PILOT_SIGNS, roomAnchors, roomLayers, type SpritePose } from "./pilot";
+import { wearBox } from "./wearable";
 import { fillRoom } from "./roomCopy";
 import { roomScene, type RoomInput, type RoomScene } from "./roomData";
-import { dressedSprite } from "./spriteArt";
+import { wearableSprite } from "./spriteArt";
 import { bigThreeOf, chartFor, rosterLiveStatus } from "./starlingInfo";
 import { friendNatal, visitRoomScene } from "./visit";
 
@@ -85,7 +86,7 @@ export function sceneFor(companion: Companion, ctx: Pick<GalleryContext, "input"
   });
 }
 
-/** A small framed painting: room-back, the dressed sprite on the room's foot point, front-props. */
+/** A small framed painting: room-back, the wearable Starling on the room's foot point, front-props. */
 function miniRoom(scene: RoomScene, className: string): HTMLElement {
   const room = scene.pilot.room;
   const layers = roomLayers(room);
@@ -104,7 +105,7 @@ function miniRoom(scene: RoomScene, className: string): HTMLElement {
   if (scene.avatarVisible) {
     const pose = scene.avatar.pose as SpritePose;
     const moonName = PILOT_SIGNS[scene.look.moon]!;
-    const box = spriteBox(pose, moonName, room);
+    const box = wearBox(moonName, pose, PILOT_SIGNS[scene.look.sun]!, room);
     const canvas = el("canvas", "gal-sprite");
     canvas.style.left = pctX(box.x) + "%";
     canvas.style.top = pctY(box.y) + "%";
@@ -112,7 +113,7 @@ function miniRoom(scene: RoomScene, className: string): HTMLElement {
     canvas.style.height = pctY(box.h) + "%";
     canvas.dataset.pose = pose;
     inner.append(canvas);
-    dressedSprite(scene.look.moon, pose, scene.look.sun)
+    wearableSprite(scene.look.moon, pose, scene.look.sun)
       .then((sprite) => {
         canvas.width = sprite.width;
         canvas.height = sprite.height;

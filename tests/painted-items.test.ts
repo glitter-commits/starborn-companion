@@ -2,9 +2,10 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { allCharmRefs, charmKey } from "../src/room/bigThreeAvatar";
-import { PILOT_SIGNS, ROOM_H, ROOM_W, spriteBox } from "../src/room/pilot";
+import { PILOT_SIGNS, ROOM_H, ROOM_W, roomAnchors } from "../src/room/pilot";
+import { STANDING_HAND, wearBox, wearPoint } from "../src/room/wearable";
 import {
-  charmBalance, charmBoxAt, charmIconUrl, charmSpriteUrl, HELD_KEYS, heldBox, heldLayer, heldUrl, LAYERED_HELD, outfitAnchors, outfitUrl,
+  charmBalance, charmBoxAt, charmIconUrl, charmSpriteUrl, HELD_KEYS, HELD_SHARE, heldBoxAt, heldLayer, heldUrl, LAYERED_HELD, outfitAnchors, outfitUrl,
 } from "../src/room/paintedItems";
 import { allStatusEntries, statusEntryOfLine } from "../src/status";
 import { poseLineFor } from "../src/room/roomData";
@@ -73,8 +74,9 @@ describe("Painted storybook items: held notebook, mug, lantern and star-phone", 
 
   it("puts each item in the lowered hand, inside the room and on the sprite's left side", () => {
     for (const moon of PILOT_SIGNS) for (const room of PILOT_SIGNS) for (const key of LAYERED_HELD) {
-      const sprite = spriteBox("standing", moon, room);
-      const box = heldBox(key, moon, room);
+      const sun = PILOT_SIGNS[(PILOT_SIGNS.indexOf(moon) + 5) % 12]!;
+      const sprite = wearBox(moon, "standing", sun, room);
+      const box = heldBoxAt(key, ...wearPoint(moon, "standing", sun, room, STANDING_HAND), roomAnchors(room).height * HELD_SHARE);
       const gx = box.x + box.w / 2, gy = box.y + box.h / 2;
       expect(gx, moon + "/" + room).toBeGreaterThan(sprite.x - box.w * 0.2);
       expect(gx).toBeLessThan(sprite.x + sprite.w * 0.3);
@@ -124,9 +126,10 @@ describe("Painted storybook items: 12 Sun-sign standing outfits", () => {
     expect(outfitAnchors("aries").headOffsetY).toBe(0);
   });
 
-  it("keeps PR #28's full-body sprites as the room companion and loads items lazily", () => {
+  it("wears the layered Starling as the room companion and loads items lazily", () => {
     const room = readFileSync(path.resolve("src/room/pilotRoom.ts"), "utf8");
-    expect(room).toContain("dressedSprite(moonSign, pose, sun)");
+    expect(room).toContain("wearableSprite(moonSign, pose, sun)");
+    expect(room).not.toContain("dressedSprite");
     expect(room).not.toContain("outfitUrl");
     for (const file of ["src/app.ts", "src/main.ts"]) expect(readFileSync(path.resolve(file), "utf8")).not.toMatch(/paintedItems|paintedIcons|items\.json/);
     expect(existsSync(path.resolve("public/art/items/outfits/outfit-leo-standing.webp"))).toBe(true);

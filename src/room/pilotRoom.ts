@@ -1,16 +1,18 @@
-import { PILOT_SIGNS, ROOM_H, ROOM_W, pctX, pctY, roomAnchors, roomLayers, spriteBox, type SpritePose } from "./pilot";
-import { charmBoxAt, heldBox, heldLayer, heldUrl } from "./paintedItems";
+import { PILOT_SIGNS, ROOM_H, ROOM_W, pctX, pctY, roomAnchors, roomLayers, type SpritePose } from "./pilot";
+import { charmBoxAt, heldBoxAt, heldLayer, heldUrl, HELD_SHARE } from "./paintedItems";
+import { STANDING_HAND, charmAnchor, wearBox, wearPoint } from "./wearable";
 import { paintCharmSprite } from "./paintedIcons";
 import type { RoomScene } from "./roomData";
 import { charmOf } from "./bigThreeAvatar";
-import { dressedSprite } from "./spriteArt";
+import { wearableSprite } from "./spriteArt";
 import { roomBookControls, roomBookLayer } from "./roomBook";
 
 /**
  * The bespoke layered Venus room, on one 1024x768 grid (all positions are percentages, so the whole painting scales together).
  * Back to front:
  *   live sky (stars, moon; shows through the window cut out of room-back)  ->  room-back.webp  ->  the glowing Starverse Almanac
- *   ->  soft contact shadow + gold foot hoop + full-body companion sprite (feet on the room's foot point, at its height)
+ *   ->  soft contact shadow + gold foot hoop + the wearable Starling (feet on the room's foot point, at its height):
+ *       Sun outfit, chin shadow, Moon head, front collar; the Sun PJs and the closed-eye head when asleep
  *   ->  front-props.webp (the companion can stand partly behind it)  ->  effects.
  * DOM and Canvas 2D only, no three.js. Only this room's two layers and the companion's current pose are fetched.
  */
@@ -142,10 +144,13 @@ export function paintedRoom(scene: RoomScene): PaintedRoom {
     companion.hidden = !next.avatarVisible;
     const chosen = charmOf(next.look);
     const moonName = PILOT_SIGNS[moonSign]!;
-    const box = spriteBox(pose, moonName, room);
-    // The charm's centre point by the raised palm. The painted sprite puts its balance point there; the SVG fallback is centred on it.
-    const cx = box.x + box.w * 0.86 + CHARM_BOX_PX / 2;
-    const cy = box.y + box.h * 0.36 + CHARM_BOX_PX / 2;
+    const sunName = PILOT_SIGNS[sun]!;
+    const wearKey = moonSign + "_" + pose + "_" + sun;
+    // Every saved body choice wears the Sun outfit in the painted room (the old element-colour robe sprites are gone).
+    const box = wearBox(moonName, pose, sunName, room);
+    // The charm's centre point, from the pose's charm anchor. The painted sprite puts its balance point there; the SVG fallback is centred on it.
+    // Per-pose charm anchor (wearable.json charmAnchors): late floats by the shoulder opposite the lantern.
+    const [cx, cy] = wearPoint(moonName, pose, sunName, room, charmAnchor(sunName, pose));
     const placeFallback = () => {
       charmSlot.dataset.painted = "false";
       place(charmSlot, cx - CHARM_BOX_PX / 2, cy - CHARM_BOX_PX / 2, CHARM_BOX_PX, CHARM_BOX_PX);
@@ -160,7 +165,7 @@ export function paintedRoom(scene: RoomScene): PaintedRoom {
       if (held.getAttribute("src") !== src) held.src = src;
       held.dataset.held = heldKey;
       held.hidden = false;
-      const hb = heldBox(heldKey, moonName, room);
+      const hb = heldBoxAt(heldKey, ...wearPoint(moonName, pose, sunName, room, STANDING_HAND), roomAnchors(room).height * HELD_SHARE);
       place(held, hb.x, hb.y, hb.w, hb.h);
     } else {
       held.hidden = true;
@@ -171,11 +176,12 @@ export function paintedRoom(scene: RoomScene): PaintedRoom {
       const cb = charmBoxAt(chosen, cx, cy, PAINTED_CHARM_PX);
       place(charmSlot, cb.x, cb.y, cb.w, cb.h);
     } else placeFallback();
-    const key = moonSign + "_" + pose + "_" + sun;
+    const key = wearKey;
     if (key === wanted) return;
     wanted = key;
     sprite.dataset.ready = "false";
-    dressedSprite(moonSign, pose, sun)
+    sprite.dataset.body = "wearable";
+    wearableSprite(moonSign, pose, sun)
       .then((canvas) => {
         if (!alive || wanted !== key) return;
         sprite.width = canvas.width;

@@ -1,16 +1,15 @@
 import itemsJson from "./art/items.json";
-import spritesJson from "./art/sprites.json";
-import { ART_BASE, spriteBox, type PilotSign, type SpriteBox, type SpritePose } from "./pilot";
+import { ART_BASE, type PilotSign, type SpriteBox, type SpritePose } from "./pilot";
 import { charmKey, type CharmRef } from "./bigThreeAvatar";
 
 /**
  * Kojima's painted storybook items (13 Dec 2026), as pure data and maths so tests can use it.
  *  - 36 Rising charms: a 256px painted sprite for the room and a 96px icon for the Colours picker, one per charmKey().
  *    Each sprite is placed so its alpha-weighted balance point sits on the room's charm point.
- *  - Held items: notebook, mug, lantern and star-phone. The busy full-body sprites already paint the notebook in
- *    their hands, so only the new three are drawn as a separate layer, in the lowered hand of the standing sprite.
- *  - 12 painted Sun-sign standing outfits with their wave 1 anchors. The live room draws PR #28's full-body sprites
- *    (head and hooded robe painted together), so the outfits show in the wardrobe preview, not on the room sprite.
+ *  - Held items: notebook, mug, lantern and star-phone. The busy outfits already paint the notebook in their hands,
+ *    so only the new three are drawn as a separate layer, in the lowered hand of the standing outfit.
+ *  - 12 painted Sun-sign standing outfits with their wave 1 anchors (the wardrobe preview fallback). The live room
+ *    now wears the Sun outfit for every awake pose with the Moon head on top (wearable.ts, spriteArt.ts).
  * Nothing here is fetched until a room or picker asks for that one file.
  */
 
@@ -62,26 +61,11 @@ export function heldLayer(key: HeldKey | null, pose: SpritePose): key is "mug" |
 /** Held item size, as a share of the companion's height in the room. */
 export const HELD_SHARE = 0.26;
 
-/** The lowered hand of a standing sprite, in sprite pixels. */
-export function standingHand(moon: PilotSign): readonly [number, number] {
-  const point = (itemsJson.standingHands as Record<string, number[]>)[moon]!;
-  return [point[0]!, point[1]!];
-}
-
-/** Room-pixel box for a held item: its grip point (the sprite centre) on the standing sprite's lowered hand. */
-export function heldBox(key: HeldKey, moon: PilotSign, room: PilotSign): SpriteBox {
-  const box = spriteBox("standing", moon, room);
-  const [hx, hy] = standingHand(moon);
-  // spriteBox scales the whole sprite to the room's companion height, so sprite px -> room px is box.h / sprite height.
-  const k = box.h / standingSize(moon)[1]!;
-  const size = box.h * HELD_SHARE;
+/** Room-pixel box for a held item of a given size with its grip point on (hx, hy). Used by the wearable Starlings. */
+export function heldBoxAt(key: HeldKey, hx: number, hy: number, size: number): SpriteBox {
   const grip = (itemsJson.held as Record<string, { handAnchor: number[] }>)[key]?.handAnchor ?? [HELD_PX / 2, HELD_PX / 2];
   const g = size / HELD_PX;
-  return { x: box.x + hx * k - grip[0]! * g, y: box.y + hy * k - grip[1]! * g, w: size, h: size };
-}
-
-function standingSize(moon: PilotSign): number[] {
-  return (spritesJson.poses.standing as Record<string, { size: number[] }>)[moon]!.size;
+  return { x: hx - grip[0]! * g, y: hy - grip[1]! * g, w: size, h: size };
 }
 
 /* ---------- Painted Sun-sign outfits (wardrobe preview) ---------- */
