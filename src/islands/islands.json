@@ -178,7 +178,7 @@
       "activities": ["gather", "craft", "constellation-puzzle"],
       "keepsakes": [
         { "id": "sagittarius-neon-mirror", "name": "Neon Mirror" },
-        { "id": "sagittarius-golden-bee-charm", "name": "Golden bee charm" }
+        { "id": "sagittarius-infinite-atlas", "name": "Infinite Atlas" }
       ],
       "unlocks": "Expeditions & map"
     },
@@ -215,7 +215,7 @@
       ],
       "activities": ["gather", "craft", "constellation-puzzle"],
       "keepsakes": [
-        { "id": "aquarius-infinite-atlas", "name": "Infinite Atlas" },
+        { "id": "aquarius-star-static-prism", "name": "Star-static prism" },
         { "id": "aquarius-hologram-orrery", "name": "Hologram Orrery" }
       ],
       "unlocks": "Pets"

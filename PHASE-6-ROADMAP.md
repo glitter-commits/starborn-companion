@@ -80,9 +80,9 @@ Locked on 13 December 2026 (Kimi chose "all recommended"). **I6** was held open 
 | 6 | Virgo | Karri Tall Timbers | Pressed-Flower Grimoire | Starverse Encyclopaedia | Collections album |
 | 7 | Libra | Diemond Valley | Pocket saxophone | Rose-Quartz Music Box | Events |
 | 8 | Scorpio | Blackwood Abyss | Black-Opal Skeleton Key | Velvet Batwing Choker | Secrets & hidden areas |
-| 9 | Sagittarius | Sienna's Comet | Neon Mirror | Golden bee charm | Expeditions & map |
+| 9 | Sagittarius | Sienna's Comet | Neon Mirror | Infinite Atlas | Expeditions & map |
 | 10 | Capricorn | Waratah Summit | Ruby Moth Lantern | Solstice compass | Upgrades & building |
-| 11 | Aquarius | Nova Atoll | Infinite Atlas | Hologram Orrery | Pets |
+| 11 | Aquarius | Nova Atoll | Star-static prism | Hologram Orrery | Pets |
 | 12 | Pisces | Silverfin Lagoon | Pirate ship alarm clock | Deadmau5 Head | Music & dreams |
 
 Island ids (the lower-case sign names) and find names are unchanged; find names are still working titles.
