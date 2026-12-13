@@ -2,11 +2,11 @@
 
 | | |
 | --- | --- |
-| **Status** | **Draft for review.** This PR changes only this document and no app code. It opens as a **draft PR**. Only Kimi merges. |
+| **Status** | **Decisions locked.** Kimi locked V1 to V4 and S1 to S4 on 13 Dec 2026, all as recommended. **No open decisions remain for 5A or 5B.** This PR changes only this document and no app code. It opens as a **draft PR**. Only Kimi merges. |
 | **Baseline** | `main` at `59b15cc` ("Merge pull request #28", full-body sprites and bespoke rooms). Phases 1 to 4C are merged. |
 | **Locked by Kimi (13 Dec 2026)** | (1) Phase 5 has three parts in this order: **5A Visits**, then **5B Decor**, then **5C Chat**. (2) Decor starts as an **all-free catalogue you pick from and place**, with **milestone unlocks added later**. (3) Who pays for chat replies is **decided in the 5C spec**, not here. |
 | **Design reference** | `DESIGN.md`, `PHASE-3-SPEC.md`, `PHASE-4-SPEC.md` (privacy contract, sections 1.2 to 1.4) and `PHASE-4C-SPEC.md`. |
-| **Order of work** | (1) Claude writes this spec, (2) Kimi locks the open decisions in section 5, (3) 5A build as a draft PR, (4) review, Kimi merges and approves the deploy, (5) a short 5B build spec is checked against this one, then 5B, (6) a full 5C spec, then 5C. Every PR opens as a draft. |
+| **Order of work** | (1) Claude writes this spec, (2) Kimi locked the decisions in section 5 (13 Dec 2026), (3) 5A build as a draft PR, (4) review, Kimi merges and approves the deploy, (5) a short 5B build spec is checked against this one, then 5B, (6) a full 5C spec, then 5C. Every PR opens as a draft. |
 
 Every existing file, function and key named below was checked against `main`. Anything marked **(new)** is proposed and does not exist yet.
 
@@ -76,7 +76,7 @@ The friend's diary, mood, status line, goal progress, phone and call data live o
 
 - No status line, diary line, mood or goal planter count is shown for the friend's companion.
 - The companion uses a calm **visiting pose** **(new)** and is always in the room (no "out on the reef" state), so the visit never shows a made-up story that differs from what the friend sees at home.
-- The friend's own shade, charm, head and body picks (`starborn.avatar.v1`) are not shared, so the visit uses the **defaults for their signs** (decision V2).
+- The friend's own shade, charm, head and body picks (`starborn.avatar.v1`) are not shared, so the visit uses the **defaults for their signs** (V2, locked).
 
 ### 2.4 The visit line
 
@@ -122,14 +122,14 @@ A **Decor** panel **(new)** on the companion's room lets the player choose extra
 
 ### 3.2 Rules
 
-- **No currency, no shop counter, no prices, no timers.** The word "shop" is not used in the app (decision S4).
+- **No currency, no shop counter, no prices, no timers.** The word "shop" is not used in the app (S4, locked).
 - **Milestone unlocks come later** and only **add** items: finishing a goal milestone (`src/goals.ts`) can make a new item appear in the catalogue with a small, optional note. Nothing is removed, nothing expires, and a missed day never matters.
-- Placed decor is saved per companion in a new key, `starborn.decor.v1` **(new)**. It never leaves the browser unless decision S2 is locked to sharing it.
+- Placed decor is saved per companion in a new key, `starborn.decor.v1` **(new)**. It never leaves the browser (S2, locked: decor stays local at first).
 - Items must sit well in the **bespoke painted Venus rooms** from #28 (`public/art/rooms/<sign>/room-back.webp` and `front-props.webp`), so each room needs named decor spots alongside its existing anchors in `src/room/art/rooms.json`.
 
 ### 3.3 What 5B needs before it can be built
 
-- New item art in the same painted style as the rooms (decision S3).
+- New item art in the same painted style as the rooms (S3, locked: painted to match the rooms).
 - Decor spots for all 12 rooms in `rooms.json`.
 - A short 5B build spec covering the catalogue, the save shape and the tests.
 
@@ -152,21 +152,21 @@ A **Decor** panel **(new)** on the companion's room lets the player choose extra
 
 | # | Question | Options | Recommendation |
 | --- | --- | --- | --- |
-| **V1** | What does the friend's companion do during a visit? | (a) A calm visiting pose, always home, no status or diary. (b) Run the island story from the card id. | **(a).** The real story lives on the friend's device, so (b) would show a different day from the one the friend sees, which is confusing and a little untrue. |
-| **V2** | How does the friend's companion look? | (a) Defaults for its signs, no new data. (b) **(upload)** Add the owner's shade, charm, head and body picks to the shared card. | **(a) for 5A.** (b) changes the privacy summary and the server schema, so it can be its own small follow-up if wanted. |
-| **V3** | Does the player's own companion appear in the visit? | (a) Friend's companion alone. (b) Both companions in the room. | **(a) for 5A.** The bespoke rooms have one companion anchor; a second spot is art work best done with 5B decor spots. |
-| **V4** | Where is the Visit button? | (a) Only on a friend's pin card in the Shared Sky. (b) Also in the Friends panel list. | **(a).** One entry point keeps 5A small; (b) can follow. |
-| **S1** | How is decor placed? | (a) Fixed named spots per room. (b) Free drag anywhere. | **(a).** Works with tap and keyboard, keeps the painted rooms tidy, and is far simpler to test. |
-| **S2** | Do visitors see your decor? | (a) No, decor is local only. (b) **(upload)** Share the list of placed item ids (no free text) on the card. | **(a) at first.** (b) is a natural pairing with 5A later and only sends ids from a fixed list. |
-| **S3** | Where does the decor art come from? | (a) Painted to match the #28 rooms. (b) Simple line-work in the `DESIGN.md` illustration style. | **(a)** if art can be made in the room style; (b) is a fallback that needs no new painter. |
-| **S4** | What is it called in the app? | (a) "Decor". (b) "Shop". | **(a).** "Shop" suggests buying, which this is not. |
+| **V1** | What does the friend's companion do during a visit? | (a) A calm visiting pose, always home, no status or diary. (b) Run the island story from the card id. | **Locked: (a)** (13 Dec 2026). **(a).** The real story lives on the friend's device, so (b) would show a different day from the one the friend sees, which is confusing and a little untrue. |
+| **V2** | How does the friend's companion look? | (a) Defaults for its signs, no new data. (b) **(upload)** Add the owner's shade, charm, head and body picks to the shared card. | **Locked: (a)** (13 Dec 2026). **(a) for 5A.** (b) changes the privacy summary and the server schema, so it can be its own small follow-up if wanted. |
+| **V3** | Does the player's own companion appear in the visit? | (a) Friend's companion alone. (b) Both companions in the room. | **Locked: (a)** (13 Dec 2026). **(a) for 5A.** The bespoke rooms have one companion anchor; a second spot is art work best done with 5B decor spots. |
+| **V4** | Where is the Visit button? | (a) Only on a friend's pin card in the Shared Sky. (b) Also in the Friends panel list. | **Locked: (a)** (13 Dec 2026). **(a).** One entry point keeps 5A small; (b) can follow. |
+| **S1** | How is decor placed? | (a) Fixed named spots per room. (b) Free drag anywhere. | **Locked: (a)** (13 Dec 2026). **(a).** Works with tap and keyboard, keeps the painted rooms tidy, and is far simpler to test. |
+| **S2** | Do visitors see your decor? | (a) No, decor is local only. (b) **(upload)** Share the list of placed item ids (no free text) on the card. | **Locked: (a)** (13 Dec 2026). **(a) at first.** (b) is a natural pairing with 5A later and only sends ids from a fixed list. |
+| **S3** | Where does the decor art come from? | (a) Painted to match the #28 rooms. (b) Simple line-work in the `DESIGN.md` illustration style. | **Locked: (a)** (13 Dec 2026). **(a)** if art can be made in the room style; (b) is a fallback that needs no new painter. |
+| **S4** | What is it called in the app? | (a) "Decor". (b) "Shop". | **Locked: (a)** (13 Dec 2026). **(a).** "Shop" suggests buying, which this is not. |
 
 ---
 
 ## 6. Order of work
 
 1. Draft PR with this spec. Claude wrote it on 13 Dec 2026 from Kimi's locked choices.
-2. Kimi locks V1 to V4 and S1 to S4 (or changes them), and merges.
+2. Done: Kimi locked V1 to V4 and S1 to S4, all (a), on 13 Dec 2026. Kimi merges this spec.
 3. Phase 5A build as a draft PR: adapter, visit view, visit lines, tests.
 4. Review; Kimi merges and approves the deploy.
 5. 5B build spec, then 5B as a draft PR.
