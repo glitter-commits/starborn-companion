@@ -17,6 +17,8 @@ export const VISIT = "Visit {name}";
 /** Phase 5A: a friend's pin on the Shared Sky. Shown only when that card is still cached. */
 export const VISIT_THEIR_ROOM = "Visit {name}'s room";
 export const VISIT_BACK = "Back to the Shared Sky";
+/** The visit was opened from the Gallery tab. */
+export const VISIT_BACK_GALLERY = "Back to the Gallery";
 /** A visit was open when the next circle refresh dropped the card. No blame. */
 export const VISIT_CLOSED = "That room is not on the Shared Sky right now.";
 /** Names the friend's companion and the Venus room. */
@@ -180,7 +182,7 @@ export function allRoomLines(): string[] {
     PAINTED_ROOM_ARIA, PAINTED_ROOM_AWAY,
     ROOM_ARIA, GLOBE_ARIA, GLOBE_ARIA_FRIENDS, FRIEND_PIN, SHADE_TITLE, SHADE_HINT, SHADE_GROUP, SHADE_ARIA, SHADE_AWAY, CHARM_TITLE, CHARM_GROUP, CHARM_ARIA, CHARM_ALL, HEAD_TITLE, HEAD_CREST, HEAD_ANIMAL, BODY_TITLE, BODY_OUTFIT, BODY_MINIMAL,
     ...Object.values(SHADE_ROLE), ...Object.values(SHADE_ELEMENT), ...Object.values(POSE_LINES), POSE_BUSY_EMPTY, ...Object.values(HELD_STANDING_LINES), OUTFIT_PREVIEW, OUTFIT_PREVIEW_ALT, ...Object.values(POSTURE_LINES),
-    VISIT_THEIR_ROOM, VISIT_BACK, VISIT_CLOSED, VISIT_ARIA, VISIT_POSE,
+    VISIT_THEIR_ROOM, VISIT_BACK, VISIT_BACK_GALLERY, VISIT_CLOSED, VISIT_ARIA, VISIT_POSE,
     ...Object.values(VISIT_LINES).flat(), ...VISIT_QUIET, ...VISIT_WELCOME,
   ];
 }

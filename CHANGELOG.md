@@ -4,6 +4,17 @@ What has landed in Starborn Companion, newest first. Each note follows this repo
 
 ## 13 December 2026
 
+### Your Starlings strip and the Gallery tab
+
+Starlings. Pull request #40.
+
+- A new **Your Starlings** strip sits under the header in place of the plain name buttons. Each saved Starling has a round painted portrait on a soft glow in their Moon element, their name, their Sun, Moon and Rising glyphs, and a small pill with what they are doing right now.
+- One tap on a portrait switches to that Starling. The open Starling has a gold border and an **Open** tag, and a dashed **Hatch Starling** card sits at the end. **Hide** folds the strip away and **Show** brings it back, and the app remembers your choice.
+- On a phone the portraits scroll sideways, with a soft fade and a small arrow on the right edge while more Starlings are off screen.
+- Sky & Room has a new **Gallery** tab between Room and Shared Sky. Every Starling gets a framed card set in their painted room, their painted Rising charm in the corner, their Big Three, their status line and two buttons: **Enter room** and **Open phone**.
+- **Mine** and **Friends** pills switch between your Starlings and the Starlings friends share with your circles. Each friend's Starling has a **Visit room** button, and **Back to the Gallery** brings you back. **+ Hatch new Starling** opens the hatchery.
+- Both work in Velvet Plum & Gold and Moonlit Pearl, and with reduced motion on the swipe arrow stays still.
+
 ### The Starverse Almanac
 
 Rooms. Pull request #39.

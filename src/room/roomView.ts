@@ -14,7 +14,7 @@ import { OUTFIT_CANVAS, outfitUrl } from "./paintedItems";
 import {
   BODY_MINIMAL, BODY_OUTFIT, BODY_TITLE, OUTFIT_PREVIEW, OUTFIT_PREVIEW_ALT, CHARM_ALL, CHARM_ARIA, HEAD_ANIMAL, HEAD_CREST, HEAD_TITLE, PILOT_HINT, PAINTED_ROOM_ARIA, PAINTED_ROOM_AWAY, PILOT_ROOM_AUTO, PILOT_ROOM_TITLE, PILOT_TITLE, CHARM_GROUP, CHARM_TITLE, SHADE_ARIA, SHADE_AWAY, SHADE_ELEMENT, SHADE_GROUP, SHADE_HINT, SHADE_ROLE, SHADE_TITLE, BIRTH_NOTE, BIRTH_PLACES, FRIEND_PIN, GLOBE_ARIA_FRIENDS, LEGEND_SHOWING_NOW, LEGEND_YOUR_COMPANIONS, LEGEND_OTHER_COMPANIONS, LEGEND_FRIENDS, CONNECTIONS, FALLBACK_CHOSEN, FALLBACK_LOST, FALLBACK_NO_3D, fillRoom, GLOBE_ARIA,
   GLOBE_TITLE, LOADING_3D, NO_CONNECTIONS, NO_CONNECTIONS_FRIENDS, ROOM_GOAL, ROOM_HOME,
-  ROOM_LETTER, SHOWING_NOW, VISIT, VISIT_ARIA, VISIT_BACK, VISIT_CLOSED, VISIT_THEIR_ROOM,
+  ROOM_LETTER, SHOWING_NOW, VISIT, VISIT_ARIA, VISIT_BACK, VISIT_BACK_GALLERY, VISIT_CLOSED, VISIT_THEIR_ROOM,
 } from "./roomCopy";
 import type { AvatarPrefs, BodyMode, HeadMode, ShadeIndex } from "./avatarStore";
 import { charmKey, charmName, charmOf, ELEMENT_SHADES, elementOfSign, parseCharmKey, SIGN_NAMES, type AvatarLook, type CharmRef } from "./bigThreeAvatar";
@@ -23,10 +23,11 @@ import { PILOT_SIGNS, roomAnchors, type PilotRoomPref } from "./pilot";
 import { companionRoute, pilotControlsHere } from "./pilotGate";
 import { chooseMode, friendGlobePins, globeArcs, globePins, roomScene, type FallbackReason, type RoomInput, type RoomScene } from "./roomData";
 import { friendNatal, visitLine, visitRoomScene } from "./visit";
+import { paintGallery } from "./gallery";
 
 /** Lazy chunk (no three.js). Decides 3D or flat, and owns the pin list. Never writes any save. */
 
-export type HomeView = "room" | "globe";
+export type HomeView = "room" | "gallery" | "globe";
 export type HomeContext = {
   input: RoomInput;
   current: Companion;
@@ -41,6 +42,12 @@ export type HomeContext = {
   onVisit: (id: string) => void;
   /** The player picked a shade or a charm. The owner (roomUi) keeps it and saves starborn.avatar.v1. */
   onPrefs?: (prefs: AvatarPrefs) => void;
+  /** Gallery tab: switch the Sky & Room tab (a friend's visit opens on the Shared Sky, Back returns here). */
+  onShowView?: (view: HomeView) => void;
+  /** Gallery tab: Enter room, Open phone and Hatch new Starling. */
+  onEnter?: (id: string) => void;
+  onPhone?: (id: string) => void;
+  onHatch?: () => void;
 };
 
 type Disposer = { dispose(): void };
@@ -49,7 +56,8 @@ let lostOnce = false;
 /** Whether the Colours picker is unfolded. Remembered for this visit only, so a redraw (theme, flat view) keeps the close-up. */
 let pickerOpen = true;
 /** The open Phase 5A visit. Nothing is saved. A redraw (theme, flat view) keeps the same room. */
-const visitSession: { cardId: string | null; focusBack: boolean; restoreId: string | null; closedLine: string | null } = {
+const visitSession: { cardId: string | null; focusBack: boolean; restoreId: string | null; closedLine: string | null; fromGallery: boolean } = {
+  fromGallery: false,
   cardId: null,
   focusBack: false,
   restoreId: null,
@@ -62,6 +70,12 @@ function leaveVisit(focusTrigger: boolean): void {
   const id = visitSession.cardId;
   visitSession.cardId = null;
   visitSession.focusBack = false;
+  if (visitSession.fromGallery && home?.ctx.onShowView) {
+    visitSession.fromGallery = false;
+    home.ctx.onShowView("gallery");
+    if (focusTrigger) document.querySelector<HTMLButtonElement>("#galleryTab")?.focus({ preventScroll: true });
+    return;
+  }
   if (focusTrigger && id) visitSession.restoreId = id;
   if (!home) return;
   renderHome(home.stage, home.side, home.ctx);
@@ -269,6 +283,7 @@ export function renderHome(stage: HTMLElement, side: HTMLElement, ctx: HomeConte
     visitSession.focusBack = false;
     visitSession.restoreId = null;
     visitSession.closedLine = null;
+    visitSession.fromGallery = false;
   }
 
   if (ctx.view === "globe" && visitSession.cardId) {
@@ -290,6 +305,25 @@ export function renderHome(stage: HTMLElement, side: HTMLElement, ctx: HomeConte
     visitSession.closedLine = VISIT_CLOSED;
   }
 
+  if (ctx.view === "gallery") {
+    paintGallery(stage, {
+      input: ctx.input,
+      current: ctx.current,
+      roster: ctx.roster,
+      now: ctx.now,
+      onEnter: (id) => ctx.onEnter?.(id),
+      onPhone: (id) => ctx.onPhone?.(id),
+      onHatch: () => ctx.onHatch?.(),
+      onVisitFriend: (cardId) => {
+        visitSession.cardId = cardId;
+        visitSession.focusBack = true;
+        visitSession.fromGallery = true;
+        if (ctx.onShowView) ctx.onShowView("globe");
+        else renderHome(stage, side, { ...ctx, view: "globe" });
+      },
+    });
+    return;
+  }
   if (ctx.view === "room") paintRoom(stage, side, ctx, picked.mode, note);
   else paintGlobe(stage, side, ctx, picked.mode, note);
 }
@@ -394,7 +428,7 @@ function paintVisit(stage: HTMLElement, side: HTMLElement, ctx: HomeContext, car
     companionNatal: ctx.input.natal,
     date: civilDateInput(ctx.now, ctx.current.place.tz),
   }));
-  const back = el("button", "button", VISIT_BACK);
+  const back = el("button", "button", visitSession.fromGallery ? VISIT_BACK_GALLERY : VISIT_BACK);
   back.type = "button";
   back.addEventListener("click", () => leaveVisit(true));
   side.append(line, back);

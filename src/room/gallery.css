@@ -1,0 +1,333 @@
+/* Variant A + B: the "Your Starlings" strip and the Sky & Room Gallery tab. Theme variables only, so Velvet Plum & Gold
+   (dark) and Moonlit Pearl (light) both work. Kept out of style.css on purpose. */
+
+/* ---------- Variant A: Your Starlings strip ---------- */
+.roster-strip {
+  width: min(1120px, calc(100% - 32px));
+  margin: 14px auto 0;
+  padding: 12px 14px 14px;
+  border: 1px solid color-mix(in srgb, var(--gold) 28%, var(--line));
+  border-radius: 18px;
+  background: linear-gradient(180deg, var(--panel-soft), var(--panel));
+}
+.roster-strip[data-collapsed="true"] { padding-bottom: 12px; }
+.roster-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.roster-title { font-size: 19px; margin: 0; color: var(--ink); }
+.roster-count { color: var(--gold); }
+.roster-toggle {
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--dim);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.roster-toggle:hover { color: var(--gold); border-color: var(--gold); }
+.roster-scroll { position: relative; margin-top: 10px; }
+.roster-cards {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+  padding: 10px 2px 4px;
+}
+.roster-strip .roster-card {
+  position: relative;
+  flex: 0 0 auto;
+  min-width: 212px;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px 10px 10px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 400;
+  text-align: left;
+  scroll-snap-align: start;
+  cursor: pointer;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+.roster-strip .roster-card:hover { border-color: color-mix(in srgb, var(--gold) 60%, var(--line)); transform: translateY(-1px); }
+.roster-strip .roster-card[aria-pressed="true"] {
+  border: 2px solid var(--gold);
+  background: var(--pill-bg);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 18%, transparent);
+}
+.roster-open-tag {
+  position: absolute;
+  top: -10px;
+  right: 12px;
+  padding: 1px 9px;
+  border-radius: 999px;
+  background: var(--gold);
+  color: var(--on-gold);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.roster-portrait, .gal-scene { --tint: var(--air); }
+[data-element="fire"] { --tint: var(--fire); }
+[data-element="earth"] { --tint: var(--earth); }
+[data-element="air"] { --tint: var(--air); }
+[data-element="water"] { --tint: var(--water); }
+.roster-portrait {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2px solid color-mix(in srgb, var(--gold) 65%, transparent);
+  background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--tint) 55%, transparent) 0%, transparent 70%), var(--panel-soft);
+}
+.roster-portrait-art { display: block; width: 100%; height: 100%; }
+.roster-info { display: grid; gap: 4px; min-width: 0; }
+.roster-name { font-family: Cinzel, Georgia, serif; font-weight: 700; font-size: 17px; line-height: 1.1; }
+.roster-signs { color: var(--dim); font-size: 14px; white-space: nowrap; font-family: "Noto Sans Symbols", "Segoe UI Symbol", "DejaVu Sans", Inter, sans-serif; }
+.roster-pill, .gal-mood { --dot: var(--earth); }
+[data-kind="away"] { --dot: var(--water); }
+[data-kind="asleep"] { --dot: var(--dim); }
+.roster-pill {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 1px 10px 1px 8px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--gold) 35%, transparent);
+  background: color-mix(in srgb, var(--gold) 10%, transparent);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.roster-pill::before, .gal-mood::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--dot);
+  flex: none;
+}
+.roster-hatch {
+  flex: 0 0 132px;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 6px;
+  min-height: 88px;
+  border: 2px dashed color-mix(in srgb, var(--gold) 60%, transparent);
+  border-radius: 14px;
+  background: transparent;
+  color: var(--gold);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  scroll-snap-align: start;
+}
+.roster-hatch-plus {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 2px dashed currentColor;
+  font-size: 22px;
+  line-height: 1;
+}
+/* More Starlings off to the right: a soft fade and a chevron, so a phone player knows to swipe. */
+.roster-fade {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 56px;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(to right, transparent, var(--panel) 85%);
+  border-radius: 0 14px 14px 0;
+  transition: opacity 0.25s ease;
+}
+.roster-fade::after {
+  content: "\203A";
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--gold);
+  color: var(--on-gold);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1;
+  animation: roster-nudge 1.8s ease-in-out infinite;
+}
+.roster-scroll[data-more="true"] .roster-fade { opacity: 1; }
+@keyframes roster-nudge { 0%, 100% { transform: translate(0, -50%); } 50% { transform: translate(3px, -50%); } }
+@media (max-width: 599px) {
+  .roster-strip { padding: 10px 10px 12px; }
+  .roster-title { font-size: 17px; }
+  .roster-strip .roster-card {
+    min-width: 0;
+    width: 118px;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 6px;
+    padding: 12px 6px 10px;
+  }
+  .roster-strip .roster-card .roster-open-tag { right: 50%; transform: translateX(50%); }
+  .roster-portrait { width: 68px; height: 68px; }
+  .roster-info { justify-items: center; }
+  .roster-signs { font-size: 12px; }
+  .roster-pill { justify-self: center; font-size: 11.5px; }
+  .roster-hatch { flex-basis: 108px; }
+}
+
+/* ---------- Variant B: the Gallery tab ---------- */
+.home-body:has(> .home-stage[data-view="gallery"]) { grid-template-columns: minmax(0, 1fr); }
+.home-stage[data-view="gallery"] {
+  aspect-ratio: auto;
+  max-height: none;
+  position: static;
+  display: block;
+  border: 0;
+  background: transparent;
+  overflow: visible;
+}
+.home-stage[data-view="gallery"] + .home-side { display: none; }
+.gal { display: grid; gap: 16px; }
+.gal-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.gal-filters { display: inline-flex; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 999px; background: var(--field); }
+.gal-filter {
+  min-height: 36px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--dim);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.gal-filter[aria-pressed="true"] { background: var(--gold); color: var(--on-gold); }
+.gal-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (min-width: 700px) { .gal-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; } }
+@media (min-width: 1000px) { .gal-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.gal-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: linear-gradient(180deg, var(--panel-soft), var(--panel));
+}
+.gal-card[data-open="true"] { border: 2px solid var(--gold); box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 16%, transparent); }
+.gal-scene {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  background: radial-gradient(120% 90% at 40% 20%, #2b2a6b 0%, #1a1a4e 45%, #0d0e2c 100%);
+}
+.gal-scene::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 30%;
+  background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--panel-soft) 80%, transparent));
+  pointer-events: none;
+}
+.gal-scene-inner { position: absolute; left: -16.7%; width: 133.4%; top: 0; aspect-ratio: 1024 / 768; transform: scale(1.32); }
+.gal-layer { position: absolute; inset: 0; width: 100%; height: 100%; display: block; user-select: none; }
+.gal-sprite { position: absolute; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.4)); }
+.gal-open-tag, .gal-out {
+  position: absolute;
+  z-index: 1;
+  top: 8px;
+  left: 8px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.gal-open-tag { background: var(--gold); color: var(--on-gold); }
+.gal-out { top: auto; bottom: 10px; left: 50%; transform: translateX(-50%); background: color-mix(in srgb, var(--panel) 85%, transparent); color: var(--ink); border: 1px solid var(--line); white-space: nowrap; }
+.gal-charm {
+  position: absolute;
+  z-index: 1;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1.5px solid color-mix(in srgb, var(--gold) 75%, transparent);
+  background: color-mix(in srgb, #150c1f 75%, transparent);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--gold) 30%, transparent);
+}
+.gal-charm img, .gal-charm svg { width: 34px; height: 34px; object-fit: contain; display: block; }
+.gal-body { display: grid; gap: 6px; padding: 10px 12px 12px; }
+.gal-name { margin: 0; font-size: 20px; color: var(--ink); line-height: 1.1; }
+.gal-signs { margin: 0; color: var(--dim); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: "Noto Sans Symbols", "Segoe UI Symbol", "DejaVu Sans", Inter, sans-serif; }
+.gal-mood { margin: 0; display: flex; align-items: baseline; gap: 7px; font-size: 13.5px; line-height: 1.4; color: var(--ink); }
+.gal-mood::before { transform: translateY(-1px); }
+.gal-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.gal-actions .button { flex: 1 1 auto; min-height: 40px; padding: 0 10px; font-size: 14px; }
+.gal-friends { display: grid; gap: 10px; padding-top: 14px; border-top: 1px solid var(--line); }
+.gal-friends-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
+.gal-friends-title { margin: 0; font-size: 18px; color: var(--ink); }
+.gal-friend-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+@media (min-width: 700px) { .gal-friend-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.gal-friend {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px 10px 10px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel);
+}
+.gal-friend-scene { border-radius: 12px; border: 1px solid var(--line); }
+.gal-friend-scene::after { display: none; }
+.gal-friend-info { display: grid; gap: 3px; min-width: 0; }
+.gal-friend-badge { justify-self: start; padding: 0 8px; border-radius: 999px; border: 1px solid var(--friend-pin); color: var(--friend-pin); font-size: 11px; font-weight: 600; }
+.gal-friend .gal-name { font-size: 18px; }
+.gal-friend .gal-mood::before { display: none; }
+.gal-friend .gal-mood { color: var(--dim); font-size: 13px; }
+.gal-visit { min-height: 40px; }
+.gal-empty { margin: 0; padding: 14px; border: 1px dashed var(--line); border-radius: 12px; }
+@media (max-width: 599px) {
+  .gal-toolbar { align-items: stretch; }
+  .gal-hatch { width: 100%; }
+  .gal-name { font-size: 18px; }
+  .gal-signs { font-size: 12px; }
+  .gal-mood { font-size: 12.5px; }
+  .gal-actions { flex-direction: column; gap: 6px; }
+  .gal-charm { width: 36px; height: 36px; top: 6px; right: 6px; }
+  .gal-charm img, .gal-charm svg { width: 28px; height: 28px; }
+  .gal-friend { grid-template-columns: 76px minmax(0, 1fr); }
+  .gal-friend .gal-visit { grid-column: 1 / -1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .roster-fade::after { animation: none; }
+  .roster-strip .roster-card, .roster-fade { transition: none; }
+  .roster-strip .roster-card:hover { transform: none; }
+}

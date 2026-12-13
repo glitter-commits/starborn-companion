@@ -16,6 +16,7 @@ import { mountCall } from "./call/callEntry";
 import { TOPICS, withPhoneLine } from "./phone/phoneCopy";
 import { mountPhone } from "./phone/phoneUi";
 import { mountRoom } from "./room/roomUi";
+import { mountRosterStrip } from "./room/rosterStrip";
 import { composeDaily } from "./reading";
 import { dayNumber } from "./seed";
 import { statusLine } from "./status";
@@ -176,6 +177,29 @@ function mount(): void {
       qs<HTMLElement>("#homeTitle").scrollIntoView({ block: "start" });
       qs<HTMLElement>("#cName").focus({ preventScroll: true });
     },
+    openPhone: () => qs<HTMLButtonElement>("#phoneBtn").click(),
+    hatch: () => openHatch(),
+  });
+
+  // Variant A: the "Your Starlings" portrait strip. One tap switches Starling, the same as the old name buttons.
+  const strip = mountRosterStrip({
+    nav: rosterNav,
+    store,
+    list: () => roster.list,
+    currentId: () => roster.currentId,
+    showingCompanion: () => view === "companion",
+    now,
+    pick: (id) => {
+      const companion = roster.list.find((item) => item.id === id);
+      if (!companion) return;
+      roster.currentId = companion.id;
+      view = "companion";
+      skyDay = skyInstant(now(), companion.place.tz);
+      persist();
+      render();
+      qs<HTMLElement>("#cName").focus({ preventScroll: true });
+    },
+    hatch: () => openHatch(),
   });
 
   function persist(): void {
@@ -297,24 +321,7 @@ function mount(): void {
   }
 
   function renderRoster(): void {
-    rosterNav.replaceChildren();
-    rosterNav.hidden = roster.list.length === 0;
-    for (const companion of roster.list) {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "roster-button";
-      button.textContent = companion.name;
-      button.setAttribute("aria-pressed", companion.id === roster.currentId && view === "companion" ? "true" : "false");
-      button.addEventListener("click", () => {
-        roster.currentId = companion.id;
-        view = "companion";
-        skyDay = skyInstant(now(), companion.place.tz);
-        persist();
-        render();
-        qs<HTMLElement>("#cName").focus();
-      });
-      rosterNav.append(button);
-    }
+    strip.render();
   }
 
   function paintChart(companion: Companion, natal: NatalChart): void {
@@ -780,6 +787,7 @@ function mount(): void {
     const companion = current();
     if (!companion || view !== "companion") return;
     qs<HTMLElement>("#statusLine").textContent = statusLine(now(), companion.place.tz);
+    strip.render();
   }
 
   qs<HTMLButtonElement>("#cheer").addEventListener("click", () => {

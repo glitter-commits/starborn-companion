@@ -34,7 +34,6 @@
       <p class="mark">Starborn</p>
       <p class="sub">Companion</p>
     </div>
-    <nav id="roster" class="roster" aria-label="Saved Starlings" hidden></nav>
     <div class="header-tools">
       <nav class="site-links" aria-label="Site">
         <a href="./changelog.html">Changelog</a>
@@ -42,6 +41,7 @@
       <button type="button" class="button" id="themeToggle">Light mode</button>
     </div>
   </header>
+  <nav id="roster" class="roster-strip" aria-label="Saved Starlings" hidden></nav>
   <p id="status" class="visually-hidden" aria-live="polite"></p>
   <noscript class="noscript">
     <p>Starborn Companion casts the chart in this browser, so it needs JavaScript switched on.</p>
@@ -145,6 +145,7 @@
         </div>
         <div class="home-tabs" role="group" aria-label="Show in Sky &amp; Room">
           <button type="button" class="button" data-home-view="room" id="roomTab" aria-pressed="false">Room</button>
+          <button type="button" class="button" data-home-view="gallery" id="galleryTab" aria-pressed="false">Gallery</button>
           <button type="button" class="button" data-home-view="globe" id="globeTab" aria-pressed="false">Shared Sky</button>
           <button type="button" class="button" id="homeFlat" aria-pressed="false" hidden>Flat view</button>
         </div>
