@@ -216,33 +216,36 @@ describe("Phase 6 decisions and Coming Soon card VI", () => {
     for (const id of ["I1", "I2", "I3", "I4", "I5", "I7"]) expect(row(id), id).toMatch(/\*\*LOCKED\*\*\s*\|$/);
   });
 
-  it("locks I6 with the final island and keepsake names", () => {
+  it("locks I6 with the final island names, both keepsakes and the system each island unlocks", () => {
     expect(row("I6")).toContain("**LOCKED.**");
     expect(row("I6")).not.toContain("OPEN");
     const names = [
-      ["aries", "Mount Basquiat", "Backpack"],
-      ["taurus", "Prosperity Place", "Anzac Biscuits"],
-      ["gemini", "Jojo's Bazaar", "Ladybug coin"],
-      ["cancer", "Cherry Cove", "Ruby Record Player"],
-      ["leo", "Atlas Castle", "Gilded tarot card"],
-      ["virgo", "Karri Tall Timbers", "Pressed-Flower Grimoire"],
-      ["libra", "Diemond Valley", "Pocket saxophone"],
-      ["scorpio", "Blackwood Abyss", "Velvet Batwing Choker"],
-      ["sagittarius", "Sienna's Comet", "Neon Mirror"],
-      ["capricorn", "Waratah Summit", "Solstice compass"],
-      ["aquarius", "Nova Atoll", "Star-static prism"],
-      ["pisces", "Silverfin Lagoon", "Pirate ship alarm clock"],
+      ["aries", "Mount Basquiat", "Backpack", "Chest", "Inventory"],
+      ["taurus", "Prosperity Place", "Anzac Biscuits", "Greenhouse Seed Cabinet", "Gardening"],
+      ["gemini", "Jojo's Bazaar", "Ladybug coin", "Palm tree Coin", "Trading"],
+      ["cancer", "Cherry Cove", "Listening shell", "Cosmic Paintbrush", "Decorating"],
+      ["leo", "Castle Freyja", "Rhinestone Sun Crown", "Gilded Tarot Deck", "Wardrobe & dress-up"],
+      ["virgo", "Karri Tall Timbers", "Pressed-Flower Grimoire", "Starverse Encyclopaedia", "Collections album"],
+      ["libra", "Diemond Valley", "Pocket saxophone", "Rose-Quartz Music Box", "Events"],
+      ["scorpio", "Blackwood Abyss", "Black-Opal Skeleton Key", "Velvet Batwing Choker", "Secrets & hidden areas"],
+      ["sagittarius", "Sienna's Comet", "Neon Mirror", "Golden bee charm", "Expeditions & map"],
+      ["capricorn", "Waratah Summit", "Ruby Moth Lantern", "Solstice compass", "Upgrades & building"],
+      ["aquarius", "Nova Atoll", "Infinite Atlas", "Hologram Orrery", "Pets"],
+      ["pisces", "Silverfin Lagoon", "Pirate ship alarm clock", "Deadmau5 Head", "Music & dreams"],
     ];
     const json = JSON.parse(read("src/islands/islands.json"));
-    expect(json.islands.map((island) => [island.id, island.name, island.keepsake.name])).toEqual(names);
-    for (const [, island, keepsake] of names) {
+    expect(json.islands.map((island) => [island.id, island.name, island.keepsakes[0].name, island.keepsakes[1].name, island.unlocks])).toEqual(names);
+    for (const [, island, first, second] of names) {
       expect(section4).toContain(island);
-      expect(section4).toContain(keepsake);
+      expect(section4).toContain(first);
+      expect(section4).toContain(second);
     }
-    for (const old of ["Kindle Rock", "Vinehollow", "Twinbreeze Cay", "Driftdream Shoals", "Farshot Reach", "First Spark lantern", "Dream net"]) {
+    expect(section4).toContain("| # | Sign | Island | Keepsake | 2nd keepsake | Unlocks |");
+    for (const old of ["Kindle Rock", "Vinehollow", "Twinbreeze Cay", "Driftdream Shoals", "Farshot Reach", "First Spark lantern", "Dream net", "Atlas Castle", "Ruby Record Player", "Star-static prism", "7th Ward Ember", "Ladybug Bazaar"]) {
       expect(read("src/islands/islands.json")).not.toContain(old);
     }
   });
+
 
   it("rewords Coming Soon card VI to seasonal room items, with no limited-time wording left", () => {
     const html = read("index.html");

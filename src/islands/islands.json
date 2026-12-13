@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "note": "One entry per zodiac island, in zodiac order. Island names and keepsake names are the final picks (Phase 6 decision I6). Find names are still working titles. Rulers are traditional so every ruler is a body the chart engine already casts.",
+  "note": "One entry per zodiac island, in zodiac order. Island names, both keepsakes and the system each island unlocks are the final picks (Phase 6 decision I6). Find names are still working titles. Rulers are traditional so every ruler is a body the chart engine already casts.",
   "activities": {
     "gather": { "name": "Beachcombing", "kind": "gather" },
     "garden": { "name": "Gardening", "kind": "garden" },
@@ -24,7 +24,11 @@
         { "id": "ram-horn-shell", "name": "Ram's-horn shell" }
       ],
       "activities": ["gather", "craft", "stargazing"],
-      "keepsake": { "id": "aries-backpack", "name": "Backpack" }
+      "keepsakes": [
+        { "id": "aries-backpack", "name": "Backpack" },
+        { "id": "aries-chest", "name": "Chest" }
+      ],
+      "unlocks": "Inventory"
     },
     {
       "id": "taurus",
@@ -39,7 +43,11 @@
         { "id": "vine-cutting", "name": "Vine cutting" }
       ],
       "activities": ["gather", "garden", "tea-making"],
-      "keepsake": { "id": "taurus-anzac-biscuits", "name": "Anzac Biscuits" }
+      "keepsakes": [
+        { "id": "taurus-anzac-biscuits", "name": "Anzac Biscuits" },
+        { "id": "taurus-greenhouse-seed-cabinet", "name": "Greenhouse Seed Cabinet" }
+      ],
+      "unlocks": "Gardening"
     },
     {
       "id": "gemini",
@@ -54,7 +62,11 @@
         { "id": "twin-acorn", "name": "Twin acorn" }
       ],
       "activities": ["gather", "craft", "tarot-pull"],
-      "keepsake": { "id": "gemini-ladybug-coin", "name": "Ladybug coin" }
+      "keepsakes": [
+        { "id": "gemini-ladybug-coin", "name": "Ladybug coin" },
+        { "id": "gemini-palm-tree-coin", "name": "Palm tree Coin" }
+      ],
+      "unlocks": "Trading"
     },
     {
       "id": "cancer",
@@ -69,11 +81,15 @@
         { "id": "sea-lavender", "name": "Sea lavender" }
       ],
       "activities": ["gather", "garden", "tea-making"],
-      "keepsake": { "id": "cancer-ruby-record-player", "name": "Ruby Record Player" }
+      "keepsakes": [
+        { "id": "cancer-listening-shell", "name": "Listening shell" },
+        { "id": "cancer-cosmic-paintbrush", "name": "Cosmic Paintbrush" }
+      ],
+      "unlocks": "Decorating"
     },
     {
       "id": "leo",
-      "name": "Atlas Castle",
+      "name": "Castle Freyja",
       "element": "fire",
       "modality": "fixed",
       "ruler": "Sun",
@@ -84,7 +100,11 @@
         { "id": "stage-sequin", "name": "Stage sequin" }
       ],
       "activities": ["gather", "garden", "stargazing"],
-      "keepsake": { "id": "leo-gilded-tarot-card", "name": "Gilded tarot card" }
+      "keepsakes": [
+        { "id": "leo-rhinestone-sun-crown", "name": "Rhinestone Sun Crown" },
+        { "id": "leo-gilded-tarot-deck", "name": "Gilded Tarot Deck" }
+      ],
+      "unlocks": "Wardrobe & dress-up"
     },
     {
       "id": "virgo",
@@ -99,7 +119,11 @@
         { "id": "glass-vial", "name": "Sea-glass vial" }
       ],
       "activities": ["gather", "garden", "craft"],
-      "keepsake": { "id": "virgo-pressed-flower-grimoire", "name": "Pressed-Flower Grimoire" }
+      "keepsakes": [
+        { "id": "virgo-pressed-flower-grimoire", "name": "Pressed-Flower Grimoire" },
+        { "id": "virgo-starverse-encyclopaedia", "name": "Starverse Encyclopaedia" }
+      ],
+      "unlocks": "Collections album"
     },
     {
       "id": "libra",
@@ -114,7 +138,11 @@
         { "id": "balance-stone", "name": "Balance stone" }
       ],
       "activities": ["gather", "tea-making", "tarot-pull"],
-      "keepsake": { "id": "libra-pocket-saxophone", "name": "Pocket saxophone" }
+      "keepsakes": [
+        { "id": "libra-pocket-saxophone", "name": "Pocket saxophone" },
+        { "id": "libra-rose-quartz-music-box", "name": "Rose-Quartz Music Box" }
+      ],
+      "unlocks": "Events"
     },
     {
       "id": "scorpio",
@@ -129,7 +157,11 @@
         { "id": "night-kelp", "name": "Night kelp" }
       ],
       "activities": ["gather", "craft", "tarot-pull"],
-      "keepsake": { "id": "scorpio-velvet-batwing-choker", "name": "Velvet Batwing Choker" }
+      "keepsakes": [
+        { "id": "scorpio-black-opal-skeleton-key", "name": "Black-Opal Skeleton Key" },
+        { "id": "scorpio-velvet-batwing-choker", "name": "Velvet Batwing Choker" }
+      ],
+      "unlocks": "Secrets & hidden areas"
     },
     {
       "id": "sagittarius",
@@ -144,7 +176,11 @@
         { "id": "map-scrap", "name": "Map scrap" }
       ],
       "activities": ["gather", "craft", "constellation-puzzle"],
-      "keepsake": { "id": "sagittarius-neon-mirror", "name": "Neon Mirror" }
+      "keepsakes": [
+        { "id": "sagittarius-neon-mirror", "name": "Neon Mirror" },
+        { "id": "sagittarius-golden-bee-charm", "name": "Golden bee charm" }
+      ],
+      "unlocks": "Expeditions & map"
     },
     {
       "id": "capricorn",
@@ -159,7 +195,11 @@
         { "id": "alpine-moss", "name": "Alpine moss" }
       ],
       "activities": ["gather", "garden", "stargazing"],
-      "keepsake": { "id": "capricorn-solstice-compass", "name": "Solstice compass" }
+      "keepsakes": [
+        { "id": "capricorn-ruby-moth-lantern", "name": "Ruby Moth Lantern" },
+        { "id": "capricorn-solstice-compass", "name": "Solstice compass" }
+      ],
+      "unlocks": "Upgrades & building"
     },
     {
       "id": "aquarius",
@@ -174,7 +214,11 @@
         { "id": "static-feather", "name": "Static feather" }
       ],
       "activities": ["gather", "craft", "constellation-puzzle"],
-      "keepsake": { "id": "aquarius-star-static-prism", "name": "Star-static prism" }
+      "keepsakes": [
+        { "id": "aquarius-infinite-atlas", "name": "Infinite Atlas" },
+        { "id": "aquarius-hologram-orrery", "name": "Hologram Orrery" }
+      ],
+      "unlocks": "Pets"
     },
     {
       "id": "pisces",
@@ -189,7 +233,11 @@
         { "id": "tidepool-glass", "name": "Tidepool glass" }
       ],
       "activities": ["gather", "garden", "stargazing"],
-      "keepsake": { "id": "pisces-pirate-ship-alarm-clock", "name": "Pirate ship alarm clock" }
+      "keepsakes": [
+        { "id": "pisces-pirate-ship-alarm-clock", "name": "Pirate ship alarm clock" },
+        { "id": "pisces-deadmau5-head", "name": "Deadmau5 Head" }
+      ],
+      "unlocks": "Music & dreams"
     }
   ]
 }
