@@ -1,0 +1,162 @@
+/* The Starverse Almanac dialog. Velvet Plum & Gold (dark) and Moonlit Pearl (light) around Kojima's parchment book. */
+dialog.almanac {
+  width: min(1240px, 96vw); height: min(900px, 94dvh); max-width: none; max-height: none;
+  padding: 0; border: 1px solid var(--line); border-radius: 16px;
+  background: var(--panel); color: var(--ink); overflow: hidden;
+}
+dialog.almanac[open] { display: block; animation: alm-in 0.28s ease-out; }
+dialog.almanac[data-leaving="true"] { animation: alm-out 0.22s ease-in forwards; }
+dialog.almanac::backdrop { background: rgba(21, 12, 31, 0.72); }
+:root[data-theme="light"] dialog.almanac::backdrop { background: rgba(30, 24, 54, 0.55); }
+@keyframes alm-in { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: none; } }
+@keyframes alm-out { to { opacity: 0; transform: scale(0.92); } }
+
+.alm-panel { display: flex; flex-direction: column; height: 100%; padding: 14px 18px 16px; gap: 10px; }
+.alm-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.alm-titles { min-width: 0; }
+.alm-title { margin: 0; font-family: Cinzel, Georgia, serif; font-weight: 700; font-size: 1.25rem; color: var(--gold); letter-spacing: 0.04em; }
+.alm-sub { margin: 2px 0 0; font-size: 0.85rem; color: var(--dim); }
+.alm-close {
+  flex: none; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%;
+  border: 1px solid var(--line); background: var(--panel-soft); color: var(--ink); cursor: pointer;
+}
+.alm-close svg, .alm-nav svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.alm-close:hover { border-color: var(--gold); color: var(--gold); }
+.almanac button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+.alm-main { flex: 1; min-height: 0; display: flex; gap: 10px; }
+.alm-stage { flex: 1; min-width: 0; min-height: 0; container-type: size; display: grid; place-items: center; perspective: 1600px; }
+.alm-book {
+  position: relative; width: min(100cqw, 100cqh * 1400 / 920); aspect-ratio: 1400 / 920;
+  transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transform-style: preserve-3d;
+}
+.alm-book[data-state="closed"] { transform: translateX(-25%); }
+.alm-spread {
+  position: absolute; inset: 0; container-type: inline-size;
+  background: center / 100% 100% no-repeat; transform-style: preserve-3d; perspective: 2400px;
+  opacity: 0; transition: opacity 0.35s ease 0.3s; touch-action: pan-y;
+}
+.alm-book[data-state="opening"] .alm-spread, .alm-book[data-state="open"] .alm-spread { opacity: 1; }
+.alm-slot { display: contents; }
+.alm-cover {
+  position: absolute; top: 0; left: 50%; width: 50%; height: 100%; object-fit: contain;
+  transform-origin: left center; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.2s ease 0.5s;
+  filter: drop-shadow(0 10px 18px rgba(10, 4, 16, 0.5));
+  user-select: none; -webkit-user-drag: none;
+}
+.alm-book[data-state="opening"] .alm-cover { transform: rotateY(-180deg); opacity: 0; }
+.alm-book[data-state="open"] .alm-cover { visibility: hidden; transform: rotateY(-180deg); opacity: 0; }
+
+/* Pages inside the spread's safe areas: left [119,148,517,560], right [763,148,517,560] of 1400x920. */
+.alm-page {
+  --u: calc(100cqw / 1400);
+  position: absolute; top: 16.087%; height: 60.87%; width: 36.929%;
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #c9a46a transparent;
+  color: #2a1838;
+}
+.alm-page[data-side="left"] { left: 8.5%; }
+.alm-page[data-side="right"] { left: 54.5%; }
+/* Half-book contexts (a turning leaf, or one page at a time on phones): positions within one 700x920 page. */
+.alm-face .alm-page, .alm-spread[data-single="true"] .alm-page { width: 73.857%; }
+.alm-face .alm-page[data-side="left"], .alm-spread[data-single="true"] .alm-page[data-side="left"] { left: 17%; }
+.alm-face .alm-page[data-side="right"], .alm-spread[data-single="true"] .alm-page[data-side="right"] { left: 9%; }
+/* On phones the single page uses more of the parchment (still inside the corner flourishes), so the text stays at a readable size. */
+.alm-spread[data-single="true"] .alm-page { --u: calc(100cqw / 700); top: 11.5%; height: 75%; width: 80%; }
+.alm-spread[data-single="true"] .alm-page[data-side="left"] { left: 13%; }
+.alm-spread[data-single="true"] .alm-page[data-side="right"] { left: 7%; }
+
+.alm-medal {
+  flex: none; width: max(44px, calc(var(--u) * 92)); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center;
+  background: radial-gradient(circle, #2c1a40 0%, #211330 70%); border: max(2px, calc(var(--u) * 3)) solid #9a6f1d;
+  filter: drop-shadow(0 0 calc(var(--u) * 14) color-mix(in srgb, var(--accent) 55%, transparent));
+}
+.alm-medal-glyph { color: var(--accent); font-size: max(20px, calc(var(--u) * 42)); line-height: 1; font-family: "Segoe UI Symbol", "Noto Sans Symbols", "Noto Sans Symbols 2", "DejaVu Sans", Inter, sans-serif; }
+.alm-name { margin: max(4px, calc(var(--u) * 10)) 0 0; font-family: Cinzel, Georgia, serif; font-weight: 700; font-size: max(22px, calc(var(--u) * 46)); line-height: 1.05; color: #2a1838; letter-spacing: 0.03em; }
+.alm-domain { margin: 2px 0 0; font-family: Cinzel, Georgia, serif; font-weight: 500; font-size: max(13px, calc(var(--u) * 22)); color: #8a6218; }
+.alm-soon {
+  margin: 6px 0 0; padding: 2px 10px; border-radius: 999px; border: 1px solid #8a6218; background: #f6e5c4;
+  font: 700 max(11px, calc(var(--u) * 14)) / 1.5 Inter, system-ui, sans-serif; letter-spacing: 0.1em; text-transform: uppercase; color: #6e4c10;
+}
+.alm-rule { flex: none; width: 52%; height: 1px; margin: max(6px, calc(var(--u) * 12)) 0 2px; background: linear-gradient(90deg, transparent, #9a6f1d 20%, #9a6f1d 80%, transparent); }
+.alm-label { align-self: stretch; text-align: left; margin: max(6px, calc(var(--u) * 12)) 0 2px; font: 700 max(10.5px, calc(var(--u) * 15)) / 1.3 Inter, system-ui, sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: #7f5a14; }
+.alm-body, .alm-lore { align-self: stretch; text-align: left; margin: 0; font-family: Inter, system-ui, sans-serif; font-size: max(13px, calc(var(--u) * 18)); line-height: 1.4; }
+.alm-body { font-weight: 500; color: #2a1838; }
+.alm-lore { font-style: italic; color: #463056; }
+
+/* The 3D page turn: a half-page leaf with the old page on its front and the next one on its back. */
+.alm-leaf {
+  position: absolute; top: 0; height: 100%; width: 50%; transform-style: preserve-3d;
+  transition: transform 0.55s cubic-bezier(0.3, 0.6, 0.3, 1); pointer-events: none; z-index: 2;
+}
+.alm-leaf[data-side="right"] { left: 50%; transform-origin: left center; }
+.alm-leaf[data-side="left"] { left: 0; transform-origin: right center; }
+.alm-leaf[data-dir="next"][data-turning="true"] { transform: rotateY(-180deg); }
+.alm-leaf[data-dir="prev"][data-turning="true"] { transform: rotateY(180deg); }
+.alm-leaf[data-single="true"] { left: 0; width: 100%; transform-origin: left center; }
+.alm-leaf[data-single="true"][data-dir="next"] { opacity: 1; transition: transform 0.55s cubic-bezier(0.3, 0.6, 0.3, 1), opacity 0.55s ease; }
+.alm-leaf[data-single="true"][data-dir="next"][data-turning="true"] { transform: rotateY(-100deg); opacity: 0; }
+.alm-leaf[data-single="true"][data-dir="prev"] { transform: rotateY(-100deg); opacity: 0; transition: transform 0.55s cubic-bezier(0.3, 0.6, 0.3, 1), opacity 0.4s ease; }
+.alm-leaf[data-single="true"][data-dir="prev"][data-turning="true"] { transform: rotateY(0deg); opacity: 1; }
+.alm-face {
+  position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  background-image: var(--alm-spread-url); background-size: 200% 100%; background-repeat: no-repeat;
+}
+.alm-face[data-side="left"] { background-position: left center; }
+.alm-face[data-side="right"] { background-position: right center; }
+.alm-face-back { transform: rotateY(180deg); }
+
+/* The 12 glyph index tabs, on the right edge of the book. The planets on the open spread are gold and pushed out. */
+.alm-tabs { flex: none; display: flex; flex-direction: column; justify-content: center; gap: 6px; padding-right: 14px; }
+.alm-tab {
+  position: relative; width: 70px; height: 48px; flex: none; display: grid; place-items: center; align-content: center; gap: 1px;
+  border-radius: 10px; border: 1.5px solid var(--line); background: var(--panel-soft); color: var(--accent); cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+:root:not([data-theme="light"]) .alm-tab { background: #211330; }
+.alm-tab-glyph { font-size: 20px; line-height: 1; font-family: "Segoe UI Symbol", "Noto Sans Symbols", "Noto Sans Symbols 2", "DejaVu Sans", Inter, sans-serif; font-weight: 700; }
+:root[data-theme="light"] .alm-tab-glyph { filter: brightness(0.62) saturate(1.3); }
+.alm-tab-soon { font: 700 9px / 1 Inter, system-ui, sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim); }
+.alm-tab[data-soon="true"] { border-style: dashed; }
+.alm-tab[aria-current="true"] { border-color: var(--gold); border-width: 2px; background: var(--pill-bg); transform: translateX(12px); }
+.alm-tab:hover { border-color: var(--gold); }
+
+.alm-foot { display: flex; align-items: center; justify-content: center; gap: 16px; }
+.alm-nav {
+  min-width: 112px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 16px;
+  border-radius: 999px; border: 1px solid var(--pill-border); background: var(--pill-bg); color: var(--ink);
+  font: 600 0.95rem Inter, system-ui, sans-serif; cursor: pointer;
+}
+.alm-nav:disabled { opacity: 0.4; cursor: default; }
+.alm-nav:not(:disabled):hover { color: var(--gold); }
+.alm-count { margin: 0; min-width: 9em; text-align: center; font-family: Cinzel, Georgia, serif; font-weight: 500; color: var(--dim); }
+.alm-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; margin: 0; }
+
+/* Phones: one page at a time, tabs as a scrolling row under the book. */
+@media (max-width: 640px) {
+  dialog.almanac { width: 100vw; height: 100dvh; border-radius: 0; border: 0; }
+  .alm-panel { padding: 10px 10px 12px; gap: 8px; }
+  .alm-title { font-size: 1.05rem; }
+  .alm-sub { font-size: 0.78rem; }
+  .alm-main { flex-direction: column; }
+  .alm-book { width: min(100cqw, 100cqh * 700 / 920); aspect-ratio: 700 / 920; }
+  .alm-book[data-state="closed"] { transform: none; }
+  .alm-spread { background-size: 200% 100%; }
+  .alm-spread[data-side="left"] { background-position: left center; }
+  .alm-spread[data-side="right"] { background-position: right center; }
+  .alm-cover { left: 0; width: 100%; }
+  .alm-tabs { flex-direction: row; justify-content: flex-start; overflow-x: auto; padding: 4px 2px 10px; gap: 6px; scrollbar-width: none; }
+  .alm-tab { width: 52px; height: 46px; }
+  .alm-tab[aria-current="true"] { transform: translateY(-4px); }
+  .alm-nav { min-width: 96px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog.almanac[open], dialog.almanac[data-leaving="true"] { animation: none; }
+  .alm-book, .alm-leaf, .alm-tab { transition: none; }
+  .alm-book[data-state="closed"] { transform: none; }
+  .alm-cover { transform: none !important; transition: opacity 0.2s ease; }
+  .alm-spread { transition: opacity 0.2s ease; }
+}

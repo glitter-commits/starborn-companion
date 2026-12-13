@@ -4,11 +4,12 @@ import { paintCharmSprite } from "./paintedIcons";
 import type { RoomScene } from "./roomData";
 import { charmOf } from "./bigThreeAvatar";
 import { dressedSprite } from "./spriteArt";
+import { roomBookControls, roomBookLayer } from "./roomBook";
 
 /**
  * The bespoke layered Venus room, on one 1024x768 grid (all positions are percentages, so the whole painting scales together).
  * Back to front:
- *   live sky (stars, moon; shows through the window cut out of room-back)  ->  room-back.webp
+ *   live sky (stars, moon; shows through the window cut out of room-back)  ->  room-back.webp  ->  the glowing Starverse Almanac
  *   ->  soft contact shadow + gold foot hoop + full-body companion sprite (feet on the room's foot point, at its height)
  *   ->  front-props.webp (the companion can stand partly behind it)  ->  effects.
  * DOM and Canvas 2D only, no three.js. Only this room's two layers and the companion's current pose are fetched.
@@ -16,6 +17,8 @@ import { dressedSprite } from "./spriteArt";
 
 export type PaintedRoom = {
   frame: HTMLElement;
+  /** Buttons over the painting (the Starverse Almanac). Append it to the stage right after the frame. */
+  controls: HTMLElement;
   /** Redraw the companion (pose, Sun dressing, charm) from a scene. Other poses load only when they are needed. */
   setSprites(scene: RoomScene): void;
   dispose(): void;
@@ -123,8 +126,11 @@ export function paintedRoom(scene: RoomScene): PaintedRoom {
   held.setAttribute("aria-hidden", "true");
   companion.append(shadow, ring, sprite, held, charmSlot);
 
-  inner.append(sky, back, companion, front);
+  // The Starverse Almanac: after the window dressing (room-back), before the companion and the front table.
+  const book = roomBookLayer(room);
+  inner.append(sky, back, book, companion, front);
   frame.append(inner);
+  const controls = roomBookControls(room, inner.style.transformOrigin);
 
   let alive = true;
   let wanted = "";
@@ -187,6 +193,7 @@ export function paintedRoom(scene: RoomScene): PaintedRoom {
 
   return {
     frame,
+    controls,
     setSprites,
     dispose: () => {
       alive = false;

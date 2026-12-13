@@ -345,7 +345,7 @@ function paintPilot(stage: HTMLElement, scene: RoomScene, name: string): Painted
   view.frame.dataset.avatar = scene.avatarVisible ? "home" : "away";
   view.frame.dataset.companion = companionRoute({ present: scene.avatarVisible });
   active = { dispose: () => view.dispose() };
-  stage.append(view.frame);
+  stage.append(view.frame, view.controls);
   return view;
 }
 
@@ -381,7 +381,7 @@ function paintVisit(stage: HTMLElement, side: HTMLElement, ctx: HomeContext, car
       view.dispose();
     },
   };
-  stage.append(view.frame);
+  stage.append(view.frame, view.controls);
 
   const line = el("p", "visit-line", visitLine({
     cardId: card.cardId,
