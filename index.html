@@ -31,7 +31,12 @@
       <p class="sub">Companion</p>
     </div>
     <nav id="roster" class="roster" aria-label="Saved companions" hidden></nav>
-    <button type="button" class="button" id="themeToggle">Light mode</button>
+    <div class="header-tools">
+      <nav class="site-links" aria-label="Site">
+        <a href="./changelog.html">Changelog</a>
+      </nav>
+      <button type="button" class="button" id="themeToggle">Light mode</button>
+    </div>
   </header>
   <p id="status" class="visually-hidden" aria-live="polite"></p>
   <noscript class="noscript">
@@ -255,7 +260,13 @@
     </div>
   </dialog>
   <dialog id="sharePreview" class="phone friends share-dialog" aria-labelledby="sharePreviewTitle"></dialog>
-  <footer class="site-footer">Kept in this browser unless you choose to share a companion. Nothing spoils if you close the book. <a href="./privacy.html">Privacy</a></footer>
+  <footer class="site-footer">
+    <p>Kept in this browser unless you choose to share a companion. Nothing spoils if you close the book.</p>
+    <nav class="site-footer-links" aria-label="About this site">
+      <a href="./changelog.html">Changelog</a>
+      <a href="./privacy.html">Privacy</a>
+    </nav>
+  </footer>
   <script type="module" src="/src/main.ts"></script>
 </body>
 </html>

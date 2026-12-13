@@ -15,6 +15,10 @@ describe("production bundle", () => {
     expect(source).not.toContain("Preview clock");
     expect(source).not.toContain("starborn.devNow");
     expect(source).not.toContain("Use this clock");
+    const changelog = readFileSync(path.resolve("dist/changelog.html"), "utf8");
+    expect(changelog).toContain("Visits");
+    expect(changelog).toContain("changelog-");
+    expect(changelog).not.toContain("/src/changelog.ts");
   }, 60_000);
 
   it("keeps three.js (Phase 3B) out of the entry bundle, in a lazy chunk only; reuses the build above out of the main bundle (lazy chunk only)", () => {

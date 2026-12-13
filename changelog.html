@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Changelog · Star-Born Companion</title>
+  <meta name="description" content="What has landed in Star-Born Companion, newest first, from the hatchery through visits.">
+  <meta name="theme-color" content="#07110c">
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <script>
+    (function () {
+      try {
+        var stored = localStorage.getItem("starborn.theme");
+        var theme = stored === "light" || stored === "dark"
+          ? stored
+          : (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+        document.documentElement.setAttribute("data-theme", theme);
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute("content", theme === "light" ? "#eef1ea" : "#07110c");
+      } catch (error) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+    })();
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <a class="brand" href="./">
+      <p class="mark">Star-Born</p>
+      <p class="sub">Companion</p>
+    </a>
+    <div class="header-tools">
+      <nav class="site-links" aria-label="Site">
+        <a href="./">Hatchery</a>
+        <a href="./changelog.html" aria-current="page">Changelog</a>
+      </nav>
+      <button type="button" class="button" id="themeToggle">Light mode</button>
+    </div>
+  </header>
+  <p id="status" class="visually-hidden" aria-live="polite"></p>
+  <main id="main" class="changelog-page">
+    <header>
+      <p class="kicker">The record</p>
+      <h1>Changelog</h1>
+      <p class="lede">What has landed in Star-Born Companion, newest first. Each note follows the repository. Nothing here is a plan dressed up as a feature.</p>
+    </header>
+
+    <section aria-labelledby="day-2026-12-13">
+      <h2 id="day-2026-12-13" class="changelog-day"><time datetime="2026-12-13">13 December 2026</time></h2>
+      <ol class="changelog">
+        <li>
+          <article class="card changelog-entry">
+            <p class="kicker">Sharing</p>
+            <h3 class="section-title">An optional place in the Starborn gallery</h3>
+            <ul>
+              <li>When you share a companion, you can tick <strong>Show in the Starborn gallery</strong>. It stays off unless you tick it.</li>
+              <li>The Starborn team can see that companion's name, signs and art. Untick it, or delete the shared card, and it leaves the gallery straight away.</li>
+              <li>There is no public gallery. The same day, the team gained a private view of shared cards, so a card that breaks the rules can be hidden. Every look is logged.</li>
+            </ul>
+            <p class="hint">From pull request #27.</p>
+          </article>
+        </li>
+        <li>
+          <article class="card changelog-entry">
+            <p class="kicker">Phase 5A</p>
+            <h3 class="section-title">Visits</h3>
+            <ul>
+              <li>From a friend's pin on Shared Sky, the card offers a visit to that companion's room. The button uses their name.</li>
+              <li>The room follows that companion's Venus sign. Their look follows the Sun, Moon and Rising on the shared card, in the usual shades and charm for those signs.</li>
+              <li>One line is chosen from how the two charts sit together. The same day keeps the same line.</li>
+              <li>Their diary, mood, status and goal are not shown. Those stay on their own device. The visit sends nothing new.</li>
+              <li><strong>Back to the Shared Sky</strong> leaves the room. Leaving early changes nothing.</li>
+              <li>If that room is not on the Shared Sky right now, Shared Sky says so.</li>
+            </ul>
+            <p class="hint">From pull request #31.</p>
+          </article>
+        </li>
+        <li>
+          <article class="card changelog-entry">
+            <p class="kicker">Hatchery</p>
+            <h3 class="section-title">A field that needs another look</h3>
+            <ul>
+              <li>A hatchery field marked invalid keeps its border and turns that border ember, so it is easier to see which one to fix.</li>
+            </ul>
+            <p class="hint">From pull request #30.</p>
+          </article>
+        </li>
+        <li>
+          <article class="card changelog-entry">
+            <p class="kicker">Sky &amp; Room</p>
+            <h3 class="section-title">Full-length companions, in a room of their own</h3>
+            <ul>
+              <li>Each companion stands full length. The robe takes the colour of their Sun sign. Asleep, they wear that sign's night clothes.</li>
+              <li>The room is painted in two layers for their Venus sign, and the companion stands between them.</li>
+              <li>The trial 3D heads, and the older room pictures, are retired.</li>
+            </ul>
+            <p class="hint">From pull request #28.</p>
+          </article>
+        </li>
+        <li>
+          <article class="card changelog-entry">
+            <p class="kicker">Phase 4C</p>
+            <h3 class="section-title">A crescent under the Shared Sky</h3>
+            <ul>
+              <li>A crescent moon sits under the globe. It is decoration. It is not a birth place.</li>
+              <li>In 3D it is a small sculpture. A still picture stands in when the model is slow or missing, when data saver is on, in Flat view, and in a browser without 3D.</li>
+              <li>Flat view pins and their labels are easier to tap. In light mode the globe is parchment.</li>
+            </ul>
+            <p class="hint">From pull request #23.</p>
+          </article>
+        </li>
+        <li>
+          <article class="card changelog-entry">
+            <p class="kicker">Sky &amp; Room</p>
+            <h3 class="section-title">Painted rooms for every sign</h3>
+            <ul>
+              <li>Every sign has a painted room, and a painted companion to stand in it.</li>
+              <li>The flat figure wears the charm you chose, and a warm gold hoop at the feet.</li>
+              <li>The moon's rim light is softer, so it no longer washes a pale halo over a figure.</li>
+              <li>Scorpio's head placement and rug were adjusted. Later the same day, the full-length figures above took over from the head portraits.</li>
+            </ul>
+            <p class="hint">From pull requests #24 and #25.</p>
+          </article>
+        </li>
+      </ol>
+    </section>
+
+    <section aria-labelledby="day-2026-12-12">
+      <h2 id="day-2026-12-12" class="changelog-day"><time datetime="2026-12-12">12 December 2026</time></h2>
+      <ol class="changelog">
+        <li>
+          <article class="card changelog-entry">
+            <p class="kicker">Phase 4B · Phase 4A</p>
+            <h3 class="section-title">Friends</h3>
+            <ul>
+              <li>Friends is off for every companion until you turn it on, one at a time, after a preview of the card that will be saved.</li>
+              <li>A circle is private and joined with an invite code. You get a recovery code, so you can still delete a shared card if this browser's data is cleared.</li>
+              <li>Shared companions can show on Shared Sky as birth-place pins. The Friends screen can include a "Today in the circle" note.</li>
+              <li>Rising and Midheaven go out as signs only. Birth date and birth time are not sent. The Privacy page says what stays here and what a circle can see.</li>
+              <li>If sharing says Starborn has updated, reload the page, then try again.</li>
+              <li>After you remove someone, the circle count stays true. Delete circle asks you to confirm, and that action is set apart. While that prompt is open there is one Rotate button. Friend pins have their own colour in the Shared Sky legend.</li>
+              <li>The friends server is what a circle calls. A plain static copy of the site still hatches companions. Sharing then says it is not available, and everything else still works.</li>
+            </ul>
+            <p class="hint">From pull requests #16, #17, #18, #19, #20 and #21.</p>
+          </article>
+        </li>
+        <li>
+          <article class="card changelog-entry">
+            <p class="kicker">Sky &amp; Room</p>
+            <h3 class="section-title">The first painted rooms</h3>
+            <ul>
+              <li>Painted rooms began with Taurus and Pisces, each with a 3D head.</li>
+              <li>The next day the rooms covered every sign, and those heads were retired in favour of the full-length figures.</li>
+            </ul>
+            <p class="hint">From pull request #15.</p>
+          </article>
+        </li>
+        <li>
+          <article class="card changelog-entry">
+            <p class="kicker">Sky &amp; Room</p>
+            <h3 class="section-title">Colours, charms, head and body</h3>
+            <ul>
+              <li><strong>Colours</strong> lets you pick a shade for each element in their chart. There are three shades to an element. Your choices stay on this device.</li>
+              <li>A charm follows the Rising sign. Any of the 36 charms can be chosen.</li>
+              <li>The head can be a crest or the sign's animal. The body can wear the sign's outfit, or stay the element colour. Sagittarius has a horse's head. Gemini has the twins.</li>
+              <li>While Colours is open, the room moves in close. On a wide screen the room stays put as the page scrolls.</li>
+            </ul>
+            <p class="hint">From pull requests #13 and #14.</p>
+          </article>
+        </li>
+        <li>
+          <article class="card changelog-entry">
+            <p class="kicker">Phase 3C</p>
+            <h3 class="section-title">Call</h3>
+            <ul>
+              <li>Call is a scripted conversation on this device. There is no language-model chat and no key.</li>
+              <li>How they speak follows their Mercury: the pace, the greeting, the sign-off.</li>
+              <li>You can talk with the browser's own speech, or type. If speech is not there, or the microphone stays off, the call carries on typed.</li>
+            </ul>
+            <p class="hint">From pull request #10.</p>
+          </article>
+        </li>
+        <li>
+          <article class="card changelog-entry">
+            <p class="kicker">Phase 3B</p>
+            <h3 class="section-title">Sky &amp; Room</h3>
+            <ul>
+              <li>Their room, and Shared Sky: a globe of birth places. A pin is where a companion was born, not where anyone is now.</li>
+              <li>Gold lines join companions on this device whose charts get on, including when the birth places sit on opposite sides of the globe.</li>
+              <li>The status line chooses the pose. A busy hour holds a notebook. When they are out, the room is shown without them.</li>
+              <li>The afternoon has two ways of being at home to draw from.</li>
+            </ul>
+            <p class="hint">From pull requests #7, #8 and #9.</p>
+          </article>
+        </li>
+        <li>
+          <article class="card changelog-entry">
+            <p class="kicker">Phase 3A</p>
+            <h3 class="section-title">Their phone</h3>
+            <ul>
+              <li>Their own phone: a lock screen, a home screen, Notes, Calendar, Photos, Wallet and StarFeed.</li>
+              <li>It is worked out on this device. Star-shards in the Wallet have no real value, there is no shop, and cheering never changes the balance.</li>
+            </ul>
+            <p class="hint">From pull request #5.</p>
+          </article>
+        </li>
+        <li>
+          <article class="card changelog-entry">
+            <p class="kicker">Phase 2</p>
+            <h3 class="section-title">The week, tightened</h3>
+            <ul>
+              <li>Diary lines vary more from day to day. Gossip, when two companions on this device have something to say, is in the owner's voice, and the same day's note is not repeated.</li>
+              <li>When a goal finishes, the card says "That's done" and holds the new goal at its start, so the handover does not spill.</li>
+              <li>The goal title uses a sentence capital, and only that.</li>
+            </ul>
+            <p class="hint">From pull requests #3 and #6.</p>
+          </article>
+        </li>
+      </ol>
+    </section>
+
+    <section aria-labelledby="day-2026-12-11">
+      <h2 id="day-2026-12-11" class="changelog-day"><time datetime="2026-12-11">11 December 2026</time></h2>
+      <ol class="changelog">
+        <li>
+          <article class="card changelog-entry">
+            <p class="kicker">Phase 2</p>
+            <h3 class="section-title">A week of their own</h3>
+            <ul>
+              <li>Open the page again and the diary has the days since you last opened them: island life, and a goal note when the sky actually pushed the work.</li>
+              <li>Two companions on this device may include a bit of gossip. The status line is whatever this hour is.</li>
+              <li>The week shows the latest days in full and folds the earlier ones. A return never replays more than 120 exact days. Anything older is one quiet summary line.</li>
+              <li>Cheer them on is optional, once a day. Skipping it changes nothing. When the fourth milestone lands, that goal is done, there is a small celebration, and they pick up the next goal.</li>
+            </ul>
+            <p class="hint">Landed in this repository on 11 December 2026.</p>
+          </article>
+        </li>
+        <li>
+          <article class="card changelog-entry">
+            <p class="kicker">Phase 1</p>
+            <h3 class="section-title">The hatchery</h3>
+            <ul>
+              <li>Name them, leave the birth moment on Right now or pick another clock time, and choose a city or type a latitude and longitude. Hatch.</li>
+              <li>The chart is cast in the browser from the real sky: Sun, Moon, Mercury, Venus, Mars, Jupiter, Saturn, Rising and Midheaven. The place sets the horizon, including that zone's daylight-saving rules.</li>
+              <li>Straight away: a natal chart, a portrait, a house style, a life goal with its first milestone, today's mood, and one text that says why they wrote.</li>
+              <li>When Mercury is retrograde, the text arrives scrambled, and the page says so. The chart itself does not change.</li>
+              <li>You can hatch more than one. They stay in this browser. Light and dark, phones first. The page says they are a character.</li>
+            </ul>
+            <p class="hint">The first commit in this repository, 11 December 2026.</p>
+          </article>
+        </li>
+      </ol>
+    </section>
+
+    <aside class="card changelog-note" aria-labelledby="not-yet">
+      <h2 id="not-yet" class="section-title">Not in the app yet</h2>
+      <p>On 13 December 2026 the Phase 5 plan named two later parts, after Visits: choosing and placing extra things in a room, then a chat that uses a language model. Neither is in this build. Accounts, a shop and family mode are not started. Cheer stays optional.</p>
+      <p class="hint">The plan is pull request #29. It changes no app code.</p>
+    </aside>
+  </main>
+  <footer class="site-footer">
+    <p>Taken from the repository record through 13 December 2026, pull request #31.</p>
+    <nav class="site-footer-links" aria-label="About this site">
+      <a href="./">Hatchery</a>
+      <a href="./changelog.html" aria-current="page">Changelog</a>
+      <a href="./privacy.html">Privacy</a>
+    </nav>
+  </footer>
+  <script type="module" src="/src/changelog.ts"></script>
+</body>
+</html>

@@ -51,17 +51,17 @@ A custom birth time is read in the place's timezone, including that zone's dayli
 
 ## What is shipped
 
-Phases 1 through 4C are in this build, through pull request #28.
+Phases 1 through 5A are in this build, through pull request #31. The [changelog](changelog.html) lists them newest first (`CHANGELOG.md`).
 
 Hatching, the in-browser chart, personality, home style and a life goal, today's mood and one text, and the roster in `localStorage`. Light and dark, phones first. The week they live without you is here too: diary, status line, gossip between companions on this device, and goal milestones. Cheer stays optional.
 
 Their phone holds Notes, Calendar, Photos, Wallet and StarFeed, worked out on the device. Call is a scripted conversation on the device. Speaking and listening use the browser's own speech when it has any, and the call still works typed when it does not. There is no language-model chat and no API key.
 
-Sky & Room shows their room, and Shared Sky: a globe of birth places. Each pin is where a companion was born, not where anyone is now. Gold lines join companions on this device whose charts get on. The crescent under the globe is decoration only. Shared Sky in 3D loads that sculpture. A still cutout stands in when the model is slow or missing, when data saver is on, in Flat view, and in a browser without 3D.
+Sky & Room shows their room, and Shared Sky: a globe of birth places. Each pin is where a companion was born, not where anyone is now. Gold lines join companions on this device whose charts get on. The crescent under the globe is decoration only. Shared Sky in 3D loads that sculpture. A still cutout stands in when the model is slow or missing, when data saver is on, in Flat view, and in a browser without 3D. From a friend's pin you can visit that companion's room. The visit uses the shared card only.
 
 Friends is off for every companion until you turn it on, one at a time, after a preview of the card that will be saved. A circle is private and joined with an invite code. Shared companions can show on Shared Sky as birth-place pins, and the Friends screen can include a "Today in the circle" note. Birth date and birth time are not sent. There is no public search.
 
-Still not in this app: chat with a language model, accounts, a shop, and family mode.
+Still not in this app: choosing extra things for a room, chat with a language model, accounts, a shop, and family mode.
 
 ## Seams for later phases
 

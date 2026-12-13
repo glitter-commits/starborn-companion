@@ -112,6 +112,42 @@ button { cursor: pointer; }
 
 .brand { margin-right: auto; }
 
+.header-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px 12px;
+  margin-left: auto;
+}
+
+a.brand {
+  color: inherit;
+  text-decoration: none;
+}
+
+.site-links, .site-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+}
+
+.site-links a, .site-footer a {
+  color: var(--gold);
+  font-weight: 600;
+  text-decoration: none;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.site-links a[aria-current="page"], .site-footer a[aria-current="page"] {
+  text-decoration: underline;
+  text-decoration-color: var(--gold);
+  text-underline-offset: 0.2em;
+}
+
 .mark {
   margin: 0;
   font-family: Cinzel, Georgia, serif;
@@ -157,7 +193,7 @@ button { cursor: pointer; }
 
 .icon-button { min-width: 44px; padding: 0 12px; }
 
-button:focus-visible, input:focus-visible, select:focus-visible {
+button:focus-visible, input:focus-visible, select:focus-visible, a.brand:focus-visible, .site-links a:focus-visible, .site-footer a:focus-visible {
   outline: 2px solid var(--ember);
   outline-offset: 2px;
 }
@@ -475,6 +511,8 @@ input, select {
 .site-footer {
   border-top: 1px solid var(--line);
   padding: 16px 0 28px;
+  display: grid;
+  gap: 8px;
 }
 
 .noscript {
@@ -1069,7 +1107,47 @@ canvas.pr-sprite { transition: opacity 0.25s ease; }
 .share-prompt { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--gold); border-radius: 12px; background: var(--field); }
 .share-prompt p { margin: 0; }
 .share-gossip { margin: 0; }
-.site-footer a { color: var(--gold); }
+.changelog-page {
+  display: grid;
+  gap: 22px;
+  max-width: 720px;
+}
+
+.changelog-day {
+  margin: 6px 0 0;
+  color: var(--gold);
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.changelog {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 16px;
+}
+
+.changelog-entry {
+  display: grid;
+  gap: 10px;
+}
+
+.changelog-entry .kicker { margin: 0; }
+
+.changelog-entry ul {
+  margin: 0;
+  padding-left: 1.15em;
+  list-style: disc;
+}
+
+.changelog-entry li { margin: 6px 0; }
+
+.changelog-entry li::marker { color: var(--gold); }
+
+.changelog-note { display: grid; gap: 8px; }
+
 @media (max-width: 520px) { .share-form { grid-template-columns: 1fr; } }
 
 /* Delete circle: set apart from Rotate, with a calm danger style. */
