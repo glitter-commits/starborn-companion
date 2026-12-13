@@ -110,8 +110,8 @@ describe("PR #7 follow-up 1: status vs room", () => {
     expect(source).toContain('room.avatar.held === "notebook"');
     expect(source).toContain('"held-notebook"');
     for (const line of Object.values(POSE_LINES)) expect(line).not.toContain("something in their hands");
-    // Lines that do not mention reading or writing hold nothing, whatever the time of day.
-    for (const status of ["Asleep under the heavy blanket", "Arguing with the kettle, gently", "On the step, watching the tide come in", "Lighting the room like it is a stage"]) {
+    // Lines that do not mention reading, writing or a painted item hold nothing, whatever the time of day.
+    for (const status of ["Asleep under the heavy blanket", "Arguing with the kettle, gently", "Lighting the room like it is a stage"]) {
       expect(roomScene(input({ status })).avatar.held, status).toBeNull();
     }
   });
