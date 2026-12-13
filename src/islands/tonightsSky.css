@@ -1,0 +1,53 @@
+/* Phase 6.2: the "Tonight's sky" line in Sky & Room. Theme variables only, so Velvet Plum & Gold and Moonlit Pearl both read well. */
+.tonights-sky {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel-soft);
+  color: var(--ink);
+}
+.tonights-sky .ts-art { flex: 0 0 auto; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; }
+.tonights-sky .ts-moon-art { width: 32px; height: 32px; display: block; }
+.tonights-sky .ts-disc { fill: var(--bg); stroke: var(--line); stroke-width: 1; }
+.tonights-sky .ts-lit { fill: var(--gold); }
+.tonights-sky .ts-text { display: grid; gap: 2px; min-width: 0; }
+.tonights-sky .ts-label {
+  font-family: Cinzel, Georgia, serif;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.tonights-sky .ts-lines { font-size: 15px; line-height: 1.4; overflow-wrap: anywhere; }
+.tonights-sky .ts-moon { font-weight: 600; }
+.tonights-sky .ts-note { font-size: 14px; line-height: 1.4; color: var(--dim); }
+
+/* New and Full Moon nights: the Moon wears a soft gold halo that breathes slowly. */
+.tonights-sky[data-event] { border-color: var(--gold); }
+.tonights-sky[data-event] .ts-art { box-shadow: 0 0 14px 2px color-mix(in srgb, var(--gold) 45%, transparent); animation: ts-glow 4.5s ease-in-out infinite; }
+@keyframes ts-glow {
+  0%, 100% { box-shadow: 0 0 10px 1px color-mix(in srgb, var(--gold) 30%, transparent); }
+  50% { box-shadow: 0 0 18px 4px color-mix(in srgb, var(--gold) 55%, transparent); }
+}
+
+/* Moonlit Pearl: rose and berry accents, to sit with the pink tabs and the Your Starlings strip. */
+:root[data-theme="light"] .tonights-sky { background: #fce8f2; border-color: #e8a8c7; }
+:root[data-theme="light"] .tonights-sky .ts-label { color: #a32a68; }
+:root[data-theme="light"] .tonights-sky .ts-disc { fill: #ffffff; stroke: #e8a8c7; }
+:root[data-theme="light"] .tonights-sky .ts-lit { fill: #9a6f1d; }
+:root[data-theme="light"] .tonights-sky .ts-note { color: #655b85; }
+:root[data-theme="light"] .tonights-sky[data-event] { border-color: #b83276; }
+:root[data-theme="light"] .tonights-sky[data-event] .ts-art { box-shadow: 0 0 14px 2px color-mix(in srgb, #b83276 28%, transparent); }
+
+@media (prefers-reduced-motion: reduce) {
+  .tonights-sky[data-event] .ts-art { animation: none; }
+}
+
+@media (forced-colors: active) {
+  .tonights-sky { border: 1px solid CanvasText; }
+  .tonights-sky .ts-lit { fill: Highlight; }
+  .tonights-sky .ts-disc { fill: Canvas; stroke: CanvasText; }
+}

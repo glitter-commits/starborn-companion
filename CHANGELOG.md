@@ -4,6 +4,17 @@ What has landed in Starborn Companion, newest first. Each note follows this repo
 
 ## 13 December 2026
 
+### Tonight's sky in Sky & Room
+
+Sky & Room. Pull request #43.
+
+- Sky & Room has a new **Tonight's sky** line under its heading. It shows a small drawn Moon, the Moon's real phase, and the zodiac season with the island that goes with it, for example "Waxing Crescent Moon. Sagittarius season is on Farshot Reach."
+- On a New Moon or Full Moon night the line adds one warm sentence, and the little Moon wears a soft gold halo. With reduced motion on, the halo stays still.
+- The phase and season are worked out from the real sky, on your device, with the same astronomy code the natal charts use. Nothing is sent anywhere.
+- It reads well in Velvet Plum & Gold and in Moonlit Pearl, where it takes the rose and berry accents of the Your Starlings strip.
+- The Coming Soon card about transit quests and keepsakes now says **seasonal** room items, so nothing about it is a race against the clock.
+- The island names shown are working titles and may change.
+
 ### Wearable Sun-sign outfits with Moon heads
 
 Rooms. Pull request #41.
