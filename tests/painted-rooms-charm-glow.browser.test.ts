@@ -48,12 +48,13 @@ async function flatRoom(avatarPrefs) {
   await page.locator("#roomTab").click();
   await page.locator(".pr-frame").waitFor();
   await page.getByRole("button", { name: "Flat view" }).click();
-  await page.waitForFunction(() => document.querySelector(".pr-frame")?.dataset.companion === "sprite" && document.querySelector(".pr-sprite-charm svg"));
+  await page.waitForFunction(() => document.querySelector(".pr-frame")?.dataset.companion === "sprite" && document.querySelector(".pr-sprite-charm img")?.complete);
   const info = await page.evaluate(() => {
     const slot = document.querySelector(".pr-sprite-charm");
     const before = getComputedStyle(document.querySelector(".pr-glow"), "::before");
     const glow = getComputedStyle(document.querySelector(".pr-glow"));
-    return { charm: slot.dataset.charm, svg: slot.innerHTML, borderColor: before.borderTopColor, glowBackground: glow.backgroundImage, hasImgCharm: !!document.querySelector("img[src*='charm-']") };
+    const img = slot.querySelector("img");
+    return { charm: slot.dataset.charm, painted: slot.dataset.painted, src: img?.getAttribute("src") ?? "", loaded: (img?.naturalWidth ?? 0) > 0, svg: slot.innerHTML, borderColor: before.borderTopColor, glowBackground: glow.backgroundImage, hasImgCharm: !!document.querySelector("img[src*='charm-']") };
   });
   await context.close();
   return { info, requests, errors };
@@ -67,11 +68,14 @@ describe("painted room 2D sprite: chosen charm and gold hoop", () => {
     const picked = await flatRoom({ version: 1, pilotRoom: "taurus", charms: picks });
     expect(picked.info.charm).toBe("7.1");
     expect(own.info.charm).not.toBe("7.1");
-    expect(picked.info.svg).toContain("<svg");
-    expect(picked.info.svg).not.toContain("<image");
-    expect(picked.info.svg).not.toBe(own.info.svg);
+    // Kojima's painted charm sprite for the picked charm, not a fixed sun picture.
+    expect(picked.info.src).toContain("art/items/charms/charm-7.1.webp");
+    expect(own.info.src).toMatch(/art\/items\/charms\/charm-\d+\.0\.webp$/);
+    expect(picked.info.src).not.toBe(own.info.src);
     for (const run of [own, picked]) {
-      expect(run.info.hasImgCharm).toBe(false);
+      expect(run.info.painted).toBe("true");
+      expect(run.info.loaded).toBe(true);
+      expect(run.requests.filter((url) => url.includes("art/items/charms/icons/"))).toEqual(expect.any(Array));
       expect(run.requests.filter((url) => /charm-(sun|crescent)/.test(url))).toEqual([]);
       expect(run.errors).toEqual([]);
     }

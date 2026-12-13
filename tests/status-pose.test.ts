@@ -46,8 +46,10 @@ describe("PR #8 follow-up: the status line drives presence, pose and held", () =
     expect(entries).toHaveLength(16);
     for (const entry of entries) {
       expect(POSES, entry.text).toContain(entry.pose);
-      expect([null, "notebook"], entry.text).toContain(entry.held);
+      expect([null, "notebook", "mug", "lantern", "star-phone"], entry.text).toContain(entry.held);
       if (entry.held === "notebook") expect(entry.pose, entry.text).toBe("busy");
+      // Kojima's painted mug, lantern and star-phone sit in the standing sprite's lowered hand.
+      if (entry.held && entry.held !== "notebook") expect(entry.pose, entry.text).toBe("standing");
       if (entry.presence === "away") expect(entry.held, entry.text).toBeNull();
     }
   });

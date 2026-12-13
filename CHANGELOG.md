@@ -13,6 +13,15 @@ Look & feel. Pull request #36.
 - Notes, Calendar, Photos, Wallet and StarFeed keep all their content with a new look: a parchment calendar header, printed photos, a stitched leather wallet card and posts with letter avatars.
 - New icons on the home screen open the diary, the goal and Sky & Room, and the dock starts a call. Tap, click, Enter or a drag along the bar wakes the phone.
 
+### Painted storybook charms, held items and Sun-sign outfits
+
+Companion. Pull request #35.
+
+- All **36 Rising charms** are now hand-painted. The charm floating by the companion's raised palm is the painted one, balanced on its own centre, and the Colours picker shows painted icons too.
+- Some status lines now put a painted item in the companion's free hand: a **warm mug** on the step at the tide, a **lantern** while listening to the weather, and the **star-phone** while telling the day to a friend. Older saved status lines still work.
+- The Colours picker shows the companion's painted **Sun-sign outfit** as a wardrobe preview. The room keeps the full-body hooded companions.
+- Every new picture loads only when it is needed, so the room opens just as fast.
+
 ### Velvet Plum & Gold, and Moonlit Pearl
 
 Look & feel. Pull request #34.
