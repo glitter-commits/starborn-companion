@@ -4,7 +4,7 @@ import { friendPins, onFriendPins } from "../share/friendCache";
 import { elementOf } from "../format";
 import type { IslandLife } from "../island";
 import { composeDaily } from "../reading";
-import { dayBand, statusNow } from "../status";
+import { dayBand, rosterStatusFor } from "../status";
 import type { Companion } from "../storage";
 import { civilDateInput, zonedClock } from "../time";
 import { deviceStore, emptyPrefs, loadAvatarPrefs, saveAvatarPrefs, type AvatarPrefs } from "./avatarStore";
@@ -21,6 +21,9 @@ export type RoomDeps = {
   lifeFor: (companion: Companion) => IslandLife;
   now: () => Date;
   visit: (id: string) => void;
+  /** Gallery tab: Open phone switches to that Starling and opens their phone. Hatch new Starling opens the hatchery. */
+  openPhone?: () => void;
+  hatch?: () => void;
 };
 
 export function hasWebGL(): boolean {
@@ -45,7 +48,7 @@ function highlight(selector: string, focus: string): void {
   }
 }
 
-export function mountRoom(deps: RoomDeps): { refresh(): void } {
+export function mountRoom(deps: RoomDeps): { refresh(): void; view(): HomeView } {
   const stage = document.querySelector<HTMLElement>("#homeStage");
   const side = document.querySelector<HTMLElement>("#homeSide");
   const show = document.querySelector<HTMLButtonElement>("#homeShow");
@@ -80,8 +83,8 @@ export function mountRoom(deps: RoomDeps): { refresh(): void } {
         natal,
         band: dayBand(zonedClock(now, companion.place.tz).hour),
         statusElement: elementOf(tropicalLongitude("Moon", now)),
-        status: statusNow(now, companion.place.tz).line,
-        presence: statusNow(now, companion.place.tz).presence,
+        status: rosterStatusFor(deps.roster(), companion.id, now, companion.place.tz).line,
+        presence: rosterStatusFor(deps.roster(), companion.id, now, companion.place.tz).presence,
         moodNote: daily.moodNote,
         goal: life.goal.goal,
         goalStep: life.goal.step,
@@ -102,6 +105,21 @@ export function mountRoom(deps: RoomDeps): { refresh(): void } {
       webgl,
       reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
       onVisit: deps.visit,
+      onShowView: (next: HomeView) => open(next),
+      onEnter: (id: string) => {
+        setView("room");
+        if (deps.current()?.id === id) {
+          paint();
+          document.querySelector<HTMLElement>("#homeTitle")?.scrollIntoView({ block: "start" });
+        } else deps.visit(id);
+        document.querySelector<HTMLButtonElement>("#roomTab")?.focus({ preventScroll: true });
+      },
+      onPhone: (id: string) => {
+        if (deps.current()?.id !== id) deps.visit(id);
+        if (deps.openPhone) deps.openPhone();
+        else document.querySelector<HTMLButtonElement>("#phoneBtn")?.click();
+      },
+      onHatch: () => deps.hatch?.(),
       onPrefs: (next: AvatarPrefs) => {
         prefs = next;
         if (store) saveAvatarPrefs(store, next);
@@ -118,16 +136,20 @@ export function mountRoom(deps: RoomDeps): { refresh(): void } {
       });
   }
 
-  function open(next: HomeView): void {
+  function setView(next: HomeView): void {
     opened = true;
     view = next;
     for (const tab of tabs) tab.setAttribute("aria-pressed", tab.dataset.homeView === view ? "true" : "false");
-    if (flatButton) flatButton.hidden = false;
+    if (flatButton) flatButton.hidden = view === "gallery";
+  }
+
+  function open(next: HomeView): void {
+    setView(next);
     paint();
   }
 
   show?.addEventListener("click", () => open("room"));
-  for (const tab of tabs) tab.addEventListener("click", () => open(tab.dataset.homeView === "globe" ? "globe" : "room"));
+  for (const tab of tabs) tab.addEventListener("click", () => open(tab.dataset.homeView === "globe" ? "globe" : tab.dataset.homeView === "gallery" ? "gallery" : "room"));
   flatButton?.addEventListener("click", () => {
     flat = !flat;
     flatButton.setAttribute("aria-pressed", flat ? "true" : "false");
@@ -135,7 +157,7 @@ export function mountRoom(deps: RoomDeps): { refresh(): void } {
   });
   if (flatButton) flatButton.setAttribute("aria-pressed", flat ? "true" : "false");
   onFriendPins(() => {
-    if (view === "globe") paint();
+    if (view === "globe" || view === "gallery") paint();
   });
   new MutationObserver(() => paint()).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 
@@ -144,5 +166,5 @@ export function mountRoom(deps: RoomDeps): { refresh(): void } {
   document.querySelector("#hubWheel")?.addEventListener("click", () => highlight(".wheel-card", ".section-title"));
   document.querySelector("#hubPhone")?.addEventListener("click", () => document.querySelector<HTMLButtonElement>("#phoneBtn")?.click());
 
-  return { refresh: paint };
+  return { refresh: paint, view: () => view };
 }

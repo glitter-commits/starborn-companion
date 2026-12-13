@@ -16,9 +16,10 @@ import { mountCall } from "./call/callEntry";
 import { TOPICS, withPhoneLine } from "./phone/phoneCopy";
 import { mountPhone } from "./phone/phoneUi";
 import { mountRoom } from "./room/roomUi";
+import { mountRosterStrip } from "./room/rosterStrip";
 import { composeDaily } from "./reading";
 import { dayNumber } from "./seed";
-import { statusLine } from "./status";
+import { rosterStatusFor } from "./status";
 import { loadRoster, saveRoster, THEME_KEY, type Companion, type KeyValueStore } from "./storage";
 import { setFriendPins } from "./share/friendCache";
 import { CHART_VERSION } from "./share/chartCard";
@@ -154,7 +155,7 @@ function mount(): void {
       const natal = castChart(new Date(companion.born), companion.place.lat, companion.place.lon);
       const life = lifeFor(companion);
       const daily = composeDaily(companion, natal, now(), life.goal.goal);
-      const brief = voiceBrief(daily.brief, life, statusLine(now(), companion.place.tz));
+      const brief = voiceBrief(daily.brief, life, rosterStatus(companion));
       const favourite = [...(phone.lifeFor(companion)?.feed.interests ?? [])].filter((item) => item.discoveredOn !== null).sort((a, b) => b.score - a.score)[0];
       return { brief, natal, interest: favourite ? TOPICS[favourite.topic].clipping : null };
     },
@@ -176,12 +177,40 @@ function mount(): void {
       qs<HTMLElement>("#homeTitle").scrollIntoView({ block: "start" });
       qs<HTMLElement>("#cName").focus({ preventScroll: true });
     },
+    openPhone: () => qs<HTMLButtonElement>("#phoneBtn").click(),
+    hatch: () => openHatch(),
+  });
+
+  // Variant A: the "Your Starlings" portrait strip. One tap switches Starling, the same as the old name buttons.
+  const strip = mountRosterStrip({
+    nav: rosterNav,
+    store,
+    list: () => roster.list,
+    currentId: () => roster.currentId,
+    showingCompanion: () => view === "companion",
+    now,
+    pick: (id) => {
+      const companion = roster.list.find((item) => item.id === id);
+      if (!companion) return;
+      roster.currentId = companion.id;
+      view = "companion";
+      skyDay = skyInstant(now(), companion.place.tz);
+      persist();
+      render();
+      qs<HTMLElement>("#cName").focus({ preventScroll: true });
+    },
+    hatch: () => openHatch(),
   });
 
   function persist(): void {
     if (!saveRoster(store, roster)) {
       announce("This browser did not keep that. It will stay until you close the tab.");
     }
+  }
+
+  /** The Starling's status line as shown across the roster, with no repeats while a free line is left. */
+  function rosterStatus(companion: Companion): string {
+    return rosterStatusFor(roster.list, companion.id, now(), companion.place.tz).line;
   }
 
   function current(): Companion | null {
@@ -297,24 +326,7 @@ function mount(): void {
   }
 
   function renderRoster(): void {
-    rosterNav.replaceChildren();
-    rosterNav.hidden = roster.list.length === 0;
-    for (const companion of roster.list) {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "roster-button";
-      button.textContent = companion.name;
-      button.setAttribute("aria-pressed", companion.id === roster.currentId && view === "companion" ? "true" : "false");
-      button.addEventListener("click", () => {
-        roster.currentId = companion.id;
-        view = "companion";
-        skyDay = skyInstant(now(), companion.place.tz);
-        persist();
-        render();
-        qs<HTMLElement>("#cName").focus();
-      });
-      rosterNav.append(button);
-    }
+    strip.render();
   }
 
   function paintChart(companion: Companion, natal: NatalChart): void {
@@ -400,7 +412,7 @@ function mount(): void {
   function paintLife(companion: Companion, natal: NatalChart): void {
     const life = lifeFor(companion);
     const daily = composeDaily(companion, natal, skyDay, life.goal.goal);
-    const status = statusLine(now(), companion.place.tz);
+    const status = rosterStatus(companion);
     voiceBrief(daily.brief, life, status);
     qs<HTMLElement>("#statusLine").textContent = status;
     qs<HTMLElement>("#diarySummary").textContent = `${companion.name}'s week`;
@@ -779,7 +791,8 @@ function mount(): void {
   function paintStatus(): void {
     const companion = current();
     if (!companion || view !== "companion") return;
-    qs<HTMLElement>("#statusLine").textContent = statusLine(now(), companion.place.tz);
+    qs<HTMLElement>("#statusLine").textContent = rosterStatus(companion);
+    strip.render();
   }
 
   qs<HTMLButtonElement>("#cheer").addEventListener("click", () => {

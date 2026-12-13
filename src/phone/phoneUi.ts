@@ -1,7 +1,7 @@
 import { castChart, BODIES, type NatalChart } from "../chart";
 import { elementOf, signOf } from "../format";
 import type { IslandLife } from "../island";
-import { dayBand, statusLine } from "../status";
+import { dayBand, rosterStatusFor } from "../status";
 import type { Companion, KeyValueStore } from "../storage";
 import { zonedClock } from "../time";
 import { LOCK_FIRST, LOCK_SHOWN, lockMoreLine, newCountLine, TOPICS, WALLET_NOTE } from "./phoneCopy";
@@ -385,7 +385,7 @@ export function mountPhone(deps: PhoneDeps): PhoneHandle {
     today.setAttribute("aria-label", "Today");
     today.append(el("h4", "phone-today-title", "Today"));
     if (newest) today.append(el("p", "hint", `${shortDate(newest.date)} · ${SOURCE_ICON[newest.source].label}`), el("p", "", newest.text));
-    today.append(el("p", "hint phone-status", `Status: ${statusLine(deps.now(), companion.place.tz)}`));
+    today.append(el("p", "hint phone-status", `Status: ${rosterStatusFor(deps.roster(), companion.id, deps.now(), companion.place.tz).line}`));
     inner.append(today);
     const dock = el("ul", "phone-dock");
     dock.setAttribute("aria-label", "Dock");
