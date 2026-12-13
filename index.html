@@ -272,12 +272,18 @@
       <p class="coming-soon-note hint">In development. Each one will be noted in the <a href="./changelog.html">Changelog</a> once it ships.</p>
     </section>
   </main>
-  <dialog id="phoneDialog" class="phone" aria-labelledby="phoneTitle">
+  <dialog id="phoneDialog" class="phone" aria-labelledby="phoneTitle" data-phone-theme="pink" data-screen="lock">
     <div class="phone-frame">
-      <div class="phone-bar">
-        <button type="button" class="icon-button" id="phoneBack" aria-label="Back to the home screen" hidden>‹</button>
-        <h2 id="phoneTitle" class="phone-title">Their phone</h2>
-        <button type="button" class="icon-button" id="phoneClose" aria-label="Close their phone">✕</button>
+      <div class="phone-statusbar" id="phoneStatusBar">
+        <span class="phone-status-net" aria-hidden="true"><svg viewBox="0 0 18 12" focusable="false"><rect x="0" y="8" width="3" height="4" rx="0.5"/><rect x="5" y="5.5" width="3" height="6.5" rx="0.5"/><rect x="10" y="3" width="3" height="9" rx="0.5"/><rect x="15" y="0" width="3" height="12" rx="0.5"/></svg>STARNET</span>
+        <span class="phone-status-mid" aria-hidden="true"><span id="phoneStatusTime" class="phone-status-time"></span><svg class="phone-status-padlock" viewBox="0 0 12 14" focusable="false"><rect x="1" y="6" width="10" height="8" rx="1.5"/><path d="M3.5 6V4.5a2.5 2.5 0 0 1 5 0V6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span>
+        <span class="phone-status-battery" aria-hidden="true"><svg viewBox="0 0 26 12" focusable="false"><rect x="0.75" y="0.75" width="21.5" height="10.5" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="23" y="3.5" width="2.5" height="5" rx="1"/><rect x="2.75" y="2.75" width="14" height="6.5" rx="1"/></svg></span>
+      </div>
+      <div class="phone-bar" id="phoneBar">
+        <button type="button" class="phone-back" id="phoneBack" aria-label="Back to the home screen" hidden><span class="phone-back-pill"><svg viewBox="0 0 10 16" aria-hidden="true" focusable="false"><path d="M8 2L2 8l6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Home</span></button>
+        <h2 id="phoneTitle" class="phone-title visually-hidden">Their phone</h2>
+        <p id="phoneBarLabel" class="phone-bar-label" aria-hidden="true"></p>
+        <button type="button" class="icon-button phone-close" id="phoneClose" aria-label="Close their phone"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
       </div>
       <div id="phoneScreen" class="phone-screen"></div>
       <div class="phone-home-bar">

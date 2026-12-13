@@ -12,6 +12,15 @@ Coming Soon. Pull request #37.
 - A **Coming Soon / In Development** section sits below the hatchery and the companion cards, in the Velvet Plum & Gold and Moonlit Pearl colours. It lists six ideas taking shape: mini-games with your Starling, exploring planets, room decorating and a cozy shop, a wardrobe and earnable outfits, visiting friends' rooms, and daily transit quests and keepsakes.
 - None of those six is in the app yet.
 
+### Their phone looks like a phone
+
+Look & feel. Pull request #36.
+
+- Their phone now looks like a glossy phone from around 2009: a status bar, a glossy top bar with a **Home** pill, glossy app icons with badges, a glass dock and a **glide to wake** bar on the lock screen. Nothing copies a real phone maker.
+- Two phone themes, **Dark Pink** (the default) and **Teal**, chosen in the phone's new **Settings** screen. One theme covers the whole phone, and the phone stays a dark device in both app modes.
+- Notes, Calendar, Photos, Wallet and StarFeed keep all their content with a new look: a parchment calendar header, printed photos, a stitched leather wallet card and posts with letter avatars.
+- New icons on the home screen open the diary, the goal and Sky & Room, and the dock starts a call. Tap, click, Enter or a drag along the bar wakes the phone.
+
 ### Painted storybook charms, held items and Sun-sign outfits
 
 Companion. Pull request #35.
