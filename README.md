@@ -1,6 +1,6 @@
 # Star-Born Companion
 
-A small static hatchery. You name a companion, and the real sky at that minute and place becomes their natal chart. Today's planets set the mood and the one text they send.
+A small hatchery. You name a companion, and the real sky at that minute and place becomes their natal chart. Today's planets set the mood and the one text they send.
 
 This is its own repository. Zodiac Islands is left untouched, and this project can be deleted on its own if the idea stops here. The working title is Star-Born Companion.
 
@@ -19,7 +19,9 @@ npm run build
 npm run preview
 ```
 
-`npm run build` writes a static site to `dist/`. Host that folder anywhere that serves files. Nothing in the built site calls a server, a paid API, or an account system. Companions are saved in this browser only (`localStorage`).
+`npm run build` writes the site to `dist/`. The chart, the week on the island, their phone, calls, and Sky & Room all run in the browser. Companions are saved in this browser only (`localStorage`). There is no account system and no paid API.
+
+Friends is the one part that calls a server, and only after you choose it: sharing a companion, joining a circle, or using a recovery code. Those requests go to the same-origin `/api/v1/` routes (Cloudflare Pages Functions and D1, under `functions/api/v1/` and `wrangler.toml`). A plain static host still runs the hatchery. Sharing then says it is not available, and everything else still works. What a shared card contains is in `public/privacy.html`.
 
 Screenshots in this README were taken from the built site. To take them again, run `npm run build`, then `npm run preview`, then `node scripts/capture.mjs` while the preview is on port 4173. That script needs Chrome and the `playwright-core` dev dependency.
 
@@ -33,17 +35,11 @@ Yes. Nothing is behind a lock, a currency, or a streak, and staying away does no
 
 **Day 14.** The week shows the latest days in full and folds the earlier ones into one ordinary line. The milestone card is further along the same goal. Cheer is still optional, still once a day, still not a nag. When the fourth milestone lands, that goal is done, there is a small celebration, and they pick up the next goal. No streak.
 
-You can hatch more than one. They stay on this device. You can turn the sky to another day. When Mercury is retrograde, the text arrives scrambled, and the page says so. The page says they are a character, and that island life goes on either way.
+You can hatch more than one. They stay on this device unless you choose to share a basic card. You can turn the sky to another day. When Mercury is retrograde, the text arrives scrambled, and the page says so. The page says they are a character, and that island life goes on either way.
 
 ## How the island lives without a server
 
-Every day is worked out on the device. The chart engine reads the real sky for noon in the companion's birth timezone. A seeded number from the companion's id and that local date picks which sentence is used, so opening the same day twice shows the same story. Nothing about the week is stored on a server. The browser only keeps the hatch time (separate from the birth moment), the last time you opened them, and the dates you chose to cheer. A returning save never replays more than 120 exact days; anything older is one quiet summary line. Old charts migrated from the first save start their story at the moment of migration, not at a birth year in the past.
-
-## Phase 1
-
-In scope: hatching, an accurate in-browser chart, personality and home style and a life goal from that chart, today's mood and one text from real transits, a roster in `localStorage`, and the engagement rules above. Light and dark, phones first.
-
-Phase 2 adds the week they live without you: a diary, a status line, gossip between companions on this device, and goal milestones. Still out of scope: chat with a language model, accounts, visiting other players' islands, a shop, 3D, and family mode. The voice brief now carries status, the last three diary lines, relationships, and milestone progress for that later chat.
+Every day is worked out on the device. The chart engine reads the real sky for noon in the companion's birth timezone. A seeded number from the companion's id and that local date picks which sentence is used, so opening the same day twice shows the same story. Nothing about the week is stored on a server. The week is replayed from the hatch time (separate from the birth moment), the last time you opened them, and the dates you chose to cheer. A returning save never replays more than 120 exact days; anything older is one quiet summary line. Old charts migrated from the first save start their story at the moment of migration, not at a birth year in the past. Friends, below, is the only path that sends anything off the device, and it stays off until you turn it on.
 
 ## The chart
 
@@ -53,16 +49,32 @@ Longitudes come from [`astronomy-engine`](https://github.com/cosinekitty/astrono
 
 A custom birth time is read in the place's timezone, including that zone's daylight-saving rules. "Right now" uses the instant you press Hatch. The place still sets the horizon. Today's sky, and any other day you turn to, is cast for noon on that calendar day in the companion's birth timezone.
 
+## What is shipped
+
+Phases 1 through 4C are in this build, through pull request #28.
+
+Hatching, the in-browser chart, personality, home style and a life goal, today's mood and one text, and the roster in `localStorage`. Light and dark, phones first. The week they live without you is here too: diary, status line, gossip between companions on this device, and goal milestones. Cheer stays optional.
+
+Their phone holds Notes, Calendar, Photos, Wallet and StarFeed, worked out on the device. Call is a scripted conversation on the device. Speaking and listening use the browser's own speech when it has any, and the call still works typed when it does not. There is no language-model chat and no API key.
+
+Sky & Room shows their room, and Shared Sky: a globe of birth places. Each pin is where a companion was born, not where anyone is now. Gold lines join companions on this device whose charts get on. The crescent under the globe is decoration only. Shared Sky in 3D loads that sculpture. A still cutout stands in when the model is slow or missing, when data saver is on, in Flat view, and in a browser without 3D.
+
+Friends is off for every companion until you turn it on, one at a time, after a preview of the card that will be saved. A circle is private and joined with an invite code. Shared companions can show on Shared Sky as birth-place pins, and the Friends screen can include a "Today in the circle" note. Birth date and birth time are not sent. There is no public search.
+
+Still not in this app: chat with a language model, accounts, a shop, and family mode.
+
 ## Seams for later phases
 
-- `src/brief.ts` builds a `VoiceBrief`: the chart, the traits, the mood, and why they wrote. Phase 1 turns that into the scripted text. A later chat voice can take the same object. There is no network call and no key.
-- `src/storage.ts` is the only save path. An accounts phase can replace that module without changing the chart.
-- Each companion stores a birth instant and a place. A visit scene can cast two charts from those records and compare them.
-- Home style and the life goal are already on the brief, ready for a room and milestones.
-- Shop, 3D models, and family mode are not started.
-- Phase 4A adds the opt-in friends server (Cloudflare D1 + Pages Functions under `functions/api/v1/`). The app does not call it yet; see `docs/PHASE-4A-SERVER.md`.
+- `src/brief.ts` builds a `VoiceBrief`. The daily text and the call both read it on the device. A later chat voice could take the same object. There is no language-model call and no key.
+- `src/storage.ts` is the companion save. An accounts phase could replace that module without changing the chart. Sharing keeps its own save, `starborn.share.v1`.
+- Each companion stores a birth instant and a place. Shared Sky pins those birth places. A friend's pin uses the rounded birth place on their shared card, not a live location.
+- Home style and the life goal are on the brief, and Sky & Room draws from them.
+- A shop and family mode are not started.
+- The friends client is `src/share/api.ts`. It calls `/api/v1/` only after you share, join a circle, or use a recovery code. `docs/PHASE-4A-SERVER.md` describes that server. Its opening note was written before the Friends screen existed; the app does call the API now.
 
 ## Screenshots
+
+These shots are the hatchery, today's sky, and the week. Their phone, Call, Sky & Room, Shared Sky and Friends are in the app and are not in this set.
 
 Nyx, hatched for Melbourne at the moment the shots were taken. The sky on the mood screens is 10 December 2026, except the retrograde shot, which turns the sky to 10 July 2026.
 

@@ -272,7 +272,6 @@ All colours are CSS custom properties on `:root` (dark, the default) and are swa
 | `--bg` | #07110c | #eef1ea | Page background; also the browser theme-color meta |
 | `--panel` | #0e2219 | #fffcf6 | `.card` backgrounds, city list, confirm box |
 | `--field` | #0a1912 | #f7f5ee | Input and select backgrounds, `.letter` (the text card) background |
-| `--seal` | #10231a | (not redefined) | Declared in `:root` but not used by any rule |
 
 ### Lines and borders
 
@@ -444,7 +443,7 @@ No hover, active or disabled styles are defined.
 - **Birth moment choices** `.choice`: fieldset with no border; labels are pill-like boxes: `min-height: 44px`, `padding: 8px 12px`, `1px solid var(--line)`, radius 10px, weight 500, 8px gap to the radio.
 - **City search list** `.city-list`: panel background, 1px `--line` border, radius 10px, `padding: 4px`, `max-height: 240px`, scrolls. Options: `min-height: 44px`, radius 8px, `padding: 8px 10px`. Selected option: gold background, `--on-gold` text.
 - Hints and chosen-city line: dim, 14px.
-- Errors `.error`: ember, weight 600, `min-height: 1.4em` (keeps space so the form does not jump). The code marks the bad field with `aria-invalid="true"` but the CSS has **no style for `[aria-invalid]`**.
+- Errors `.error`: ember, weight 600, `min-height: 1.4em` (keeps space so the form does not jump). A field marked `aria-invalid="true"` keeps its 1px border and turns that border ember (`border-color: var(--ember)`).
 
 ### Cards and containers
 
@@ -521,8 +520,6 @@ Use this when asking a coding agent (Claude, Cursor, me) to build or extend a St
 ## Known gaps and suggestions
 
 - **Hover, active and disabled states:** none defined. SUGGESTION: if needed, a subtle gold tint via `color-mix` would fit, but check with Kimi first.
-- **Invalid field style:** `aria-invalid="true"` is set by the code but has no CSS. SUGGESTION: ember border on `[aria-invalid="true"]`.
-- **`--seal` (#10231a):** declared but unused.
 - **Cinzel 500** is bundled but no rule asks for 500 explicitly.
 - **Symbol font:** Noto Sans Symbols is not bundled, so zodiac and planet glyphs depend on the device's fonts and may look different across phones and computers.
 - **Claude's hatchery sketch** (`hatchery-claude.html`) uses slightly different light-mode values (panel #ffffff, line #c8b27a, gold #8a6a1c, dim #4b5d52) and different element colours. This file documents the **shipped app** in this repo, not the sketch.

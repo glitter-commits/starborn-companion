@@ -14,7 +14,6 @@
   --earth: #c5d59a;
   --air: #d5e2f2;
   --water: #8ec0e0;
-  --seal: #10231a;
   --danger: #e58a8a;
   --friend-pin: #8ec0e0;
 }
@@ -198,6 +197,10 @@ input, select {
   color: var(--ink);
   font-size: 16px;
   accent-color: var(--gold);
+}
+
+[aria-invalid="true"] {
+  border-color: var(--ember);
 }
 
 .choice {
@@ -1050,8 +1053,7 @@ canvas.pr-sprite { transition: opacity 0.25s ease; }
 .share-notice:empty { display: none; }
 .share-notice { margin: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--field); }
 .share-toggle[aria-checked="true"] { background: var(--gold); color: var(--on-gold); border-color: var(--gold); }
-.share-box { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--seal); }
-:root[data-theme="light"] .share-box { background: var(--field); }
+.share-box { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); }
 .share-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: end; }
 .share-form .hint { grid-column: 1 / -1; margin: 0; }
 .share-code { font-family: ui-monospace, "DejaVu Sans Mono", monospace; font-size: 14px; overflow-wrap: anywhere; padding: 8px 10px; border-radius: 10px; background: var(--field); border: 1px dashed var(--line); margin: 0; }
