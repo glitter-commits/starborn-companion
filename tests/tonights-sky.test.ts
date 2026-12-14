@@ -200,7 +200,9 @@ describe("Tonight's sky in Sky & Room (DOM)", () => {
   it("builds text with textContent only, so island names are never parsed as HTML", () => {
     const host = document.createElement("div");
     renderTonightsSky(host, sky(255, 300), false);
-    expect(host.querySelectorAll("script, img")).toHaveLength(0);
+    expect(host.querySelectorAll("script")).toHaveLength(0);
+    // The only images are the season island's painted keepsakes, built as nodes with our own file paths.
+    expect(host.querySelectorAll("img:not(.ts-keepsake)")).toHaveLength(0);
     expect(read("src/islands/tonightsSky.ts")).not.toMatch(/innerHTML|insertAdjacentHTML/);
   });
 

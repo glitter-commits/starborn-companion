@@ -3,6 +3,7 @@
  * The wording lives here so it can be read, tested and approved in one place. The maths comes from skyCalendar.ts;
  * this file only turns a SkyCalendar into words and a small drawn Moon. No storage, no network, no emoji.
  */
+import { keepsakeArtFor } from "./keepsakeArt";
 import type { SkyCalendar } from "./skyCalendar";
 
 export const TONIGHTS_SKY_LABEL = "Tonight's sky";
@@ -147,5 +148,26 @@ export function renderTonightsSky(host: HTMLElement, calendar: SkyCalendar, sout
     text.append(" ", note);
   }
   host.append(art, text);
+
+  // The season island's keepsakes, as small pictures, for the ones that have painted art.
+  const pictures = keepsakeArtFor(calendar.season.island.keepsakes);
+  if (pictures.length) {
+    const strip = document.createElement("span");
+    strip.className = "ts-keepsakes";
+    for (const picture of pictures) {
+      const img = document.createElement("img");
+      img.className = "ts-keepsake";
+      img.src = picture.url;
+      img.alt = picture.name;
+      img.title = picture.name;
+      img.width = 48;
+      img.height = 48;
+      img.loading = "lazy";
+      img.decoding = "async";
+      img.dataset.keepsake = picture.id;
+      strip.append(img);
+    }
+    host.append(strip);
+  }
   return sky;
 }

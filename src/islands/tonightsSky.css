@@ -25,6 +25,15 @@
 .tonights-sky .ts-moon { font-weight: 600; }
 .tonights-sky .ts-note { font-size: 14px; line-height: 1.4; color: var(--dim); }
 
+/* The season island's keepsakes: two small painted pictures on the right of the line. */
+.tonights-sky .ts-keepsakes { margin-left: auto; flex: 0 0 auto; display: flex; gap: 6px; }
+.tonights-sky .ts-keepsake { width: 48px; height: 48px; object-fit: contain; display: block; }
+@media (max-width: 420px) {
+  .tonights-sky { flex-wrap: wrap; }
+  .tonights-sky .ts-text { flex: 1 1 0; }
+  .tonights-sky .ts-keepsakes { flex-basis: 100%; margin-left: 0; justify-content: center; }
+}
+
 /* New and Full Moon nights: the Moon wears a soft gold halo that breathes slowly. */
 .tonights-sky[data-event] { border-color: var(--gold); }
 .tonights-sky[data-event] .ts-art { box-shadow: 0 0 14px 2px color-mix(in srgb, var(--gold) 45%, transparent); animation: ts-glow 4.5s ease-in-out infinite; }
