@@ -2,6 +2,8 @@ import "./gallery.css";
 import type { Companion, KeyValueStore } from "../storage";
 import { PILOT_SIGNS } from "./pilot";
 import { wearableSprite } from "./spriteArt";
+import { AVATAR_PREFS_EVENT } from "./avatarStore";
+import { bodySignOf, headSignOf, type SignSource } from "./signSources";
 import { headData, wearLayout } from "./wearable";
 import { bigThreeOf, chartFor, rosterLiveStatus } from "./starlingInfo";
 
@@ -24,6 +26,8 @@ export type RosterStripDeps = {
   now: () => Date;
   pick: (id: string) => void;
   hatch: () => void;
+  /** Which sign dresses one Starling's head and body (that Starling's own pick). Missing means Moon head and Sun body. */
+  signSources?: (companion: Companion) => { headSource: SignSource; bodySource: SignSource };
 };
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, text?: string): HTMLElementTagNameMap[K] {
@@ -132,7 +136,8 @@ export function mountRosterStrip(deps: RosterStripDeps): { render(): void } {
       canvas.width = 132;
       canvas.height = 132;
       portrait.append(canvas);
-      if (three) paintPortrait(canvas, three.moon, three.sun);
+      const sources = deps.signSources?.(companion);
+      if (three) paintPortrait(canvas, headSignOf({ ...three, ...sources }), bodySignOf({ ...three, ...sources }));
       const info = el("span", "roster-info");
       const name = el("span", "roster-name", companion.name);
       const signs = el("span", "roster-signs", three?.glyphs ?? "");
@@ -159,6 +164,13 @@ export function mountRosterStrip(deps: RosterStripDeps): { render(): void } {
     cards.append(hatch);
     applyCollapse();
     requestAnimationFrame(updateOverflow);
+  }
+
+  // The Colours picker in Sky & Room switches heads and bodies between Sun, Moon and Rising. The portraits follow it.
+  // Guard: bind this listener once per strip element, even if mountRosterStrip is ever called again on the same nav.
+  if (nav.dataset.sourcesListener !== "true") {
+    nav.dataset.sourcesListener = "true";
+    window.addEventListener(AVATAR_PREFS_EVENT, () => render());
   }
 
   return { render };

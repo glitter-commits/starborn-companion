@@ -7,7 +7,7 @@ import { composeDaily } from "../reading";
 import { dayBand, rosterStatusFor } from "../status";
 import type { Companion } from "../storage";
 import { civilDateInput, zonedClock } from "../time";
-import { deviceStore, emptyPrefs, loadAvatarPrefs, saveAvatarPrefs, type AvatarPrefs } from "./avatarStore";
+import { AVATAR_PREFS_EVENT, deviceStore, emptyPrefs, loadAvatarPrefs, saveAvatarPrefs, sourcesForStarling, type AvatarPrefs } from "./avatarStore";
 import type { HomeView } from "./roomView";
 import { skyCalendarAt } from "../islands/skyCalendar";
 import { renderTonightsSky } from "../islands/tonightsSky";
@@ -108,6 +108,10 @@ export function mountRoom(deps: RoomDeps): { refresh(): void; view(): HomeView }
         charms: prefs.charms,
         headMode: prefs.headMode,
         bodyMode: prefs.bodyMode,
+        headSource: sourcesForStarling(prefs, companion.id).headSource,
+        bodySource: sourcesForStarling(prefs, companion.id).bodySource,
+        starlingSources: prefs.sourcesByStarling,
+        deviceSources: { headSource: prefs.headSource, bodySource: prefs.bodySource },
         pilotControls: pilotControlsHere(),
         pilotRoom: prefs.pilotRoom,
       },
@@ -136,8 +140,22 @@ export function mountRoom(deps: RoomDeps): { refresh(): void; view(): HomeView }
       },
       onHatch: () => deps.hatch?.(),
       onPrefs: (next: AvatarPrefs) => {
-        prefs = next;
-        if (store) saveAvatarPrefs(store, next);
+        // The "Your Starlings" strip wears the same head and body signs, so it repaints, but only when one of those changed.
+        // The switches edit only the Starling being viewed. The device-wide values stay as the starting value for the others.
+        const id = companion.id;
+        const before = sourcesForStarling(prefs, id);
+        const sourcesChanged = before.headSource !== next.headSource || before.bodySource !== next.bodySource;
+        const merged: AvatarPrefs = {
+          ...next,
+          headSource: prefs.headSource,
+          bodySource: prefs.bodySource,
+          sourcesByStarling: sourcesChanged
+            ? { ...prefs.sourcesByStarling, [id]: { headSource: next.headSource, bodySource: next.bodySource } }
+            : { ...prefs.sourcesByStarling },
+        };
+        prefs = merged;
+        if (store) saveAvatarPrefs(store, merged);
+        if (sourcesChanged) window.dispatchEvent(new CustomEvent(AVATAR_PREFS_EVENT));
       },
     };
     import("./roomView")

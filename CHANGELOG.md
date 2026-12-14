@@ -4,6 +4,22 @@ What has landed in Starborn Companion, newest first. Each note follows this repo
 
 ## 14 December 2026
 
+### Head and body signs for each Starling
+
+Rooms.
+
+- The **Head sign** and **Body sign** switches now change only the Starling you are looking at. Each Starling keeps its own picks.
+- A pick saved before this change becomes the starting choice for every Starling, so nothing you already chose is lost.
+
+### Head and body signs: Sun, Moon or Rising
+
+Rooms. Pull request #45.
+
+- The Colours picker in Sky & Room has two new switches, **Head sign** and **Body sign**. Each one lets you dress a Starling's head and body from their Sun, Moon or Rising sign. The head still starts on the Moon sign and the body on the Sun sign.
+- The painted room, the Gallery and the Your Starlings strip all follow your picks, and the wardrobe preview names the sign it is showing.
+- Your picks stay on this device.
+- Rising is only offered when it comes from a birth time. If there is none, that choice is greyed out and labelled "Rising (needs birth time)".
+
 ### Leo island renamed
 
 Islands.

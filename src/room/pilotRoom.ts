@@ -5,6 +5,7 @@ import { paintCharmSprite } from "./paintedIcons";
 import type { RoomScene } from "./roomData";
 import { charmOf } from "./bigThreeAvatar";
 import { wearableSprite } from "./spriteArt";
+import { bodySignOf, headSignOf } from "./signSources";
 import { roomBookControls, roomBookLayer } from "./roomBook";
 
 /**
@@ -138,7 +139,9 @@ export function paintedRoom(scene: RoomScene): PaintedRoom {
   let wanted = "";
   const setSprites = (next: RoomScene) => {
     const pose: SpritePose = next.avatar.pose;
-    const { moon: moonSign, sun } = next.look;
+    // The head and body signs: Moon and Sun by default, or whichever of Sun, Moon or Rising the player switched them to.
+    const moonSign = headSignOf(next.look);
+    const sun = bodySignOf(next.look);
     frame.dataset.pose = pose;
     companion.dataset.pose = pose;
     companion.hidden = !next.avatarVisible;

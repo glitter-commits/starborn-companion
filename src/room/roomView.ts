@@ -13,11 +13,12 @@ import { paintCharmIcon } from "./paintedIcons";
 import { OUTFIT_CANVAS, outfitUrl } from "./paintedItems";
 import { wearableSprite } from "./spriteArt";
 import {
-  BODY_MINIMAL, BODY_OUTFIT, BODY_TITLE, OUTFIT_PREVIEW, OUTFIT_PREVIEW_ALT, CHARM_ALL, CHARM_ARIA, HEAD_ANIMAL, HEAD_CREST, HEAD_TITLE, PILOT_HINT, PAINTED_ROOM_ARIA, PAINTED_ROOM_AWAY, PILOT_ROOM_AUTO, PILOT_ROOM_TITLE, PILOT_TITLE, CHARM_GROUP, CHARM_TITLE, SHADE_ARIA, SHADE_AWAY, SHADE_ELEMENT, SHADE_GROUP, SHADE_HINT, SHADE_ROLE, SHADE_TITLE, BIRTH_NOTE, BIRTH_PLACES, FRIEND_PIN, GLOBE_ARIA_FRIENDS, LEGEND_SHOWING_NOW, LEGEND_YOUR_COMPANIONS, LEGEND_OTHER_COMPANIONS, LEGEND_FRIENDS, CONNECTIONS, FALLBACK_CHOSEN, FALLBACK_LOST, FALLBACK_NO_3D, fillRoom, GLOBE_ARIA,
+  BODY_MINIMAL, BODY_OUTFIT, BODY_TITLE, OUTFIT_PREVIEW, OUTFIT_PREVIEW_ALT, CHARM_ALL, CHARM_ARIA, HEAD_ANIMAL, HEAD_CREST, HEAD_TITLE, SOURCE_ARIA, SOURCE_BODY_TITLE, SOURCE_HEAD_TITLE, SOURCE_HINT, SOURCE_LABEL, SOURCE_PART, SOURCE_RISING_NOTE, SOURCE_RISING_OFF, PILOT_HINT, PAINTED_ROOM_ARIA, PAINTED_ROOM_AWAY, PILOT_ROOM_AUTO, PILOT_ROOM_TITLE, PILOT_TITLE, CHARM_GROUP, CHARM_TITLE, SHADE_ARIA, SHADE_AWAY, SHADE_ELEMENT, SHADE_GROUP, SHADE_HINT, SHADE_ROLE, SHADE_TITLE, BIRTH_NOTE, BIRTH_PLACES, FRIEND_PIN, GLOBE_ARIA_FRIENDS, LEGEND_SHOWING_NOW, LEGEND_YOUR_COMPANIONS, LEGEND_OTHER_COMPANIONS, LEGEND_FRIENDS, CONNECTIONS, FALLBACK_CHOSEN, FALLBACK_LOST, FALLBACK_NO_3D, fillRoom, GLOBE_ARIA,
   GLOBE_TITLE, LOADING_3D, NO_CONNECTIONS, NO_CONNECTIONS_FRIENDS, ROOM_GOAL, ROOM_HOME,
   ROOM_LETTER, SHOWING_NOW, VISIT, VISIT_ARIA, VISIT_BACK, VISIT_BACK_GALLERY, VISIT_CLOSED, VISIT_THEIR_ROOM,
 } from "./roomCopy";
 import type { AvatarPrefs, BodyMode, HeadMode, ShadeIndex } from "./avatarStore";
+import { bodySignOf, effectiveSource, headSignOf, risingAvailable, SIGN_SOURCES, type SignSource } from "./signSources";
 import { charmKey, charmName, charmOf, ELEMENT_SHADES, elementOfSign, parseCharmKey, SIGN_NAMES, type AvatarLook, type CharmRef } from "./bigThreeAvatar";
 import { paintedRoom, type PaintedRoom } from "./pilotRoom";
 import { PILOT_SIGNS, roomAnchors, type PilotRoomPref } from "./pilot";
@@ -97,7 +98,7 @@ const NOTES: Record<FallbackReason, string> = { none: "", chosen: FALLBACK_CHOSE
  * so the avatar changes in both the 3D and flat views.
  */
 function appearancePicker(devControls: boolean, scene: RoomScene, saved: Pick<AvatarPrefs, "pilotRoom">, apply: (prefs: AvatarPrefs) => void, onOpen?: (open: boolean) => void): HTMLDetailsElement {
-  const prefs: AvatarPrefs = { shades: { ...scene.look.shades }, charms: {}, headMode: scene.look.headMode ?? "crest", bodyMode: scene.look.bodyMode ?? "outfit", pilotRoom: saved.pilotRoom };
+  const prefs: AvatarPrefs = { shades: { ...scene.look.shades }, charms: {}, headMode: scene.look.headMode ?? "crest", bodyMode: scene.look.bodyMode ?? "outfit", headSource: scene.look.headSource ?? "moon", bodySource: scene.look.bodySource ?? "sun", sourcesByStarling: {}, pilotRoom: saved.pilotRoom };
   const wearing = charmOf(scene.look);
   prefs.charms[scene.look.rising] = charmKey(wearing);
   // The picker folds shut from its "Colours" heading. While it is open the room shows a close-up of the avatar.
@@ -136,31 +137,78 @@ function appearancePicker(devControls: boolean, scene: RoomScene, saved: Pick<Av
   };
   modeGroup<HeadMode>(HEAD_TITLE, [["crest", HEAD_CREST], ["animal", HEAD_ANIMAL]], () => prefs.headMode, (value) => { prefs.headMode = value; }, "head");
   modeGroup<BodyMode>(BODY_TITLE, [["outfit", BODY_OUTFIT], ["minimal", BODY_MINIMAL]], () => prefs.bodyMode, (value) => { prefs.bodyMode = value; }, "body");
+  // Which sign dresses the head (Moon by default) and the body (Sun by default): switch either through Sun, Moon or Rising.
+  // Rising is only offered when there is a real birth time behind it. The off option stays in the tab order (aria-disabled) so it can be read out.
+  const risingOn = risingAvailable(scene.look);
+  const bodySignSource = (): SignSource => (prefs.bodySource === "rising" && !risingOn ? "sun" : prefs.bodySource);
+  const liveLook = (): AvatarLook => ({ ...scene.look, headSource: prefs.headSource, bodySource: prefs.bodySource });
+  let refreshPreview = (): void => undefined;
+  const sourceGroup = (part: "head" | "body", title: string, get: () => SignSource, set: (value: SignSource) => void) => {
+    // Pressed follows the source the Starling actually wears: a saved Rising pick with no known Rising shows the fallback, not Rising.
+    const shown = (): SignSource => effectiveSource(scene.look, get(), part);
+    const group = el("div", "shade-group source-group");
+    group.setAttribute("role", "group");
+    group.setAttribute("aria-label", title);
+    group.dataset.sourcePart = part;
+    const row = el("div", "mode-row");
+    const buttons: HTMLButtonElement[] = [];
+    for (const value of SIGN_SOURCES) {
+      const off = value === "rising" && !risingOn;
+      const button = el("button", "mode-choice source-choice", off ? SOURCE_RISING_OFF : SOURCE_LABEL[value]);
+      button.type = "button";
+      button.dataset.source = part;
+      button.dataset.value = value;
+      button.setAttribute("aria-label", fillRoom(SOURCE_ARIA, { part: SOURCE_PART[part], source: SOURCE_LABEL[value] }) + (off ? ". " + SOURCE_RISING_NOTE : ""));
+      button.setAttribute("aria-pressed", !off && shown() === value ? "true" : "false");
+      if (off) button.setAttribute("aria-disabled", "true");
+      button.addEventListener("click", () => {
+        if (off) return;
+        set(value);
+        buttons.forEach((other) => other.setAttribute("aria-pressed", other === button ? "true" : "false"));
+        refreshPreview();
+        apply(snapshot());
+      });
+      buttons.push(button);
+      row.append(button);
+    }
+    group.append(el("span", "shade-caption", title), row);
+    box.append(group);
+  };
+  box.append(el("p", "hint source-hint", SOURCE_HINT));
+  sourceGroup("head", SOURCE_HEAD_TITLE, () => prefs.headSource, (value) => { prefs.headSource = value; });
+  sourceGroup("body", SOURCE_BODY_TITLE, () => prefs.bodySource, (value) => { prefs.bodySource = value; });
+  if (!risingOn) box.append(el("p", "hint source-note", SOURCE_RISING_NOTE));
   // Kojima's painted Sun-sign outfit for this companion, as a wardrobe preview. Lazy: fetched only while the picker is open.
-  const sunName = SIGN_NAMES[scene.look.sun] ?? "";
+  const bodyIndex = (): number => bodySignOf(liveLook());
   const outfit = el("figure", "outfit-preview");
   const outfitImg = el("img", "outfit-preview-img");
   // No src yet: the worn preview below replaces it. The plain outfit only loads if the worn preview fails.
-  const plainOutfit = () => { if (!outfitImg.getAttribute("src")) outfitImg.src = outfitUrl(PILOT_SIGNS[scene.look.sun]!); };
-  outfitImg.alt = fillRoom(OUTFIT_PREVIEW_ALT, { sign: sunName });
+  const plainOutfit = () => { if (!outfitImg.getAttribute("src")) outfitImg.src = outfitUrl(PILOT_SIGNS[bodyIndex()]!); };
+  const previewWords = () => ({ sign: SIGN_NAMES[bodyIndex()] ?? "", source: SOURCE_LABEL[bodySignSource()] });
+  outfitImg.alt = fillRoom(OUTFIT_PREVIEW_ALT, previewWords());
   outfitImg.width = OUTFIT_CANVAS[0];
   outfitImg.height = OUTFIT_CANVAS[1];
   outfitImg.loading = "lazy";
   outfitImg.decoding = "async";
   outfitImg.addEventListener("error", () => outfit.remove(), { once: true });
-  outfit.dataset.outfit = PILOT_SIGNS[scene.look.sun]!;
-  outfit.append(outfitImg, el("figcaption", "hint", fillRoom(OUTFIT_PREVIEW, { sign: sunName })));
+  outfit.dataset.outfit = PILOT_SIGNS[bodyIndex()]!;
+  const outfitCaption = el("figcaption", "hint", fillRoom(OUTFIT_PREVIEW, previewWords()));
+  outfit.append(outfitImg, outfitCaption);
   box.append(outfit);
   // The preview shows this Starling wearing it: the Moon head on the Sun outfit, built only once the picker opens.
   // It uses the room's current pose (standing while asleep), so it reuses the files the room already fetched.
   // If any layer fails to load, the plain painted outfit shows instead.
   let wornPreview = false;
+  let previewShown: Element = outfitImg;
   const showWorn = () => {
     if (wornPreview || !box.open) return;
     wornPreview = true;
     const previewPose = scene.avatar.pose === "asleep" ? "standing" : scene.avatar.pose;
-    wearableSprite(scene.look.moon, previewPose, scene.look.sun)
+    const wanted = headSignOf(liveLook()) + "_" + bodyIndex();
+    previewWanted = wanted;
+    wearableSprite(headSignOf(liveLook()), previewPose, bodyIndex())
       .then((built) => {
+        if (previewWanted !== wanted) return;
         const worn = el("canvas", "outfit-preview-img outfit-preview-worn");
         worn.width = built.width;
         worn.height = built.height;
@@ -168,12 +216,30 @@ function appearancePicker(devControls: boolean, scene: RoomScene, saved: Pick<Av
         worn.setAttribute("role", "img");
         worn.setAttribute("aria-label", outfitImg.alt);
         outfit.dataset.worn = "true";
-        outfitImg.replaceWith(worn);
+        previewShown.replaceWith(worn);
+        previewShown = worn;
       })
       .catch(() => {
+        if (previewWanted !== wanted) return;
         outfit.dataset.worn = "false";
+        if (previewShown !== outfitImg) {
+          previewShown.replaceWith(outfitImg);
+          previewShown = outfitImg;
+        }
+        outfitImg.removeAttribute("src");
         plainOutfit();
       });
+  };
+  let previewWanted = "";
+  // A head or body sign switch: refresh the wardrobe caption and the worn preview.
+  refreshPreview = () => {
+    outfit.dataset.outfit = PILOT_SIGNS[bodyIndex()]!;
+    outfitImg.alt = fillRoom(OUTFIT_PREVIEW_ALT, previewWords());
+    outfitCaption.textContent = fillRoom(OUTFIT_PREVIEW, previewWords());
+    if (previewShown.getAttribute("role") === "img") previewShown.setAttribute("aria-label", outfitImg.alt);
+    if (outfitImg.getAttribute("src")) outfitImg.src = outfitUrl(PILOT_SIGNS[bodyIndex()]!);
+    wornPreview = false;
+    showWorn();
   };
   box.addEventListener("toggle", showWorn);
   showWorn();
@@ -233,7 +299,7 @@ function appearancePicker(devControls: boolean, scene: RoomScene, saved: Pick<Av
   }
 
   // Charms: their Rising sign's three up front, every other sign's three under "All 36 charms".
-  const snapshot = (): AvatarPrefs => ({ shades: { ...prefs.shades }, charms: { ...prefs.charms }, headMode: prefs.headMode, bodyMode: prefs.bodyMode, pilotRoom: prefs.pilotRoom });
+  const snapshot = (): AvatarPrefs => ({ shades: { ...prefs.shades }, charms: { ...prefs.charms }, headMode: prefs.headMode, bodyMode: prefs.bodyMode, headSource: prefs.headSource, bodySource: prefs.bodySource, sourcesByStarling: {}, pilotRoom: prefs.pilotRoom });
   const lookNow = (): AvatarLook => ({ ...scene.look, shades: { ...prefs.shades } });
   const choices: HTMLButtonElement[] = [];
   const charmButton = (ref: CharmRef): HTMLButtonElement => {
@@ -379,9 +445,11 @@ function paintRoom(stage: HTMLElement, side: HTMLElement, ctx: HomeContext, mode
     ctx.input.charms = prefs.charms;
     ctx.input.headMode = prefs.headMode;
     ctx.input.bodyMode = prefs.bodyMode;
+    ctx.input.headSource = prefs.headSource;
+    ctx.input.bodySource = prefs.bodySource;
     ctx.input.pilotRoom = prefs.pilotRoom;
     ctx.onPrefs?.(prefs);
-    const next = roomScene({ ...ctx.input, shades: prefs.shades, charms: prefs.charms, headMode: prefs.headMode, bodyMode: prefs.bodyMode });
+    const next = roomScene({ ...ctx.input, shades: prefs.shades, charms: prefs.charms, headMode: prefs.headMode, bodyMode: prefs.bodyMode, headSource: prefs.headSource, bodySource: prefs.bodySource });
     // A different Venus room redraws the stage (its two layers are the only room files fetched).
     if (next.pilot.room !== scene.pilot.room) {
       renderHome(stage, side, ctx);

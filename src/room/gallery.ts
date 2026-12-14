@@ -11,6 +11,7 @@ import { wearBox } from "./wearable";
 import { fillRoom } from "./roomCopy";
 import { roomScene, type RoomInput, type RoomScene } from "./roomData";
 import { wearableSprite } from "./spriteArt";
+import { bodySignOf, DEFAULT_BODY_SOURCE, DEFAULT_HEAD_SOURCE, headSignOf } from "./signSources";
 import { bigThreeOf, chartFor, rosterLiveStatus } from "./starlingInfo";
 import { friendNatal, visitRoomScene } from "./visit";
 
@@ -71,8 +72,12 @@ export function sceneFor(companion: Companion, ctx: Pick<GalleryContext, "input"
   const natal = chartFor(companion);
   if (!natal) return null;
   const status = rosterLiveStatus(ctx.roster, companion, ctx.now);
+  const own = ctx.input.starlingSources && Object.prototype.hasOwnProperty.call(ctx.input.starlingSources, companion.id) ? ctx.input.starlingSources[companion.id] : undefined;
+  const device = ctx.input.deviceSources;
   return roomScene({
     ...ctx.input,
+    headSource: own?.headSource ?? device?.headSource ?? DEFAULT_HEAD_SOURCE,
+    bodySource: own?.bodySource ?? device?.bodySource ?? DEFAULT_BODY_SOURCE,
     name: companion.name,
     natal,
     band: dayBand(zonedClock(ctx.now, companion.place.tz).hour),
@@ -104,8 +109,10 @@ function miniRoom(scene: RoomScene, className: string): HTMLElement {
   inner.append(back);
   if (scene.avatarVisible) {
     const pose = scene.avatar.pose as SpritePose;
-    const moonName = PILOT_SIGNS[scene.look.moon]!;
-    const box = wearBox(moonName, pose, PILOT_SIGNS[scene.look.sun]!, room);
+    const headSign = headSignOf(scene.look);
+    const bodySign = bodySignOf(scene.look);
+    const moonName = PILOT_SIGNS[headSign]!;
+    const box = wearBox(moonName, pose, PILOT_SIGNS[bodySign]!, room);
     const canvas = el("canvas", "gal-sprite");
     canvas.style.left = pctX(box.x) + "%";
     canvas.style.top = pctY(box.y) + "%";
@@ -113,7 +120,7 @@ function miniRoom(scene: RoomScene, className: string): HTMLElement {
     canvas.style.height = pctY(box.h) + "%";
     canvas.dataset.pose = pose;
     inner.append(canvas);
-    wearableSprite(scene.look.moon, pose, scene.look.sun)
+    wearableSprite(headSign, pose, bodySign)
       .then((sprite) => {
         canvas.width = sprite.width;
         canvas.height = sprite.height;

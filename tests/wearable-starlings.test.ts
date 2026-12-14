@@ -107,7 +107,7 @@ describe("wearable Starlings in the room and saved prefs", () => {
     expect(room).toContain("wearableSprite(moonSign, pose, sun)");
     expect(room).not.toMatch(/dressedSprite|spriteBox|bodyMode !== "minimal"/);
     const view = readFileSync(path.resolve("src/room/roomView.ts"), "utf8");
-    expect(view).toContain("wearableSprite(scene.look.moon, previewPose, scene.look.sun)");
+    expect(view).toContain("wearableSprite(headSignOf(liveLook()), previewPose, bodyIndex())");
   });
 });
 

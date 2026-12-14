@@ -28,6 +28,6 @@ describe("Follow-up: the dead Rising shade option is gone, outfits and saved sha
     for (const sun of PILOT_SIGNS) expect(existsSync(path.resolve("public/art/items/outfits/outfit-" + sun + "-standing.webp")), sun).toBe(true);
     const view = readFileSync(path.resolve("src/room/roomView.ts"), "utf8");
     expect(view).toContain('el("figure", "outfit-preview")');
-    expect(view).toContain("outfitUrl(PILOT_SIGNS[scene.look.sun]!)");
+    expect(view).toContain("outfitUrl(PILOT_SIGNS[bodyIndex()]!)");
   });
 });

@@ -9,6 +9,7 @@ import type { FriendCard } from "../share/api";
 import { isWholeDegree } from "../share/chartCard";
 import { synastryTags } from "../synastry";
 import { DEFAULT_SHADES } from "./avatarStore";
+import { DEFAULT_BODY_SOURCE, DEFAULT_HEAD_SOURCE } from "./signSources";
 import { pilotRoomFor } from "./pilot";
 import { fillRoom, VISIT_LINES, VISIT_POSE, VISIT_QUIET, VISIT_WELCOME } from "./roomCopy";
 import { propKit, roomScene, type RoomInput, type RoomScene } from "./roomData";
@@ -83,6 +84,8 @@ export function visitRoomScene(name: string, natal: NatalChart): RoomScene {
       shades: { ...DEFAULT_SHADES },
       headMode: "crest",
       bodyMode: "outfit",
+      headSource: DEFAULT_HEAD_SOURCE,
+      bodySource: DEFAULT_BODY_SOURCE,
     },
   };
 }
