@@ -167,7 +167,7 @@ describe("review follow-ups", () => {
 
   it("only repaints the Your Starlings strip when a head or body source changed, and binds its listener once", () => {
     const ui = readFileSync(path.resolve("src/room/roomUi.ts"), "utf8");
-    expect(ui).toContain("const sourcesChanged = prefs.headSource !== next.headSource || prefs.bodySource !== next.bodySource");
+    expect(ui).toContain("const sourcesChanged = before.headSource !== next.headSource || before.bodySource !== next.bodySource");
     expect(ui).toContain("if (sourcesChanged) window.dispatchEvent");
     const strip = readFileSync(path.resolve("src/room/rosterStrip.ts"), "utf8");
     expect(strip).toContain('if (nav.dataset.sourcesListener !== "true")');

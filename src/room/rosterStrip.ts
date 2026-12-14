@@ -26,8 +26,8 @@ export type RosterStripDeps = {
   now: () => Date;
   pick: (id: string) => void;
   hatch: () => void;
-  /** Which sign dresses each Starling's head and body (the player's picks). Missing means Moon head and Sun body. */
-  signSources?: () => { headSource: SignSource; bodySource: SignSource };
+  /** Which sign dresses one Starling's head and body (that Starling's own pick). Missing means Moon head and Sun body. */
+  signSources?: (companion: Companion) => { headSource: SignSource; bodySource: SignSource };
 };
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, text?: string): HTMLElementTagNameMap[K] {
@@ -120,7 +120,6 @@ export function mountRosterStrip(deps: RosterStripDeps): { render(): void } {
     title.replaceChildren(document.createTextNode(STRIP_TITLE + " "), count);
     cards.replaceChildren();
     const now = deps.now();
-    const sources = deps.signSources?.();
     for (const companion of list) {
       const active = companion.id === deps.currentId() && deps.showingCompanion();
       const button = el("button", "roster-button roster-card");
@@ -137,6 +136,7 @@ export function mountRosterStrip(deps: RosterStripDeps): { render(): void } {
       canvas.width = 132;
       canvas.height = 132;
       portrait.append(canvas);
+      const sources = deps.signSources?.(companion);
       if (three) paintPortrait(canvas, headSignOf({ ...three, ...sources }), bodySignOf({ ...three, ...sources }));
       const info = el("span", "roster-info");
       const name = el("span", "roster-name", companion.name);

@@ -44,8 +44,14 @@ export type AvatarPrefs = {
   headMode: HeadMode;
   bodyMode: BodyMode;
   /** Which Big Three sign dresses the head (default Moon) and the body (default Sun) in the painted room. */
+  /**
+   * Device-wide head and body sources. They are the starting value for every Starling that has no pick of its own,
+   * so a pick saved before per-Starling picks existed still applies to all of them.
+   */
   headSource: SignSource;
   bodySource: SignSource;
+  /** Per-Starling head and body sources, keyed by the Starling's stable id. */
+  sourcesByStarling: Record<string, StarlingSources>;
   /** Dev control: which Venus room to show. "auto" is the companion's own Venus sign. */
   pilotRoom: PilotRoomPref;
 };
@@ -53,8 +59,16 @@ export type AvatarPrefs = {
 
 const CHARM_KEY = /^(\d|1[01])\.([012])$/;
 
+export type StarlingSources = { headSource: SignSource; bodySource: SignSource };
+
+/** The head and body sources one Starling wears: its own pick, else the device-wide starting value. */
+export function sourcesForStarling(prefs: Pick<AvatarPrefs, "headSource" | "bodySource" | "sourcesByStarling">, id: string): StarlingSources {
+  const own = Object.prototype.hasOwnProperty.call(prefs.sourcesByStarling ?? {}, id) ? prefs.sourcesByStarling[id] : undefined;
+  return { headSource: own?.headSource ?? prefs.headSource, bodySource: own?.bodySource ?? prefs.bodySource };
+}
+
 export function emptyPrefs(): AvatarPrefs {
-  return { shades: { ...DEFAULT_SHADES }, charms: {}, headMode: DEFAULT_HEAD_MODE, bodyMode: DEFAULT_BODY_MODE, headSource: DEFAULT_HEAD_SOURCE, bodySource: DEFAULT_BODY_SOURCE, pilotRoom: DEFAULT_PILOT_ROOM };
+  return { shades: { ...DEFAULT_SHADES }, charms: {}, headMode: DEFAULT_HEAD_MODE, bodyMode: DEFAULT_BODY_MODE, headSource: DEFAULT_HEAD_SOURCE, bodySource: DEFAULT_BODY_SOURCE, sourcesByStarling: {}, pilotRoom: DEFAULT_PILOT_ROOM };
 }
 
 /** A missing, broken or unknown save gives the defaults. Individual bad entries fall back one by one. */
@@ -87,6 +101,18 @@ export function loadAvatarPrefs(store: KeyValueStore): AvatarPrefs {
     if (isSignSource(headSource)) prefs.headSource = headSource;
     const bodySource = (parsed as { bodySource?: unknown }).bodySource;
     if (isSignSource(bodySource)) prefs.bodySource = bodySource;
+    const byStarling = (parsed as { sourcesByStarling?: unknown }).sourcesByStarling;
+    if (byStarling && typeof byStarling === "object" && !Array.isArray(byStarling)) {
+      for (const [id, value] of Object.entries(byStarling as Record<string, unknown>)) {
+        if (!id || id === "__proto__" || !value || typeof value !== "object") continue;
+        const head = (value as { headSource?: unknown }).headSource;
+        const body = (value as { bodySource?: unknown }).bodySource;
+        prefs.sourcesByStarling[id] = {
+          headSource: isSignSource(head) ? head : prefs.headSource,
+          bodySource: isSignSource(body) ? body : prefs.bodySource,
+        };
+      }
+    }
     const room = (parsed as { pilotRoom?: unknown }).pilotRoom;
     if (PILOT_ROOMS.includes(room as PilotRoomPref)) prefs.pilotRoom = room as PilotRoomPref;
   } catch {
@@ -108,11 +134,19 @@ export function saveAvatarPrefs(store: KeyValueStore, prefs: AvatarPrefs): boole
     if (isSignSource(prefs.headSource)) clean.headSource = prefs.headSource;
     if (isSignSource(prefs.bodySource)) clean.bodySource = prefs.bodySource;
     if (PILOT_ROOMS.includes(prefs.pilotRoom)) clean.pilotRoom = prefs.pilotRoom;
+    for (const [id, value] of Object.entries(prefs.sourcesByStarling ?? {})) {
+      if (!id || id === "__proto__" || !value) continue;
+      clean.sourcesByStarling[id] = {
+        headSource: isSignSource(value.headSource) ? value.headSource : clean.headSource,
+        bodySource: isSignSource(value.bodySource) ? value.bodySource : clean.bodySource,
+      };
+    }
     // The pilot and sign-source keys are only written when they differ from the defaults, so an untouched save looks exactly as it did before.
     store.setItem(AVATAR_KEY, JSON.stringify({
       version: 1, shades: clean.shades, charms: clean.charms, headMode: clean.headMode, bodyMode: clean.bodyMode,
       ...(clean.headSource !== DEFAULT_HEAD_SOURCE ? { headSource: clean.headSource } : {}),
       ...(clean.bodySource !== DEFAULT_BODY_SOURCE ? { bodySource: clean.bodySource } : {}),
+      ...(Object.keys(clean.sourcesByStarling).length > 0 ? { sourcesByStarling: clean.sourcesByStarling } : {}),
       ...(clean.pilotRoom !== DEFAULT_PILOT_ROOM ? { pilotRoom: clean.pilotRoom } : {}),
     }));
     return true;

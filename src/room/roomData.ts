@@ -7,6 +7,7 @@ import { synastryTags } from "../synastry";
 import { DEFAULT_SHADES, type AvatarShades, type BodyMode, type CharmPicks, type HeadMode } from "./avatarStore";
 import { parseCharmKey, type AvatarLook } from "./bigThreeAvatar";
 import { DEFAULT_BODY_SOURCE, DEFAULT_HEAD_SOURCE, type SignSource } from "./signSources";
+import type { StarlingSources } from "./avatarStore";
 import { pilotRoomFor } from "./pilot";
 import type { PilotRoomPref, PilotSign } from "./pilotPrefs";
 import { AWAY_LINE, BORN_IN, fillRoom, HELD_STANDING_LINES, PIN_ARIA, POSE_BUSY_EMPTY, POSE_LINES, POSTURE_LINES, ROOM_RIGHT_NOW } from "./roomCopy";
@@ -134,6 +135,10 @@ export type RoomInput = {
   /** Which Big Three sign dresses the painted head (default "moon") and body (default "sun"). */
   headSource?: SignSource;
   bodySource?: SignSource;
+  /** Per-Starling head and body sources, keyed by Starling id, for drawing other saved Starlings (Gallery). */
+  starlingSources?: Record<string, StarlingSources>;
+  /** Device-wide starting sources, used for a Starling with no pick of its own. */
+  deviceSources?: StarlingSources;
   /** False when the birth time is not known, so there is no Rising to offer. Missing means known. */
   risingKnown?: boolean;
   /** False on production for normal players: a saved dev toggle (forced room) is ignored then. */

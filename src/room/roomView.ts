@@ -98,7 +98,7 @@ const NOTES: Record<FallbackReason, string> = { none: "", chosen: FALLBACK_CHOSE
  * so the avatar changes in both the 3D and flat views.
  */
 function appearancePicker(devControls: boolean, scene: RoomScene, saved: Pick<AvatarPrefs, "pilotRoom">, apply: (prefs: AvatarPrefs) => void, onOpen?: (open: boolean) => void): HTMLDetailsElement {
-  const prefs: AvatarPrefs = { shades: { ...scene.look.shades }, charms: {}, headMode: scene.look.headMode ?? "crest", bodyMode: scene.look.bodyMode ?? "outfit", headSource: scene.look.headSource ?? "moon", bodySource: scene.look.bodySource ?? "sun", pilotRoom: saved.pilotRoom };
+  const prefs: AvatarPrefs = { shades: { ...scene.look.shades }, charms: {}, headMode: scene.look.headMode ?? "crest", bodyMode: scene.look.bodyMode ?? "outfit", headSource: scene.look.headSource ?? "moon", bodySource: scene.look.bodySource ?? "sun", sourcesByStarling: {}, pilotRoom: saved.pilotRoom };
   const wearing = charmOf(scene.look);
   prefs.charms[scene.look.rising] = charmKey(wearing);
   // The picker folds shut from its "Colours" heading. While it is open the room shows a close-up of the avatar.
@@ -299,7 +299,7 @@ function appearancePicker(devControls: boolean, scene: RoomScene, saved: Pick<Av
   }
 
   // Charms: their Rising sign's three up front, every other sign's three under "All 36 charms".
-  const snapshot = (): AvatarPrefs => ({ shades: { ...prefs.shades }, charms: { ...prefs.charms }, headMode: prefs.headMode, bodyMode: prefs.bodyMode, headSource: prefs.headSource, bodySource: prefs.bodySource, pilotRoom: prefs.pilotRoom });
+  const snapshot = (): AvatarPrefs => ({ shades: { ...prefs.shades }, charms: { ...prefs.charms }, headMode: prefs.headMode, bodyMode: prefs.bodyMode, headSource: prefs.headSource, bodySource: prefs.bodySource, sourcesByStarling: {}, pilotRoom: prefs.pilotRoom });
   const lookNow = (): AvatarLook => ({ ...scene.look, shades: { ...prefs.shades } });
   const choices: HTMLButtonElement[] = [];
   const charmButton = (ref: CharmRef): HTMLButtonElement => {

@@ -4,6 +4,13 @@ What has landed in Starborn Companion, newest first. Each note follows this repo
 
 ## 14 December 2026
 
+### Head and body signs for each Starling
+
+Rooms.
+
+- The **Head sign** and **Body sign** switches now change only the Starling you are looking at. Each Starling keeps its own picks.
+- A pick saved before this change becomes the starting choice for every Starling, so nothing you already chose is lost.
+
 ### Head and body signs: Sun, Moon or Rising
 
 Rooms. Pull request #45.
