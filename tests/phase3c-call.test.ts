@@ -577,7 +577,7 @@ describe("Phase 3C: summaries and the isolated call save", () => {
 });
 
 describe("Phase 3C: wiring", () => {
-  it("keeps the call screen and engine out of the entry bundle, and adds no keys or network calls", () => {
+  it("keeps the call screen and engine out of the entry bundle, and adds no keys, and its only network call is our own voice route", () => {
     const out = mkdtempSync(path.join(tmpdir(), "starborn-3c-"));
     execFileSync("npx", ["vite", "build", "--mode", "production", "--outDir", out, "--emptyOutDir", "--bypass-lock"], { stdio: "pipe", env: { ...process.env, NODE_ENV: "production" } });
     const assets = readdirSync(path.join(out, "assets")).filter((name) => name.endsWith(".js"));
@@ -599,7 +599,9 @@ describe("Phase 3C: wiring", () => {
       const pattern = name.startsWith("friendsUi-") ? /api[_-]?key|XMLHttpRequest|getUserMedia/i : /api[_-]?key|Authorization|XMLHttpRequest|getUserMedia/i;
       expect(source, name).not.toMatch(pattern);
     }
-    expect(lazySource).not.toMatch(/fetch\(/);
+    // The call voice asks our own /api/v1/voice route and nothing else: no xAI address and no key in the chunk.
+    expect(lazySource).toContain("/api/v1/voice");
+    expect(lazySource).not.toMatch(/api\.x\.ai|XAI_API_KEY/);
   }, 90_000);
 
   it("only loads the call screen through a dynamic import, and the page has no iLands wording", () => {

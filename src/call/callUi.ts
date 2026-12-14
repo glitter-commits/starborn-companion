@@ -6,7 +6,9 @@ import { civilDateInput } from "../time";
 import { sigilSvg } from "../wheel";
 import { buildCallContext, cleanUserText, newCallState, openingLine, respond, type CallContext, type CallReply, type CallState } from "./callEngine";
 import { canStartMic, choiceAfter, initialMic, micReduce, MIC_DENIED, MIC_NOTICE, MIC_UNSUPPORTED, type MicEvent, type MicState } from "./callMic";
-import { browserSpeechEnv, createRecognizer, speak, speechSupport, stopSpeaking, type Recognizer, type SpeechEnv } from "./callSpeech";
+import { browserSpeechEnv, createRecognizer, speechSupport, type Recognizer, type SpeechEnv } from "./callSpeech";
+import { browserVoiceDeps, speakLine, stopLine, type VoiceDeps } from "./callVoice";
+import { voiceForElement } from "./voiceMap";
 import type { CallEntry, CallSettings } from "./callStore";
 import { summarizeCall } from "./callSummary";
 
@@ -28,6 +30,8 @@ export type CallHost = {
   /** Where focus goes when the call is over. */
   returnFocus: HTMLElement | null;
   env?: SpeechEnv;
+  /** The server voice. Left out when a test passes its own env, so those calls use the browser voice only. */
+  voice?: VoiceDeps | null;
 };
 
 type Phase = "notice" | "ringing" | "live" | "ended";
@@ -72,6 +76,7 @@ export function openCall(host: CallHost): void {
 
   const env = host.env ?? browserSpeechEnv();
   const support = speechSupport(env);
+  const voiceDeps = host.voice !== undefined ? host.voice : host.env ? null : browserVoiceDeps();
   const { companion, snapshot } = host;
   const timeZone = companion.place.tz;
   const date = civilDateInput(host.now(), timeZone);
@@ -223,7 +228,7 @@ export function openCall(host: CallHost): void {
     talk.setAttribute("aria-pressed", String(mic.listening));
     micSwitch.hidden = phase === "notice" || !mic.canListen;
     micSwitch.textContent = mic.stage === "mic" ? "Type only" : "Use the mic";
-    voiceButton.hidden = !support.speak || phase === "notice";
+    voiceButton.hidden = !(support.speak || voiceDeps) || phase === "notice";
     voiceButton.textContent = settings.voice ? "Voice on" : "Voice off";
     voiceButton.setAttribute("aria-pressed", String(settings.voice));
     end.hidden = phase === "notice";
@@ -253,9 +258,9 @@ export function openCall(host: CallHost): void {
   function say(reply: CallReply): void {
     addLine("them", reply.text);
     const voice = ctx.voice;
-    const talking = speak(env, reply.spoken, { rate: voice.rate, pitch: voice.pitch, muted: !settings.voice }, () => {
+    const talking = speakLine(env, reply.spoken, { rate: voice.rate, pitch: voice.pitch, muted: !settings.voice, voice: voiceForElement(voice.element) }, () => {
       if (phase === "live" && speaker === "speaking") setSpeaker("idle");
-    });
+    }, voiceDeps);
     setSpeaker(talking ? "speaking" : "idle");
     if (!talking) typed.focus({ preventScroll: true });
   }
@@ -290,7 +295,7 @@ export function openCall(host: CallHost): void {
 
   function startTalking(): void {
     if (!canStartMic(mic)) return;
-    stopSpeaking(env);
+    stopLine(env);
     if (!recognizer) {
       recognizer = createRecognizer(env, {
         onText: (text) => {
@@ -338,7 +343,7 @@ export function openCall(host: CallHost): void {
     const text = cleanUserText(raw);
     if (!text || phase !== "live") return;
     window.clearTimeout(thinkId);
-    stopSpeaking(env);
+    stopLine(env);
     userTurns += 1;
     addLine("you", text);
     setSpeaker("thinking");
@@ -375,7 +380,7 @@ export function openCall(host: CallHost): void {
     window.clearTimeout(ringId);
     window.clearTimeout(thinkId);
     window.clearInterval(timerId);
-    stopSpeaking(env);
+    stopLine(env);
     recognizer?.stop();
     mic = micReduce(mic, { type: "stop" });
     const wasLive = phase === "live";
@@ -417,7 +422,7 @@ export function openCall(host: CallHost): void {
   voiceButton.addEventListener("click", () => {
     settings = { ...settings, voice: !settings.voice };
     host.setSettings({ voice: settings.voice });
-    if (!settings.voice) stopSpeaking(env);
+    if (!settings.voice) stopLine(env);
     paintControls();
   });
   end.addEventListener("click", finish);
