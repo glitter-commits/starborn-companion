@@ -144,6 +144,8 @@ export type RoomInput = {
   /** False on production for normal players: a saved dev toggle (forced room) is ignored then. */
   pilotControls?: boolean;
   pilotRoom?: PilotRoomPref;
+  /** Phase 6.4: the island being visited from the island map. Its painted room is shown instead of the Venus room. */
+  islandRoom?: PilotSign;
 };
 
 /** Which bespoke layered Venus room the companion lives in. */
@@ -207,7 +209,7 @@ export function roomScene(input: RoomInput): RoomScene {
   const rising = signIndex(input.natal.ascendant);
   const charm = parseCharmKey(input.charms?.[rising]);
   const devControls = input.pilotControls ?? true;
-  const pilotRoom = pilotRoomFor(signIndex(venus), devControls ? input.pilotRoom ?? "auto" : "auto");
+  const pilotRoom = input.islandRoom ?? pilotRoomFor(signIndex(venus), devControls ? input.pilotRoom ?? "auto" : "auto");
   return {
     pilot: { room: pilotRoom },
     presence,
