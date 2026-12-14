@@ -6,7 +6,7 @@ What has landed in Starborn Companion, newest first. Each note follows this repo
 
 ### The twelve islands show as undiscovered
 
-Islands. From pull request #67.
+Islands. From pull request #68.
 
 - The Islands tab now shows all twelve islands as undiscovered. Each one is a soft silhouette marked Not charted yet, with no name, until it opens.
 - Starlings no longer visit an island from the map, so the Room always shows their own home. Tonight's sky no longer names an island either.
