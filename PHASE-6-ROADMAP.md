@@ -114,4 +114,5 @@ Each one is a draft PR with its own tests. No PR adds a dependency or calls a pa
 
 - **Traditional rulers.** Each island's `ruler` is traditional (Scorpio Mars, Aquarius Saturn, Pisces Jupiter), because the chart engine casts Sun to Saturn only. Modern rulers can join if Uranus, Neptune and Pluto are added to `src/chart.ts`.
 - **Moon events.** "New" and "full" count within 6° of exact, about half a day each side. The lunar phase is the geocentric Sun–Moon angle, the same convention as the chart.
+- **Open islands (6.3).** `src/islands/islandSave.ts` keeps `starborn.islands.v1`: `{ version: 1, opened: { <island id>: { by: "hatch" | "goal", at } }, goalsCounted: { <Starling id>: n }, choices: n }`. The season island is never written into the save; it is open while its season lasts. The rule functions are pure, and `syncIslands` opens every saved Starling's islands on first run, so saves from before 6.3 catch up without losing anything.
 - **Islands are not Zodiac Islands.** This stays separate from the Zodiac Islands app, as the README says.
