@@ -165,7 +165,7 @@ describe("per-pose Rising charm anchors", () => {
 
 describe("head and body alignment", () => {
   // Each head's neckAnchor x is the middle of that head's chin, so the chin sits on the outfit's collar centre.
-  const NECK_X = { aries: 118, taurus: 122, gemini: 100, cancer: 118, leo: 120, virgo: 124, libra: 120, scorpio: 123, sagittarius: 120, capricorn: 128, aquarius: 117, pisces: 122 };
+  const NECK_X = { aries: 118, taurus: 122, gemini: 100, cancer: 118, leo: 120, virgo: 124, libra: 120, scorpio: 123, sagittarius: 112, capricorn: 128, aquarius: 117, pisces: 122 };
   // Standing headAnchor x is the centre of that outfit's collar opening.
   const STANDING_X = { aries: 104, taurus: 104, gemini: 104, cancer: 101, leo: 91, virgo: 99, libra: 106, scorpio: 102, sagittarius: 94, capricorn: 108, aquarius: 110, pisces: 128 };
 
