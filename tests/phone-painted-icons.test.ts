@@ -7,6 +7,7 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { islandLife } from "../src/island";
+import { phoneLife } from "../src/phone/phoneLife";
 import { mountPhone } from "../src/phone/phoneUi";
 
 const html = readFileSync(path.resolve("index.html"), "utf8");
@@ -91,6 +92,29 @@ describe("painted phone icons", () => {
     expect(labels).toEqual(["calendar:Calendar", "photos:Photos", "wallet:Wallet", "diary:Diary", "goal:Goal", "sky:Sky", "settings:Settings", "call:Call", "notes:Notes", "feed:StarFeed", "lock:Lock"]);
     const css = readFileSync(path.resolve("src/phone/phone.css"), "utf8");
     expect(css).toMatch(/#phoneDialog \.phone-icon \{[^}]*width: 60px;[^}]*height: 60px;/);
+  });
+
+  it("shows today's weekday and day over the painted Calendar icon, and on no other tile", () => {
+    setup();
+    const tile = document.querySelector('#phoneScreen .phone-icon[data-icon="calendar"]');
+    const plate = tile.querySelector(".phone-icon-date");
+    expect(plate).not.toBeNull();
+    // life.today is the companion's local day; compare with the same UTC-noon reading the phone uses.
+    const life = phoneLife(nyx, [nyx], islandLife(nyx, [nyx], now), now);
+    const day = new Date(`${life.today}T12:00:00Z`);
+    expect(plate.querySelector(".phone-icon-weekday").textContent).toBe(new Intl.DateTimeFormat("en-GB", { weekday: "short", timeZone: "UTC" }).format(day));
+    expect(plate.querySelector(".phone-icon-day").textContent).toBe(String(day.getUTCDate()));
+    expect(document.querySelectorAll("#phoneScreen .phone-icon-date").length).toBe(1);
+    // The date plate sits inside the aria-hidden tile, so the button label still names the app.
+    expect(tile.getAttribute("aria-hidden")).toBe("true");
+    expect(tile.closest("button").getAttribute("aria-label")).toBe("Calendar");
+  });
+
+  it("gives the Calendar date a soft dark plate with light text, readable over the art in both themes", () => {
+    const css = readFileSync(path.resolve("src/phone/phone.css"), "utf8");
+    expect(css).toMatch(/#phoneDialog \.phone-icon-date \{[^}]*background: rgba\(8, 2, 16, 0\.66\);/);
+    expect(css).toMatch(/#phoneDialog \.phone-icon-date \.phone-icon-day \{[^}]*color: #ffffff;/);
+    expect(css).not.toMatch(/data-theme="light"\][^{]*\.phone-icon-date/);
   });
 
   it("ships each painted icon as a small 128px WebP", () => {

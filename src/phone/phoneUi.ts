@@ -350,7 +350,7 @@ export function mountPhone(deps: PhoneDeps): PhoneHandle {
   }
 
   /** One glossy icon button. Seven apps use painted icons from the new icon set; the rest keep their drawn glyphs. */
-  function iconButton(icon: IconId, label: string, badgeCount: number, badgeWord: string): HTMLButtonElement {
+  function iconButton(icon: IconId, label: string, today: string, badgeCount: number, badgeWord: string): HTMLButtonElement {
     const open = el("button", "phone-app");
     open.type = "button";
     open.dataset.app = icon;
@@ -361,6 +361,16 @@ export function mountPhone(deps: PhoneDeps): PhoneHandle {
     if (painted) {
       tile.dataset.painted = "true";
       tile.append(paintedIcon(painted));
+      // Calendar: today's weekday and day sit over the painted art, as the old drawn date tile showed them.
+      if (icon === "calendar") {
+        const day = new Date(`${today}T12:00:00Z`);
+        const plate = el("span", "phone-icon-date");
+        plate.append(
+          el("span", "phone-icon-weekday", new Intl.DateTimeFormat("en-GB", { weekday: "short", timeZone: "UTC" }).format(day)),
+          el("span", "phone-icon-day", String(day.getUTCDate())),
+        );
+        tile.append(plate);
+      }
     } else if (icon !== "calendar") tile.innerHTML = glyphSvg(icon);
     if (badgeCount > 0) {
       const dot = el("span", "phone-badge", String(badgeCount));
@@ -401,7 +411,7 @@ export function mountPhone(deps: PhoneDeps): PhoneHandle {
     grid.setAttribute("aria-label", "Apps");
     for (const app of GRID) {
       const item = el("li");
-      const open = iconButton(app.icon, app.label, 0, "");
+      const open = iconButton(app.icon, app.label, life.today, 0, "");
       open.addEventListener("click", iconAction(app.icon));
       item.append(open);
       grid.append(item);
@@ -420,7 +430,7 @@ export function mountPhone(deps: PhoneDeps): PhoneHandle {
     for (const app of DOCK) {
       const item = el("li");
       const count = app.icon === "notes" ? openNotes : app.icon === "feed" ? feedNew : 0;
-      const open = iconButton(app.icon, app.label, count, app.icon === "notes" ? "open" : "new");
+      const open = iconButton(app.icon, app.label, life.today, count, app.icon === "notes" ? "open" : "new");
       open.addEventListener("click", iconAction(app.icon));
       item.append(open);
       dock.append(item);

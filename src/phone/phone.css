@@ -355,6 +355,38 @@
   object-fit: cover;
   position: relative;
 }
+/* Calendar date over the painted art: a soft dark plate keeps the weekday and day readable over the stars and ribbons. */
+#phoneDialog .phone-icon-date {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  min-width: 34px;
+  padding: 3px 6px 4px;
+  border-radius: 9px;
+  background: rgba(8, 2, 16, 0.66);
+  box-shadow: 0 0 8px rgba(8, 2, 16, 0.6);
+  pointer-events: none;
+}
+#phoneDialog .phone-icon-date .phone-icon-weekday {
+  width: auto;
+  font: 700 9px/1 Inter, sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #f2cb72;
+  background: none;
+  text-shadow: 0 1px 2px #000;
+}
+#phoneDialog .phone-icon-date .phone-icon-day {
+  font: 700 22px/1 Cinzel, Georgia, serif;
+  color: #ffffff;
+  text-shadow: 0 1px 2px #000, 0 0 4px rgba(0, 0, 0, 0.8);
+}
+
 /* Calendar used a two-row parchment tile for its drawn date; the painted icon fills the whole tile instead. */
 #phoneDialog .phone-icon[data-icon="calendar"][data-painted="true"] {
   grid-template-rows: 1fr;
