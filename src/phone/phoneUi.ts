@@ -1,12 +1,14 @@
 import { castChart, BODIES, type NatalChart } from "../chart";
-import { elementOf } from "../format";
+import { elementOf, signOf } from "../format";
 import type { IslandLife } from "../island";
-import { dayBand, statusLine } from "../status";
+import { dayBand, rosterStatusFor } from "../status";
 import type { Companion, KeyValueStore } from "../storage";
 import { zonedClock } from "../time";
-import { HOME_LATEST, HOME_PHOTO, LOCK_FIRST, LOCK_SHOWN, lockMoreLine, newCountLine, TOPICS, WALLET_NOTE } from "./phoneCopy";
+import { LOCK_FIRST, LOCK_SHOWN, lockMoreLine, newCountLine, TOPICS, WALLET_NOTE } from "./phoneCopy";
 import { newSince, phoneLife, type PhoneLife } from "./phoneLife";
 import { forgetCompanion, loadPhone, markOpened, savePhone, type PhoneSave } from "./phoneStore";
+import { loadPhoneTheme, PHONE_THEME_LABEL, PHONE_THEMES, savePhoneTheme, type PhoneTheme } from "./phoneTheme";
+import "./phone.css";
 
 export type PhoneDeps = {
   current: () => Companion | null;
@@ -19,23 +21,61 @@ export type PhoneDeps = {
   showSkyDay: (date: string) => void;
   openDiary: (date: string | null) => void;
   openGoal: () => void;
+  /** Phone restyle (new): the dock's Call icon starts the existing call flow, the same way #callBtn does. */
+  openCall: () => void;
+  /** Phone restyle P4 (new): the Sky icon scrolls to the Sky & Room card (#homeCard). */
+  openSky: () => void;
 };
 
-type Screen = "lock" | "home" | "notes" | "calendar" | "photos" | "wallet" | "feed";
-const APPS: readonly { id: Exclude<Screen, "lock" | "home">; label: string }[] = [
+type Screen = "lock" | "home" | "notes" | "calendar" | "photos" | "wallet" | "feed" | "settings";
+type AppScreen = Exclude<Screen, "lock" | "home">;
+const APPS: readonly { id: AppScreen; label: string }[] = [
   { id: "notes", label: "Notes" },
   { id: "calendar", label: "Calendar" },
   { id: "photos", label: "Photos" },
   { id: "wallet", label: "Wallet" },
   { id: "feed", label: "StarFeed" },
+  { id: "settings", label: "Settings" },
 ];
 
-const ICONS: Record<Exclude<Screen, "lock" | "home">, string> = {
-  notes: '<rect x="7" y="4" width="18" height="24" rx="2"/><path d="M11 10h10M11 15h10M11 20h6"/>',
-  calendar: '<rect x="5" y="7" width="22" height="20" rx="2"/><path d="M5 13h22M11 4v6M21 4v6"/><circle cx="16" cy="20" r="2"/>',
-  photos: '<rect x="4" y="7" width="24" height="18" rx="2"/><circle cx="21" cy="12" r="2.5"/><path d="M4 22l7-7 6 6 3-3 8 7"/>',
-  wallet: '<path d="M5 10h20a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5z"/><path d="M5 10l15-5 2 5"/><path d="M16 4.5l2 3 3.5.5-2.5 2.5.5 3.5-3.5-1.5-3.5 1.5.5-3.5L11 8l3.5-.5z" transform="translate(4 9) scale(.55)"/>',
-  feed: '<circle cx="16" cy="16" r="11"/><path d="M16 7l2 6.5 6.5.5-5 4 2 6.5-5.5-4-5.5 4 2-6.5-5-4 6.5-.5z" transform="translate(4.5 4.5) scale(.72)"/>',
+/** Every icon on the home screen and the dock. Screens open inside the phone; actions leave it. */
+type IconId = "calendar" | "photos" | "wallet" | "diary" | "goal" | "sky" | "settings" | "call" | "notes" | "feed" | "lock";
+const GRID: readonly { icon: IconId; label: string }[] = [
+  { icon: "calendar", label: "Calendar" },
+  { icon: "photos", label: "Photos" },
+  { icon: "wallet", label: "Wallet" },
+  { icon: "diary", label: "Diary" },
+  { icon: "goal", label: "Goal" },
+  { icon: "sky", label: "Sky" },
+  { icon: "settings", label: "Settings" },
+];
+const DOCK: readonly { icon: IconId; label: string }[] = [
+  { icon: "call", label: "Call" },
+  { icon: "notes", label: "Notes" },
+  { icon: "feed", label: "StarFeed" },
+  { icon: "lock", label: "Lock" },
+];
+
+/** Glyphs drawn for this project (32 x 32, stroked in currentColor). No maker artwork and no emoji. */
+const GLYPHS: Record<Exclude<IconId, "calendar">, string> = {
+  photos: '<rect x="5" y="8" width="22" height="17" rx="2"/><circle cx="21" cy="13" r="2.5"/><path d="M5 22l6-6 5 5 3-3 8 7"/>',
+  wallet: '<rect x="5" y="9" width="22" height="16" rx="3"/><path d="M5 13h22"/><rect x="19" y="16" width="8" height="5" rx="1.5"/>',
+  diary: '<path d="M9 5h14a2 2 0 0 1 2 2v20H11a2 2 0 0 1-2-2z"/><path d="M9 23a2 2 0 0 1 2-2h14"/><path d="M13 10h8M13 14h6"/>',
+  goal: '<path d="M9 27V5"/><path d="M9 6h14l-4 5 4 5H9"/>',
+  sky: '<path d="M19 6a10 10 0 1 0 7 15A8 8 0 0 1 19 6z"/><path d="M24 6l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1z"/>',
+  settings: '<circle cx="16" cy="16" r="4"/><path d="M16 5v4M16 23v4M5 16h4M23 16h4M8.2 8.2l2.9 2.9M20.9 20.9l2.9 2.9M8.2 23.8l2.9-2.9M20.9 11.1l2.9-2.9"/>',
+  call: '<path d="M10 6l4 5-2.5 2.5a12 12 0 0 0 7 7L21 18l5 4-2 3.5c-.8 1-2 1.3-3.2.9A20 20 0 0 1 6.6 13.2c-.4-1.2 0-2.4.9-3.2z"/>',
+  notes: '<rect x="8" y="5" width="16" height="22" rx="2"/><path d="M12 11h8M12 15h8M12 19h5"/>',
+  feed: '<path d="M16 5l3.2 6.6 7.3 1-5.3 5.1 1.3 7.2L16 21.5l-6.5 3.4 1.3-7.2L5.5 12.6l7.3-1z"/>',
+  lock: '<rect x="8" y="14" width="16" height="12" rx="2"/><path d="M11 14v-3a5 5 0 0 1 10 0v3"/><circle cx="16" cy="20" r="1.5"/>',
+};
+
+/** Lock-screen bubble icons: four fixed colours, not themed. */
+const SOURCE_ICON: Record<PhoneLife["notifications"][number]["source"], { icon: Exclude<IconId, "calendar">; label: string }> = {
+  feed: { icon: "feed", label: "StarFeed" },
+  gossip: { icon: "call", label: "gossip" },
+  goal: { icon: "goal", label: "the goal" },
+  diary: { icon: "diary", label: "diary" },
 };
 
 const ELEMENT_VAR = { fire: "var(--fire)", earth: "var(--earth)", air: "var(--air)", water: "var(--water)" } as const;
@@ -51,9 +91,12 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, t
   return node;
 }
 
-function iconSvg(id: Exclude<Screen, "lock" | "home">): string {
-  return `<svg viewBox="0 0 32 32" aria-hidden="true" focusable="false" fill="none" stroke="var(--gold)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">${ICONS[id]}</svg>`;
+function glyphSvg(id: Exclude<IconId, "calendar">): string {
+  return `<svg viewBox="0 0 32 32" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${GLYPHS[id]}</svg>`;
 }
+
+/** A small fixed star field for the wallpaper (same every time, so the screen never flickers). */
+const STARS = [[40, 60], [92, 140], [330, 90], [300, 210], [60, 420], [350, 470], [150, 560], [260, 620], [30, 250], [365, 330], [210, 40], [120, 300]] as const;
 
 function shortDate(date: string): string {
   return new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(`${date}T12:00:00Z`));
@@ -69,8 +112,10 @@ export function wallpaperSvg(natal: NatalChart): string {
     return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3" fill="var(--gold)"/>`;
   }).join("");
   return `<svg class="phone-wallpaper" viewBox="0 0 390 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
-    <defs><radialGradient id="phoneGlow" cx="50%" cy="43%" r="60%"><stop offset="0" stop-color="${glow}" stop-opacity="0.35"/><stop offset="1" stop-color="var(--field)" stop-opacity="0"/></radialGradient></defs>
+    <defs><radialGradient id="phoneBase" cx="50%" cy="38%" r="75%"><stop offset="0" stop-color="var(--ph-glow)"/><stop offset="0.45" stop-color="var(--ph-glow-2)"/><stop offset="1" stop-color="var(--ph-bg)"/></radialGradient><radialGradient id="phoneGlow" cx="50%" cy="43%" r="60%"><stop offset="0" stop-color="${glow}" stop-opacity="0.18"/><stop offset="1" stop-color="${glow}" stop-opacity="0"/></radialGradient></defs>
+    <rect width="390" height="700" fill="url(#phoneBase)"/>
     <rect width="390" height="700" fill="url(#phoneGlow)"/>
+    ${STARS.map(([x, y], index) => `<circle cx="${x}" cy="${y}" r="${index % 3 === 0 ? 1.4 : 0.9}" fill="#ffffff" fill-opacity="0.7"/>`).join("")}
     <circle cx="195" cy="300" r="150" fill="none" stroke="var(--gold)" stroke-opacity="0.45"/>
     <circle cx="195" cy="300" r="120" fill="none" stroke="var(--gold)" stroke-opacity="0.3" stroke-dasharray="2 5"/>
     ${dots}
@@ -99,23 +144,47 @@ export type PhoneHandle = {
   forget(companionId: string): void;
 };
 
+/** Fixed print tilts for Photos, in degrees (none under reduced motion, see phone.css). */
+const TILTS = [-1.5, 1, -0.5, 1.5, -1, 0.5] as const;
+
+function authorShade(author: string): number {
+  let hash = 0;
+  for (const char of author) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
+  return hash % 4;
+}
+
 export function mountPhone(deps: PhoneDeps): PhoneHandle {
   const button = document.querySelector<HTMLButtonElement>("#phoneBtn");
   const badge = document.querySelector<HTMLElement>("#phoneNew");
   const dialog = document.querySelector<HTMLDialogElement>("#phoneDialog");
   const screenHost = document.querySelector<HTMLElement>("#phoneScreen");
   const title = document.querySelector<HTMLElement>("#phoneTitle");
+  const barLabel = document.querySelector<HTMLElement>("#phoneBarLabel");
+  const bar = document.querySelector<HTMLElement>("#phoneBar");
+  const statusRow = document.querySelector<HTMLElement>("#phoneStatusBar");
+  const statusTime = document.querySelector<HTMLElement>("#phoneStatusTime");
   const homeButton = document.querySelector<HTMLButtonElement>("#phoneHome");
   const backButton = document.querySelector<HTMLButtonElement>("#phoneBack");
   const closeButton = document.querySelector<HTMLButtonElement>("#phoneClose");
   const cache = new Map<string, PhoneLife>();
   let save: PhoneSave = loadPhone(deps.store);
+  let theme: PhoneTheme = loadPhoneTheme(deps.store);
   let screen: Screen = "lock";
   let lockSummary: { line: string | null; count: number } = { line: null, count: 0 };
+  /** When the phone was opened before this visit, for the StarFeed badge. */
+  let openedBefore: string | null = null;
   let clockTimer = 0;
+  if (dialog) dialog.dataset.phoneTheme = theme;
 
   function persist(): void {
     if (!savePhone(deps.store, save)) deps.announce("This browser did not keep that. It will stay until you close the tab.");
+  }
+
+  function setTheme(next: PhoneTheme): void {
+    theme = next;
+    if (dialog) dialog.dataset.phoneTheme = next;
+    deps.announce(`Phone theme: ${PHONE_THEME_LABEL[next]}`);
+    if (!savePhoneTheme(deps.store, next)) deps.announce("This browser did not keep that. It will stay until you close the tab.");
   }
 
   function lifeOf(companion: Companion): PhoneLife | null {
@@ -158,9 +227,63 @@ export function mountPhone(deps: PhoneDeps): PhoneHandle {
     return { time: `${String(clock.hour).padStart(2, "0")}:${String(clock.minute).padStart(2, "0")}`, date };
   }
 
+  /** A 32px glossy source icon for a lock-screen bubble. */
+  function sourceIcon(source: PhoneLife["notifications"][number]["source"]): HTMLElement {
+    const icon = el("span", "phone-bubble-icon");
+    icon.dataset.source = source;
+    icon.innerHTML = glyphSvg(SOURCE_ICON[source].icon);
+    return icon;
+  }
+
+  /** The "glide to wake" bar: a real button. A tap, a click, Enter or Space wakes the phone; dragging the knob past 70% does too. */
+  function glideButton(): HTMLButtonElement {
+    const glide = el("button", "phone-glide");
+    glide.type = "button";
+    glide.id = "phoneGlide";
+    glide.dataset.autofocus = "true";
+    const knob = el("span", "phone-glide-knob");
+    knob.setAttribute("aria-hidden", "true");
+    knob.innerHTML = '<svg viewBox="0 0 24 24" focusable="false" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
+    glide.append(knob, el("span", "phone-glide-text", "glide to wake"));
+    const wake = (): void => {
+      if (screen === "lock") goTo("home");
+    };
+    let startX: number | null = null;
+    let travel = 0;
+    glide.addEventListener("pointerdown", (event) => {
+      startX = event.clientX;
+      travel = Math.max(1, glide.clientWidth - knob.offsetWidth - 12);
+      try {
+        glide.setPointerCapture(event.pointerId);
+      } catch {
+        // Some browsers refuse capture for synthetic pointers; the tap still works.
+      }
+    });
+    glide.addEventListener("pointermove", (event) => {
+      if (startX === null) return;
+      const moved = Math.min(travel, Math.max(0, event.clientX - startX));
+      knob.style.transform = `translateX(${moved}px)`;
+    });
+    const release = (event: PointerEvent): void => {
+      if (startX === null) return;
+      const moved = event.clientX - startX;
+      startX = null;
+      knob.style.transform = "";
+      if (moved / travel > 0.7) wake();
+    };
+    glide.addEventListener("pointerup", release);
+    glide.addEventListener("pointercancel", () => {
+      startX = null;
+      knob.style.transform = "";
+    });
+    glide.addEventListener("click", wake);
+    return glide;
+  }
+
   function paintLock(host: HTMLElement, companion: Companion, life: PhoneLife, natal: NatalChart): void {
     host.insertAdjacentHTML("beforeend", wallpaperSvg(natal));
     const inner = el("div", "phone-lock");
+    const glass = el("div", "phone-glass phone-lock-clock");
     const { time, date } = clockText();
     const clock = el("p", "phone-clock", time);
     clock.id = "phoneClock";
@@ -168,7 +291,8 @@ export function mountPhone(deps: PhoneDeps): PhoneHandle {
     const day = el("p", "phone-date", date);
     day.id = "phoneDate";
     const island = el("p", "hint phone-island", `On the island it is ${dayBand(zonedClock(deps.now(), companion.place.tz).hour)}.`);
-    inner.append(clock, day, island);
+    glass.append(clock, day, island);
+    inner.append(glass);
     const count = el("p", "phone-count");
     count.id = "phoneCount";
     count.textContent = lockSummary.line ?? LOCK_FIRST;
@@ -177,9 +301,11 @@ export function mountPhone(deps: PhoneDeps): PhoneHandle {
     list.setAttribute("aria-label", "Notifications");
     for (const item of life.notifications.slice(0, LOCK_SHOWN)) {
       const row = el("li", "phone-notice");
-      const head = el("p", "phone-notice-head", `${companion.name} · ${item.source === "gossip" ? "gossip" : item.source === "goal" ? "the goal" : item.source === "feed" ? "StarFeed" : "diary"}`);
+      const words = el("div", "phone-notice-words");
+      const head = el("p", "phone-notice-head", `${companion.name} · ${SOURCE_ICON[item.source].label} · ${shortDate(item.date)}`);
       const body = el("p", "phone-notice-body", item.text);
-      row.append(head, body);
+      words.append(head, body);
+      row.append(sourceIcon(item.source), words);
       list.append(row);
     }
     if (life.notifications.length > 0) inner.append(list);
@@ -189,53 +315,90 @@ export function mountPhone(deps: PhoneDeps): PhoneHandle {
       line.id = "phoneMore";
       inner.append(line);
     }
-    const unlock = el("button", "button primary phone-unlock", "Unlock");
-    unlock.type = "button";
-    unlock.dataset.autofocus = "true";
-    unlock.addEventListener("click", () => goTo("home"));
-    inner.append(unlock);
+    inner.append(glideButton());
     host.append(inner);
   }
 
-  function paintHome(host: HTMLElement, companion: Companion, life: PhoneLife): void {
+  /** One glossy icon button. The calendar icon shows today's weekday and day. */
+  function iconButton(icon: IconId, label: string, life: PhoneLife, badgeCount: number, badgeWord: string): HTMLButtonElement {
+    const open = el("button", "phone-app");
+    open.type = "button";
+    open.dataset.app = icon;
+    const tile = el("span", "phone-icon");
+    tile.dataset.icon = icon;
+    tile.setAttribute("aria-hidden", "true");
+    if (icon === "calendar") {
+      const today = new Date(`${life.today}T12:00:00Z`);
+      tile.append(
+        el("span", "phone-icon-weekday", new Intl.DateTimeFormat("en-GB", { weekday: "short", timeZone: "UTC" }).format(today)),
+        el("span", "phone-icon-day", String(today.getUTCDate())),
+      );
+    } else tile.innerHTML = glyphSvg(icon);
+    if (badgeCount > 0) {
+      const dot = el("span", "phone-badge", String(badgeCount));
+      dot.setAttribute("aria-hidden", "true");
+      tile.append(dot);
+    }
+    open.append(tile, el("span", "phone-icon-label", label));
+    open.setAttribute("aria-label", badgeCount > 0 ? `${label}, ${badgeCount} ${badgeWord}` : label);
+    return open;
+  }
+
+  function iconAction(icon: IconId): () => void {
+    if (icon === "diary") return () => leave(() => deps.openDiary(null));
+    if (icon === "goal") return () => leave(() => deps.openGoal());
+    if (icon === "sky") return () => leave(() => deps.openSky());
+    if (icon === "call") return () => leave(() => deps.openCall());
+    if (icon === "lock") return () => goTo("lock");
+    return () => goTo(icon);
+  }
+
+  function leave(action: () => void): void {
+    close();
+    action();
+  }
+
+  function paintHome(host: HTMLElement, companion: Companion, life: PhoneLife, natal: NatalChart): void {
+    host.insertAdjacentHTML("beforeend", wallpaperSvg(natal));
+    const inner = el("div", "phone-home");
     const top = el("div", "phone-home-top");
-    top.append(el("p", "phone-small-clock", clockText().time), el("p", "phone-owner", companion.name));
+    top.append(el("p", "phone-owner", companion.name), el("p", "phone-signs", `Sun in ${signOf(natal.planets.Sun.lon)} · Moon in ${signOf(natal.planets.Moon.lon)}`));
+    const openNotes = life.notes.filter((note) => note.state === "open").length;
+    const feedNew = newSince(
+      life.feed.items.map((item) => ({ id: item.id, date: item.date, source: "feed" as const, text: item.text })),
+      openedBefore,
+      companion.place.tz,
+    ).fresh.length;
     const grid = el("ul", "phone-apps");
     grid.setAttribute("aria-label", "Apps");
-    for (const app of APPS) {
+    for (const app of GRID) {
       const item = el("li");
-      const open = el("button", "phone-app");
-      open.type = "button";
-      open.dataset.app = app.id;
-      open.innerHTML = iconSvg(app.id);
-      open.append(el("span", "", app.label));
-      open.addEventListener("click", () => goTo(app.id));
+      const open = iconButton(app.icon, app.label, life, 0, "");
+      open.addEventListener("click", iconAction(app.icon));
       item.append(open);
       grid.append(item);
     }
-    const status = el("p", "hint phone-status", `Status: ${statusLine(deps.now(), companion.place.tz)}`);
-    host.append(top, grid, status);
-    // Claude's 3A follow-up 2: fill the space under the app grid with today's newest item and photo.
+    inner.append(top, grid);
     const newest = life.notifications[0];
-    const photo = life.photos[life.photos.length - 1];
-    if (!newest && !photo) return;
-    const latest = el("section", "phone-latest");
-    latest.id = "phoneLatest";
-    latest.setAttribute("aria-label", HOME_LATEST);
-    latest.append(el("h4", "phone-app-sub", HOME_LATEST));
-    if (newest) latest.append(el("p", "hint", `${shortDate(newest.date)} · ${newest.source === "feed" ? "StarFeed" : newest.source === "goal" ? "the goal" : newest.source}`), el("p", "", newest.text));
-    if (photo) {
-      const thumb = el("button", "phone-latest-thumb");
-      thumb.type = "button";
-      thumb.innerHTML = photoSvg(photo.scene, photo.element, 3 * 37 + photo.date.charCodeAt(9));
-      const words = el("span");
-      words.append(el("span", "hint", HOME_PHOTO), document.createElement("br"), el("span", "", photo.caption));
-      thumb.append(words);
-      thumb.setAttribute("aria-label", `${HOME_PHOTO}: ${photo.caption}. Open Photos.`);
-      thumb.addEventListener("click", () => goTo("photos"));
-      latest.append(thumb);
+    const today = el("section", "phone-today phone-glass");
+    today.id = "phoneToday";
+    today.setAttribute("aria-label", "Today");
+    today.append(el("h4", "phone-today-title", "Today"));
+    if (newest) today.append(el("p", "hint", `${shortDate(newest.date)} · ${SOURCE_ICON[newest.source].label}`), el("p", "", newest.text));
+    today.append(el("p", "hint phone-status", `Status: ${rosterStatusFor(deps.roster(), companion.id, deps.now(), companion.place.tz).line}`));
+    inner.append(today);
+    const dock = el("ul", "phone-dock");
+    dock.setAttribute("aria-label", "Dock");
+    for (const app of DOCK) {
+      const item = el("li");
+      const count = app.icon === "notes" ? openNotes : app.icon === "feed" ? feedNew : 0;
+      const open = iconButton(app.icon, app.label, life, count, app.icon === "notes" ? "open" : "new");
+      open.addEventListener("click", iconAction(app.icon));
+      item.append(open);
+      dock.append(item);
     }
-    host.append(latest);
+    inner.append(dock);
+    host.append(inner);
   }
 
   function linkButton(label: string, action: () => void): HTMLButtonElement {
@@ -249,12 +412,17 @@ export function mountPhone(deps: PhoneDeps): PhoneHandle {
   }
 
   function paintNotes(host: HTMLElement, life: PhoneLife): void {
+    const open = life.notes.filter((note) => note.state === "open").length;
+    host.append(el("p", "hint phone-count-line", `${life.notes.length} ${life.notes.length === 1 ? "note" : "notes"} · ${open} still open`));
     const list = el("ul", "phone-list");
     for (const note of life.notes) {
       const row = el("li", "phone-row");
       row.dataset.state = note.state;
-      const meta = el("p", "hint", `${shortDate(note.date)} · ${note.state === "done" ? "Done" : note.state === "half" ? "Half-finished" : "Open"}`);
-      row.append(meta, el("p", "", note.text));
+      const chip = el("span", "phone-state", note.state === "done" ? "✓ Done" : note.state === "half" ? "◐ Half-finished" : "● Open");
+      chip.dataset.state = note.state;
+      const meta = el("p", "hint phone-row-meta");
+      meta.append(chip, document.createTextNode(` · ${shortDate(note.date)}`));
+      row.append(meta, el("p", "phone-note-text", note.text));
       if (note.link === "diary") row.append(linkButton("Open the diary", () => deps.openDiary(note.date)));
       if (note.link === "goal") row.append(linkButton("Open the goal", () => deps.openGoal()));
       list.append(row);
@@ -269,8 +437,9 @@ export function mountPhone(deps: PhoneDeps): PhoneHandle {
     const marked = new Map<string, number>();
     for (const item of life.calendar) marked.set(item.date, (marked.get(item.date) ?? 0) + 1);
     const caption = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric", timeZone: "UTC" }).format(first);
+    const wrap = el("div", "phone-cal");
     const table = el("table", "phone-month");
-    table.append(el("caption", "phone-app-sub", caption));
+    table.append(el("caption", "phone-cal-month", caption));
     const head = el("tr");
     for (const name of ["M", "T", "W", "T", "F", "S", "S"]) {
       const cell = el("th", "", name);
@@ -314,7 +483,11 @@ export function mountPhone(deps: PhoneDeps): PhoneHandle {
     }
     if (row.childElementCount > 0) body.append(row);
     table.append(thead, body);
-    host.append(table);
+    wrap.append(table);
+    host.append(wrap);
+    const key = el("p", "hint phone-cal-key");
+    key.innerHTML = '<span class="phone-key" data-key="past" aria-hidden="true"></span> Gold: diary day <span class="phone-key" data-key="today" aria-hidden="true"></span> Ring: today <span class="phone-key" data-key="ahead" aria-hidden="true"></span> Dashed: coming up';
+    host.append(key);
     const coming = life.calendar.filter((item) => item.date >= life.today);
     const past = life.calendar.filter((item) => item.date < life.today).slice(-6).reverse();
     for (const [label, items] of [["Coming up", coming], ["Lately", past]] as const) {
@@ -322,9 +495,9 @@ export function mountPhone(deps: PhoneDeps): PhoneHandle {
       host.append(el("h4", "phone-app-sub", label));
       const list = el("ul", "phone-list");
       for (const item of items) {
-        const entry = el("li", "phone-row");
+        const entry = el("li", "phone-row phone-row-dated");
         entry.dataset.kind = item.kind;
-        entry.append(el("p", "hint", `${item.approx ? "About " : ""}${shortDate(item.date)}`), el("p", "", item.title));
+        entry.append(el("p", "", item.title), el("p", "hint phone-row-date", `${item.approx ? "About " : ""}${shortDate(item.date)}`));
         list.append(entry);
       }
       host.append(list);
@@ -336,6 +509,7 @@ export function mountPhone(deps: PhoneDeps): PhoneHandle {
     life.photos.forEach((photo, index) => {
       const item = el("li");
       const figure = el("figure", "phone-photo");
+      figure.style.setProperty("--tilt", `${TILTS[index % TILTS.length]}deg`);
       figure.innerHTML = photoSvg(photo.scene, photo.element, (index + 3) * 37 + photo.date.charCodeAt(9));
       const caption = el("figcaption");
       caption.append(el("span", "hint", `${shortDate(photo.date)} · Moon in ${photo.moonSign}`), el("span", "phone-caption", photo.caption));
@@ -351,13 +525,15 @@ export function mountPhone(deps: PhoneDeps): PhoneHandle {
   }
 
   function paintWallet(host: HTMLElement, life: PhoneLife): void {
-    const balance = el("p", "phone-balance", `${life.wallet.balance} star-shards`);
-    host.append(balance, el("p", "hint", WALLET_NOTE), el("h4", "phone-app-sub", "Recent receipts"));
+    const card = el("div", "phone-leather");
+    card.append(el("p", "phone-leather-label", "Balance"), el("p", "phone-balance", `${life.wallet.balance} star-shards`));
+    host.append(card, el("p", "hint", WALLET_NOTE), el("h4", "phone-app-sub", "Recent receipts"));
     const list = el("ul", "phone-list");
     for (const receipt of life.wallet.receipts.slice(-10).reverse()) {
       const row = el("li", "phone-row phone-receipt");
-      const amount = el("b", "", receipt.shards > 0 ? `+${receipt.shards}` : String(receipt.shards));
-      row.append(el("p", "hint", shortDate(receipt.date)), el("p", "", receipt.item), amount, el("p", "hint", receipt.reason));
+      const amount = el("b", "phone-amount", receipt.shards > 0 ? `+${receipt.shards}` : String(receipt.shards));
+      amount.dataset.sign = receipt.shards > 0 ? "plus" : "minus";
+      row.append(el("p", "", receipt.item), amount, el("p", "hint", `${shortDate(receipt.date)} · ${receipt.reason}`));
       list.append(row);
     }
     host.append(list);
@@ -370,12 +546,45 @@ export function mountPhone(deps: PhoneDeps): PhoneHandle {
     if (found.length === 0) chips.append(el("li", "hint", "Still finding out what they like."));
     for (const interest of found) chips.append(el("li", "phone-chip", interest.label));
     host.append(chips, el("h4", "phone-app-sub", "On the feed"));
-    const list = el("ul", "phone-list");
+    const list = el("ul", "phone-list phone-posts");
     for (const item of life.feed.items) {
-      const row = el("li", "phone-row");
-      row.append(el("p", "hint", `${item.author} · ${TOPICS[item.topic].label} · ${shortDate(item.date)}${item.bookmarked ? " · Saved" : ""}`), el("p", "", item.text));
+      const row = el("li", "phone-row phone-post");
+      const avatar = el("span", "phone-avatar", (item.author.replace(/^@/, "")[0] ?? "?").toUpperCase());
+      avatar.dataset.shade = String(authorShade(item.author));
+      avatar.setAttribute("aria-hidden", "true");
+      const words = el("div", "phone-post-words");
+      words.append(el("p", "hint", `@${item.author.replace(/^@/, "")} · ${TOPICS[item.topic].label} · ${shortDate(item.date)}`), el("p", "", item.text));
+      if (item.bookmarked) words.append(el("p", "phone-saved", "★ Saved"));
+      row.append(avatar, words);
       list.append(row);
     }
+    host.append(list);
+  }
+
+  /** Settings (new): one grouped list today, built so later rows (wallpaper, icon style) slot in underneath. */
+  function paintSettings(host: HTMLElement): void {
+    const list = el("ul", "phone-list phone-settings");
+    const row = el("li", "phone-row");
+    const set = el("fieldset", "phone-fieldset");
+    set.append(el("legend", "phone-legend", "Phone theme"));
+    for (const option of PHONE_THEMES) {
+      const label = el("label", "phone-radio");
+      label.dataset.theme = option;
+      const input = el("input");
+      input.type = "radio";
+      input.name = "phoneTheme";
+      input.value = option;
+      input.checked = option === theme;
+      input.addEventListener("change", () => {
+        if (input.checked) setTheme(option);
+      });
+      const swatch = el("span", "phone-swatch");
+      swatch.setAttribute("aria-hidden", "true");
+      label.append(input, swatch, el("span", "", PHONE_THEME_LABEL[option]));
+      set.append(label);
+    }
+    row.append(set);
+    list.append(row);
     host.append(list);
   }
 
@@ -385,6 +594,8 @@ export function mountPhone(deps: PhoneDeps): PhoneHandle {
     const life = lifeOf(companion);
     screenHost.replaceChildren();
     screenHost.dataset.screen = screen;
+    if (dialog) dialog.dataset.screen = screen;
+    if (statusTime) statusTime.textContent = clockText().time;
     if (!life) {
       screenHost.append(el("p", "", "The phone did not open this time."));
       return;
@@ -392,12 +603,19 @@ export function mountPhone(deps: PhoneDeps): PhoneHandle {
     const natal = castChart(new Date(companion.born), companion.place.lat, companion.place.lon);
     const app = APPS.find((entry) => entry.id === screen);
     title.textContent = `${companion.name}'s phone`;
-    if (homeButton) homeButton.hidden = screen === "lock";
+    if (barLabel) barLabel.textContent = app?.label ?? "";
+    // P6: the back pill on app screens; #phoneHome stays for keyboard users as a slim bar on app screens only.
+    if (homeButton) homeButton.hidden = !app;
     if (backButton) backButton.hidden = !app;
+    // The close button sits in the status bar row on lock and home, and at the right of the top bar in apps.
+    if (closeButton) {
+      const slot = app ? bar : statusRow;
+      if (slot && closeButton.parentElement !== slot) slot.append(closeButton);
+    }
     if (screen === "lock") paintLock(screenHost, companion, life, natal);
-    else if (screen === "home") paintHome(screenHost, companion, life);
+    else if (screen === "home") paintHome(screenHost, companion, life, natal);
     else {
-      const heading = el("h3", "section-title phone-app-title", app?.label ?? "");
+      const heading = el("h3", "section-title phone-app-title visually-hidden", app?.label ?? "");
       heading.tabIndex = -1;
       heading.dataset.autofocus = "true";
       screenHost.append(heading);
@@ -406,6 +624,7 @@ export function mountPhone(deps: PhoneDeps): PhoneHandle {
       if (screen === "photos") paintPhotos(screenHost, life);
       if (screen === "wallet") paintWallet(screenHost, life);
       if (screen === "feed") paintFeed(screenHost, life);
+      if (screen === "settings") paintSettings(screenHost);
     }
   }
 
@@ -413,10 +632,11 @@ export function mountPhone(deps: PhoneDeps): PhoneHandle {
     window.clearInterval(clockTimer);
     if (document.visibilityState === "hidden" || !dialog?.hasAttribute("open")) return;
     clockTimer = window.setInterval(() => {
+      const { time } = clockText();
+      if (statusTime) statusTime.textContent = time;
       if (screen !== "lock") return;
       const node = document.querySelector<HTMLElement>("#phoneClock");
       if (node) {
-        const { time } = clockText();
         node.textContent = time;
         node.setAttribute("aria-label", `Time ${time}`);
       }
@@ -428,6 +648,7 @@ export function mountPhone(deps: PhoneDeps): PhoneHandle {
     if (!companion || !dialog) return;
     const life = lifeOf(companion);
     const previous = save.openedAt[companion.id] ?? null;
+    openedBefore = previous;
     const { firstTime, fresh } = newSince(life?.notifications ?? [], previous, companion.place.tz);
     lockSummary = { line: newCountLine(fresh.length, firstTime), count: fresh.length };
     save = markOpened(save, companion.id, deps.now());
@@ -452,7 +673,11 @@ export function mountPhone(deps: PhoneDeps): PhoneHandle {
     const previous = save.openedAt[companion.id] ?? null;
     const { fresh } = newSince(life?.notifications ?? [], previous, companion.place.tz);
     if (badge) badge.hidden = previous === null || fresh.length === 0;
-    if (dialog?.hasAttribute("open")) paint();
+    if (!dialog?.hasAttribute("open")) return;
+    // Repainting replaces the screen, so put focus back where goTo() left it (the "glide to wake" button on the lock screen).
+    const hadFocus = Boolean(screenHost && document.activeElement && screenHost.contains(document.activeElement));
+    paint();
+    if (hadFocus) (screenHost?.querySelector<HTMLElement>("[data-autofocus]") ?? screenHost?.querySelector<HTMLElement>("button"))?.focus();
   }
 
   button?.addEventListener("click", open);

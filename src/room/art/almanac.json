@@ -1,0 +1,131 @@
+{
+  "title": "The Starverse Almanac",
+  "subtitle": "What each planet controls for your Starling",
+  "order": [
+    "sun",
+    "moon",
+    "rising",
+    "mercury",
+    "venus",
+    "mars",
+    "jupiter",
+    "saturn",
+    "midheaven",
+    "uranus",
+    "neptune",
+    "pluto"
+  ],
+  "planets": {
+    "sun": {
+      "name": "Sun",
+      "glyph": "☉",
+      "domainTitle": "Core Self · The Robe",
+      "controlsInApp": "Your Sun sign dresses your Starling: their robe takes the colour of your Sun's element, and at bedtime their pyjamas take your Sun sign's colour and motif. It is also goal planet #2 and one of the favourable planets that move goals forward.",
+      "starverseLore": "The Sun is the hearth-fire at the centre of your Starling. It decides the colours they wear to meet the world, and it shines brightest on the days they feel like the main character.",
+      "elementOrAccentHex": "#f2cb72",
+      "inApp": true
+    },
+    "moon": {
+      "name": "Moon",
+      "glyph": "☽",
+      "domainTitle": "Feelings · The Painted Starling",
+      "controlsInApp": "Your Moon sign picks which painted Starling lives in your room, hood up and ready. Today's Moon sign also colours the diary mood lines and photo cards. Goal planet #5.",
+      "starverseLore": "The Moon keeps your Starling's heart and moods. She tugs gently on their feelings each night, so no two days feel quite the same.",
+      "elementOrAccentHex": "#c9c3f2",
+      "inApp": true
+    },
+    "rising": {
+      "name": "Rising",
+      "glyph": "AC",
+      "domainTitle": "First Impression · Aura & Charm",
+      "controlsInApp": "Your Rising sign (Ascendant) sets your Starling's aura and the Rising charm they carry: 3 charm choices per sign, 36 in all. It also shapes the first line of their portrait.",
+      "starverseLore": "Rising is the glow your Starling gives off before they say a word. It is the charm that sparkles first when a stranger peeks into your room.",
+      "elementOrAccentHex": "#e6b34f",
+      "inApp": true
+    },
+    "mercury": {
+      "name": "Mercury",
+      "glyph": "☿",
+      "domainTitle": "Voice · Texts & Calls",
+      "controlsInApp": "Natal Mercury runs your Starling's voice: its sign and element set how they talk on calls (speed, pitch, greetings, sign-offs) and the hello they open with. Mercury retrograde is tracked live. Goal planet #4.",
+      "starverseLore": "Mercury is the messenger who taught your Starling to speak. Quick or soft, chatty or careful, every word they send you rides on Mercury's wings.",
+      "elementOrAccentHex": "#9fa8ff",
+      "inApp": true
+    },
+    "venus": {
+      "name": "Venus",
+      "glyph": "♀",
+      "domainTitle": "Home · The Painted Room",
+      "controlsInApp": "Your Venus sign decides which painted room your Starling lives in and the sign props inside it (sofa, rug, shelves, window dressing). Goal planet #3.",
+      "starverseLore": "Venus is the keeper of beautiful things. She chooses the room your Starling calls home and moves the candles until everything looks just right.",
+      "elementOrAccentHex": "#e88bb0",
+      "inApp": true
+    },
+    "mars": {
+      "name": "Mars",
+      "glyph": "♂",
+      "domainTitle": "Drive · The First Goal",
+      "controlsInApp": "Mars decides your Starling's first goal, and its transits help push goal steps forward. Goals then follow Sun, Venus, Mercury, Moon, Jupiter and Saturn in turn.",
+      "starverseLore": "Mars is the spark that gets your Starling out of bed with a plan. On fiery days they are ready to take on anything, even a cheeky seagull.",
+      "elementOrAccentHex": "#e86a58",
+      "inApp": true
+    },
+    "jupiter": {
+      "name": "Jupiter",
+      "glyph": "♃",
+      "domainTitle": "Luck & Growth",
+      "controlsInApp": "Jupiter is a lucky planet for goals: its transits to your Sun and Mars help goals move. When it lands exactly on your Sun or Moon, your Starling writes it down as a memory. Goal planet #6.",
+      "starverseLore": "Jupiter is the big generous giant of the Starverse. When it passes close, good things tend to happen and your Starling grows a little wiser.",
+      "elementOrAccentHex": "#f0a64a",
+      "inApp": true
+    },
+    "saturn": {
+      "name": "Saturn",
+      "glyph": "♄",
+      "domainTitle": "Lessons · Routine",
+      "controlsInApp": "Saturn days write the steady, heavy-but-useful diary lines, and when Saturn lands exactly on your Sun or Moon your Starling keeps it as a memory. It is the 7th and final goal planet.",
+      "starverseLore": "Saturn is the patient teacher with rings like a clock. It helps your Starling build good habits and finish what they started.",
+      "elementOrAccentHex": "#b8a27a",
+      "inApp": true
+    },
+    "midheaven": {
+      "name": "Midheaven",
+      "glyph": "MC",
+      "domainTitle": "Path · Calling",
+      "controlsInApp": "Midheaven is worked out from your birth time and place. It sits at the top of your chart wheel and appears as a sign (no degree) on the cards you share with friends.",
+      "starverseLore": "The Midheaven is the highest star over your Starling's path. It points toward what they might one day be known for across the Starverse.",
+      "elementOrAccentHex": "#ecc472",
+      "inApp": true
+    },
+    "uranus": {
+      "name": "Uranus",
+      "glyph": "♅",
+      "domainTitle": "Surprises · Coming Soon",
+      "controlsInApp": "Not in the app yet. Planned for the Exploring Planets realms and surprise real-sky transit quests (Coming Soon).",
+      "starverseLore": "Uranus is the trickster comet-maker of the outer skies. One day it will send your Starling sudden adventures and strange new gadgets.",
+      "elementOrAccentHex": "#6fd6e0",
+      "inApp": false,
+      "comingSoon": true
+    },
+    "neptune": {
+      "name": "Neptune",
+      "glyph": "♆",
+      "domainTitle": "Dreams · Coming Soon",
+      "controlsInApp": "Not in the app yet. Planned for dreamy planetary realms and seasonal moonlit keepsakes (Coming Soon).",
+      "starverseLore": "Neptune keeps the Sea of Dreams at the edge of the Starverse. Soon your Starling will drift there and bring back shimmering keepsakes.",
+      "elementOrAccentHex": "#38b6e6",
+      "inApp": false,
+      "comingSoon": true
+    },
+    "pluto": {
+      "name": "Pluto",
+      "glyph": "♇",
+      "domainTitle": "Transformation · Coming Soon",
+      "controlsInApp": "Not in the app yet. Planned for deep-sky realms and rare eclipse-season quests (Coming Soon).",
+      "starverseLore": "Pluto guards the quiet, deep corners of the Starverse. It is where your Starling will one day go to change, grow and come back new.",
+      "elementOrAccentHex": "#8a5ab8",
+      "inApp": false,
+      "comingSoon": true
+    }
+  }
+}

@@ -2,25 +2,176 @@
 
 What has landed in Starborn Companion, newest first. Each note follows this repository. Dates are the days the work joined `main`. The same record is on the site at `changelog.html`.
 
+## 14 December 2026
+
+### Starlings speak in a natural voice on calls
+
+Calls. From pull request #60.
+
+- Starlings can now speak in a natural voice during calls. Each Starling's voice follows the sign of their Mercury, so the four elements sound different from one another.
+- If the voice service cannot be reached, your browser's own voice reads the line instead, so a call never goes quiet.
+- Turn Voice off on the call screen and nothing is sent anywhere.
+- The privacy page now explains what is sent while voice is on: only the words the Starling is about to say, never anything you say or type.
+
+### Which islands are open is now remembered
+
+Islands. From pull request #58.
+
+- Each Starling now has a small save of which islands are open. The islands for their Sun, Moon and Rising signs open when they hatch, the island for the current season is always open, and each finished goal opens one island of your choice.
+- Once an island is open it stays open. Saves from earlier versions still load, and goals you finished before this update count.
+- This save is what the island map reads to show which islands are open.
+
+### Painted art for the season's keepsakes
+
+Rooms. From pull requests #56 and #57.
+
+- Sky & Room now shows painted art for the two keepsakes that belong to the current season, at the right of the Tonight's sky line.
+- One of the pieces was replaced with new art in a follow-up.
+
+### Colours panel and neck fixes
+
+Rooms. From pull requests #54 and #55.
+
+- The shade labels and swatches now follow the head and body signs you pick, instead of always reading from the Sun and Moon.
+- The room redraws on every head and body change, and a picture that fails to load no longer shows an out-of-date one.
+- Outfits with an open collar now get a small neck cover, shaped to the collar opening and tinted from the cloth beside it.
+- The Crest/Animal, outfit colour and shade rows still save but do not change the painted art yet.
+
+### Island and keepsake names stay out of the record
+
+Changelog. From pull requests #51 and #53.
+
+- The changelog no longer names islands or keepsakes. Corrections to earlier credits are in pull requests #51 and #53.
+
+### Starling outfits recoloured by element
+
+Companion.
+
+- The Starling outfits now use two-tone colours by element, split down the centre of the body: Fire in pink and maroon, Earth in light and dark green, Air in purple and blue, and Water in sea green and navy.
+- The beige panels on the outfits and collars are replaced by light tints of each element.
+- Standing, busy and late poses all use the new colours.
+
+### Head and body alignment
+
+Rooms. Pull requests #48, #49 and #50.
+
+- Heads now sit centred on the collar. The Sagittarius, Capricorn and Scorpio heads sat too far left on every body, and every head sat too far left on the standing Aquarius and Pisces outfits.
+- The Sagittarius horse head now sits centred on the coat, and a little lower.
+
+### An island name refined
+
+Islands. Pull request #47.
+
+- One island's name was refined.
+
+### Head and body signs for each Starling
+
+Rooms. Pull request #46.
+
+- The **Head sign** and **Body sign** switches now change only the Starling you are looking at. Each Starling keeps its own picks.
+- A pick saved before this change becomes the starting choice for every Starling, so nothing you already chose is lost.
+
+### Head and body signs: Sun, Moon or Rising
+
+Rooms. Pull request #45.
+
+- The Colours picker in Sky & Room has two new switches, **Head sign** and **Body sign**. Each one lets you dress a Starling's head and body from their Sun, Moon or Rising sign. The head still starts on the Moon sign and the body on the Sun sign.
+- The painted room, the Gallery and the Your Starlings strip all follow your picks, and the wardrobe preview names the sign it is showing.
+- Your picks stay on this device.
+- Rising is only offered when it comes from a birth time. If there is none, that choice is greyed out and labelled "Rising (needs birth time)".
+
+### Island names and keepsakes
+
+Islands. Pull request #44.
+
+- The twelve zodiac islands now have their final names and keepsakes, yet to be discovered.
+- Each island now has two seasonal keepsakes, and each pair unlocks a system.
+- Tonight's sky in Sky & Room uses the new island names.
+- In the southern hemisphere, the little Moon in Tonight's sky is now drawn the way it looks from there: the waxing Moon is lit on the left.
+### Tonight's sky in Sky & Room
+
+Sky & Room. Pull request #43.
+
+- Sky & Room has a new **Tonight's sky** line under its heading. It shows a small drawn Moon, the Moon's real phase, and the zodiac season with the island that goes with it, for example "Waxing Crescent Moon. It's Sagittarius season…"
+- On a New Moon or Full Moon night the line adds one warm sentence, and the little Moon wears a soft gold halo. With reduced motion on, the halo stays still.
+- The phase and season are worked out from the real sky, on your device, with the same astronomy code the natal charts use. Nothing is sent anywhere.
+- It reads well in Velvet Plum & Gold and in Moonlit Pearl, where it takes the rose and berry accents of the Your Starlings strip.
+- The Coming Soon card about transit quests and keepsakes now says **seasonal** room items, so nothing about it is a race against the clock.
+
 ## 13 December 2026
 
-### A midnight cosmic-blue night sky
+### Wearable Sun-sign outfits with Moon heads
 
-Look & feel. Pull request #26.
+Rooms. Pull request #41.
 
-- Dark mode is a deep midnight cosmic blue (#080d1f), replacing the old forest green. The warm parchment light theme is unchanged.
-- The Shared Sky globe, the hatchery egg orb and the companion sigil use the new blue, and the Privacy page and the favicon background match it.
-- The browser tab title reads **Starborn Companion**.
+- Your Starling now wears its **Sun sign's outfit** in the room, with its **Moon sign's head** on top. Any Moon head goes with any Sun outfit, so all 144 pairs work.
+- Standing, busy and late each have their own painted outfit. The busy outfits hold the notebook and the late outfits carry a lantern. The head tips a little with each pose, cheerful and wide awake on late nights.
+- A soft shadow under the chin and a front collar that tucks the chin in make the head sit snugly on the body, with no gap at the neck.
+- Asleep, your Starling curls up in pyjamas in its Sun sign's colour and pattern, with a sleepy, closed-eye Moon head.
+- The Colours picker preview shows your Starling wearing the outfit, and the admin gallery shows the same art as the room.
+- The older full-body figures with a recoloured robe are gone. Only your own Starling's outfit, head and collar for the current pose load, about 95 to 195 KB.
 
-### An optional place in the Starborn gallery
+### Your Starlings strip and the Gallery tab
 
-Sharing. Pull request #27.
+Starlings. Pull request #40.
 
-- When you share a companion, you can tick **Show in the Starborn gallery**. It stays off unless you tick it.
-- The Starborn team can see that companion's name, signs and art. Untick it, or delete the shared card, and it leaves the gallery straight away.
-- There is no public gallery. Only the Starborn team can see it, through a private admin view protected by Cloudflare Access.
-- The same day, the team gained that private admin view of shared cards, so a card that breaks the rules can be hidden from the gallery or removed. Every look and every hide, restore or delete is logged in an audit log.
-- The Privacy page gained a "The Starborn gallery" section, and the share dialog says the Starborn team can see shared cards, to keep things safe.
+- A new **Your Starlings** strip sits under the header in place of the plain name buttons. Each saved Starling has a round painted portrait on a soft glow in their Moon element, their name, their Sun, Moon and Rising glyphs, and a small pill with what they are doing right now.
+- One tap on a portrait switches to that Starling. The open Starling has a gold border and an **Open** tag, and a dashed **Hatch Starling** card sits at the end. **Hide** folds the strip away and **Show** brings it back, and the app remembers your choice.
+- On a phone the portraits scroll sideways, with a soft fade and a small arrow on the right edge while more Starlings are off screen.
+- Sky & Room has a new **Gallery** tab between Room and Shared Sky. Every Starling gets a framed card set in their painted room, their painted Rising charm in the corner, their Big Three, their status line and two buttons: **Enter room** and **Open phone**.
+- **Mine** and **Friends** pills switch between your Starlings and the Starlings friends share with your circles. Each friend's Starling has a **Visit room** button, and **Back to the Gallery** brings you back. **+ Hatch new Starling** opens the hatchery.
+- Both work in Velvet Plum & Gold and Moonlit Pearl, and with reduced motion on the swipe arrow stays still.
+
+### The Starverse Almanac
+
+Rooms. Pull request #39.
+
+- Every painted room now has a glowing book on the floor, **The Starverse Almanac**. It glows softly in gold and plum and floats a little. Tap or click it, or reach it with Tab and press Enter, to open it.
+- The cover flips open into a parchment spread with one planet on each page: Sun, Moon, Rising, Mercury, Venus, Mars, Jupiter, Saturn and Midheaven, each with what it controls for your Starling and a little Starverse lore. Uranus, Neptune and Pluto are marked **Coming soon**.
+- Turn pages with Next and Prev, the arrow keys or a swipe, or jump straight to a planet with the 12 glyph tabs. Escape, the close button or a tap outside the book closes it. Phones show one page at a time.
+- With reduced motion on, the book stays still and pages change without the flip. The cover and pages load only when you open the book.
+
+### A tidier Colours picker
+
+Colours. Pull request #38.
+
+- The **Aura and charm** shade row is gone. Painted charms keep their own colours and the foot light is always warm gold, so that row no longer changed anything.
+- Shade picks you already saved are kept.
+
+### Coming Soon / In Development, and the Starlings name
+
+Coming Soon. Pull request #37.
+
+- The companions now have their official species name, **Starlings**. The hatchery invites you to hatch a Starborn Starling.
+- A **Coming Soon / In Development** section sits below the hatchery and the companion cards, in the Velvet Plum & Gold and Moonlit Pearl colours. It lists six ideas taking shape: mini-games with your Starling, exploring planets, room decorating and a cozy shop, a wardrobe and earnable outfits, visiting friends' rooms, and daily transit quests and keepsakes.
+- None of those six is in the app yet.
+
+### Their phone looks like a phone
+
+Look & feel. Pull request #36.
+
+- Their phone now looks like a glossy phone from around 2009: a status bar, a glossy top bar with a **Home** pill, glossy app icons with badges, a glass dock and a **glide to wake** bar on the lock screen. Nothing copies a real phone maker.
+- Two phone themes, **Dark Pink** (the default) and **Teal**, chosen in the phone's new **Settings** screen. One theme covers the whole phone, and the phone stays a dark device in both app modes.
+- Notes, Calendar, Photos, Wallet and StarFeed keep all their content with a new look: a parchment calendar header, printed photos, a stitched leather wallet card and posts with letter avatars.
+- New icons on the home screen open the diary, the goal and Sky & Room, and the dock starts a call. Tap, click, Enter or a drag along the bar wakes the phone.
+
+### Painted storybook charms, held items and Sun-sign outfits
+
+Companion. Pull request #35.
+
+- All **36 Rising charms** are now hand-painted. The charm floating by the companion's raised palm is the painted one, balanced on its own centre, and the Colours picker shows painted icons too.
+- Some status lines now put a painted item in the companion's free hand: a **warm mug** on the step at the tide, a **lantern** while listening to the weather, and the **star-phone** while telling the day to a friend. Older saved status lines still work.
+- The Colours picker shows the companion's painted **Sun-sign outfit** as a wardrobe preview. The room keeps the full-body hooded companions.
+- Every new picture loads only when it is needed, so the room opens just as fast.
+
+### Velvet Plum & Gold, and Moonlit Pearl
+
+Look & feel. Pull request #34.
+
+- Dark mode, the default, is now **Velvet Plum & Gold**: a deep plum night with gold line-work. The selected pill, such as the companion you are looking at, is a plum fill with a gold border.
+- Light mode is now **Moonlit Pearl**: a soft lavender-white day with antique gold, in place of the warm paper look.
+- The Shared Sky globe, the hatchery egg, the companion sigil, the tab icon, the Privacy page, the Changelog and the private admin view all follow the new colours.
+- Phone browsers with Force Dark Mode (Samsung Internet) no longer re-invert the Light theme into a muddy brown. Each theme now tells the browser to leave its colours alone, and the browser's address-bar colour changes with the theme.
 
 ### Visits
 
@@ -52,13 +203,23 @@ Sky & Room. Pull request #28.
 - Per-player lazy loading: only the player's Venus room (two layers) and their Moon's current pose and mask are fetched. Other poses load when the pose changes, and the Sun pyjama tile only when asleep.
 - The old 3D head pilot and the legacy room and head art are retired. The Shared Sky 3D crescent is kept.
 
-### A crescent under the Shared Sky
+### An optional place in the Starborn gallery
 
-Phase 4C. Pull request #23.
+Sharing. Pull request #27.
 
-- A crescent moon sits under the globe. It is decoration. It is not a birth place.
-- In 3D it is a small sculpture. A still picture stands in when the model is slow or missing, when data saver is on, in Flat view, and in a browser without 3D.
-- Flat view pins and their labels are easier to tap. In light mode the globe is parchment.
+- When you share a companion, you can tick **Show in the Starborn gallery**. It stays off unless you tick it.
+- The Starborn team can see that companion's name, signs and art. Untick it, or delete the shared card, and it leaves the gallery straight away.
+- There is no public gallery. Only the Starborn team can see it, through a private admin view protected by Cloudflare Access.
+- The same day, the team gained that private admin view of shared cards, so a card that breaks the rules can be hidden from the gallery or removed. Every look and every hide, restore or delete is logged in an audit log.
+- The Privacy page gained a "The Starborn gallery" section, and the share dialog says the Starborn team can see shared cards, to keep things safe.
+
+### A midnight cosmic-blue night sky
+
+Look & feel. Pull request #26.
+
+- Dark mode is a deep midnight cosmic blue (#080d1f), replacing the old forest green. The warm parchment light theme is unchanged.
+- The Shared Sky globe, the hatchery egg orb and the companion sigil use the new blue, and the Privacy page and the favicon background match it.
+- The browser tab title reads **Starborn Companion**.
 
 ### Painted rooms for every sign
 
@@ -68,6 +229,14 @@ Sky & Room. Pull requests #24 and #25.
 - The flat figure wears the charm you chose, and a warm gold hoop at the feet.
 - The moon's rim light is softer, so it no longer washes a pale halo over a figure.
 - Scorpio's head placement and rug were adjusted. Later the same day, the full-length figures took over from the head portraits.
+
+### A crescent under the Shared Sky
+
+Phase 4C. Pull request #23.
+
+- A crescent moon sits under the globe. It is decoration. It is not a birth place.
+- In 3D it is a small sculpture. A still picture stands in when the model is slow or missing, when data saver is on, in Flat view, and in a browser without 3D.
+- Flat view pins and their labels are easier to tap. In light mode the globe is parchment.
 
 ## 12 December 2026
 

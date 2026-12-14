@@ -1,5 +1,6 @@
 import { ELEMENTS, type ElementName } from "../format";
 import type { AvatarShades, BodyMode, HeadMode } from "./avatarStore";
+import { bodySignOf, headSignOf, type SignSource } from "./signSources";
 export type { BodyMode, HeadMode };
 
 /**
@@ -39,6 +40,11 @@ export type AvatarLook = {
   headMode?: HeadMode;
   /** Sun body: the sign's outfit (default) or a clean Element Colour cloak. */
   bodyMode?: BodyMode;
+  /** Which of Sun, Moon or Rising dresses the head (default Moon) and the body (default Sun). */
+  headSource?: SignSource;
+  bodySource?: SignSource;
+  /** False when the birth time is not known, so Rising is not on offer. Missing means known. */
+  risingKnown?: boolean;
 };
 
 export type AvatarParts = {
@@ -992,13 +998,13 @@ const coreCache = corePart();
 
 
 /** The parts of one companion. Pure: the same look always gives the same parts. */
-export function avatarParts(look: Pick<AvatarLook, "sun" | "moon" | "rising" | "charm" | "headMode" | "bodyMode">): AvatarParts {
+export function avatarParts(look: Pick<AvatarLook, "sun" | "moon" | "rising" | "charm" | "headMode" | "bodyMode" | "headSource" | "bodySource" | "risingKnown">): AvatarParts {
   const rising = signOf(look.rising);
   const element = elementOfSign(rising);
   return {
     core: coreCache,
-    body: look.bodyMode === "minimal" ? minimalBody() : sunBody(signOf(look.sun)),
-    crest: look.headMode === "animal" ? animalHead(signOf(look.moon)) : moonCrest(signOf(look.moon)),
+    body: look.bodyMode === "minimal" ? minimalBody() : sunBody(signOf(bodySignOf(look))),
+    crest: look.headMode === "animal" ? animalHead(signOf(headSignOf(look))) : moonCrest(signOf(headSignOf(look))),
     halo: risingHalo(element),
     ground: risingGround(element),
     charm: risingCharm(charmOf(look)),

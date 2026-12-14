@@ -1,0 +1,43 @@
+/* The Starverse Almanac on the painted room floor. Kept out of style.css (that file stays free of hover rules and shadows). */
+.pr-book { position: absolute; inset: 0; pointer-events: none; }
+.pr-book > * { position: absolute; }
+.pr-book-shadow { border-radius: 50%; background: radial-gradient(ellipse at center, rgba(20, 8, 24, 0.45) 0%, rgba(20, 8, 24, 0.25) 55%, transparent 75%); filter: blur(2px); }
+.pr-book-glow {
+  border-radius: 50%; opacity: 0.35; filter: blur(9px);
+  background: radial-gradient(ellipse at center, rgba(236, 196, 114, 0.95) 0%, rgba(236, 196, 114, 0.45) 40%, rgba(130, 70, 160, 0.25) 65%, transparent 78%);
+  animation: pr-book-pulse 2.4s ease-in-out infinite alternate;
+  transition: opacity 0.25s ease;
+}
+:root[data-theme="light"] .pr-book-glow { background: radial-gradient(ellipse at center, rgba(154, 111, 29, 0.75) 0%, rgba(154, 111, 29, 0.35) 40%, rgba(110, 60, 140, 0.18) 65%, transparent 78%); }
+.pr-book-float { animation: pr-book-float 3.2s ease-in-out infinite; transition: scale 0.25s ease; }
+.pr-book-prop { display: block; width: 100%; height: 100%; object-fit: contain; user-select: none; -webkit-user-drag: none; }
+.pr-book-motes { pointer-events: none; }
+.pr-book-mote {
+  position: absolute; width: 0.55cqw; height: 0.55cqw; border-radius: 50%; opacity: 0;
+  background: radial-gradient(circle, #fff0be 0%, rgba(255, 214, 120, 0.75) 45%, transparent 75%);
+  animation: pr-book-mote 3.6s ease-out infinite;
+}
+@keyframes pr-book-pulse { from { opacity: 0.35; } to { opacity: 0.7; } }
+@keyframes pr-book-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-0.29cqw); } }
+@keyframes pr-book-mote { 0% { transform: translateY(0); opacity: 0; } 25% { opacity: 0.9; } 100% { transform: translateY(-1.6cqw); opacity: 0; } }
+
+.pr-hits { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.pr-hits-inner { position: absolute; inset: 0; transition: transform 0.5s ease; }
+.home-stage[data-pilot="true"][data-closeup="true"] .pr-hits-inner { transform: scale(1.28); }
+.pr-book-hit {
+  position: absolute; pointer-events: auto; cursor: pointer; padding: 0; margin: 0;
+  background: transparent; border: 0; border-radius: 14px; color: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+.pr-book-hit:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+.home-stage:has(.pr-book-hit:hover) .pr-book-glow,
+.home-stage:has(.pr-book-hit:focus-visible) .pr-book-glow { opacity: 0.85; animation-play-state: paused; }
+.home-stage:has(.pr-book-hit:hover) .pr-book-float,
+.home-stage:has(.pr-book-hit:focus-visible) .pr-book-float { scale: 1.04; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pr-book-glow, .pr-book-float, .pr-book-mote { animation: none; }
+  .pr-book-glow { opacity: 0.55; }
+  .pr-book-mote { opacity: 0.6; }
+  .pr-hits-inner, .pr-book-glow, .pr-book-float { transition: none; }
+}

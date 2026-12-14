@@ -1,0 +1,243 @@
+{
+  "version": 1,
+  "note": "One entry per zodiac island, in zodiac order. Island names, both keepsakes and the system each island unlocks are the final picks (Phase 6 decision I6). Find names are still working titles. Rulers are traditional so every ruler is a body the chart engine already casts.",
+  "activities": {
+    "gather": { "name": "Beachcombing", "kind": "gather" },
+    "garden": { "name": "Gardening", "kind": "garden" },
+    "craft": { "name": "Crafting", "kind": "craft" },
+    "stargazing": { "name": "Stargazing", "kind": "minigame" },
+    "constellation-puzzle": { "name": "Constellation puzzles", "kind": "minigame" },
+    "tarot-pull": { "name": "Card and tarot pulls", "kind": "minigame" },
+    "tea-making": { "name": "Tea-making", "kind": "minigame" }
+  },
+  "islands": [
+    {
+      "id": "aries",
+      "name": "Mount Basquiat",
+      "element": "fire",
+      "modality": "cardinal",
+      "ruler": "Mars",
+      "room": "aries",
+      "finds": [
+        { "id": "ember-flint", "name": "Ember flint" },
+        { "id": "forge-ash", "name": "Forge ash" },
+        { "id": "ram-horn-shell", "name": "Ram's-horn shell" }
+      ],
+      "activities": ["gather", "craft", "stargazing"],
+      "keepsakes": [
+        { "id": "aries-backpack", "name": "Backpack" },
+        { "id": "aries-chest", "name": "Chest" }
+      ],
+      "unlocks": "Inventory"
+    },
+    {
+      "id": "taurus",
+      "name": "Prosperity Gardens",
+      "element": "earth",
+      "modality": "fixed",
+      "ruler": "Venus",
+      "room": "taurus",
+      "finds": [
+        { "id": "honey-clover", "name": "Honey clover" },
+        { "id": "rose-quartz-pebble", "name": "Rose quartz pebble" },
+        { "id": "vine-cutting", "name": "Vine cutting" }
+      ],
+      "activities": ["gather", "garden", "tea-making"],
+      "keepsakes": [
+        { "id": "taurus-anzac-biscuits", "name": "Anzac Biscuits" },
+        { "id": "taurus-greenhouse-seed-cabinet", "name": "Greenhouse Seed Cabinet" }
+      ],
+      "unlocks": "Gardening"
+    },
+    {
+      "id": "gemini",
+      "name": "Jojo's Bazaar",
+      "element": "air",
+      "modality": "mutable",
+      "ruler": "Mercury",
+      "room": "gemini",
+      "finds": [
+        { "id": "paper-feather", "name": "Paper feather" },
+        { "id": "chatter-shell", "name": "Chatter shell" },
+        { "id": "twin-acorn", "name": "Twin acorn" }
+      ],
+      "activities": ["gather", "craft", "tarot-pull"],
+      "keepsakes": [
+        { "id": "gemini-ladybug-coin", "name": "Ladybug coin" },
+        { "id": "gemini-palm-tree-coin", "name": "Palm tree Coin" }
+      ],
+      "unlocks": "Trading"
+    },
+    {
+      "id": "cancer",
+      "name": "Cherry Cove",
+      "element": "water",
+      "modality": "cardinal",
+      "ruler": "Moon",
+      "room": "cancer",
+      "finds": [
+        { "id": "moon-shell", "name": "Moon shell" },
+        { "id": "tide-pearl", "name": "Tide pearl" },
+        { "id": "sea-lavender", "name": "Sea lavender" }
+      ],
+      "activities": ["gather", "garden", "tea-making"],
+      "keepsakes": [
+        { "id": "cancer-listening-shell", "name": "Listening shell" },
+        { "id": "cancer-cosmic-paintbrush", "name": "Cosmic Paintbrush" }
+      ],
+      "unlocks": "Decorating"
+    },
+    {
+      "id": "leo",
+      "name": "Castle Freyjania",
+      "element": "fire",
+      "modality": "fixed",
+      "ruler": "Sun",
+      "room": "leo",
+      "finds": [
+        { "id": "sunstone-chip", "name": "Sunstone chip" },
+        { "id": "marigold-head", "name": "Marigold head" },
+        { "id": "stage-sequin", "name": "Stage sequin" }
+      ],
+      "activities": ["gather", "garden", "stargazing"],
+      "keepsakes": [
+        { "id": "leo-rhinestone-sun-crown", "name": "Rhinestone Sun Crown" },
+        { "id": "leo-gilded-tarot-deck", "name": "Gilded Tarot Deck" }
+      ],
+      "unlocks": "Wardrobe & dress-up"
+    },
+    {
+      "id": "virgo",
+      "name": "Karri Tall Timbers",
+      "element": "earth",
+      "modality": "mutable",
+      "ruler": "Mercury",
+      "room": "virgo",
+      "finds": [
+        { "id": "wild-sage", "name": "Wild sage" },
+        { "id": "chamomile-sprig", "name": "Chamomile sprig" },
+        { "id": "glass-vial", "name": "Sea-glass vial" }
+      ],
+      "activities": ["gather", "garden", "craft"],
+      "keepsakes": [
+        { "id": "virgo-pressed-flower-grimoire", "name": "Pressed-Flower Grimoire" },
+        { "id": "virgo-starverse-encyclopaedia", "name": "Starverse Encyclopaedia" }
+      ],
+      "unlocks": "Collections album"
+    },
+    {
+      "id": "libra",
+      "name": "Diemond Valley",
+      "element": "air",
+      "modality": "cardinal",
+      "ruler": "Venus",
+      "room": "libra",
+      "finds": [
+        { "id": "porcelain-shard", "name": "Porcelain shard" },
+        { "id": "jasmine-petal", "name": "Jasmine petal" },
+        { "id": "balance-stone", "name": "Balance stone" }
+      ],
+      "activities": ["gather", "tea-making", "tarot-pull"],
+      "keepsakes": [
+        { "id": "libra-pocket-saxophone", "name": "Pocket saxophone" },
+        { "id": "libra-rose-quartz-music-box", "name": "Rose-Quartz Music Box" }
+      ],
+      "unlocks": "Events"
+    },
+    {
+      "id": "scorpio",
+      "name": "Blackwood Abyss",
+      "element": "water",
+      "modality": "fixed",
+      "ruler": "Mars",
+      "room": "scorpio",
+      "finds": [
+        { "id": "obsidian-sliver", "name": "Obsidian sliver" },
+        { "id": "candle-stub", "name": "Candle stub" },
+        { "id": "night-kelp", "name": "Night kelp" }
+      ],
+      "activities": ["gather", "craft", "tarot-pull"],
+      "keepsakes": [
+        { "id": "scorpio-black-opal-skeleton-key", "name": "Black-Opal Skeleton Key" },
+        { "id": "scorpio-velvet-batwing-choker", "name": "Velvet Batwing Choker" }
+      ],
+      "unlocks": "Secrets & hidden areas"
+    },
+    {
+      "id": "sagittarius",
+      "name": "Sienna's Comet",
+      "element": "fire",
+      "modality": "mutable",
+      "ruler": "Jupiter",
+      "room": "sagittarius",
+      "finds": [
+        { "id": "compass-needle", "name": "Compass needle" },
+        { "id": "arrow-reed", "name": "Arrow reed" },
+        { "id": "map-scrap", "name": "Map scrap" }
+      ],
+      "activities": ["gather", "craft", "constellation-puzzle"],
+      "keepsakes": [
+        { "id": "sagittarius-neon-mirror", "name": "Neon Mirror" },
+        { "id": "sagittarius-infinite-atlas", "name": "Infinite Atlas" }
+      ],
+      "unlocks": "Expeditions & map"
+    },
+    {
+      "id": "capricorn",
+      "name": "Waratah Summit",
+      "element": "earth",
+      "modality": "cardinal",
+      "ruler": "Saturn",
+      "room": "capricorn",
+      "finds": [
+        { "id": "slate-tile", "name": "Slate tile" },
+        { "id": "goat-bell", "name": "Goat bell" },
+        { "id": "alpine-moss", "name": "Alpine moss" }
+      ],
+      "activities": ["gather", "garden", "stargazing"],
+      "keepsakes": [
+        { "id": "capricorn-ruby-moth-lantern", "name": "Ruby Moth Lantern" },
+        { "id": "capricorn-solstice-compass", "name": "Solstice compass" }
+      ],
+      "unlocks": "Upgrades & building"
+    },
+    {
+      "id": "aquarius",
+      "name": "Nova Atoll",
+      "element": "air",
+      "modality": "fixed",
+      "ruler": "Saturn",
+      "room": "aquarius",
+      "finds": [
+        { "id": "copper-cog", "name": "Copper cog" },
+        { "id": "storm-glass", "name": "Storm glass" },
+        { "id": "static-feather", "name": "Static feather" }
+      ],
+      "activities": ["gather", "craft", "constellation-puzzle"],
+      "keepsakes": [
+        { "id": "aquarius-star-static-prism", "name": "Star-static prism" },
+        { "id": "aquarius-hologram-orrery", "name": "Hologram Orrery" }
+      ],
+      "unlocks": "Pets"
+    },
+    {
+      "id": "pisces",
+      "name": "Silverfin Lagoon",
+      "element": "water",
+      "modality": "mutable",
+      "ruler": "Jupiter",
+      "room": "pisces",
+      "finds": [
+        { "id": "dream-coral", "name": "Dream coral" },
+        { "id": "silver-scale", "name": "Silver scale" },
+        { "id": "tidepool-glass", "name": "Tidepool glass" }
+      ],
+      "activities": ["gather", "garden", "stargazing"],
+      "keepsakes": [
+        { "id": "pisces-pirate-ship-alarm-clock", "name": "Pirate ship alarm clock" },
+        { "id": "pisces-deadmau5-head", "name": "Deadmau5 Head" }
+      ],
+      "unlocks": "Music & dreams"
+    }
+  ]
+}

@@ -12,8 +12,7 @@ import { runCleanup } from "../server/cleanup";
 import { createTestD1, dumpAll } from "./helpers/d1";
 import { COPY, allShareCopy } from "../src/share/shareCopy";
 import { parseShareSave } from "../src/share/shareStore";
-import spritesJson from "../src/room/art/sprites.json";
-import { ROBE_LUM_REF, ROBE_TINT } from "../src/room/pilot";
+import wearableJson from "../src/room/art/wearable.json";
 
 const NOW = new Date("2026-12-12T10:00:00Z");
 const TEAM = "starborn-test.cloudflareaccess.com";
@@ -449,17 +448,22 @@ describe("admin page", () => {
     expect(js).toContain('" Sun · "');
   });
 
-  it("renders the full-body standing sprite for the Moon sign, with the live Sun robe tint, in step with sprites.json and ROBE_TINT", () => {
+  it("renders the same wearable Starling as the room (Sun outfit, chin shadow, Moon head, front collar), in step with wearable.json", () => {
     const art = JSON.parse(/var ART = (\{.*\});/.exec(js)[1]);
-    expect(art.standing).toEqual(Object.fromEntries(Object.entries(spritesJson.poses.standing).map(([sign, s]) => [sign, s.size])));
-    expect(art.robeTint).toEqual(ROBE_TINT);
-    expect(art.lumRef).toBe(ROBE_LUM_REF);
-    for (const sign of Object.keys(spritesJson.poses.standing)) {
-      expect(existsSync(path.resolve("public/art/companions/standing", sign + ".webp")), sign).toBe(true);
-      expect(existsSync(path.resolve("public/art/companions/standing", sign + "-mask.webp")), sign + " mask").toBe(true);
+    for (const [sign, poses] of Object.entries(wearableJson.outfits)) {
+      expect(art.outfits[sign].size, sign).toEqual(poses.standing.size);
+      expect(art.outfits[sign].headAnchor, sign).toEqual([poses.standing.headAnchor[0] + poses.standing.nudge[0], poses.standing.headAnchor[1] + poses.standing.nudge[1]]);
+      expect(existsSync(path.resolve("public/art/items/outfits/outfit-" + sign + "-standing.webp")), sign).toBe(true);
+      expect(existsSync(path.resolve("public/art/items/collars/collar-front-" + sign + ".webp")), sign).toBe(true);
     }
-    expect(js).toContain('"../art/companions/standing/"');
-    expect(js).not.toMatch(/art\/pilot|head-|body-standing|anchors/);
+    for (const [sign, head] of Object.entries(wearableJson.heads)) {
+      expect(art.heads[sign]).toEqual({ size: head.size, neckAnchor: head.neckAnchor });
+      expect(existsSync(path.resolve("public/art/items/heads/head-" + sign + ".webp")), sign).toBe(true);
+    }
+    expect(art.chinShadow).toEqual({ color: "#150c1f", opacity: 0.42, offset: [0, 4], blur: 5 });
+    expect(js).toContain('"../art/items/"');
+    expect(js).toContain('"destination-in"');
+    expect(js).not.toMatch(/art\/companions|robeTint|-mask/);
   });
 
   it("sends poll=1 only on the 30-second background refresh, not on page open, tab switch or load more", () => {

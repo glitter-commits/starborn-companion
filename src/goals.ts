@@ -96,6 +96,15 @@ export function goalSlotStart(natal: NatalChart, progress: number): number {
   return slot * GOAL_SPAN;
 }
 
+/**
+ * How many of a Starling's goals are finished at `progress`. Each goal is GOAL_SPAN points and the count stops at the
+ * last goal, so it only ever grows as progress grows. Phase 6.3 turns each finished goal into one island choice.
+ */
+export function finishedGoalCount(natal: NatalChart, progress: number): number {
+  if (!Number.isFinite(progress) || progress <= 0) return 0;
+  return Math.min(goalSequence(natal).length, Math.floor(progress / GOAL_SPAN));
+}
+
 export function goalView(natal: NatalChart, progress: number, justFinished: string | null): GoalView {
   const sequence = goalSequence(natal);
   const slot = Math.min(sequence.length - 1, Math.floor(Math.max(0, progress) / 4));

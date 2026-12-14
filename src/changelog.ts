@@ -10,6 +10,7 @@ import "@fontsource/inter/latin-ext-500.css";
 import "@fontsource/inter/latin-ext-600.css";
 import "./style.css";
 import { THEME_KEY } from "./storage";
+import { applyThemeMeta } from "./theme";
 
 type ThemeName = "light" | "dark";
 
@@ -27,7 +28,7 @@ function applyTheme(theme: ThemeName, persistTheme: boolean): void {
     themeButton.textContent = toLight ? "Light mode" : "Dark mode";
     themeButton.setAttribute("aria-label", toLight ? "Switch to light mode" : "Switch to dark mode");
   }
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme === "light" ? "#eef1ea" : "#080d1f");
+  applyThemeMeta(theme);
   if (!persistTheme) return;
   try {
     localStorage.setItem(THEME_KEY, theme);

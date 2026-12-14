@@ -6,9 +6,11 @@ import type { Companion } from "../storage";
 import { synastryTags } from "../synastry";
 import { DEFAULT_SHADES, type AvatarShades, type BodyMode, type CharmPicks, type HeadMode } from "./avatarStore";
 import { parseCharmKey, type AvatarLook } from "./bigThreeAvatar";
+import { DEFAULT_BODY_SOURCE, DEFAULT_HEAD_SOURCE, type SignSource } from "./signSources";
+import type { StarlingSources } from "./avatarStore";
 import { pilotRoomFor } from "./pilot";
 import type { PilotRoomPref, PilotSign } from "./pilotPrefs";
-import { AWAY_LINE, BORN_IN, fillRoom, PIN_ARIA, POSE_BUSY_EMPTY, POSE_LINES, POSTURE_LINES, ROOM_RIGHT_NOW } from "./roomCopy";
+import { AWAY_LINE, BORN_IN, fillRoom, HELD_STANDING_LINES, PIN_ARIA, POSE_BUSY_EMPTY, POSE_LINES, POSTURE_LINES, ROOM_RIGHT_NOW } from "./roomCopy";
 
 /** Colours are CSS variable names only (DESIGN.md: no new colours). */
 export type ColorVar = "--fire" | "--earth" | "--air" | "--water" | "--gold" | "--ember" | "--friend-pin" | "--line" | "--panel" | "--field" | "--ink" | "--dim";
@@ -93,7 +95,7 @@ export function propKit(venusLongitude: number): PlacedProp[] {
 
 export type Pose = "asleep" | "late" | "standing" | "busy";
 export type Posture = "bouncy" | "relaxed" | "folded" | "window";
-export type HeldProp = "notebook" | null;
+export type HeldProp = "notebook" | "mug" | "lantern" | "star-phone" | null;
 /** `held` is the prop in the avatar's hands. It comes from the status line, so a busy avatar may hold nothing. */
 export type AvatarState = { pose: Pose; posture: Posture; idleSpeed: number; held: HeldProp };
 const POSTURE_SPEED: Record<Posture, number> = { bouncy: 2.2, relaxed: 1, folded: 0.6, window: 0.8 };
@@ -130,9 +132,20 @@ export type RoomInput = {
   headMode?: HeadMode;
   /** Sun body: the sign's "outfit" (default) or the clean "minimal" Element Colour cloak. */
   bodyMode?: BodyMode;
+  /** Which Big Three sign dresses the painted head (default "moon") and body (default "sun"). */
+  headSource?: SignSource;
+  bodySource?: SignSource;
+  /** Per-Starling head and body sources, keyed by Starling id, for drawing other saved Starlings (Gallery). */
+  starlingSources?: Record<string, StarlingSources>;
+  /** Device-wide starting sources, used for a Starling with no pick of its own. */
+  deviceSources?: StarlingSources;
+  /** False when the birth time is not known, so there is no Rising to offer. Missing means known. */
+  risingKnown?: boolean;
   /** False on production for normal players: a saved dev toggle (forced room) is ignored then. */
   pilotControls?: boolean;
   pilotRoom?: PilotRoomPref;
+  /** Phase 6.4: the island being visited from the island map. Its painted room is shown instead of the Venus room. */
+  islandRoom?: PilotSign;
 };
 
 /** Which bespoke layered Venus room the companion lives in. */
@@ -166,7 +179,12 @@ export type RoomScene = {
 
 /** Room wording for the pose line, shared by the visible list and the aria label. */
 export function poseLineFor(name: string, avatar: AvatarState): string {
-  const template = avatar.pose === "busy" && avatar.held !== "notebook" ? POSE_BUSY_EMPTY : POSE_LINES[avatar.pose];
+  const held = avatar.held;
+  const template = avatar.pose === "busy" && held !== "notebook"
+    ? POSE_BUSY_EMPTY
+    : avatar.pose === "standing" && held !== null && held !== "notebook"
+      ? HELD_STANDING_LINES[held]
+      : POSE_LINES[avatar.pose];
   return `${fillRoom(template, { name })} ${avatar.pose === "asleep" ? "" : POSTURE_LINES[avatar.posture]}`.trim();
 }
 
@@ -191,7 +209,7 @@ export function roomScene(input: RoomInput): RoomScene {
   const rising = signIndex(input.natal.ascendant);
   const charm = parseCharmKey(input.charms?.[rising]);
   const devControls = input.pilotControls ?? true;
-  const pilotRoom = pilotRoomFor(signIndex(venus), devControls ? input.pilotRoom ?? "auto" : "auto");
+  const pilotRoom = input.islandRoom ?? pilotRoomFor(signIndex(venus), devControls ? input.pilotRoom ?? "auto" : "auto");
   return {
     pilot: { room: pilotRoom },
     presence,
@@ -212,6 +230,9 @@ export function roomScene(input: RoomInput): RoomScene {
       ...(charm ? { charm } : {}),
       headMode: input.headMode ?? "crest",
       bodyMode: input.bodyMode ?? "outfit",
+      headSource: input.headSource ?? DEFAULT_HEAD_SOURCE,
+      bodySource: input.bodySource ?? DEFAULT_BODY_SOURCE,
+      risingKnown: input.risingKnown !== false && Number.isFinite(input.natal.ascendant),
     },
     avatar,
     band: input.band,

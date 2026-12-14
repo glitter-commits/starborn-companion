@@ -4,8 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Starborn Companion</title>
-  <meta name="description" content="Hatch a companion born under the real sky. Their chart, mood, and the text they send come from the actual planets.">
-  <meta name="theme-color" content="#080d1f">
+  <meta name="description" content="Hatch a Starling born under the real sky. Their chart, mood, and the text they send come from the actual planets.">
+  <meta name="color-scheme" content="only dark">
+  <meta name="theme-color" content="#150c1f">
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <script>
     (function () {
@@ -15,8 +16,11 @@
           ? stored
           : (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
         document.documentElement.setAttribute("data-theme", theme);
-        var meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.setAttribute("content", theme === "light" ? "#eef1ea" : "#080d1f");
+        var light = theme === "light";
+        var color = document.querySelector('meta[name="theme-color"]');
+        if (color) color.setAttribute("content", light ? "#f3effa" : "#150c1f");
+        var scheme = document.querySelector('meta[name="color-scheme"]');
+        if (scheme) scheme.setAttribute("content", light ? "only light" : "only dark");
       } catch (error) {
         document.documentElement.setAttribute("data-theme", "dark");
       }
@@ -27,10 +31,9 @@
   <a class="skip" href="#main">Skip to content</a>
   <header class="site-header">
     <div class="brand">
-      <p class="mark">Star-Born</p>
+      <p class="mark">Starborn</p>
       <p class="sub">Companion</p>
     </div>
-    <nav id="roster" class="roster" aria-label="Saved companions" hidden></nav>
     <div class="header-tools">
       <nav class="site-links" aria-label="Site">
         <a href="./changelog.html">Changelog</a>
@@ -38,9 +41,10 @@
       <button type="button" class="button" id="themeToggle">Light mode</button>
     </div>
   </header>
+  <nav id="roster" class="roster-strip" aria-label="Saved Starlings" hidden></nav>
   <p id="status" class="visually-hidden" aria-live="polite"></p>
   <noscript class="noscript">
-    <p>Star-Born Companion casts the chart in this browser, so it needs JavaScript switched on.</p>
+    <p>Starborn Companion casts the chart in this browser, so it needs JavaScript switched on.</p>
   </noscript>
   <main id="main" hidden>
     <section id="hatch" class="hatch" aria-labelledby="hatchTitle">
@@ -64,7 +68,7 @@
       </div>
       <div class="hatch-copy">
         <p class="kicker">The hatchery</p>
-        <h1 id="hatchTitle">Hatch a star-born companion</h1>
+        <h1 id="hatchTitle">Hatch a Starborn Starling</h1>
         <p class="lede">Name them and pick a place. The minute you hatch them, their chart is cast from the real sky. That chart decides who they are, how they keep house, and the goal they are already chasing.</p>
         <form id="hatchForm" class="form" novalidate>
           <label class="field" for="fName">Name
@@ -139,9 +143,12 @@
           <h2 class="section-title" id="homeTitle">Sky &amp; Room</h2>
           <p class="hint">The sky they were born under and the room they live in.</p>
         </div>
+        <div class="tonights-sky" id="tonightsSky" hidden></div>
         <div class="home-tabs" role="group" aria-label="Show in Sky &amp; Room">
           <button type="button" class="button" data-home-view="room" id="roomTab" aria-pressed="false">Room</button>
+          <button type="button" class="button" data-home-view="gallery" id="galleryTab" aria-pressed="false">Gallery</button>
           <button type="button" class="button" data-home-view="globe" id="globeTab" aria-pressed="false">Shared Sky</button>
+          <button type="button" class="button" data-home-view="islands" id="islandsTab" aria-pressed="false">Islands</button>
           <button type="button" class="button" id="homeFlat" aria-pressed="false" hidden>Flat view</button>
         </div>
         <div class="home-body">
@@ -226,13 +233,60 @@
         </div>
       </div>
     </section>
+
+    <section id="comingSoon" class="coming-soon" aria-labelledby="comingSoonTitle">
+      <div class="coming-soon-head">
+        <p class="kicker">Coming Soon / In Development</p>
+        <h2 id="comingSoonTitle" class="coming-soon-title">What your Starling may do next</h2>
+        <p class="lede">A look ahead at the ideas taking shape for Starborn Companion. None of these are in the app yet.</p>
+      </div>
+      <ol class="coming-soon-grid">
+        <li class="coming-soon-card">
+          <p class="coming-soon-index" aria-hidden="true">I</p>
+          <h3>Mini-games with your Starling</h3>
+          <p>Quick cozy games together: stargazing, constellation puzzles, card and tarot pulls, and tea-making.</p>
+        </li>
+        <li class="coming-soon-card">
+          <p class="coming-soon-index" aria-hidden="true">II</p>
+          <h3>Exploring planets</h3>
+          <p>Travel out from your room to planetary realms, from the Venus gardens to the Mercury markets and the rings of Saturn, and bring back souvenirs.</p>
+        </li>
+        <li class="coming-soon-card">
+          <p class="coming-soon-index" aria-hidden="true">III</p>
+          <h3>Room decorating &amp; cozy shop</h3>
+          <p>Unlock and place new furniture, plants, rugs, and wall art.</p>
+        </li>
+        <li class="coming-soon-card">
+          <p class="coming-soon-index" aria-hidden="true">IV</p>
+          <h3>Wardrobe &amp; earnable outfits</h3>
+          <p>Collect new robes, accessories, hairstyles, and Rising charms from daily check-ins.</p>
+        </li>
+        <li class="coming-soon-card">
+          <p class="coming-soon-index" aria-hidden="true">V</p>
+          <h3>Visiting friends' rooms</h3>
+          <p>Drop into friends' painted rooms, leave little gifts, and see how your charts click.</p>
+        </li>
+        <li class="coming-soon-card">
+          <p class="coming-soon-index" aria-hidden="true">VI</p>
+          <h3>Daily transit quests &amp; keepsakes</h3>
+          <p>Real-sky events, such as full moons, eclipses, and retrogrades, that drop seasonal room items.</p>
+        </li>
+      </ol>
+      <p class="coming-soon-note hint">In development. Each one will be noted in the <a href="./changelog.html">Changelog</a> once it ships.</p>
+    </section>
   </main>
-  <dialog id="phoneDialog" class="phone" aria-labelledby="phoneTitle">
+  <dialog id="phoneDialog" class="phone" aria-labelledby="phoneTitle" data-phone-theme="pink" data-screen="lock">
     <div class="phone-frame">
-      <div class="phone-bar">
-        <button type="button" class="icon-button" id="phoneBack" aria-label="Back to the home screen" hidden>‹</button>
-        <h2 id="phoneTitle" class="phone-title">Their phone</h2>
-        <button type="button" class="icon-button" id="phoneClose" aria-label="Close their phone">✕</button>
+      <div class="phone-statusbar" id="phoneStatusBar">
+        <span class="phone-status-net" aria-hidden="true"><svg viewBox="0 0 18 12" focusable="false"><rect x="0" y="8" width="3" height="4" rx="0.5"/><rect x="5" y="5.5" width="3" height="6.5" rx="0.5"/><rect x="10" y="3" width="3" height="9" rx="0.5"/><rect x="15" y="0" width="3" height="12" rx="0.5"/></svg>STARNET</span>
+        <span class="phone-status-mid" aria-hidden="true"><span id="phoneStatusTime" class="phone-status-time"></span><svg class="phone-status-padlock" viewBox="0 0 12 14" focusable="false"><rect x="1" y="6" width="10" height="8" rx="1.5"/><path d="M3.5 6V4.5a2.5 2.5 0 0 1 5 0V6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span>
+        <span class="phone-status-battery" aria-hidden="true"><svg viewBox="0 0 26 12" focusable="false"><rect x="0.75" y="0.75" width="21.5" height="10.5" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="23" y="3.5" width="2.5" height="5" rx="1"/><rect x="2.75" y="2.75" width="14" height="6.5" rx="1"/></svg></span>
+      </div>
+      <div class="phone-bar" id="phoneBar">
+        <button type="button" class="phone-back" id="phoneBack" aria-label="Back to the home screen" hidden><span class="phone-back-pill"><svg viewBox="0 0 10 16" aria-hidden="true" focusable="false"><path d="M8 2L2 8l6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Home</span></button>
+        <h2 id="phoneTitle" class="phone-title visually-hidden">Their phone</h2>
+        <p id="phoneBarLabel" class="phone-bar-label" aria-hidden="true"></p>
+        <button type="button" class="icon-button phone-close" id="phoneClose" aria-label="Close their phone"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
       </div>
       <div id="phoneScreen" class="phone-screen"></div>
       <div class="phone-home-bar">
@@ -261,7 +315,7 @@
   </dialog>
   <dialog id="sharePreview" class="phone friends share-dialog" aria-labelledby="sharePreviewTitle"></dialog>
   <footer class="site-footer">
-    <p>Kept in this browser unless you choose to share a companion. Nothing spoils if you close the book.</p>
+    <p>Kept in this browser unless you choose to share a Starling. Nothing spoils if you close the book.</p>
     <nav class="site-footer-links" aria-label="About this site">
       <a href="./changelog.html">Changelog</a>
       <a href="./privacy.html">Privacy</a>

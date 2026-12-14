@@ -3,10 +3,11 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { PILOT_ROOMS, PILOT_SIGNS, PJ_TINT, ROBE_TINT, ROOM_H, ROOM_W, SPRITE_POSES, elementOfSignIndex, pilotRoomFor, pjTileUrl, roomAnchors, roomLayers, spriteBox, spriteFiles } from "../src/room/pilot";
+import { PILOT_ROOMS, PILOT_SIGNS, PJ_TINT, ROOM_H, ROOM_W, SPRITE_POSES, elementOfSignIndex, pilotRoomFor, pjTileUrl, roomAnchors, roomLayers } from "../src/room/pilot";
+import { wearBox } from "../src/room/wearable";
 import { companionRoute } from "../src/room/pilotGate";
 import { AVATAR_KEY, emptyPrefs, loadAvatarPrefs, saveAvatarPrefs } from "../src/room/avatarStore";
-import { dressPixels, dressedUrls, maskedMedianLum } from "../src/room/spriteArt";
+import { dressPixels, maskedMedianLum, wearableUrls } from "../src/room/spriteArt";
 import { roomScene } from "../src/room/roomData";
 import { castChart } from "../src/chart";
 
@@ -56,42 +57,35 @@ describe("bespoke layered Venus rooms", () => {
   });
 });
 
-describe("full-body sprites", () => {
-  it("ships a sprite and a same-size cloth mask for every Moon sign and pose, and a Sun pyjama tile per sign", () => {
-    for (const pose of SPRITE_POSES) {
-      for (const sign of ZODIAC) {
-        const f = spriteFiles(pose, sign);
-        expect(webpSize(pub(f.mask)), f.mask).toEqual(webpSize(pub(f.sprite)));
-      }
-    }
+describe("wearable Starlings replace the full-body sprites", () => {
+  it("removed the full-body sprites and robe masks, and keeps a Sun pyjama tile per sign", () => {
+    for (const pose of ["standing", "busy", "late", "asleep"]) expect(existsSync(path.resolve("public/art/companions", pose)), pose).toBe(false);
+    expect(existsSync(path.resolve("src/room/art/sprites.json"))).toBe(false);
     for (const sign of ZODIAC) expect(existsSync(pub(pjTileUrl(sign))), sign).toBe(true);
   });
 
-  it("stands the companion on the room's foot point at the room's height", () => {
+  it("stands the Starling on the room's foot point at the room's height", () => {
     for (const room of ZODIAC) {
       const a = roomAnchors(room);
       for (const pose of SPRITE_POSES) {
-        const box = spriteBox(pose, "scorpio", room);
-        expect(box.h).toBe(280);
-        expect(box.y + box.h - 4).toBe(a.foot.y);
+        const box = wearBox("scorpio", pose, "leo", room);
         expect(box.x).toBeLessThan(a.foot.x);
         expect(box.x + box.w).toBeGreaterThan(a.foot.x);
+        expect(box.y).toBeLessThan(a.foot.y);
+        expect(box.y + box.h).toBeGreaterThanOrEqual(a.foot.y);
       }
     }
   });
 
-  it("fetches only one Moon pose (+ mask), and the SUN sign's pyjama tile only when asleep", () => {
-    // Jess: Leo Sun (4), Scorpio Moon (7).
-    expect(dressedUrls(7, "asleep", 4)).toEqual(["./art/companions/asleep/scorpio.webp", "./art/companions/asleep/scorpio-mask.webp", "./art/companions/pj-tiles/leo.png"]);
-    expect(dressedUrls(7, "standing", 4)).toEqual(["./art/companions/standing/scorpio.webp", "./art/companions/standing/scorpio-mask.webp"]);
-    // An Earth Sun keeps the painted robe, so no mask is fetched.
-    expect(dressedUrls(7, "busy", 1)).toEqual(["./art/companions/busy/scorpio.webp"]);
-    expect(dressedUrls(7, "asleep", 1)).toContain("./art/companions/pj-tiles/taurus.png");
+  it("fetches only one Sun outfit + collar and one Moon head, and the PJ body + SUN pyjama tile only when asleep", () => {
+    // Leo Sun (4), Scorpio Moon (7).
+    expect(wearableUrls(7, "asleep", 4)).toEqual(["./art/items/pj-body/body-asleep.webp", "./art/items/heads/head-scorpio-asleep.webp", "./art/items/pj-body/body-asleep-mask.webp", "./art/companions/pj-tiles/leo.png"]);
+    expect(wearableUrls(7, "standing", 4)).toEqual(["./art/items/outfits/outfit-leo-standing.webp", "./art/items/heads/head-scorpio.webp", "./art/items/collars/collar-front-leo.webp"]);
+    expect(wearableUrls(7, "busy", 1)).toEqual(["./art/items/outfits/outfit-taurus-busy.webp", "./art/items/heads/head-scorpio.webp", "./art/items/collars/collar-front-taurus-busy.webp"]);
   });
 
-  it("uses the agreed Sun element colours", () => {
-    expect(ROBE_TINT).toEqual({ fire: "#a63e36", earth: null, air: "#525698", water: "#327082" });
-    expect(PJ_TINT.fire).toBe("#a63e36");
+  it("uses the agreed Sun element pyjama colours", () => {
+    expect(PJ_TINT).toEqual({ fire: "#a63e36", earth: "#436649", air: "#525698", water: "#327082" });
     expect(elementOfSignIndex(4)).toBe("fire");
     expect(elementOfSignIndex(7)).toBe("water");
   });

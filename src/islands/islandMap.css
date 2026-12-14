@@ -1,0 +1,79 @@
+/* Phase 6.4: the line-work island map. Colours come from the theme variables only, so light and dark both work. */
+.home-stage[data-view="islands"] { aspect-ratio: auto; max-height: none; place-items: stretch; overflow: visible; }
+.isl-map { position: relative; width: 100%; padding: 12px; }
+.isl-sea { display: none; }
+.isl-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.isl-pin {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 2px;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 4px 8px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+  text-align: center;
+}
+.isl-pin:focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }
+.isl-art { width: 100%; max-width: 92px; height: auto; overflow: visible; }
+.isl-shore { fill: color-mix(in srgb, var(--gold) 10%, transparent); stroke: var(--gold); stroke-width: 1.5; }
+.isl-surf { fill: none; stroke: var(--gold); stroke-width: 0.8; opacity: 0.45; stroke-dasharray: 3 3; }
+.isl-mark { fill: none; stroke: var(--gold); stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; opacity: 0.8; }
+.isl-name { font-family: Cinzel, Georgia, serif; font-size: 13px; line-height: 1.2; overflow-wrap: anywhere; max-width: 100%; }
+.isl-state { font-size: 12px; color: var(--dim); }
+.isl-pin[data-state="season"] .isl-state { color: var(--ember); }
+.isl-pin[data-state="closed"] .isl-shore { fill: none; stroke: var(--line); stroke-dasharray: 4 3; }
+.isl-pin[data-state="closed"] .isl-surf, .isl-pin[data-state="closed"] .isl-mark { stroke: var(--line); }
+.isl-pin[data-state="closed"] .isl-name { color: var(--dim); }
+.isl-pin[aria-expanded="true"] { border-color: var(--gold); }
+.isl-panel { display: grid; gap: 8px; }
+.isl-title { margin: 0; font-family: Cinzel, Georgia, serif; font-size: 18px; color: var(--gold); }
+.isl-intro, .isl-notice, .isl-choice-line, .isl-how { margin: 0; }
+.isl-notice { color: var(--ember); }
+.isl-detail { display: grid; gap: 8px; }
+.isl-detail:empty { display: none; }
+.isl-detail-name { margin: 0; font-family: Cinzel, Georgia, serif; font-size: 16px; }
+.isl-choose { justify-self: start; }
+.isl-visit-line { margin: 0; color: var(--ember); }
+
+/* Middle widths: four columns, so every island keeps a generous tap area that no neighbour shares. */
+@media (min-width: 560px) {
+  .isl-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* Wide enough for the ring: the islands sit on a ring around a compass, like a sea chart. Below this the ring would be
+   too small and neighbouring islands' labels would run into each other. */
+@media (min-width: 850px) {
+  .isl-map { aspect-ratio: 1 / 1; max-width: 760px; margin-inline: auto; padding: 0; }
+  .isl-sea { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
+  .isl-route { fill: none; stroke: var(--gold); stroke-width: 0.25; stroke-dasharray: 1 1.4; opacity: 0.55; vector-effect: non-scaling-stroke; }
+  .isl-compass { fill: none; stroke: var(--gold); stroke-width: 0.3; opacity: 0.6; vector-effect: non-scaling-stroke; }
+  .isl-list { display: block; position: absolute; inset: 0; }
+  .isl-item { position: absolute; left: var(--x); top: var(--y); width: 23%; transform: translate(-50%, -50%); }
+  .isl-art { max-width: 76px; }
+  .isl-name { font-size: 12px; }
+  .isl-pin { background: transparent; overflow: visible; }
+  .isl-name, .isl-state { background: var(--field); padding: 0 4px; border-radius: 4px; }
+  /* Only the island's own art and words take taps, so a neighbour's transparent button box never covers them. */
+  .isl-pin { pointer-events: none; }
+  .isl-pin > * { pointer-events: auto; }
+  /* The list item is only a place on the ring: taps on it fall through to the sea, never to a neighbour. */
+  .isl-item { pointer-events: none; }
+}
+
+/* On wide screens the map uses the full card, with its panel underneath, so the ring has room for every name. */
+@media (min-width: 900px) {
+  .home-body:has(> .home-stage > .isl-map) { grid-template-columns: minmax(0, 1fr); }
+  .home-body:has(> .home-stage > .isl-map) .isl-panel { max-width: 760px; margin-inline: auto; width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) { .isl-pin { transition: none; } }
+@media (forced-colors: active) {
+  .isl-shore, .isl-surf, .isl-mark, .isl-route, .isl-compass { stroke: CanvasText; fill: none; }
+  .isl-pin[aria-expanded="true"] { border-color: Highlight; }
+}

@@ -1,15 +1,19 @@
-:root { color-scheme: dark; --bg: #080d1f; --panel: #111a36; --line: #3a4d85; --ink: #ecebf5; --dim: #9fb0d6; --gold: #d4b46a; --ember: #ff8a4c; --field: #0c1430; --danger: #e86a58; }
-/* Admin is dark only (midnight blue, like the app's dark theme). No light override. */
+:root { color-scheme: only dark; --bg: #150c1f; --panel: #211330; --panel-soft: #2c1b40; --line: #5b3d75; --ink: #f8effa; --dim: #baa3c9; --gold: #ecc472; --field: #2c1b40; --pill-bg: #452559; --on-gold: #1a1408; --danger: #e86a58; }
+:root[data-theme="light"] { color-scheme: only light; --bg: #f3effa; --panel: #ffffff; --panel-soft: #f8f5fc; --line: #cfc3e6; --ink: #1e1836; --dim: #655b85; --gold: #9a6f1d; --field: #f8f5fc; --pill-bg: #ebe3fa; --on-gold: #fffaf0; --danger: #b2382a; }
+/* Without script, follow the device. */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) { color-scheme: only light; --bg: #f3effa; --panel: #ffffff; --panel-soft: #f8f5fc; --line: #cfc3e6; --ink: #1e1836; --dim: #655b85; --gold: #9a6f1d; --field: #f8f5fc; --pill-bg: #ebe3fa; --on-gold: #fffaf0; --danger: #b2382a; }
+}
 * { box-sizing: border-box; }
-body { margin: 0; background: radial-gradient(900px 500px at 0% 0%, rgba(212, 180, 106, 0.10), transparent 60%), radial-gradient(800px 500px at 100% 0%, rgba(255, 138, 76, 0.08), transparent 60%), var(--bg); background-attachment: fixed; min-height: 100vh; color: var(--ink); font: 16px/1.5 Inter, "Segoe UI", system-ui, sans-serif; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 Inter, "Segoe UI", system-ui, sans-serif; }
 main { max-width: 1180px; margin: 0 auto; padding: 24px 16px 64px; }
-h1 { font-family: Cinzel, Georgia, serif; color: var(--gold); margin: 0 0 4px; }
+h1 { font-family: Cinzel, Georgia, serif; margin: 0 0 4px; }
 .dim { color: var(--dim); margin: 0 0 16px; }
 button { font: inherit; min-height: 40px; padding: 6px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--field); color: var(--ink); cursor: pointer; }
 button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .tabs { display: flex; gap: 8px; }
-.tabs [aria-selected="true"] { background: var(--gold); color: var(--bg); border-color: var(--gold); }
-.pill { position: sticky; top: 8px; z-index: 2; display: block; margin: 12px auto; border-radius: 999px; background: var(--gold); color: var(--bg); border-color: var(--gold); font-weight: 700; }
+.tabs [aria-selected="true"] { background: var(--pill-bg); color: var(--gold); border-color: var(--gold); }
+.pill { position: sticky; top: 8px; z-index: 2; display: block; margin: 12px auto; border-radius: 999px; background: var(--gold); color: var(--on-gold); border-color: var(--gold); font-weight: 700; }
 .pill[hidden] { display: none; }
 .status:empty { display: none; }
 .status { padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--field); }
@@ -34,4 +38,4 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .totals:empty { display: none; }
 .total { display: inline-flex; align-items: baseline; gap: 6px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); color: var(--dim); font-size: 14px; }
 .total strong { color: var(--gold); font-size: 18px; font-variant-numeric: tabular-nums; }
-.total.ember strong { color: var(--ember); }
+.total.ember strong { color: var(--danger); }

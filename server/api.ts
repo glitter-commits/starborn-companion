@@ -11,6 +11,7 @@ import { allowRequest, pepperConfigured, type Bucket } from "./rateLimit";
 import { handleAdmin } from "./admin";
 import { deleteCardsWithHandover, planCreatorHandover } from "./handover";
 import { onlyFields, validateCard } from "./validate";
+import { synthesiseLine, validateVoiceRequest, voiceConfigured, VoiceError } from "./voice";
 
 export const MAX_BODY_BYTES = 2048;
 export const MAX_DELETE_ALL_BODY_BYTES = 8192;
@@ -152,6 +153,7 @@ export function friendView(card: CardRow) {
 
 function bucketFor(method: string, segments: string[]): Bucket {
   if (method === "GET") return "read";
+  if (method === "POST" && segments.length === 1 && segments[0] === "voice") return "voice";
   const path = segments.join("/");
   if (method === "POST" && (path === "cards" || path === "circles" || path === "circles/join" || /^circles\/[^/]+\/rotate-code$/.test(path))) return "strict";
   return "write";
@@ -402,6 +404,13 @@ export async function handleApi(request: Request, env: Env, now: Date = new Date
       return await handleAdmin(request, env, adminPath.slice("/api/v1/admin".length).split("/").filter(Boolean), now);
     }
     if (!originAllowed(request.headers.get("Origin"), env)) return fail(403, "origin_not_allowed");
+    const isVoice = new URL(request.url).pathname === "/api/v1/voice";
+    if (isVoice) {
+      // Paid text to speech: browsers only (a real Origin), POST only, and only when the Pages secret is set.
+      if (request.method.toUpperCase() !== "POST") return fail(404, "not_found");
+      if (request.headers.get("Origin") === null) return fail(403, "origin_not_allowed");
+      if (!voiceConfigured(env)) return fail(503, "voice_unavailable");
+    }
     const db = env.DB;
     if (!db) return fail(503, "unavailable");
     if (!pepperConfigured(env)) {
@@ -414,8 +423,14 @@ export async function handleApi(request: Request, env: Env, now: Date = new Date
     const segments = url.pathname.slice(prefix.length).split("/").filter(Boolean);
     const ip = request.headers.get("CF-Connecting-IP") ?? "unknown";
     if (!(await allowRequest(env, db, ip, bucketFor(request.method.toUpperCase(), segments), now))) return fail(429, "rate_limited");
+    if (isVoice) {
+      const parsed = validateVoiceRequest(await readJson(request, MAX_BODY_BYTES));
+      if (!parsed.ok) return fail(400, parsed.error);
+      return await synthesiseLine(parsed.value, env);
+    }
     return await route(db, request, segments, now);
   } catch (error) {
+    if (error instanceof VoiceError) return json(error.status, { error: error.code });
     if (error instanceof HttpError) return json(error.status, { error: error.code });
     return json(500, { error: "server_error" });
   }

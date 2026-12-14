@@ -7,14 +7,12 @@
   "use strict";
   var API = "../api/v1/admin/";
   var REFRESH_MS = 30000;
-  var ART_BASE = "../art/companions/standing/";
-  /* Companion art, the same full-body standing sprite as the room on main: the Moon sign's sprite, with the cloth
-     inside its mask recoloured live in the Sun element's robe colour (the maths of src/room/spriteArt.ts dressPixels).
-     Sizes come from src/room/art/sprites.json, tints from src/room/pilot.ts ROBE_TINT; tests/admin-gallery.test.ts
-     keeps these in step. Earth keeps the painted robe, so no mask is fetched for it. */
-  var ART = {"standing":{"aries":[720,1044],"taurus":[708,1029],"gemini":[652,1122],"cancer":[680,1119],"leo":[651,1003],"virgo":[681,1086],"libra":[693,976],"scorpio":[624,1174],"sagittarius":[663,1091],"capricorn":[748,1140],"aquarius":[673,1077],"pisces":[739,1118]},"robeTint":{"fire":"#a63e36","earth":null,"air":"#525698","water":"#327082"},"lumRef":0.42};
+  var ITEMS_BASE = "../art/items/";
+  /* Companion art, the same wearable Starling as the room: the Sun sign's standing outfit, a soft chin shadow clipped to
+     the outfit, the Moon sign's head on the outfit's head point, then the front collar strip on top (src/room/spriteArt.ts).
+     Sizes and anchors come from src/room/art/wearable.json; tests/admin-gallery.test.ts keeps these in step. */
+  var ART = {"outfits":{"aries":{"size":[265,281],"headAnchor":[104,48]},"taurus":{"size":[265,281],"headAnchor":[104,48]},"gemini":{"size":[265,281],"headAnchor":[104,48]},"cancer":{"size":[265,281],"headAnchor":[101,48]},"leo":{"size":[265,281],"headAnchor":[91,48]},"virgo":{"size":[265,281],"headAnchor":[99,48]},"libra":{"size":[265,281],"headAnchor":[106,48]},"scorpio":{"size":[265,281],"headAnchor":[102,48]},"sagittarius":{"size":[265,281],"headAnchor":[94,48]},"capricorn":{"size":[265,281],"headAnchor":[108,48]},"aquarius":{"size":[265,281],"headAnchor":[110,48]},"pisces":{"size":[265,281],"headAnchor":[128,48]}},"heads":{"aries":{"size":[236,180],"neckAnchor":[118,160]},"taurus":{"size":[236,191],"neckAnchor":[122,172]},"gemini":{"size":[200,232],"neckAnchor":[100,205]},"cancer":{"size":[236,250],"neckAnchor":[118,217]},"leo":{"size":[236,232],"neckAnchor":[120,205]},"virgo":{"size":[236,242],"neckAnchor":[124,218]},"libra":{"size":[236,179],"neckAnchor":[120,155]},"scorpio":{"size":[236,303],"neckAnchor":[123,251]},"sagittarius":{"size":[236,248],"neckAnchor":[112,222]},"capricorn":{"size":[236,248],"neckAnchor":[128,220]},"aquarius":{"size":[236,236],"neckAnchor":[117,204]},"pisces":{"size":[234,196],"neckAnchor":[122,158]}},"chinShadow":{"color":"#150c1f","opacity":0.42,"offset":[0,4],"blur":5}};
   var SIGNS = ["Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo", "Libra", "Scorpio", "Sagittarius", "Capricorn", "Aquarius", "Pisces"];
-  var ELEMENTS = ["fire", "earth", "air", "water"];
   var MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   var CONFIRM_TEXT = "This deletes the shared card for everyone in its circles. The player keeps their companion.";
 
@@ -34,7 +32,6 @@
     return node;
   }
   function say(text) { statusLine.textContent = text || ""; }
-  function url(sign, mask) { return ART_BASE + sign + (mask ? "-mask" : "") + ".webp"; }
   var images = {};
   function loadImage(src) {
     if (!images[src]) {
@@ -48,56 +45,62 @@
     }
     return images[src];
   }
-  function pixels(img, w, h) {
-    var canvas = document.createElement("canvas");
-    canvas.width = w; canvas.height = h;
-    var ctx = canvas.getContext("2d", { willReadFrequently: true });
-    ctx.drawImage(img, 0, 0, w, h);
-    return { canvas: canvas, ctx: ctx, data: ctx.getImageData(0, 0, w, h) };
+  function canvas(w, h) {
+    var node = document.createElement("canvas");
+    node.width = w; node.height = h;
+    return node;
   }
-  /* Same maths as dressPixels in src/room/spriteArt.ts: k = luminance / reference (highlights eased), target x k, blended by the mask. */
-  function dress(p, m, target, lumRef) {
-    var tr = parseInt(target.slice(1, 3), 16) / 255, tg = parseInt(target.slice(3, 5), 16) / 255, tb = parseInt(target.slice(5, 7), 16) / 255;
-    for (var i = 0; i < p.length; i += 4) {
-      var w = Math.min(1, m[i] / 255);
-      if (w < 0.004) continue;
-      var r = p[i] / 255, g = p[i + 1] / 255, b = p[i + 2] / 255;
-      var k = (0.2126 * r + 0.7152 * g + 0.0722 * b) / lumRef;
-      if (k > 1) k = 1 + (k - 1) * 0.8;
-      p[i] = (r + (Math.min(1, tr * k) - r) * w) * 255 + 0.5;
-      p[i + 1] = (g + (Math.min(1, tg * k) - g) * w) * 255 + 0.5;
-      p[i + 2] = (b + (Math.min(1, tb * k) - b) * w) * 255 + 0.5;
-    }
+  function layout(moon, sun) {
+    var o = ART.outfits[sun], h = ART.heads[moon];
+    var hx = o.headAnchor[0] - h.neckAnchor[0], hy = o.headAnchor[1] - h.neckAnchor[1];
+    var left = Math.min(0, hx), top = Math.min(0, hy);
+    var right = Math.max(o.size[0], hx + h.size[0]), bottom = Math.max(o.size[1], hy + h.size[1]);
+    return { w: right - left, h: bottom - top, ox: -left, oy: -top, hx: hx - left, hy: hy - top };
   }
-  var dressed = {};
-  function dressedSprite(moon, sun) {
-    var element = ELEMENTS[SIGNS.indexOf(sun) % 4];
-    var key = moon + "_" + element;
-    if (dressed[key]) return dressed[key];
-    var tint = ART.robeTint[element];
-    var p = tint === null || tint === undefined
-      ? loadImage(url(moon, false)).then(function (img) { return pixels(img, img.naturalWidth, img.naturalHeight).canvas; })
-      : Promise.all([loadImage(url(moon, false)), loadImage(url(moon, true))]).then(function (both) {
-          var w = both[0].naturalWidth, h = both[0].naturalHeight;
-          var sprite = pixels(both[0], w, h);
-          dress(sprite.data.data, pixels(both[1], w, h).data.data, tint, ART.lumRef);
-          sprite.ctx.putImageData(sprite.data, 0, 0);
-          return sprite.canvas;
-        });
-    dressed[key] = p;
-    p.catch(function () { delete dressed[key]; });
+  var worn = {};
+  function wornSprite(moon, sun) {
+    var key = moon + "_" + sun;
+    if (worn[key]) return worn[key];
+    var p = Promise.all([
+      loadImage(ITEMS_BASE + "outfits/outfit-" + sun + "-standing.webp"),
+      loadImage(ITEMS_BASE + "heads/head-" + moon + ".webp"),
+      loadImage(ITEMS_BASE + "collars/collar-front-" + sun + ".webp")
+    ]).then(function (imgs) {
+      var L = layout(moon, sun), cs = ART.chinShadow;
+      var out = canvas(L.w, L.h), ctx = out.getContext("2d");
+      ctx.drawImage(imgs[0], L.ox, L.oy);
+      // Chin shadow: the head's silhouette, moved down and blurred, kept only where the outfit is painted.
+      var shade = canvas(L.w, L.h), sc = shade.getContext("2d"), far = L.w * 2;
+      sc.shadowColor = cs.color;
+      sc.shadowBlur = cs.blur * 2;
+      sc.shadowOffsetX = far + cs.offset[0];
+      sc.shadowOffsetY = cs.offset[1];
+      sc.drawImage(imgs[1], L.hx - far, L.hy);
+      sc.shadowColor = "transparent";
+      sc.globalCompositeOperation = "destination-in";
+      sc.drawImage(imgs[0], L.ox, L.oy);
+      ctx.globalAlpha = cs.opacity;
+      ctx.drawImage(shade, 0, 0);
+      ctx.globalAlpha = 1;
+      ctx.drawImage(imgs[1], L.hx, L.hy);
+      ctx.drawImage(imgs[2], L.ox, L.oy);
+      return out;
+    });
+    worn[key] = p;
+    p.catch(function () { delete worn[key]; });
     return p;
   }
 
   function art(card) {
     var moon = String(card.moon || "").toLowerCase();
-    var size = ART.standing[moon];
+    var sun = String(card.sun || "").toLowerCase();
     var box = el("div", "art");
     box.setAttribute("role", "img");
-    box.setAttribute("aria-label", card.sun + " Sun robe, " + card.moon + " Moon");
-    if (!size || SIGNS.indexOf(card.sun) < 0) return box;
-    box.style.aspectRatio = size[0] + " / " + size[1];
-    dressedSprite(moon, card.sun).then(function (canvas) {
+    box.setAttribute("aria-label", card.sun + " Sun outfit, " + card.moon + " Moon");
+    if (!ART.heads[moon] || !ART.outfits[sun] || SIGNS.indexOf(card.sun) < 0) return box;
+    var L = layout(moon, sun);
+    box.style.aspectRatio = L.w + " / " + L.h;
+    wornSprite(moon, sun).then(function (canvas) {
       var copy = el("canvas");
       copy.width = canvas.width; copy.height = canvas.height;
       copy.getContext("2d").drawImage(canvas, 0, 0);

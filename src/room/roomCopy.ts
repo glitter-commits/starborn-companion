@@ -17,6 +17,8 @@ export const VISIT = "Visit {name}";
 /** Phase 5A: a friend's pin on the Shared Sky. Shown only when that card is still cached. */
 export const VISIT_THEIR_ROOM = "Visit {name}'s room";
 export const VISIT_BACK = "Back to the Shared Sky";
+/** The visit was opened from the Gallery tab. */
+export const VISIT_BACK_GALLERY = "Back to the Gallery";
 /** A visit was open when the next circle refresh dropped the card. No blame. */
 export const VISIT_CLOSED = "That room is not on the Shared Sky right now.";
 /** Names the friend's companion and the Venus room. */
@@ -48,7 +50,7 @@ export const LEGEND_OTHER_COMPANIONS = "Your other companions";
 export const LEGEND_FRIENDS = "Friends";
 export const FRIEND_PIN = "A friend's companion in {circle}";
 export const SHADE_TITLE = "Colours";
-export const SHADE_HINT = "Pick a shade for each element in their chart, and a charm. Your choices stay on this device.";
+export const SHADE_HINT = "Pick a shade for the elements of their head and body signs, and a charm. Your choices stay on this device.";
 export const SHADE_GROUP = "{roles}: {element}";
 export const SHADE_ARIA = "{element} shade: {shade}";
 export const CHARM_TITLE = "Charm";
@@ -61,6 +63,14 @@ export const HEAD_ANIMAL = "Animal";
 export const BODY_TITLE = "Body";
 export const BODY_OUTFIT = "Sign outfit";
 export const BODY_MINIMAL = "Element colour";
+export const SOURCE_HEAD_TITLE = "Head sign";
+export const SOURCE_BODY_TITLE = "Body sign";
+export const SOURCE_HINT = "Choose which sign shapes the head and the body: Sun, Moon or Rising.";
+export const SOURCE_LABEL = { sun: "Sun", moon: "Moon", rising: "Rising" } as const;
+export const SOURCE_RISING_OFF = "Rising (needs birth time)";
+export const SOURCE_RISING_NOTE = "Rising needs a birth time, so it is switched off for now.";
+export const SOURCE_ARIA = "{part} sign from {source}";
+export const SOURCE_PART = { head: "Head", body: "Body" } as const;
 export const PILOT_TITLE = "Venus rooms (dev)";
 export const PILOT_HINT = "Try any of the twelve Venus rooms on any companion.";
 export const PILOT_ROOM_TITLE = "Room";
@@ -68,7 +78,7 @@ export const PILOT_ROOM_AUTO = "Their own";
 export const PAINTED_ROOM_ARIA = "{name} at home. {pose}";
 export const PAINTED_ROOM_AWAY = "{name}'s room. {name} is out, so the room is empty for now.";
 export const SHADE_AWAY = "They are out right now, so a new shade shows when they are home.";
-export const SHADE_ROLE = { sun: "Body", moon: "Head crest and scarf", rising: "Aura and charm" } as const;
+export const SHADE_ROLE = { sun: "Body", moon: "Head crest and scarf" } as const;
 export const SHADE_ELEMENT = { fire: "Fire", earth: "Earth", air: "Air", water: "Water" } as const;
 export const POSE_LINES = {
   asleep: "{name} is asleep.",
@@ -78,6 +88,15 @@ export const POSE_LINES = {
 } as const;
 /** Busy pose when the status line gives the avatar nothing to hold (e.g. "Arguing with the kettle, gently"). */
 export const POSE_BUSY_EMPTY = "{name} is busy around the room.";
+/** Standing pose when the status line puts one of the painted items in their lowered hand. */
+export const HELD_STANDING_LINES = {
+  mug: "{name} is standing about the room with a warm mug.",
+  lantern: "{name} is standing about the room, a lantern in hand.",
+  "star-phone": "{name} is standing about the room, star-phone in hand.",
+} as const;
+/** Caption under the painted Sun-sign outfit in the Colours picker. */
+export const OUTFIT_PREVIEW = "{sign} {source} outfit";
+export const OUTFIT_PREVIEW_ALT = "Painted {sign} {source}-sign outfit";
 export const POSTURE_LINES = {
   bouncy: "Light on their feet.",
   relaxed: "Easy and loose.",
@@ -167,11 +186,12 @@ export function allRoomLines(): string[] {
     BIRTH_PLACES, BIRTH_NOTE, BORN_IN, PIN_ARIA, VISIT, SHOWING_NOW, CONNECTIONS, NO_CONNECTIONS, NO_CONNECTIONS_FRIENDS, LEGEND_SHOWING_NOW, LEGEND_YOUR_COMPANIONS, LEGEND_OTHER_COMPANIONS, LEGEND_FRIENDS,
     FALLBACK_NO_3D, FALLBACK_LOST, FALLBACK_CHOSEN, ROOM_RIGHT_NOW, AWAY_LINE, AWAY_ROOM, ROOM_HOME, ROOM_GOAL, ROOM_LETTER,
     ROOM_ARIA, GLOBE_ARIA, SHADE_TITLE, SHADE_HINT, SHADE_GROUP, SHADE_ARIA, SHADE_AWAY, CHARM_TITLE, CHARM_GROUP, CHARM_ARIA, CHARM_ALL, HEAD_TITLE, HEAD_CREST, HEAD_ANIMAL, BODY_TITLE, BODY_OUTFIT, BODY_MINIMAL,
+    SOURCE_HEAD_TITLE, SOURCE_BODY_TITLE, SOURCE_HINT, ...Object.values(SOURCE_LABEL), SOURCE_RISING_OFF, SOURCE_RISING_NOTE, SOURCE_ARIA, ...Object.values(SOURCE_PART),
     PILOT_TITLE, PILOT_HINT, PILOT_ROOM_TITLE, PILOT_ROOM_AUTO,
     PAINTED_ROOM_ARIA, PAINTED_ROOM_AWAY,
     ROOM_ARIA, GLOBE_ARIA, GLOBE_ARIA_FRIENDS, FRIEND_PIN, SHADE_TITLE, SHADE_HINT, SHADE_GROUP, SHADE_ARIA, SHADE_AWAY, CHARM_TITLE, CHARM_GROUP, CHARM_ARIA, CHARM_ALL, HEAD_TITLE, HEAD_CREST, HEAD_ANIMAL, BODY_TITLE, BODY_OUTFIT, BODY_MINIMAL,
-    ...Object.values(SHADE_ROLE), ...Object.values(SHADE_ELEMENT), ...Object.values(POSE_LINES), POSE_BUSY_EMPTY, ...Object.values(POSTURE_LINES),
-    VISIT_THEIR_ROOM, VISIT_BACK, VISIT_CLOSED, VISIT_ARIA, VISIT_POSE,
+    ...Object.values(SHADE_ROLE), ...Object.values(SHADE_ELEMENT), ...Object.values(POSE_LINES), POSE_BUSY_EMPTY, ...Object.values(HELD_STANDING_LINES), OUTFIT_PREVIEW, OUTFIT_PREVIEW_ALT, ...Object.values(POSTURE_LINES),
+    VISIT_THEIR_ROOM, VISIT_BACK, VISIT_BACK_GALLERY, VISIT_CLOSED, VISIT_ARIA, VISIT_POSE,
     ...Object.values(VISIT_LINES).flat(), ...VISIT_QUIET, ...VISIT_WELCOME,
   ];
 }

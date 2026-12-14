@@ -1,49 +1,57 @@
 :root {
-  color-scheme: dark;
-  --bg: #080d1f;
-  --panel: #111a36;
-  --line: #3a4d85;
-  --ink: #ecebf5;
-  --dim: #9fb0d6;
-  --gold: #d4b46a;
+  /* Velvet Plum & Gold, the default dark theme. "only dark" stops mobile browsers (Samsung Internet Force Dark Mode) from re-inverting it. */
+  color-scheme: only dark;
+  --bg: #150c1f;
+  --panel: #211330;
+  --panel-soft: #2c1b40;
+  --line: #5b3d75;
+  --ink: #f8effa;
+  --dim: #baa3c9;
+  --gold: #ecc472;
   --on-gold: #1a1408;
+  --pill-bg: #452559;
+  --pill-border: #ecc472;
   --ember: #ff8a4c;
   --on-ember: #1a1008;
-  --field: #0c1430;
+  --field: #2c1b40;
   --fire: #e0703a;
   --earth: #c5d59a;
   --air: #d5e2f2;
   --water: #8ec0e0;
   --danger: #e58a8a;
   --friend-pin: #8ec0e0;
-  /* Hatchery egg orb: midnight indigo in dark; the old deep green is kept for the light theme. */
-  --egg-core: #2c3f86;
-  --egg-edge: #080d1f;
-  --sigil-edge: #0c1430;
+  /* Hatchery egg orb and sigil: twilight amethyst fading into the plum night. */
+  --egg-core: #6b3a8f;
+  --egg-edge: #150c1f;
+  --sigil-edge: #150c1f;
 }
 
 :root[data-theme="light"] {
-  color-scheme: light;
-  --bg: #eef1ea;
-  --panel: #fffcf6;
-  --line: #c4ad72;
-  --ink: #10231a;
-  --dim: #3e5248;
-  --gold: #7a5b12;
+  /* Moonlit Pearl, the light theme. "only light" stops Force Dark Mode from turning it muddy brown-olive. */
+  color-scheme: only light;
+  --bg: #f3effa;
+  --panel: #ffffff;
+  --panel-soft: #f8f5fc;
+  --line: #cfc3e6;
+  --ink: #1e1836;
+  --dim: #655b85;
+  --gold: #9a6f1d;
   --on-gold: #fffaf0;
+  --pill-bg: #ebe3fa;
+  --pill-border: #9a6f1d;
   --ember: #b8431d;
   --on-ember: #fffaf0;
-  --field: #f7f5ee;
+  --field: #f8f5fc;
   --danger: #9b2c2c;
   --friend-pin: #0f4c6e;
-  --globe-fill: #f3e4b9;
+  --globe-fill: #e6dcf6;
   --fire: #9a3412;
   --earth: #3f6212;
   --air: #1e3a5f;
   --water: #0f4c6e;
-  --egg-core: #2a5340;
-  --egg-edge: #07110c;
-  --sigil-edge: #10231a;
+  --egg-core: #a283d2;
+  --egg-edge: #4b2f7e;
+  --sigil-edge: #4f3585;
 }
 
 * { box-sizing: border-box; }
@@ -191,9 +199,16 @@ a.brand {
 
 .roster-button { padding: 0 14px; white-space: nowrap; }
 
-.roster-button[aria-pressed="true"], .button.primary {
+.button.primary {
   background: var(--gold);
   color: var(--on-gold);
+}
+
+/* The active pill: a plum (dark) or pearl (light) fill with a gold border and gold text. */
+.roster-button[aria-pressed="true"], .home-tabs .button[aria-pressed="true"] {
+  background: var(--pill-bg);
+  border-color: var(--pill-border);
+  color: var(--gold);
 }
 
 .button { padding: 0 18px; }
@@ -295,8 +310,10 @@ input, select {
 .city-list [role="option"] { cursor: pointer; }
 
 .city-list [aria-selected="true"] {
-  background: var(--gold);
-  color: var(--on-gold);
+  background: var(--pill-bg);
+  color: var(--gold);
+  outline: 1px solid var(--pill-border);
+  outline-offset: -1px;
 }
 
 .chosen, .hint, .source, .why, .character, .positions, .site-footer {
@@ -806,7 +823,6 @@ span.phone-day[data-marked="true"] { border: 1px dashed var(--line); }
 .home-card { display: grid; gap: 14px; }
 .home-head { display: grid; gap: 4px; }
 .home-tabs, .home-hub { display: flex; flex-wrap: wrap; gap: 8px; }
-.home-tabs .button[aria-pressed="true"] { background: var(--gold); color: var(--on-gold); }
 .home-body { display: grid; gap: 14px; }
 .home-stage {
   position: relative;
@@ -910,6 +926,7 @@ summary.shade-title { min-height: 44px; display: flex; align-items: center; curs
   font-weight: 600;
 }
 .mode-choice[aria-pressed="true"] { border: 2px solid var(--gold); background: var(--field); }
+.mode-choice[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; border-style: dashed; }
 .charm-row, .charm-all-row { display: flex; flex-wrap: wrap; gap: 8px; }
 .charm-choice {
   display: grid;
@@ -926,6 +943,9 @@ summary.shade-title { min-height: 44px; display: flex; align-items: center; curs
 }
 .charm-choice[aria-pressed="true"] { border: 2px solid var(--gold); background: var(--field); }
 .charm-icon { display: block; width: 44px; height: 44px; }
+img.charm-icon-painted { width: 48px; height: 48px; object-fit: contain; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.25)); }
+.outfit-preview { display: grid; justify-items: center; gap: 2px; margin: 0; padding: 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--field); width: fit-content; }
+.outfit-preview-img { display: block; width: 132px; height: auto; aspect-ratio: 265 / 281; object-fit: contain; }
 .charm-all > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--gold); font-weight: 600; }
 .charm-all-sign { display: grid; gap: 4px; margin: 6px 0; }
 .home-side { display: grid; gap: 10px; align-content: start; min-width: 0; }
@@ -1033,7 +1053,7 @@ summary.shade-title { min-height: 44px; display: flex; align-items: center; curs
 }
 
 /* Bespoke layered Venus rooms: live sky -> room-back -> companion sprite -> front-props, all on one 1024x768 grid. */
-.home-stage[data-pilot="true"] { aspect-ratio: 4 / 3; max-height: none; background: #0b0d22; }
+.home-stage[data-pilot="true"] { aspect-ratio: 4 / 3; max-height: none; background: #150c1f; }
 .pr-frame { position: absolute; inset: 0; overflow: hidden; container-type: inline-size; }
 .pr-inner { position: absolute; inset: 0; transition: transform 0.5s ease; will-change: transform; }
 /* The Colours picker is open: the whole painting and the companion on it zoom together (locked camera, gentle 1.28x). */
@@ -1053,7 +1073,7 @@ summary.shade-title { min-height: 44px; display: flex; align-items: center; curs
 .pr-companion { pointer-events: none; }
 .pr-companion[hidden] { display: none; }
 .pr-sprite { position: absolute; display: block; max-width: none; }
-canvas.pr-sprite[data-ready="false"] { opacity: 0; }
+canvas.pr-sprite[data-ready="false"], canvas.pr-sprite[data-ready="failed"] { opacity: 0; }
 canvas.pr-sprite { transition: opacity 0.25s ease; }
 .pr-sprite-charm { animation: pr-charm-bob 4.5s ease-in-out infinite alternate; }
 @keyframes pr-charm-bob { from { transform: translateY(0); } to { transform: translateY(-0.6cqw); } }
@@ -1073,6 +1093,9 @@ canvas.pr-sprite { transition: opacity 0.25s ease; }
   filter: drop-shadow(0 0 0.7cqw rgba(255, 205, 110, 0.7));
 }
 .pr-sprite-charm svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.pr-sprite-charm img.pr-charm-painted { display: block; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 0 0.5cqw rgba(255, 214, 140, 0.55)); }
+img.pr-held { pointer-events: none; object-fit: contain; filter: drop-shadow(0 0.3cqw 0.4cqw rgba(0, 0, 0, 0.35)); }
+img.pr-held[hidden] { display: none; }
 .pr-glow-mote {
   position: absolute; width: 0.9cqw; height: 0.9cqw; border-radius: 50%;
   background: radial-gradient(circle, rgba(255, 240, 200, 0.95) 0%, rgba(255, 214, 140, 0.6) 45%, transparent 75%);
@@ -1169,3 +1192,87 @@ canvas.pr-sprite { transition: opacity 0.25s ease; }
 .home-legend-dot-current { background: var(--ember); border-color: var(--ember); }
 .home-legend-dot-other { background: var(--gold); border-color: var(--gold); }
 .home-legend-dot-friend { background: var(--friend-pin); border-color: var(--friend-pin); }
+
+/* Coming Soon / In Development: a quiet look ahead, below the hatchery and the companion cards. */
+.coming-soon {
+  margin-top: 48px;
+  padding: 32px 0 8px;
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 22px;
+}
+
+.coming-soon-head { display: grid; gap: 4px; max-width: 68ch; }
+.coming-soon-head .kicker { margin: 0; }
+
+.coming-soon-title {
+  margin: 0;
+  font-size: clamp(24px, 4.5vw, 34px);
+  color: var(--gold);
+}
+
+.coming-soon-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.coming-soon-card {
+  position: relative;
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  padding: 22px 20px 20px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: linear-gradient(160deg, var(--panel) 0%, var(--panel-soft) 100%);
+  min-width: 0;
+}
+
+.coming-soon-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 20px auto;
+  height: 2px;
+  border-radius: 0 0 2px 2px;
+  background: linear-gradient(90deg, var(--gold), transparent);
+  opacity: 0.7;
+}
+
+.coming-soon-index {
+  margin: 0;
+  font-family: Cinzel, Georgia, serif;
+  font-size: 13px;
+  letter-spacing: 0.18em;
+  color: var(--gold);
+}
+
+.coming-soon-card h3 {
+  margin: 0;
+  font-family: Cinzel, Georgia, serif;
+  font-size: 18px;
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+.coming-soon-card p:not(.coming-soon-index) {
+  margin: 0;
+  color: var(--dim);
+}
+
+.coming-soon-note { margin: 0; }
+.coming-soon-note a { color: var(--gold); }
+
+@media (min-width: 640px) {
+  .coming-soon-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (min-width: 960px) {
+  .coming-soon-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.outfit-preview-worn { aspect-ratio: auto; width: 128px; height: auto; }
+.outfit-preview[data-rebuilding="true"] .outfit-preview-worn { opacity: 0; }
+.shade-groups { display: contents; }

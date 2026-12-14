@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 const read = (p: string) => readFileSync(path.resolve(p), "utf8");
 
-describe("admin totals and colours", () => {
+describe("admin totals", () => {
   it("the list and gallery responses both carry whole-table counts", () => {
     const server = read("server/admin.ts");
     expect(server.match(/totals: await totals\(db\)/g)?.length).toBe(2);
@@ -18,12 +18,5 @@ describe("admin totals and colours", () => {
     expect(js).toContain("showTotals(data.totals)");
     expect(js).toContain('"in the gallery"');
     expect(js).not.toMatch(/innerHTML|outerHTML|insertAdjacentHTML/);
-  });
-
-  it("admin is midnight blue only, with no light override", () => {
-    expect(read("public/admin/index.html")).toContain('<meta name="color-scheme" content="dark">');
-    const css = read("public/admin/admin.css");
-    expect(css).toContain("--bg: #080d1f");
-    expect(css).not.toContain("prefers-color-scheme: light");
   });
 });
