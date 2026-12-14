@@ -9,8 +9,9 @@ describe("Follow-up: the dead Rising shade option is gone, outfits and saved sha
   it("offers shade swatches for Sun and Moon only, with no Aura and charm label", () => {
     const view = readFileSync(path.resolve("src/room/roomView.ts"), "utf8");
     expect(view).not.toContain('{ role: "rising", sign: scene.look.rising }');
-    expect(view).toContain('{ role: "sun", sign: scene.look.sun }');
-    expect(view).toContain('{ role: "moon", sign: scene.look.moon }');
+    // The rows follow the chosen Body and Head signs (see shadeGroups.ts), not always the Sun and Moon.
+    expect(view).toContain("shadeGroupsFor(liveLook())");
+    expect(view).not.toContain('{ role: "sun", sign: scene.look.sun }');
     expect(Object.keys(SHADE_ROLE)).toEqual(["sun", "moon"]);
     expect(SHADE_HINT).not.toContain("each element");
   });

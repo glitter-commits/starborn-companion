@@ -136,7 +136,10 @@ export function paintedRoom(scene: RoomScene): PaintedRoom {
   const controls = roomBookControls(room, inner.style.transformOrigin);
 
   let alive = true;
+  // wanted is the composite being drawn (head sign, pose, body sign). drawn also folds in the head and body type, so any change
+  // to the look redraws the sprite from scratch, and a failed load is forgotten so the next change tries again.
   let wanted = "";
+  let drawn = "";
   const setSprites = (next: RoomScene) => {
     const pose: SpritePose = next.avatar.pose;
     // The head and body signs: Moon and Sun by default, or whichever of Sun, Moon or Rising the player switched them to.
@@ -180,7 +183,9 @@ export function paintedRoom(scene: RoomScene): PaintedRoom {
       place(charmSlot, cb.x, cb.y, cb.w, cb.h);
     } else placeFallback();
     const key = wearKey;
-    if (key === wanted) return;
+    const signature = key + "_" + (next.look.headMode ?? "crest") + "_" + (next.look.bodyMode ?? "outfit");
+    if (signature === drawn) return;
+    drawn = signature;
     wanted = key;
     sprite.dataset.ready = "false";
     sprite.dataset.body = "wearable";
@@ -195,7 +200,12 @@ export function paintedRoom(scene: RoomScene): PaintedRoom {
         sprite.dataset.ready = "true";
       })
       .catch(() => {
-        if (alive && wanted === key) sprite.dataset.ready = "failed";
+        if (!alive || wanted !== key) return;
+        // Never leave the previous Starling on screen: blank the canvas, and let the next change try the load again.
+        sprite.width = 1;
+        sprite.height = 1;
+        sprite.dataset.ready = "failed";
+        drawn = "";
       });
   };
   setSprites(scene);
