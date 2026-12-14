@@ -6,7 +6,7 @@ What has landed in Starborn Companion, newest first. Each note follows this repo
 
 ### A new app icon for Starborn Companion
 
-- Starborn Companion has a new app icon, a witch hat with glowing purple eyes. It is the icon in the browser tab, the icon saved to a phone's home screen, and it now sits beside the name at the top of the homepage.
+- Starborn Companion has a new app icon, a witch hat with glowing purple eyes. It is the icon in the browser tab, the icon saved to a phone's home screen, and it now sits beside the name at the top of the homepage. Seven apps on the Starling phone also have new painted icons: Calendar, Photos, Diary, Goal, Sky, StarFeed and Lock.
 
 ## 14 December 2026
 
