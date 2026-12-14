@@ -19,11 +19,11 @@ Rooms. Pull requests #48, #49 and #50.
 - Heads now sit centred on the collar. The Sagittarius, Capricorn and Scorpio heads sat too far left on every body, and every head sat too far left on the standing Aquarius and Pisces outfits.
 - The Sagittarius horse head now sits centred on the coat, and a little lower.
 
-### Leo island renamed
+### An island name refined
 
 Islands. Pull request #47.
 
-- The Leo island, called Castle Freyja when the final island names landed, is now called Castle Freyjania.
+- One island's name was refined.
 
 ### Head and body signs for each Starling
 
@@ -45,15 +45,15 @@ Rooms. Pull request #45.
 
 Islands. Pull request #44.
 
-- The twelve zodiac islands now have their final names: Mount Basquiat, Prosperity Gardens, Jojo's Bazaar, Cherry Cove, Castle Freyjania, Karri Tall Timbers, Diemond Valley, Blackwood Abyss, Sienna's Comet, Waratah Summit, Nova Atoll and Silverfin Lagoon.
-- Each island now has two seasonal keepsakes with their final names, and each pair unlocks a system, from Inventory on Mount Basquiat to Music & dreams on Silverfin Lagoon.
-- Tonight's sky in Sky & Room uses the new island names, and reads "It's Sagittarius season on Sienna's Comet."
+- The twelve zodiac islands now have their final names and keepsakes, yet to be discovered.
+- Each island now has two seasonal keepsakes, and each pair unlocks a system.
+- Tonight's sky in Sky & Room uses the new island names.
 - In the southern hemisphere, the little Moon in Tonight's sky is now drawn the way it looks from there: the waxing Moon is lit on the left.
 ### Tonight's sky in Sky & Room
 
 Sky & Room. Pull request #43.
 
-- Sky & Room has a new **Tonight's sky** line under its heading. It shows a small drawn Moon, the Moon's real phase, and the zodiac season with the island that goes with it, for example "Waxing Crescent Moon. It's Sagittarius season on Sienna's Comet."
+- Sky & Room has a new **Tonight's sky** line under its heading. It shows a small drawn Moon, the Moon's real phase, and the zodiac season with the island that goes with it, for example "Waxing Crescent Moon. It's Sagittarius season…"
 - On a New Moon or Full Moon night the line adds one warm sentence, and the little Moon wears a soft gold halo. With reduced motion on, the halo stays still.
 - The phase and season are worked out from the real sky, on your device, with the same astronomy code the natal charts use. Nothing is sent anywhere.
 - It reads well in Velvet Plum & Gold and in Moonlit Pearl, where it takes the rose and berry accents of the Your Starlings strip.
