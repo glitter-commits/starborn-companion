@@ -2,14 +2,13 @@
 /**
  * @vitest-environment happy-dom
  */
-/** Phase 6.4: the line-work island map. Model, drawing, keyboard and labels, and the map copy. */
+/** Phase 6.4: the island map with every island undiscovered. Model, drawing, copy, and the Room never showing a visit. */
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { ISLANDS } from "../src/islands/islandConfig";
 import { islandMapModel, islandShapePath, pinPosition, renderIslandMap } from "../src/islands/islandMap";
-import { ISLAND_MAP_COPY, MAP_TAB, fillMap } from "../src/islands/islandMapCopy";
-import { chooseIsland, emptyIslandSave, openAtHatch, recordFinishedGoals } from "../src/islands/islandSave";
+import { ISLAND_MAP_COPY, MAP_TAB } from "../src/islands/islandMapCopy";
 import { roomScene } from "../src/room/roomData";
 import { castChart } from "../src/chart";
 
@@ -17,51 +16,36 @@ const read = (file) => readFileSync(path.resolve(file), "utf8");
 const MAP_BANNED = /\block(ed|s)?\b|\bunlock|you haven't|you have not|missing out|miss out|\bonly\b|\bhurry\b|last chance|limited-time|\bbehind\b|\bmissed\b|\bmiss\b|\bwaiting\b|catch up|neglect|\bstuck\b|\bcan't\b|\bcannot\b|\bmust\b/i;
 const BANNED = /miss you|missed you|\bsad\b|come back|don't leave|do not leave|\bstreak\b|\bdecay\b|abandoned|\blonely\b|\bugly\b|\bfat\b|\bskinny\b|\bstupid\b|\bhate\b|\bworthless\b|\bpathetic\b|you were gone|while you were away/i;
 const EMOJI = /\p{Extended_Pictographic}|\uFE0F/u;
-const AT = "2026-12-14T12:00:00.000Z";
-// Sun Aries, Moon Cancer, Rising Libra.
-const save = () => openAtHatch(emptyIslandSave(), { id: "a", sun: 0, moon: 3, rising: 6 }, AT);
 
-function allRenderedText(model) {
+function draw() {
   const stage = document.createElement("div");
   const side = document.createElement("div");
-  renderIslandMap(stage, side, model, { onEnter: () => {}, onChoose: () => {} });
+  renderIslandMap(stage, side, islandMapModel());
+  return { stage, side };
+}
+
+function allRenderedText() {
+  const { stage, side } = draw();
   const texts = [stage.textContent, side.textContent];
   for (const node of [...stage.querySelectorAll("[aria-label]"), ...side.querySelectorAll("[aria-label]")]) texts.push(node.getAttribute("aria-label"));
-  for (const pin of model.pins) if (pin.how) texts.push(pin.how);
-  if (model.choiceLine) texts.push(model.choiceLine);
   return texts.join("\n");
 }
 
 describe("island map model", () => {
-  it("shows all twelve islands in zodiac order with their names", () => {
-    const model = islandMapModel(save(), "capricorn");
+  it("shows all twelve islands in zodiac order, every one undiscovered and unnamed", () => {
+    const model = islandMapModel();
     expect(model.pins.map((pin) => pin.id)).toEqual(ISLANDS.map((island) => island.id));
-    expect(model.pins.map((pin) => pin.name)).toEqual(ISLANDS.map((island) => island.name));
+    for (const pin of model.pins) {
+      expect(pin.state).toBe("undiscovered");
+      expect(pin.name).toBe("Undiscovered");
+      expect(pin.stateText).toBe("Not charted yet");
+      expect(pin.label).toBe("Undiscovered island, not charted yet.");
+    }
   });
 
-  it("marks hatch islands open, the season island open for its season, and the rest not open yet", () => {
-    const model = islandMapModel(save(), "capricorn");
-    const by = Object.fromEntries(model.pins.map((pin) => [pin.id, pin]));
-    expect(by.aries.state).toBe("open");
-    expect(by.cancer.state).toBe("open");
-    expect(by.libra.state).toBe("open");
-    expect(by.capricorn.state).toBe("season");
-    expect(by.capricorn.stateText).toBe("Open for Capricorn season");
-    expect(by.leo.state).toBe("closed");
-    expect(by.leo.stateText).toBe("Not open yet");
-    expect(by.leo.how).toBe(fillMap(ISLAND_MAP_COPY[10], { island: by.leo.name, sign: "Leo" }));
-    expect(by.aries.how).toBeNull();
-    expect(model.pins.filter((pin) => pin.state === "closed")).toHaveLength(8);
-  });
-
-  it("a kept island that is also in season reads as plain open", () => {
-    expect(islandMapModel(save(), "aries").pins[0].state).toBe("open");
-  });
-
-  it("names the goal choices only when there are some", () => {
-    expect(islandMapModel(save(), null).choiceLine).toBeNull();
-    expect(islandMapModel(recordFinishedGoals(save(), { a: 1 }), null).choiceLine).toBe("A finished goal has given you one island of your choice.");
-    expect(islandMapModel(recordFinishedGoals(save(), { a: 3 }), null).choiceLine).toBe("Finished goals have given you 3 islands of your choice.");
+  it("keeps the island data in code, with its names, for later", () => {
+    expect(ISLANDS).toHaveLength(12);
+    for (const island of ISLANDS) expect(island.name.length).toBeGreaterThan(0);
   });
 
   it("draws twelve different closed outlines and places them on a ring inside the map", () => {
@@ -80,83 +64,58 @@ describe("island map model", () => {
 });
 
 describe("island map drawing", () => {
-  it("is a labelled group of twelve real buttons, each with an accessible name", () => {
-    const stage = document.createElement("div");
-    const side = document.createElement("div");
-    renderIslandMap(stage, side, islandMapModel(save(), "capricorn"), { onEnter: () => {}, onChoose: () => {} });
+  it("is a labelled group of twelve undiscovered tiles, each with an accessible name", () => {
+    const { stage, side } = draw();
     const group = stage.querySelector(".isl-map");
     expect(group.getAttribute("role")).toBe("group");
     expect(group.getAttribute("aria-label")).toBe("Map of the twelve zodiac islands");
-    const buttons = [...stage.querySelectorAll("button.isl-pin")];
-    expect(buttons).toHaveLength(12);
-    for (const button of buttons) {
-      expect(button.getAttribute("type")).toBe("button");
-      expect(button.getAttribute("aria-label")).toMatch(/\.$/);
+    const tiles = [...stage.querySelectorAll(".isl-pin")];
+    expect(tiles).toHaveLength(12);
+    for (const tile of tiles) {
+      expect(tile.getAttribute("aria-label")).toBe("Undiscovered island, not charted yet.");
+      expect(tile.dataset.state).toBe("undiscovered");
+      expect(tile.textContent).toBe("UndiscoveredNot charted yet");
     }
-    expect(stage.querySelector("[data-island=aries]").getAttribute("aria-label")).toBe(ISLANDS[0].name + ", open. Enter its room.");
     for (const art of stage.querySelectorAll("svg")) expect(art.getAttribute("aria-hidden")).toBe("true");
-    expect(side.querySelector("[aria-live=polite]")).not.toBeNull();
+    expect(side.querySelector(".isl-title").textContent).toBe("The twelve islands");
   });
 
-  it("an open island enters its room; a closed one shows how it opens in the panel", () => {
-    const stage = document.createElement("div");
-    const side = document.createElement("div");
-    const onEnter = vi.fn();
-    renderIslandMap(stage, side, islandMapModel(save(), "capricorn"), { onEnter, onChoose: () => {} });
-    stage.querySelector("[data-island=cancer]").click();
-    expect(onEnter).toHaveBeenCalledWith("cancer");
-    stage.querySelector("[data-island=capricorn]").click();
-    expect(onEnter).toHaveBeenCalledWith("capricorn");
-    const leo = stage.querySelector("[data-island=leo]");
-    expect(leo.getAttribute("aria-expanded")).toBe("false");
-    leo.click();
-    expect(onEnter).toHaveBeenCalledTimes(2);
-    expect(leo.getAttribute("aria-expanded")).toBe("true");
-    expect(leo.getAttribute("aria-controls")).toBe("islandDetail");
-    expect(side.querySelector(".isl-how").textContent).toContain("Leo season comes round each year");
-    expect(side.querySelector(".isl-choose")).toBeNull();
+  it("has nothing to tap: no buttons, links, or panel for a chosen island", () => {
+    const { stage, side } = draw();
+    expect(stage.querySelectorAll("button, a, [tabindex]")).toHaveLength(0);
+    expect(side.querySelectorAll("button, a, .isl-detail, .isl-choose, .isl-choice-line")).toHaveLength(0);
   });
 
-  it("with a goal choice, a closed island offers to open it", () => {
-    const stage = document.createElement("div");
-    const side = document.createElement("div");
-    const onChoose = vi.fn();
-    renderIslandMap(stage, side, islandMapModel(recordFinishedGoals(save(), { a: 1 }), null), { onEnter: () => {}, onChoose });
-    stage.querySelector("[data-island=virgo]").click();
-    const choose = side.querySelector(".isl-choose");
-    expect(choose.textContent).toBe("Open " + ISLANDS[5].name);
-    choose.click();
-    expect(onChoose).toHaveBeenCalledWith("virgo");
-  });
-
-  it("after a choice the island reads open and its button takes focus", () => {
-    const chosen = chooseIsland(recordFinishedGoals(save(), { a: 1 }), "virgo", AT).save;
-    const stage = document.createElement("div");
-    const side = document.createElement("div");
-    document.body.replaceChildren(stage, side);
-    renderIslandMap(stage, side, islandMapModel(chosen, null), { onEnter: () => {}, onChoose: () => {} }, { focus: "virgo", notice: "Virgo notice" });
-    expect(stage.querySelector("[data-island=virgo]").dataset.state).toBe("open");
-    expect(document.activeElement).toBe(stage.querySelector("[data-island=virgo]"));
-    expect(side.querySelector(".isl-notice").textContent).toBe("Virgo notice");
+  it("never shows an island's name, a sign, or how an island opens", () => {
+    const text = allRenderedText();
+    for (const island of ISLANDS) expect(text).not.toContain(island.name);
+    expect(text).not.toMatch(/Aries|Taurus|Gemini|Cancer|Leo|Virgo|Libra|Scorpio|Sagittarius|Capricorn|Aquarius|Pisces/);
+    expect(text).not.toMatch(/visiting|Back to the island map|opens when/i);
   });
 });
 
-describe("entering an island room", () => {
-  it("the island's painted room replaces the Starling's own Venus room", () => {
+describe("the Room never shows a visit", () => {
+  it("the source has no visiting line, back button or island room in the room view", () => {
+    const view = read("src/room/roomView.ts");
+    const ui = read("src/room/roomUi.ts");
+    expect(view).not.toMatch(/is visiting|Back to the island map|paintIslandRoom|islandVisit/);
+    expect(ui).not.toMatch(/islandRoom|islandVisit|backToMap|onEnter: \(id: IslandId\)/);
+    expect(read("src/islands/islandMapCopy.ts")).not.toMatch(/visiting|Back to the island map/);
+  });
+
+  it("a Starling's room is their own Venus room unless an island room is asked for in code", () => {
     const natal = castChart(new Date("1990-06-15T10:30:00Z"), -31.95, 115.86);
-    const input = { name: "Test", natal, band: "day", statusElement: "fire", status: "", moodNote: "", goal: "x", goalStep: 0, gossipToday: false };
+    const input = { name: "Test", natal, band: "day", statusElement: "fire", status: "", moodNote: "", goal: "x", goalStep: 0, gossipToday: false, pilotControls: false };
     const own = roomScene(input).pilot.room;
     const other = own === "leo" ? "virgo" : "leo";
     expect(roomScene({ ...input, islandRoom: other }).pilot.room).toBe(other);
-    // Even with dev controls off, the island room wins.
-    expect(roomScene({ ...input, islandRoom: other, pilotControls: false }).pilot.room).toBe(other);
+    expect(roomScene(input).pilot.room).toBe(own);
   });
 });
 
 describe("island map copy", () => {
   it("never uses lock words, guilt or pressure wording, or emoji", () => {
-    const models = [islandMapModel(save(), "capricorn"), islandMapModel(recordFinishedGoals(emptyIslandSave(), { a: 2 }), "leo")];
-    const texts = [...ISLAND_MAP_COPY, ...models.map(allRenderedText)];
+    const texts = [...ISLAND_MAP_COPY, allRenderedText()];
     for (const text of texts) {
       expect(text).not.toMatch(MAP_BANNED);
       expect(text).not.toMatch(BANNED);
@@ -172,9 +131,8 @@ describe("island map copy", () => {
     }
   });
 
-  it("says Starling, never another spelling", () => {
-    expect(ISLAND_MAP_COPY.join(" ")).toContain("Starling");
-    expect(ISLAND_MAP_COPY.join(" ")).not.toMatch(/Star-ling|Starborn Companion app/i);
+  it("the copy carries no island names", () => {
+    for (const island of ISLANDS) expect(ISLAND_MAP_COPY.join(" ")).not.toContain(island.name);
   });
 
   it("the Islands tab in Sky & Room uses the map's tab label", () => {

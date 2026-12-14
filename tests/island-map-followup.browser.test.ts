@@ -1,5 +1,5 @@
 // @ts-nocheck
-/** Phase 6.4 follow-up in a real browser: island tap areas never overlap, a failed goal choice explains itself, and redraws do not rewrite the islands save. */
+/** Phase 6.4 in a real browser, with every island undiscovered: tiles never overlap, show no names, take no taps, and the Room never shows a visit. */
 import { execFileSync, spawn } from "node:child_process";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -50,12 +50,13 @@ async function openMap(width, extra = {}) {
   return { context, page };
 }
 
-/** Rectangles that take taps for each island: its art, name and state on the ring; its whole button in the grid. */
-async function tapCheck(page) {
+/** Rectangles for each tile: its art, name and state on the ring; the whole tile in the grid. */
+async function tileCheck(page) {
   await page.locator(".isl-map").scrollIntoViewIfNeeded();
   return page.evaluate(() => {
     const pins = [...document.querySelectorAll(".isl-pin")];
     const ring = getComputedStyle(document.querySelector(".isl-list")).position === "absolute";
+    const stageWidth = document.querySelector("#homeStage").getBoundingClientRect().width;
     const parts = pins.map((p) => ({ id: p.dataset.island, rects: ring ? [...p.children].map((c) => c.getBoundingClientRect()) : [p.getBoundingClientRect()] }));
     const overlaps = [];
     for (let i = 0; i < parts.length; i++) for (let j = i + 1; j < parts.length; j++) {
@@ -63,73 +64,62 @@ async function tapCheck(page) {
         if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0.5 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0.5) overlaps.push(parts[i].id + "/" + parts[j].id);
       }
     }
-    const wrong = [];
-    for (const p of parts) for (const r of p.rects) for (let y = r.top + 1; y < r.bottom; y += 3) for (let x = r.left + 1; x < r.right; x += 3) {
-      const el = document.elementFromPoint(x, y);
-      const got = el && el.closest ? el.closest(".isl-pin") : null;
-      if (got && got.dataset.island !== p.id) wrong.push(p.id + "->" + got.dataset.island);
-    }
-    const smallest = Math.min(...parts.map((p) => {
-      const w = Math.max(...p.rects.map((r) => r.right)) - Math.min(...p.rects.map((r) => r.left));
-      const h = Math.max(...p.rects.map((r) => r.bottom)) - Math.min(...p.rects.map((r) => r.top));
-      return Math.min(w, h);
-    }));
-    return { ring, overlaps: [...new Set(overlaps)], wrong: [...new Set(wrong)], smallest };
+    const outside = parts.filter((p) => p.rects.some((r) => r.left < 0 || r.right > innerWidth + 0.5)).map((p) => p.id);
+    return { ring, stageWidth, overlaps: [...new Set(overlaps)], outside, tiles: pins.length, buttons: document.querySelectorAll("#homeStage button, #homeSide button").length, text: document.querySelector("#homeStage").textContent + document.querySelector("#homeSide").textContent, scrollX: document.documentElement.scrollWidth > innerWidth };
   });
 }
 
-describe("island map tap areas", () => {
-  for (const width of [1280, 900, 850, 849, 700, 560, 390]) {
-    it("at " + width + "px wide no island's tap area covers another island", async () => {
+describe("island map tiles", () => {
+  for (const width of [1440, 1280, 900, 850, 849, 700, 560, 390, 375]) {
+    it("at " + width + "px wide twelve undiscovered tiles never overlap and nothing takes a tap", async () => {
       const { context, page } = await openMap(width);
-      const result = await tapCheck(page);
+      const result = await tileCheck(page);
+      expect(result.tiles).toBe(12);
       expect(result.overlaps).toEqual([]);
-      expect(result.wrong).toEqual([]);
-      expect(result.smallest).toBeGreaterThanOrEqual(44);
-      if (width >= 850) expect(result.ring).toBe(true);
+      expect(result.outside).toEqual([]);
+      expect(result.scrollX).toBe(false);
+      expect(result.buttons).toBe(0);
+      // The ring needs room, judged by the map's own width. A narrow map keeps the grid.
+      expect(result.ring).toBe(result.stageWidth >= 700);
+      expect(result.text).not.toMatch(/Sienna|Basquiat|Nova Atoll|Jojo|Prosperity|Silverfin|Waratah|Cherry|Freyjania|Karri|Diemond|Blackwood|Open for|Not open yet/);
       await context.close();
     }, 60_000);
   }
 });
 
-describe("islands save writes", () => {
-  it("writes once when the map first syncs, then not again on redraws", async () => {
-    const { context, page } = await openMap(1280);
-    expect(await page.evaluate(() => window.__islandWrites)).toBe(1);
+describe("islands save", () => {
+  it("is not read or written by the map, and a saved visit or open island changes nothing on screen", async () => {
+    const { context, page } = await openMap(1280, { islands: { version: 1, opened: { aries: { by: "hatch", at: "2026-12-01T00:00:00.000Z" } }, goalsCounted: {}, choices: 2 } });
+    expect(await page.evaluate(() => window.__islandWrites)).toBe(0);
+    expect(await page.locator(".isl-pin[data-state=undiscovered]").count()).toBe(12);
+    await page.locator(".isl-choose, .isl-choice-line").count().then((n) => expect(n).toBe(0));
     await page.locator("#roomTab").click();
     await page.locator("#islandsTab").click();
-    await page.locator(".isl-pin").first().waitFor();
     await page.locator("#galleryTab").click();
     await page.locator("#islandsTab").click();
-    await page.locator(".isl-pin").first().waitFor();
-    // A theme change redraws the view too.
     await page.evaluate(() => { document.documentElement.dataset.theme = document.documentElement.dataset.theme === "light" ? "dark" : "light"; });
     await page.waitForTimeout(300);
-    expect(await page.evaluate(() => window.__islandWrites)).toBe(1);
+    expect(await page.evaluate(() => window.__islandWrites)).toBe(0);
     await context.close();
   }, 60_000);
 });
 
-describe("failed goal choice", () => {
-  it("says gently that the island is open already and keeps the choice", async () => {
-    const { context, page } = await openMap(1280, { islands: { version: 1, opened: {}, goalsCounted: {}, choices: 1 } });
-    const closed = page.locator(".isl-pin[data-state=closed]").first();
-    const id = await closed.getAttribute("data-island");
-    await closed.click();
-    await page.locator(".isl-choose").waitFor();
-    // Another tab opens that island before the choice is made.
-    await page.evaluate((id) => {
-      const save = JSON.parse(localStorage.getItem("starborn.islands.v1"));
-      save.opened[id] = { by: "goal", at: new Date().toISOString() };
-      save.choices = Math.max(0, save.choices - 1);
-      localStorage.setItem("starborn.islands.v1", JSON.stringify(save));
-    }, id);
-    await page.locator(".isl-choose").click();
-    const notice = page.locator(".isl-notice");
-    await notice.waitFor();
-    const text = (await notice.textContent()).trim();
-    expect(text).toMatch(/ is open already\. The map is up to date\.$/);
-    expect(text).not.toMatch(/lock/i);
+describe("the Room", () => {
+  it("shows the Starling's own home, with no visiting line or back button, from the Room tab", async () => {
+    const { context, page } = await openMap(1280);
+    await page.locator("#roomTab").click();
+    await page.locator(".pr-frame").waitFor();
+    const text = await page.locator("#homeSide").textContent();
+    expect(text).not.toMatch(/is visiting|Back to the island map/);
+    expect(await page.locator(".isl-visit-line").count()).toBe(0);
+    await context.close();
+  }, 60_000);
+
+  it("the Tonight's sky line names no island", async () => {
+    const { context, page } = await openMap(1280);
+    const line = await page.locator("#tonightsSky").textContent();
+    expect(line).toMatch(/season\.$/);
+    expect(line).not.toMatch(/ season on /);
     await context.close();
   }, 60_000);
 });
