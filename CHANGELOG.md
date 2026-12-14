@@ -6,14 +6,20 @@ What has landed in Starborn Companion, newest first. Each note follows this repo
 
 ### Head and body alignment
 
-Rooms.
+Rooms. Pull requests #48, #49 and #50.
 
 - Heads now sit centred on the collar. The Sagittarius, Capricorn and Scorpio heads sat too far left on every body, and every head sat too far left on the standing Aquarius and Pisces outfits.
 - The Sagittarius horse head now sits centred on the coat, and a little lower.
 
+### Leo island renamed
+
+Islands. Pull request #47.
+
+- The Leo island, called Castle Freyja when the final island names landed, is now called Castle Freyjania.
+
 ### Head and body signs for each Starling
 
-Rooms.
+Rooms. Pull request #46.
 
 - The **Head sign** and **Body sign** switches now change only the Starling you are looking at. Each Starling keeps its own picks.
 - A pick saved before this change becomes the starting choice for every Starling, so nothing you already chose is lost.
@@ -27,12 +33,6 @@ Rooms. Pull request #45.
 - Your picks stay on this device.
 - Rising is only offered when it comes from a birth time. If there is none, that choice is greyed out and labelled "Rising (needs birth time)".
 
-### Leo island renamed
-
-Islands.
-
-- The Leo island is now called Castle Freyjania.
-
 ### Island names and keepsakes
 
 Islands. Pull request #44.
@@ -41,9 +41,6 @@ Islands. Pull request #44.
 - Each island now has two seasonal keepsakes with their final names, and each pair unlocks a system, from Inventory on Mount Basquiat to Music & dreams on Silverfin Lagoon.
 - Tonight's sky in Sky & Room uses the new island names, and reads "It's Sagittarius season on Sienna's Comet."
 - In the southern hemisphere, the little Moon in Tonight's sky is now drawn the way it looks from there: the waxing Moon is lit on the left.
-
-## 13 December 2026
-
 ### Tonight's sky in Sky & Room
 
 Sky & Room. Pull request #43.
@@ -53,6 +50,8 @@ Sky & Room. Pull request #43.
 - The phase and season are worked out from the real sky, on your device, with the same astronomy code the natal charts use. Nothing is sent anywhere.
 - It reads well in Velvet Plum & Gold and in Moonlit Pearl, where it takes the rose and berry accents of the Your Starlings strip.
 - The Coming Soon card about transit quests and keepsakes now says **seasonal** room items, so nothing about it is a race against the clock.
+
+## 13 December 2026
 
 ### Wearable Sun-sign outfits with Moon heads
 
@@ -127,24 +126,6 @@ Look & feel. Pull request #34.
 - The Shared Sky globe, the hatchery egg, the companion sigil, the tab icon, the Privacy page, the Changelog and the private admin view all follow the new colours.
 - Phone browsers with Force Dark Mode (Samsung Internet) no longer re-invert the Light theme into a muddy brown. Each theme now tells the browser to leave its colours alone, and the browser's address-bar colour changes with the theme.
 
-### A midnight cosmic-blue night sky
-
-Look & feel. Pull request #26.
-
-- Dark mode is a deep midnight cosmic blue (#080d1f), replacing the old forest green. The warm parchment light theme is unchanged.
-- The Shared Sky globe, the hatchery egg orb and the companion sigil use the new blue, and the Privacy page and the favicon background match it.
-- The browser tab title reads **Starborn Companion**.
-
-### An optional place in the Starborn gallery
-
-Sharing. Pull request #27.
-
-- When you share a companion, you can tick **Show in the Starborn gallery**. It stays off unless you tick it.
-- The Starborn team can see that companion's name, signs and art. Untick it, or delete the shared card, and it leaves the gallery straight away.
-- There is no public gallery. Only the Starborn team can see it, through a private admin view protected by Cloudflare Access.
-- The same day, the team gained that private admin view of shared cards, so a card that breaks the rules can be hidden from the gallery or removed. Every look and every hide, restore or delete is logged in an audit log.
-- The Privacy page gained a "The Starborn gallery" section, and the share dialog says the Starborn team can see shared cards, to keep things safe.
-
 ### Visits
 
 Phase 5A. Pull request #31.
@@ -175,13 +156,23 @@ Sky & Room. Pull request #28.
 - Per-player lazy loading: only the player's Venus room (two layers) and their Moon's current pose and mask are fetched. Other poses load when the pose changes, and the Sun pyjama tile only when asleep.
 - The old 3D head pilot and the legacy room and head art are retired. The Shared Sky 3D crescent is kept.
 
-### A crescent under the Shared Sky
+### An optional place in the Starborn gallery
 
-Phase 4C. Pull request #23.
+Sharing. Pull request #27.
 
-- A crescent moon sits under the globe. It is decoration. It is not a birth place.
-- In 3D it is a small sculpture. A still picture stands in when the model is slow or missing, when data saver is on, in Flat view, and in a browser without 3D.
-- Flat view pins and their labels are easier to tap. In light mode the globe is parchment.
+- When you share a companion, you can tick **Show in the Starborn gallery**. It stays off unless you tick it.
+- The Starborn team can see that companion's name, signs and art. Untick it, or delete the shared card, and it leaves the gallery straight away.
+- There is no public gallery. Only the Starborn team can see it, through a private admin view protected by Cloudflare Access.
+- The same day, the team gained that private admin view of shared cards, so a card that breaks the rules can be hidden from the gallery or removed. Every look and every hide, restore or delete is logged in an audit log.
+- The Privacy page gained a "The Starborn gallery" section, and the share dialog says the Starborn team can see shared cards, to keep things safe.
+
+### A midnight cosmic-blue night sky
+
+Look & feel. Pull request #26.
+
+- Dark mode is a deep midnight cosmic blue (#080d1f), replacing the old forest green. The warm parchment light theme is unchanged.
+- The Shared Sky globe, the hatchery egg orb and the companion sigil use the new blue, and the Privacy page and the favicon background match it.
+- The browser tab title reads **Starborn Companion**.
 
 ### Painted rooms for every sign
 
@@ -191,6 +182,14 @@ Sky & Room. Pull requests #24 and #25.
 - The flat figure wears the charm you chose, and a warm gold hoop at the feet.
 - The moon's rim light is softer, so it no longer washes a pale halo over a figure.
 - Scorpio's head placement and rug were adjusted. Later the same day, the full-length figures took over from the head portraits.
+
+### A crescent under the Shared Sky
+
+Phase 4C. Pull request #23.
+
+- A crescent moon sits under the globe. It is decoration. It is not a birth place.
+- In 3D it is a small sculpture. A still picture stands in when the model is slow or missing, when data saver is on, in Flat view, and in a browser without 3D.
+- Flat view pins and their labels are easier to tap. In light mode the globe is parchment.
 
 ## 12 December 2026
 
