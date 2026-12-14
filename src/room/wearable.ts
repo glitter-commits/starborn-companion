@@ -209,3 +209,54 @@ export function chinShadowAlpha(headAlpha: Uint8ClampedArray | Uint8Array, bodyA
   for (let i = 0; i < out.length; i += 1) out[i] = Math.round(blurred[i]! * spec.opacity * bodyAlpha[i]!);
   return out;
 }
+
+/* ---------- Neck cover (pure pixel maths) ---------- */
+
+/**
+ * Where the neck cover looks, around the head's neck point, in composite pixels. The collar tips are searched for within
+ * halfWidth columns of the neck point and from up px above it to down px below it. reach is how far above (for the head)
+ * and below (for the cloth) a gap pixel may look. solid is the alpha that counts as drawn. shade darkens the fill.
+ */
+export const NECK_COVER = { halfWidth: 34, up: 14, down: 40, reach: 18, solid: 200, shade: 0.5 } as const;
+
+/**
+ * An open collar (Virgo, Libra, Scorpio, Capricorn, Aquarius and Pisces, depending on the pose and the head) can leave a
+ * see-through notch between the chin and the V of the collar, which showed the room wall as a bare beige patch at the front
+ * of the neck. This returns a w x h RGBA layer that fills only that notch, to be drawn on the body under the head and collar,
+ * or null when there is nothing to fill. body is the RGBA of the body with its collar already drawn and headAlpha is the head's
+ * alpha (one byte per pixel) on the same composite. The notch is the see-through pixels between the two collar tips that have the
+ * head above them and cloth below them. Each column is one flat colour running from the left tip to the right tip, darkened like
+ * the inside of a collar, so it reads as a shaded neck and never as a streak. Pure, so tests can use it.
+ */
+export function neckCoverLayer(body: Uint8ClampedArray, headAlpha: Uint8ClampedArray | Uint8Array, w: number, h: number, neck: Pt, spec: { halfWidth: number; up: number; down: number; reach: number; solid: number; shade: number } = NECK_COVER): Uint8ClampedArray | null {
+  const cx = Math.round(neck[0]), cy = Math.round(neck[1]);
+  const x0 = Math.max(0, cx - spec.halfWidth), x1 = Math.min(w - 1, cx + spec.halfWidth);
+  const y0 = Math.max(0, cy - spec.up), y1 = Math.min(h - 1, cy + spec.down);
+  const cloth = (x: number, y: number): boolean => body[(y * w + x) * 4 + 3]! >= spec.solid;
+  // The topmost cloth pixel on each side of the neck point is that side's collar tip.
+  const tip = (from: number, to: number): [number, number] | null => {
+    let best: [number, number] | null = null;
+    for (let x = from; x <= to; x += 1) for (let y = y0; y <= y1; y += 1) if (cloth(x, y)) { if (!best || y < best[1]) best = [x, y]; break; }
+    return best;
+  };
+  const left = tip(x0, cx - 1), right = tip(cx, x1);
+  if (!left || !right || right[0] <= left[0]) return null;
+  const lc = (left[1] * w + left[0]) * 4, rc = (right[1] * w + right[0]) * 4;
+  const out = new Uint8ClampedArray(w * h * 4);
+  let filled = 0;
+  for (let x = left[0]; x <= right[0]; x += 1) {
+    const t = (x - left[0]) / (right[0] - left[0]);
+    for (let y = y0; y <= y1; y += 1) {
+      if (cloth(x, y)) continue;
+      let head = false, below = false;
+      for (let k = 1; k <= spec.reach && !head; k += 1) if (y - k >= 0 && headAlpha[(y - k) * w + x]! >= 128) head = true;
+      for (let k = 1; k <= spec.reach && !below; k += 1) if (y + k < h && cloth(x, y + k)) below = true;
+      if (!head || !below) continue;
+      const o = (y * w + x) * 4;
+      for (let c = 0; c < 3; c += 1) out[o + c] = Math.round((body[lc + c]! * (1 - t) + body[rc + c]! * t) * spec.shade);
+      out[o + 3] = 255;
+      filled += 1;
+    }
+  }
+  return filled > 0 ? out : null;
+}

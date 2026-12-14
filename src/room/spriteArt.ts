@@ -1,10 +1,11 @@
-import { CHIN_SHADOW, chinShadowAlpha, wearFiles, wearLayout } from "./wearable";
+import { CHIN_SHADOW, chinShadowAlpha, neckCoverLayer, wearFiles, wearLayout } from "./wearable";
 import { PILOT_SIGNS, PJ_TINT, elementOfSignIndex, pjTileUrl, type PilotSign, type SpritePose } from "./pilot";
 
 /**
  * Wearable Starlings in Canvas 2D (no three.js). One canvas per Moon, pose and Sun:
  *  - standing, busy, late: Sun outfit -> chin shadow (head alpha, blurred, clipped to the outfit alpha) -> Moon head
- *    (rotated about its neck point) -> front collar strip at (0, 0) on the outfit.
+ *    (rotated about its neck point) -> front collar strip at (0, 0) on the outfit. A neck cover fills the see-through notch
+ *    of an open collar under the chin, below the head and collar.
  *  - asleep: the plain PJ body takes the Sun sign's colour and its repeating motif tile, both masked strictly to the
  *    pyjama cloth and shaded by the fold luminance, then the chin shadow and the Moon sign's closed-eye head.
  * Results are cached, so switching back never redraws or flickers. Images load on first use only.
@@ -155,6 +156,21 @@ async function buildWear(moon: PilotSign, pose: SpritePose, sun: number): Promis
   head.ctx.rotate((lay.rot * Math.PI) / 180);
   head.ctx.scale(lay.headScale, lay.headScale);
   head.ctx.drawImage(headImg, -lay.neckAnchor[0], -lay.neckAnchor[1], lay.headSize[0], lay.headSize[1]);
+  // Neck cover: an open collar can leave a see-through notch between the chin and the collar's V. Fill it on the body, under
+  // the shadow, head and collar, so the room wall never shows through as a bare patch.
+  if (collarImg) {
+    const probe = blank(w, h);
+    probe.ctx.drawImage(body, lay.body.x, lay.body.y, lay.body.w, lay.body.h);
+    probe.ctx.drawImage(collarImg, lay.body.x, lay.body.y, lay.body.w, lay.body.h);
+    const cover = neckCoverLayer(probe.ctx.getImageData(0, 0, w, h).data, alphaOf(head.ctx, w, h), w, h, lay.neck);
+    if (cover) {
+      const fill = blank(w, h);
+      const fillData = fill.ctx.createImageData(w, h);
+      fillData.data.set(cover);
+      fill.ctx.putImageData(fillData, 0, 0);
+      out.ctx.drawImage(fill.canvas, 0, 0);
+    }
+  }
   // 2. Chin shadow: head alpha, moved down, blurred, clipped to the body's alpha.
   const bodyAlpha = alphaOf(out.ctx, w, h);
   const shadowA = chinShadowAlpha(alphaOf(head.ctx, w, h), bodyAlpha, w, h);

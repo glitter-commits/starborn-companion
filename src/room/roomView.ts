@@ -1,7 +1,6 @@
 import type { NatalChart } from "../chart";
 import { castChart } from "../chart";
 import { rosterStatusFor } from "../status";
-import type { ElementName } from "../format";
 import type { Companion } from "../storage";
 import { friendCardById, type FriendPin } from "../share/friendCache";
 import type { FriendCard } from "../share/api";
@@ -13,13 +12,14 @@ import { paintCharmIcon } from "./paintedIcons";
 import { OUTFIT_CANVAS, outfitUrl } from "./paintedItems";
 import { wearableSprite } from "./spriteArt";
 import {
-  BODY_MINIMAL, BODY_OUTFIT, BODY_TITLE, OUTFIT_PREVIEW, OUTFIT_PREVIEW_ALT, CHARM_ALL, CHARM_ARIA, HEAD_ANIMAL, HEAD_CREST, HEAD_TITLE, SOURCE_ARIA, SOURCE_BODY_TITLE, SOURCE_HEAD_TITLE, SOURCE_HINT, SOURCE_LABEL, SOURCE_PART, SOURCE_RISING_NOTE, SOURCE_RISING_OFF, PILOT_HINT, PAINTED_ROOM_ARIA, PAINTED_ROOM_AWAY, PILOT_ROOM_AUTO, PILOT_ROOM_TITLE, PILOT_TITLE, CHARM_GROUP, CHARM_TITLE, SHADE_ARIA, SHADE_AWAY, SHADE_ELEMENT, SHADE_GROUP, SHADE_HINT, SHADE_ROLE, SHADE_TITLE, BIRTH_NOTE, BIRTH_PLACES, FRIEND_PIN, GLOBE_ARIA_FRIENDS, LEGEND_SHOWING_NOW, LEGEND_YOUR_COMPANIONS, LEGEND_OTHER_COMPANIONS, LEGEND_FRIENDS, CONNECTIONS, FALLBACK_CHOSEN, FALLBACK_LOST, FALLBACK_NO_3D, fillRoom, GLOBE_ARIA,
+  BODY_MINIMAL, BODY_OUTFIT, BODY_TITLE, OUTFIT_PREVIEW, OUTFIT_PREVIEW_ALT, CHARM_ALL, CHARM_ARIA, HEAD_ANIMAL, HEAD_CREST, HEAD_TITLE, SOURCE_ARIA, SOURCE_BODY_TITLE, SOURCE_HEAD_TITLE, SOURCE_HINT, SOURCE_LABEL, SOURCE_PART, SOURCE_RISING_NOTE, SOURCE_RISING_OFF, PILOT_HINT, PAINTED_ROOM_ARIA, PAINTED_ROOM_AWAY, PILOT_ROOM_AUTO, PILOT_ROOM_TITLE, PILOT_TITLE, CHARM_GROUP, CHARM_TITLE, SHADE_ARIA, SHADE_AWAY, SHADE_ELEMENT, SHADE_GROUP, SHADE_HINT, SHADE_TITLE, BIRTH_NOTE, BIRTH_PLACES, FRIEND_PIN, GLOBE_ARIA_FRIENDS, LEGEND_SHOWING_NOW, LEGEND_YOUR_COMPANIONS, LEGEND_OTHER_COMPANIONS, LEGEND_FRIENDS, CONNECTIONS, FALLBACK_CHOSEN, FALLBACK_LOST, FALLBACK_NO_3D, fillRoom, GLOBE_ARIA,
   GLOBE_TITLE, LOADING_3D, NO_CONNECTIONS, NO_CONNECTIONS_FRIENDS, ROOM_GOAL, ROOM_HOME,
   ROOM_LETTER, SHOWING_NOW, VISIT, VISIT_ARIA, VISIT_BACK, VISIT_BACK_GALLERY, VISIT_CLOSED, VISIT_THEIR_ROOM,
 } from "./roomCopy";
 import type { AvatarPrefs, BodyMode, HeadMode, ShadeIndex } from "./avatarStore";
 import { bodySignOf, effectiveSource, headSignOf, risingAvailable, SIGN_SOURCES, type SignSource } from "./signSources";
-import { charmKey, charmName, charmOf, ELEMENT_SHADES, elementOfSign, parseCharmKey, SIGN_NAMES, type AvatarLook, type CharmRef } from "./bigThreeAvatar";
+import { shadeGroupsFor } from "./shadeGroups";
+import { charmKey, charmName, charmOf, ELEMENT_SHADES, parseCharmKey, SIGN_NAMES, type AvatarLook, type CharmRef } from "./bigThreeAvatar";
 import { paintedRoom, type PaintedRoom } from "./pilotRoom";
 import { PILOT_SIGNS, roomAnchors, type PilotRoomPref } from "./pilot";
 import { companionRoute, pilotControlsHere } from "./pilotGate";
@@ -143,6 +143,8 @@ function appearancePicker(devControls: boolean, scene: RoomScene, saved: Pick<Av
   const bodySignSource = (): SignSource => (prefs.bodySource === "rising" && !risingOn ? "sun" : prefs.bodySource);
   const liveLook = (): AvatarLook => ({ ...scene.look, headSource: prefs.headSource, bodySource: prefs.bodySource });
   let refreshPreview = (): void => undefined;
+  // The shade rows follow the chosen head and body signs, so they are rebuilt whenever either one switches.
+  let repaintShades = (): void => undefined;
   const sourceGroup = (part: "head" | "body", title: string, get: () => SignSource, set: (value: SignSource) => void) => {
     // Pressed follows the source the Starling actually wears: a saved Rising pick with no known Rising shows the fallback, not Rising.
     const shown = (): SignSource => effectiveSource(scene.look, get(), part);
@@ -166,6 +168,7 @@ function appearancePicker(devControls: boolean, scene: RoomScene, saved: Pick<Av
         set(value);
         buttons.forEach((other) => other.setAttribute("aria-pressed", other === button ? "true" : "false"));
         refreshPreview();
+        repaintShades();
         apply(snapshot());
       });
       buttons.push(button);
@@ -216,12 +219,14 @@ function appearancePicker(devControls: boolean, scene: RoomScene, saved: Pick<Av
         worn.setAttribute("role", "img");
         worn.setAttribute("aria-label", outfitImg.alt);
         outfit.dataset.worn = "true";
+        delete outfit.dataset.rebuilding;
         previewShown.replaceWith(worn);
         previewShown = worn;
       })
       .catch(() => {
         if (previewWanted !== wanted) return;
         outfit.dataset.worn = "false";
+        delete outfit.dataset.rebuilding;
         if (previewShown !== outfitImg) {
           previewShown.replaceWith(outfitImg);
           previewShown = outfitImg;
@@ -238,6 +243,8 @@ function appearancePicker(devControls: boolean, scene: RoomScene, saved: Pick<Av
     outfitCaption.textContent = fillRoom(OUTFIT_PREVIEW, previewWords());
     if (previewShown.getAttribute("role") === "img") previewShown.setAttribute("aria-label", outfitImg.alt);
     if (outfitImg.getAttribute("src")) outfitImg.src = outfitUrl(PILOT_SIGNS[bodyIndex()]!);
+    // The previous worn preview is for the old signs: hide it until the new one is built, so no stale head or outfit lingers.
+    outfit.dataset.rebuilding = "true";
     wornPreview = false;
     showWorn();
   };
@@ -253,50 +260,47 @@ function appearancePicker(devControls: boolean, scene: RoomScene, saved: Pick<Av
     pilotBox.append(...([...box.children].slice(pilotBefore) as HTMLElement[]));
     box.append(pilotBox);
   }
-  // Sun and Moon only. The Rising shade used to colour the aura and the flat charm, but the painted room shows neither:
-  // the foot light is always warm gold and the painted charms keep their own colours. A saved Rising-element shade is
-  // still loaded and kept in starborn.avatar.v1, it just has no swatches of its own unless Sun or Moon share that element.
-  const roles: { role: "sun" | "moon"; sign: number }[] = [
-    { role: "sun", sign: scene.look.sun },
-    { role: "moon", sign: scene.look.moon },
-  ];
-  const groups = new Map<ElementName, string[]>();
-  for (const { role, sign } of roles) {
-    const element = elementOfSign(sign);
-    groups.set(element, [...(groups.get(element) ?? []), SHADE_ROLE[role]]);
-  }
-  for (const [element, names] of groups) {
-    const group = el("div", "shade-group");
-    group.setAttribute("role", "group");
-    const label = fillRoom(SHADE_GROUP, { roles: names.join(" + "), element: SHADE_ELEMENT[element] });
-    group.setAttribute("aria-label", label);
-    const caption = el("span", "shade-caption", label);
-    const row = el("div", "shade-row");
-    const buttons: HTMLButtonElement[] = [];
-    ELEMENT_SHADES[element].forEach((shade, index) => {
-      const swatch = el("button", "shade-swatch");
-      swatch.type = "button";
-      swatch.dataset.element = element;
-      swatch.dataset.shade = shade.id;
-      swatch.style.setProperty("--swatch", shade.hex);
-      swatch.title = shade.name;
-      swatch.setAttribute("aria-label", fillRoom(SHADE_ARIA, { element: SHADE_ELEMENT[element], shade: shade.name }));
-      swatch.setAttribute("aria-pressed", prefs.shades[element] === index ? "true" : "false");
-      swatch.addEventListener("click", () => {
-        prefs.shades[element] = index as ShadeIndex;
-        buttons.forEach((other, i) => other.setAttribute("aria-pressed", i === index ? "true" : "false"));
-        name.textContent = shade.name;
-        paintIcons();
-        apply(snapshot());
+  // Shade rows for the signs the Starling is dressed in: the Body sign's element and the Head sign's element (Sun, Moon or Rising),
+  // not always the Sun and Moon. The rows are rebuilt by repaintShades when either sign switches. A saved shade for an element
+  // nobody is wearing right now is still loaded and kept in starborn.avatar.v1, it just has no swatches until a sign brings it back.
+  const shadeHost = el("div", "shade-groups");
+  box.append(shadeHost);
+  repaintShades = () => {
+    shadeHost.replaceChildren();
+    for (const { element, roles } of shadeGroupsFor(liveLook())) {
+      const group = el("div", "shade-group");
+      group.setAttribute("role", "group");
+      const label = fillRoom(SHADE_GROUP, { roles: roles.join(" + "), element: SHADE_ELEMENT[element] });
+      group.setAttribute("aria-label", label);
+      const caption = el("span", "shade-caption", label);
+      const row = el("div", "shade-row");
+      const buttons: HTMLButtonElement[] = [];
+      ELEMENT_SHADES[element].forEach((shade, index) => {
+        const swatch = el("button", "shade-swatch");
+        swatch.type = "button";
+        swatch.dataset.element = element;
+        swatch.dataset.shade = shade.id;
+        swatch.style.setProperty("--swatch", shade.hex);
+        swatch.title = shade.name;
+        swatch.setAttribute("aria-label", fillRoom(SHADE_ARIA, { element: SHADE_ELEMENT[element], shade: shade.name }));
+        swatch.setAttribute("aria-pressed", prefs.shades[element] === index ? "true" : "false");
+        swatch.addEventListener("click", () => {
+          prefs.shades[element] = index as ShadeIndex;
+          buttons.forEach((other, i) => other.setAttribute("aria-pressed", i === index ? "true" : "false"));
+          name.textContent = shade.name;
+          paintIcons();
+          apply(snapshot());
+        });
+        buttons.push(swatch);
+        row.append(swatch);
       });
-      buttons.push(swatch);
-      row.append(swatch);
-    });
-    const name = el("span", "hint shade-name", ELEMENT_SHADES[element][prefs.shades[element]]?.name ?? "");
-    row.append(name);
-    group.append(caption, row);
-    box.append(group);
-  }
+      const name = el("span", "hint shade-name", ELEMENT_SHADES[element][prefs.shades[element]]?.name ?? "");
+      row.append(name);
+      group.append(caption, row);
+      shadeHost.append(group);
+    }
+  };
+  repaintShades();
 
   // Charms: their Rising sign's three up front, every other sign's three under "All 36 charms".
   const snapshot = (): AvatarPrefs => ({ shades: { ...prefs.shades }, charms: { ...prefs.charms }, headMode: prefs.headMode, bodyMode: prefs.bodyMode, headSource: prefs.headSource, bodySource: prefs.bodySource, sourcesByStarling: {}, pilotRoom: prefs.pilotRoom });

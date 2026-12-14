@@ -1073,7 +1073,7 @@ img.charm-icon-painted { width: 48px; height: 48px; object-fit: contain; filter:
 .pr-companion { pointer-events: none; }
 .pr-companion[hidden] { display: none; }
 .pr-sprite { position: absolute; display: block; max-width: none; }
-canvas.pr-sprite[data-ready="false"] { opacity: 0; }
+canvas.pr-sprite[data-ready="false"], canvas.pr-sprite[data-ready="failed"] { opacity: 0; }
 canvas.pr-sprite { transition: opacity 0.25s ease; }
 .pr-sprite-charm { animation: pr-charm-bob 4.5s ease-in-out infinite alternate; }
 @keyframes pr-charm-bob { from { transform: translateY(0); } to { transform: translateY(-0.6cqw); } }
@@ -1274,3 +1274,5 @@ img.pr-held[hidden] { display: none; }
   .coming-soon-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 .outfit-preview-worn { aspect-ratio: auto; width: 128px; height: auto; }
+.outfit-preview[data-rebuilding="true"] .outfit-preview-worn { opacity: 0; }
+.shade-groups { display: contents; }
