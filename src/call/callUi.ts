@@ -258,7 +258,7 @@ export function openCall(host: CallHost): void {
   function say(reply: CallReply): void {
     addLine("them", reply.text);
     const voice = ctx.voice;
-    const talking = speakLine(env, reply.spoken, { rate: voice.rate, pitch: voice.pitch, muted: !settings.voice, voice: voiceForElement(voice.element) }, () => {
+    const talking = speakLine(env, reply.spoken, { rate: voice.rate, pitch: voice.pitch, muted: !settings.voice, voice: voiceForElement(voice.element), line: reply.line }, () => {
       if (phase === "live" && speaker === "speaking") setSpeaker("idle");
     }, voiceDeps);
     setSpeaker(talking ? "speaking" : "idle");

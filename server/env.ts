@@ -45,4 +45,7 @@ export interface Env {
   ADMIN_EMAILS?: string;
   /** xAI API key for Starling call voices. A Pages secret only: never in wrangler.toml, never sent to the browser. */
   XAI_API_KEY?: string;
+  /** Optional plain variables: the most characters Starling voices may use per UTC day and per UTC month. See server/voiceBudget.ts. */
+  VOICE_DAILY_CHARS?: string;
+  VOICE_MONTHLY_CHARS?: string;
 }

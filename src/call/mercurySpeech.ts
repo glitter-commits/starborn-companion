@@ -215,10 +215,16 @@ export function signOff(voice: MercuryVoice, seed: string): string {
  * recognisable without every line wearing the same costume: a lead on turns 1, 3, 5... and a tail on
  * every third turn starting at turn 2. The sign decides which ones, and never the same twice in a row.
  */
-export function dress(voice: MercuryVoice, body: string, turn: number): string {
+export function dressParts(voice: MercuryVoice, turn: number): { lead: string; tail: string } {
   const { leads, tails } = voice.profile;
-  const lead = turn % 2 === 1 ? (leads[Math.floor(turn / 2) % leads.length] ?? "") : "";
-  const tail = turn % 3 === 2 ? (tails[Math.floor(turn / 3) % tails.length] ?? "") : "";
+  return {
+    lead: turn % 2 === 1 ? (leads[Math.floor(turn / 2) % leads.length] ?? "") : "",
+    tail: turn % 3 === 2 ? (tails[Math.floor(turn / 3) % tails.length] ?? "") : "",
+  };
+}
+
+export function dress(voice: MercuryVoice, body: string, turn: number): string {
+  const { lead, tail } = dressParts(voice, turn);
   const start = lead ? `${lead} ${/[,:]$/.test(lead) ? lowerFirst(body) : body}` : body;
   return applyCadence([start, tail].filter((part) => part.length > 0).join(" "), voice.cadence);
 }
@@ -231,12 +237,15 @@ function lowerFirst(text: string): string {
   return text.charAt(0).toLowerCase() + text.slice(1);
 }
 
+/** The same lowering dress() does after a lead like "Well,", for the voice route to repeat exactly. */
+export const lowerAfterLead = lowerFirst;
+
 // ---- Mercury retrograde quirk (D3) --------------------------------------------------------------
 
 export type QuirkResult = { shown: string; spoken: string; quirk: boolean };
 
 const CRACKLE = ["*crackle*", "*static*", "*the line hisses*", "*crackle, crackle*"] as const;
-const REDO = [
+export const REDO = [
   "Sorry, Mercury again. What I meant was:",
   "That came out backwards. Let me say it straight:",
   "The line's gone sideways. Once more:",

@@ -54,7 +54,7 @@
     </ul>
 
     <h2>Voices on calls</h2>
-    <p id="voices">When voice is on during a call, the words your companion is about to say are sent through the Starborn Companion server to a text to speech service, which sends back the audio. Nothing you say or type is sent. If the voice service can't be reached, your browser's own voice says the line instead. Turn Voice off on the call screen to send nothing.</p>
+    <p id="voices">When voice is on during a call, the Starling's own lines are sent to xAI to make the audio. The app sends the Starborn Companion server a short description of the line, the server rebuilds the line itself and passes only that to xAI, and the audio comes back to you. A line can include a Starling's name (yours or a neighbour's on this device) and signs, because it says them out loud. Nothing you say or type is sent, and no birth date, birth time or birth place is part of it. If the voice service can't be reached, or its daily or monthly limit has been used up, your browser's own voice says the line instead. Turn Voice off on the call screen to send nothing.</p>
 
     <h2>What is shared when you turn sharing on</h2>
     <p>Sharing is off for every companion until you turn it on, one companion at a time, after you see exactly what will be sent. Only this basic card is saved on the Starborn server:</p>
