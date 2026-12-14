@@ -43,4 +43,6 @@ export interface Env {
   ACCESS_AUD?: string;
   /** Comma-separated emails allowed into the admin view. */
   ADMIN_EMAILS?: string;
+  /** xAI API key for Starling call voices. A Pages secret only: never in wrangler.toml, never sent to the browser. */
+  XAI_API_KEY?: string;
 }
