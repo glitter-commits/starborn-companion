@@ -162,3 +162,31 @@ describe("per-pose Rising charm anchors", () => {
     expect(css).toContain("img.pr-charm-painted { display: block; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 0 0.5cqw rgba(255, 214, 140, 0.55)); }");
     expect(css).not.toMatch(/data-pose="late"[^{]*\.pr-(sprite-charm|charm-painted)/);
   });
+
+describe("head and body alignment", () => {
+  // Each head's neckAnchor x is the middle of that head's chin, so the chin sits on the outfit's collar centre.
+  const NECK_X = { aries: 118, taurus: 122, gemini: 100, cancer: 118, leo: 120, virgo: 124, libra: 120, scorpio: 123, sagittarius: 120, capricorn: 128, aquarius: 117, pisces: 122 };
+  // Standing headAnchor x is the centre of that outfit's collar opening.
+  const STANDING_X = { aries: 104, taurus: 104, gemini: 104, cancer: 101, leo: 91, virgo: 99, libra: 106, scorpio: 102, sagittarius: 94, capricorn: 108, aquarius: 110, pisces: 128 };
+
+  it("keeps each head's neck point on the middle of its chin", () => {
+    for (const sign of PILOT_SIGNS) expect(headData(sign).neckAnchor[0], sign).toBe(NECK_X[sign]);
+  });
+
+  it("keeps each standing outfit's head point on the centre of its collar, including Aquarius and Pisces", () => {
+    for (const sign of PILOT_SIGNS) expect(outfitPose(sign, "standing").headAnchor[0], sign).toBe(STANDING_X[sign]);
+  });
+
+  it("puts every head's neck point on every body's head point, in every pose", () => {
+    for (const head of PILOT_SIGNS) for (const body of PILOT_SIGNS) for (const pose of SPRITE_POSES) {
+      const lay = wearLayout(head, pose, body);
+      // The head is drawn so its neckAnchor lands on lay.neck, which is the body's head anchor.
+      const anchor = pose === "asleep" ? wearableJson.asleepBody.headAnchor : [outfitPose(body, pose).headAnchor[0] + outfitPose(body, pose).nudge[0], outfitPose(body, pose).headAnchor[1] + outfitPose(body, pose).nudge[1]];
+      expect(lay.neck[0] - lay.body.x, head + "/" + body + " " + pose).toBe(anchor[0]);
+      expect(lay.neck[1] - lay.body.y, head + "/" + body + " " + pose).toBe(anchor[1]);
+      // Where the head's chin middle ends up, relative to the body's head point, is zero for every combination.
+      const chinShift = headData(head).neckAnchor[0] - lay.neckAnchor[0];
+      expect(chinShift, head + "/" + body + " " + pose).toBe(0);
+    }
+  });
+});

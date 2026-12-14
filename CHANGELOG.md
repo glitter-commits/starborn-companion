@@ -4,6 +4,12 @@ What has landed in Starborn Companion, newest first. Each note follows this repo
 
 ## 14 December 2026
 
+### Head and body alignment
+
+Rooms.
+
+- Heads now sit centred on the collar. The Sagittarius, Capricorn and Scorpio heads sat too far left on every body, and every head sat too far left on the standing Aquarius and Pisces outfits.
+
 ### Head and body signs for each Starling
 
 Rooms.
