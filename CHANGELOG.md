@@ -4,6 +4,14 @@ What has landed in Starborn Companion, newest first. Each note follows this repo
 
 ## 14 December 2026
 
+### Starling outfits recoloured by element
+
+Companion.
+
+- The Starling outfits now use two-tone colours by element, split down the centre of the body: Fire in pink and maroon, Earth in light and dark green, Air in purple and blue, and Water in sea green and navy.
+- The beige panels on the outfits and collars are replaced by light tints of each element.
+- Standing, busy and late poses all use the new colours.
+
 ### Head and body alignment
 
 Rooms. Pull requests #48, #49 and #50.
