@@ -229,7 +229,7 @@ a.brand {
 
 .icon-button { min-width: 44px; padding: 0 12px; }
 
-button:focus-visible, input:focus-visible, select:focus-visible, a.brand:focus-visible, .site-links a:focus-visible, .site-footer a:focus-visible {
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a.brand:focus-visible, .site-links a:focus-visible, .site-footer a:focus-visible {
   outline: 2px solid var(--ember);
   outline-offset: 2px;
 }
@@ -256,10 +256,11 @@ h1 { font-size: clamp(32px, 7vw, 48px); color: var(--gold); }
 .lede { margin-top: 10px; max-width: 62ch; }
 
 .form { display: grid; gap: 14px; margin-top: 18px; }
+textarea { min-height: 96px; resize: vertical; font-family: inherit; line-height: 1.45; }
 
 .field { display: grid; gap: 6px; font-size: 14px; font-weight: 600; }
 
-input, select {
+input, select, textarea {
   width: 100%;
   min-height: 48px;
   padding: 10px 12px;
@@ -1290,3 +1291,40 @@ img.pr-held[hidden] { display: none; }
 .outfit-preview-worn { aspect-ratio: auto; width: 128px; height: auto; }
 .outfit-preview[data-rebuilding="true"] .outfit-preview-worn { opacity: 0; }
 .shade-groups { display: contents; }
+
+/* ---------- Report a bug: a quiet footer link and a small gentle form ---------- */
+.site-footer .footer-link {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--gold);
+  font: inherit;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+}
+.site-footer .footer-link:focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }
+
+.bug-dialog {
+  width: min(520px, calc(100% - 24px));
+  max-height: calc(100% - 24px);
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--panel);
+  color: var(--ink);
+  overflow-y: auto;
+}
+.bug-dialog::backdrop { background: color-mix(in srgb, var(--bg) 82%, transparent); }
+.bug-form, .bug-done { display: grid; gap: 14px; padding: 18px 18px 20px; }
+.bug-form[hidden], .bug-done[hidden] { display: none; }
+.bug-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.bug-title { margin: 0; font-size: 20px; color: var(--gold); }
+.bug-form .hint, .bug-form p { margin: 0; }
+.bug-note a { color: var(--gold); }
+.bug-form .field .hint { font-weight: 400; }
+.bug-thanks { margin: 0; font-size: 17px; }
+.bug-done .button { justify-self: start; }

@@ -39,3 +39,6 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .total { display: inline-flex; align-items: baseline; gap: 6px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); color: var(--dim); font-size: 14px; }
 .total strong { color: var(--gold); font-size: 18px; font-variant-numeric: tabular-nums; }
 .total.ember strong { color: var(--danger); }
+.bug-message { white-space: pre-wrap; }
+.grid[data-tab="bugs"] { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+.bug .meta { overflow-wrap: anywhere; }
