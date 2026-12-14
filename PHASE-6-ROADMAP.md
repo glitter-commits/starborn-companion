@@ -76,7 +76,7 @@ Locked on 13 December 2026 (Kimi chose "all recommended"). **I6** was held open 
 | 2 | Taurus | Prosperity Gardens | Anzac Biscuits | Greenhouse Seed Cabinet | Gardening |
 | 3 | Gemini | Jojo's Bazaar | Ladybug coin | Palm tree Coin | Trading (introduces trading) |
 | 4 | Cancer | Cherry Cove | Listening shell | Cosmic Paintbrush | Decorating |
-| 5 | Leo | Castle Freyja | Rhinestone Sun Crown | Gilded Tarot Deck | Wardrobe & dress-up |
+| 5 | Leo | Castle Freyjania | Rhinestone Sun Crown | Gilded Tarot Deck | Wardrobe & dress-up |
 | 6 | Virgo | Karri Tall Timbers | Pressed-Flower Grimoire | Starverse Encyclopaedia | Collections album |
 | 7 | Libra | Diemond Valley | Pocket saxophone | Rose-Quartz Music Box | Events |
 | 8 | Scorpio | Blackwood Abyss | Black-Opal Skeleton Key | Velvet Batwing Choker | Secrets & hidden areas |

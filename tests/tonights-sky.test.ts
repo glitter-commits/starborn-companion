@@ -267,7 +267,7 @@ describe("Phase 6 decisions and Coming Soon card VI", () => {
       ["taurus", "Prosperity Gardens", "Anzac Biscuits", "Greenhouse Seed Cabinet", "Gardening"],
       ["gemini", "Jojo's Bazaar", "Ladybug coin", "Palm tree Coin", "Trading"],
       ["cancer", "Cherry Cove", "Listening shell", "Cosmic Paintbrush", "Decorating"],
-      ["leo", "Castle Freyja", "Rhinestone Sun Crown", "Gilded Tarot Deck", "Wardrobe & dress-up"],
+      ["leo", "Castle Freyjania", "Rhinestone Sun Crown", "Gilded Tarot Deck", "Wardrobe & dress-up"],
       ["virgo", "Karri Tall Timbers", "Pressed-Flower Grimoire", "Starverse Encyclopaedia", "Collections album"],
       ["libra", "Diemond Valley", "Pocket saxophone", "Rose-Quartz Music Box", "Events"],
       ["scorpio", "Blackwood Abyss", "Black-Opal Skeleton Key", "Velvet Batwing Choker", "Secrets & hidden areas"],
