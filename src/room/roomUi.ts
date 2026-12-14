@@ -12,6 +12,12 @@ import type { HomeView } from "./roomView";
 import { skyCalendarAt } from "../islands/skyCalendar";
 import { renderTonightsSky } from "../islands/tonightsSky";
 import "../islands/tonightsSky.css";
+import { islandLife } from "../island";
+import { finishedGoalCount } from "../goals";
+import { ISLANDS, islandFor } from "../islands/islandConfig";
+import { islandMapModel, chosenLine } from "../islands/islandMap";
+import { chooseIsland, loadIslandSave, openAtHatch, recordFinishedGoals, saveIslandSave, type IslandId, type IslandSave } from "../islands/islandSave";
+import { bigThreeOf, chartFor } from "./starlingInfo";
 
 /**
  * Sky & Room hub (main bundle, kept tiny). Three.js and the room/globe code load through
@@ -64,6 +70,53 @@ export function mountRoom(deps: RoomDeps): { refresh(): void; view(): HomeView }
   // The player's shade and charm picks (starborn.avatar.v1). Its own key: the companion, phone and call saves are never touched.
   const store = deviceStore();
   let prefs: AvatarPrefs = store ? loadAvatarPrefs(store) : emptyPrefs();
+  // Phase 6.4: the island being visited from the map (session only), and what the map shows next.
+  let islandRoom: IslandId | null = null;
+  let mapOptions: { selected?: IslandId | null; focus?: IslandId | null; notice?: string | null } = {};
+  const goalsCache = new Map<string, number>();
+
+  /** Finished goals for one Starling. The current Starling reuses the app's replay; others replay here without touching their save. */
+  function finishedGoalsFor(companion: Companion): number {
+    const natal = chartFor(companion);
+    if (!natal) return 0;
+    const now = deps.now();
+    const key = companion.id + "|" + civilDateInput(now, companion.place.tz);
+    const cached = goalsCache.get(key);
+    if (cached !== undefined) return cached;
+    let progress = 0;
+    try {
+      progress = deps.current()?.id === companion.id ? deps.lifeFor(companion).progress : islandLife(companion, deps.roster(), now).progress;
+    } catch {
+      progress = 0;
+    }
+    const count = finishedGoalCount(natal, progress);
+    goalsCache.set(key, count);
+    return count;
+  }
+
+  /** The islands save brought up to date with every saved Starling: hatch islands open, finished goals become choices. */
+  function syncedIslands(): IslandSave {
+    let save = loadIslandSave(store, deps.now());
+    const finished: Record<string, number> = {};
+    for (const companion of deps.roster()) {
+      const natal = chartFor(companion);
+      if (!natal) continue;
+      const big = bigThreeOf(natal);
+      save = openAtHatch(save, { id: companion.id, sun: big.sun, moon: big.moon, rising: big.rising }, companion.hatchedAt);
+      finished[companion.id] = finishedGoalsFor(companion);
+    }
+    save = recordFinishedGoals(save, finished);
+    saveIslandSave(store, save, deps.now());
+    return save;
+  }
+
+  function seasonIsland(): IslandId | null {
+    try {
+      return skyCalendarAt(deps.now()).season.island.id;
+    } catch {
+      return null;
+    }
+  }
 
   // Phase 6.2: the "Tonight's sky" line. It shows even before the home is opened, and reads the real sky only.
   function paintSky(): void {
@@ -92,6 +145,10 @@ export function mountRoom(deps: RoomDeps): { refresh(): void; view(): HomeView }
     const latest = life.entries[life.entries.length - 1];
     const today = civilDateInput(now, companion.place.tz);
     webgl ??= hasWebGL();
+    const visiting = view === "room" && islandRoom ? islandFor(islandRoom) : null;
+    const islandSave = view === "islands" ? syncedIslands() : null;
+    const options = mapOptions;
+    mapOptions = {};
     const ctx = {
       input: {
         name: companion.name,
@@ -114,7 +171,30 @@ export function mountRoom(deps: RoomDeps): { refresh(): void; view(): HomeView }
         deviceSources: { headSource: prefs.headSource, bodySource: prefs.bodySource },
         pilotControls: pilotControlsHere(),
         pilotRoom: prefs.pilotRoom,
+        ...(visiting ? { islandRoom: visiting.id, presence: "home" as const } : {}),
       },
+      ...(visiting ? { islandVisit: { island: visiting.name, onBack: () => backToMap(visiting.id) } } : {}),
+      ...(islandSave ? {
+        islands: {
+          model: islandMapModel(islandSave, seasonIsland()),
+          options,
+          handlers: {
+            onEnter: (id: IslandId) => {
+              islandRoom = id;
+              setView("room");
+              paint();
+              document.querySelector<HTMLElement>("#homeTitle")?.scrollIntoView({ block: "start" });
+            },
+            onChoose: (id: IslandId) => {
+              const result = chooseIsland(syncedIslands(), id, deps.now().toISOString());
+              if (result.ok) saveIslandSave(store, result.save, deps.now());
+              const name = ISLANDS.find((island) => island.id === id)?.name ?? "";
+              mapOptions = { focus: id, notice: result.ok ? chosenLine(name) : null, selected: result.ok ? null : id };
+              paint();
+            },
+          },
+        },
+      } : {}),
       current: companion,
       roster: deps.roster(),
       friends: friendPins(),
@@ -172,8 +252,15 @@ export function mountRoom(deps: RoomDeps): { refresh(): void; view(): HomeView }
   function setView(next: HomeView): void {
     opened = true;
     view = next;
+    if (view !== "room") islandRoom = null;
     for (const tab of tabs) tab.setAttribute("aria-pressed", tab.dataset.homeView === view ? "true" : "false");
-    if (flatButton) flatButton.hidden = view === "gallery";
+    if (flatButton) flatButton.hidden = view === "gallery" || view === "islands";
+  }
+
+  function backToMap(id: IslandId): void {
+    islandRoom = null;
+    mapOptions = { focus: id };
+    open("islands");
   }
 
   function open(next: HomeView): void {
@@ -182,7 +269,13 @@ export function mountRoom(deps: RoomDeps): { refresh(): void; view(): HomeView }
   }
 
   show?.addEventListener("click", () => open("room"));
-  for (const tab of tabs) tab.addEventListener("click", () => open(tab.dataset.homeView === "globe" ? "globe" : tab.dataset.homeView === "gallery" ? "gallery" : "room"));
+  for (const tab of tabs) {
+    tab.addEventListener("click", () => {
+      const wanted = tab.dataset.homeView;
+      islandRoom = null;
+      open(wanted === "globe" ? "globe" : wanted === "gallery" ? "gallery" : wanted === "islands" ? "islands" : "room");
+    });
+  }
   flatButton?.addEventListener("click", () => {
     flat = !flat;
     flatButton.setAttribute("aria-pressed", flat ? "true" : "false");

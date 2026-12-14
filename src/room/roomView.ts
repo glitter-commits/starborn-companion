@@ -26,10 +26,13 @@ import { companionRoute, pilotControlsHere } from "./pilotGate";
 import { chooseMode, friendGlobePins, globeArcs, globePins, roomScene, type FallbackReason, type RoomInput, type RoomScene } from "./roomData";
 import { friendNatal, visitLine, visitRoomScene } from "./visit";
 import { paintGallery } from "./gallery";
+import { renderIslandMap, type IslandMapHandlers, type IslandMapModel, type IslandMapOptions } from "../islands/islandMap";
+import { ISLAND_BACK, ISLAND_ROOM_ARIA, ISLAND_ROOM_EMPTY, ISLAND_VISIT_LINE, fillMap } from "../islands/islandMapCopy";
+import "../islands/islandMap.css";
 
 /** Lazy chunk (no three.js). Decides 3D or flat, and owns the pin list. Never writes any save. */
 
-export type HomeView = "room" | "gallery" | "globe";
+export type HomeView = "room" | "gallery" | "globe" | "islands";
 export type HomeContext = {
   input: RoomInput;
   current: Companion;
@@ -50,6 +53,10 @@ export type HomeContext = {
   onEnter?: (id: string) => void;
   onPhone?: (id: string) => void;
   onHatch?: () => void;
+  /** Phase 6.4: the island map, drawn when view is "islands". */
+  islands?: { model: IslandMapModel; handlers: IslandMapHandlers; options?: IslandMapOptions };
+  /** Phase 6.4: set while the room view shows an island's painted room entered from the map. */
+  islandVisit?: { island: string; onBack: () => void };
 };
 
 type Disposer = { dispose(): void };
@@ -368,6 +375,7 @@ export function renderHome(stage: HTMLElement, side: HTMLElement, ctx: HomeConte
   stage.removeAttribute("aria-label");
   stage.removeAttribute("role");
   delete stage.dataset.visit;
+  delete stage.dataset.island;
   const picked = chooseMode({ webgl: ctx.webgl, flat: ctx.flat, lost: lostOnce, loadFailed });
   stage.dataset.mode = picked.mode;
   delete stage.dataset.pilot;
@@ -422,7 +430,12 @@ export function renderHome(stage: HTMLElement, side: HTMLElement, ctx: HomeConte
     });
     return;
   }
-  if (ctx.view === "room") paintRoom(stage, side, ctx, picked.mode, note);
+  if (ctx.view === "islands") {
+    if (ctx.islands) renderIslandMap(stage, side, ctx.islands.model, ctx.islands.handlers, ctx.islands.options);
+    return;
+  }
+  if (ctx.view === "room" && ctx.islandVisit) paintIslandRoom(stage, side, ctx, ctx.islandVisit, note);
+  else if (ctx.view === "room") paintRoom(stage, side, ctx, picked.mode, note);
   else paintGlobe(stage, side, ctx, picked.mode, note);
 }
 
@@ -467,6 +480,35 @@ function paintRoom(stage: HTMLElement, side: HTMLElement, ctx: HomeContext, mode
   stage.dataset.closeup = picker.open && scene.avatarVisible ? "true" : "false";
   pilotView = paintPilot(stage, scene, name);
   void mode;
+}
+
+/** Phase 6.4: an island's painted room, entered from the island map. The current Starling visits; nothing is saved. Escape goes back to the map. */
+function paintIslandRoom(stage: HTMLElement, side: HTMLElement, ctx: HomeContext, visit: { island: string; onBack: () => void }, note: HTMLElement): void {
+  const scene = roomScene(ctx.input);
+  const name = ctx.input.name;
+  const view = paintPilot(stage, scene, name);
+  stage.dataset.island = scene.pilot.room;
+  stage.dataset.closeup = "false";
+  view.frame.setAttribute("aria-label", scene.avatarVisible ? fillMap(ISLAND_ROOM_ARIA, { name, island: visit.island, pose: scene.poseLine }) : fillMap(ISLAND_ROOM_EMPTY, { island: visit.island }));
+  const onKey = (event: KeyboardEvent) => {
+    if (event.key !== "Escape" || document.querySelector("dialog[open]")) return;
+    event.preventDefault();
+    visit.onBack();
+  };
+  document.addEventListener("keydown", onKey);
+  const roomDispose = active;
+  active = {
+    dispose: () => {
+      document.removeEventListener("keydown", onKey);
+      roomDispose?.dispose();
+    },
+  };
+  const line = el("p", "isl-visit-line", fillMap(ISLAND_VISIT_LINE, { name, island: visit.island }));
+  const back = el("button", "button", ISLAND_BACK);
+  back.type = "button";
+  back.addEventListener("click", () => visit.onBack());
+  side.append(line, back);
+  if (!note.hidden) side.append(note);
 }
 
 /**
