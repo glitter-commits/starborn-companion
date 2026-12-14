@@ -16,7 +16,7 @@
   var MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   var CONFIRM_TEXT = "This deletes the shared card for everyone in its circles. The player keeps their companion.";
 
-  var state = { tab: "cards", cards: [], pending: [], confirming: null, busy: false, more: false, timer: 0 };
+  var state = { tab: "cards", cards: [], pending: [], confirming: null, busy: false, more: false, timer: 0, bugFilter: "all", newBugs: 0 };
   var grid, pill, statusLine, loadMore, tabs, totalsLine;
 
   function el(tag, className, text) {
@@ -122,8 +122,10 @@
   function bugNode(report) {
     var node = el("article", "card bug");
     node.dataset.id = report.id;
+    var isNew = report.status !== "read";
+    node.dataset.read = isNew ? "false" : "true";
     var head = el("div", "badges");
-    head.append(el("span", report.status === "new" ? "badge" : "badge off", report.status === "new" ? "New" : String(report.status)));
+    head.append(el("span", isNew ? "badge" : "badge off", isNew ? "New" : "Read"));
     node.append(head);
     node.append(el("p", "meta", "Sent " + when(report.createdAt)));
     node.append(el("p", "bug-message", report.message));
@@ -140,7 +142,49 @@
       c.userAgent ? "Browser " + c.userAgent : ""
     ].filter(Boolean);
     lines.forEach(function (line) { node.append(el("p", "meta", line)); });
+    if (!isNew && report.readAt) node.append(el("p", "meta", "Marked as read " + when(report.readAt)));
+    var actions = el("div", "actions");
+    var toggle = button(isNew ? "Mark as read" : "Mark as new", function () { markBug(report, isNew); });
+    toggle.dataset.action = "bug-read";
+    actions.append(toggle);
+    node.append(actions);
     return node;
+  }
+
+  /* Count of new reports and the New / All filter, shown in the totals line while the Bug reports tab is open. */
+  function showBugTotals() {
+    if (!totalsLine) return;
+    var n = Number(state.newBugs) || 0;
+    var filters = el("span", "bug-filters");
+    filters.setAttribute("role", "group");
+    filters.setAttribute("aria-label", "Show");
+    [["new", "New"], ["all", "All"]].forEach(function (pair) {
+      var b = button(pair[1], function () { setBugFilter(pair[0]); }, "filter");
+      b.setAttribute("aria-pressed", state.bugFilter === pair[0] ? "true" : "false");
+      filters.append(b);
+    });
+    totalsLine.replaceChildren(chip(n, plural(n, "new report", "new reports"), "new-bugs"), filters);
+  }
+
+  function setBugFilter(filter) {
+    if (state.tab !== "bugs" || state.bugFilter === filter) return;
+    state.bugFilter = filter; state.cards = []; say(""); render(); load();
+  }
+
+  function markBug(report, read) {
+    if (state.busy) return;
+    state.busy = true;
+    call("POST", "bug-reports/" + encodeURIComponent(report.id) + "/read", { read: read }).then(function (data) {
+      report.status = read ? "read" : "new";
+      report.readAt = read ? (data && data.readAt) || null : null;
+      state.newBugs = Math.max(0, state.newBugs + (read ? -1 : 1));
+      if (read && state.bugFilter === "new") state.cards = state.cards.filter(function (c) { return c.id !== report.id; });
+      say(read ? "Report marked as read." : "Report marked as new.");
+    }, function (e) { say(errorFor(e.status)); }).then(function () {
+      state.busy = false;
+      if (state.tab === "bugs") showBugTotals();
+      render();
+    });
   }
 
   function cardNode(card) {
@@ -197,7 +241,7 @@
   function render() {
     grid.replaceChildren.apply(grid, state.cards.map(state.tab === "bugs" ? bugNode : cardNode));
     grid.dataset.tab = state.tab;
-    if (state.cards.length === 0 && !statusLine.textContent) say(state.tab === "bugs" ? "No bug reports yet." : state.tab === "gallery" ? "Nobody has ticked the gallery yet." : "No shared cards yet.");
+    if (state.cards.length === 0 && !statusLine.textContent) say(state.tab === "bugs" ? (state.bugFilter === "new" ? "No new bug reports." : "No bug reports yet.") : state.tab === "gallery" ? "Nobody has ticked the gallery yet." : "No shared cards yet.");
     var n = state.pending.length;
     pill.hidden = n === 0;
     pill.textContent = n + " new";
@@ -229,7 +273,8 @@
   /* poll = the 30-second background refresh. The server does not log those (page open and tab switches are logged, at most once per 10 minutes). */
   function listPath(before, poll) {
     var base = state.tab === "bugs" ? "bug-reports" : state.tab === "gallery" ? "gallery" : "cards";
-    return base + "?limit=50" + (before ? "&before=" + encodeURIComponent(before) : "") + (poll ? "&poll=1" : "");
+    var filter = state.tab === "bugs" && state.bugFilter === "new" ? "&filter=new" : "";
+    return base + "?limit=50" + filter + (before ? "&before=" + encodeURIComponent(before) : "") + (poll ? "&poll=1" : "");
   }
   function cursor(card) { return state.tab === "bugs" ? card.createdAt : state.tab === "gallery" ? card.galleryAt : card.sharedAt; }
   function items(data) { return (data && (data.reports || data.cards)) || []; }
@@ -241,7 +286,7 @@
     return call("GET", listPath()).then(function (data) {
       if (tab !== state.tab) return;
       state.cards = items(data); state.more = state.cards.length === 50;
-      if (tab === "bugs") { if (totalsLine) totalsLine.replaceChildren(); } else showTotals(data.totals);
+      if (tab === "bugs") { state.newBugs = Number(data.newCount) || 0; showBugTotals(); } else showTotals(data.totals);
       say(""); render();
     }, function (e) { state.cards = []; state.more = false; render(); say(errorFor(e.status)); });
   }
@@ -251,7 +296,7 @@
     if (document.hidden || state.busy) return;
     var tab = state.tab;
     call("GET", listPath(null, true)).then(function (data) {
-      showTotals(data.totals);
+      if (tab === "bugs") { state.newBugs = Number(data.newCount) || 0; showBugTotals(); } else showTotals(data.totals);
       if (tab !== state.tab) return;
       var list = items(data);
       var shown = new Map(state.cards.map(function (c) { return [c.id, c]; }));

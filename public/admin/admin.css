@@ -42,3 +42,7 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .bug-message { white-space: pre-wrap; }
 .grid[data-tab="bugs"] { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
 .bug .meta { overflow-wrap: anywhere; }
+.bug[data-read="true"] { opacity: 0.8; }
+.bug-filters { display: inline-flex; gap: 6px; margin-left: auto; }
+.bug-filters .filter { min-height: 34px; padding: 4px 14px; border-radius: 999px; font-size: 14px; }
+.bug-filters .filter[aria-pressed="true"] { background: var(--pill-bg); color: var(--gold); border-color: var(--gold); }
