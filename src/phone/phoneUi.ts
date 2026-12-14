@@ -70,6 +70,32 @@ const GLYPHS: Record<Exclude<IconId, "calendar">, string> = {
   lock: '<rect x="8" y="14" width="16" height="12" rx="2"/><path d="M11 14v-3a5 5 0 0 1 10 0v3"/><circle cx="16" cy="20" r="1.5"/>',
 };
 
+/**
+ * Painted phone icons from the new icon set (128px WebP, about 2x the 60px tile). Wallet, Settings, Call and Notes
+ * keep their drawn glyphs. The tile is aria-hidden and the button carries the app name as its label.
+ */
+const PAINTED_ICONS: Partial<Record<IconId, string>> = {
+  lock: "key",
+  photos: "star-swirl",
+  sky: "star-moon",
+  calendar: "moon-ribbons",
+  feed: "s-swirl",
+  goal: "star-orb",
+  diary: "chick",
+};
+
+function paintedIcon(name: string): HTMLImageElement {
+  const img = document.createElement("img");
+  img.className = "phone-icon-art";
+  img.src = `./icons/phone/${name}-128.webp`;
+  img.alt = "";
+  img.width = 128;
+  img.height = 128;
+  img.decoding = "async";
+  img.draggable = false;
+  return img;
+}
+
 /** Lock-screen bubble icons: four fixed colours, not themed. */
 const SOURCE_ICON: Record<PhoneLife["notifications"][number]["source"], { icon: Exclude<IconId, "calendar">; label: string }> = {
   feed: { icon: "feed", label: "StarFeed" },
@@ -231,7 +257,11 @@ export function mountPhone(deps: PhoneDeps): PhoneHandle {
   function sourceIcon(source: PhoneLife["notifications"][number]["source"]): HTMLElement {
     const icon = el("span", "phone-bubble-icon");
     icon.dataset.source = source;
-    icon.innerHTML = glyphSvg(SOURCE_ICON[source].icon);
+    const painted = PAINTED_ICONS[SOURCE_ICON[source].icon];
+    if (painted) {
+      icon.dataset.painted = "true";
+      icon.append(paintedIcon(painted));
+    } else icon.innerHTML = glyphSvg(SOURCE_ICON[source].icon);
     return icon;
   }
 
@@ -319,21 +349,29 @@ export function mountPhone(deps: PhoneDeps): PhoneHandle {
     host.append(inner);
   }
 
-  /** One glossy icon button. The calendar icon shows today's weekday and day. */
-  function iconButton(icon: IconId, label: string, life: PhoneLife, badgeCount: number, badgeWord: string): HTMLButtonElement {
+  /** One glossy icon button. Seven apps use painted icons from the new icon set; the rest keep their drawn glyphs. */
+  function iconButton(icon: IconId, label: string, today: string, badgeCount: number, badgeWord: string): HTMLButtonElement {
     const open = el("button", "phone-app");
     open.type = "button";
     open.dataset.app = icon;
     const tile = el("span", "phone-icon");
     tile.dataset.icon = icon;
     tile.setAttribute("aria-hidden", "true");
-    if (icon === "calendar") {
-      const today = new Date(`${life.today}T12:00:00Z`);
-      tile.append(
-        el("span", "phone-icon-weekday", new Intl.DateTimeFormat("en-GB", { weekday: "short", timeZone: "UTC" }).format(today)),
-        el("span", "phone-icon-day", String(today.getUTCDate())),
-      );
-    } else tile.innerHTML = glyphSvg(icon);
+    const painted = PAINTED_ICONS[icon];
+    if (painted) {
+      tile.dataset.painted = "true";
+      tile.append(paintedIcon(painted));
+      // Calendar: today's weekday and day sit over the painted art, as the old drawn date tile showed them.
+      if (icon === "calendar") {
+        const day = new Date(`${today}T12:00:00Z`);
+        const plate = el("span", "phone-icon-date");
+        plate.append(
+          el("span", "phone-icon-weekday", new Intl.DateTimeFormat("en-GB", { weekday: "short", timeZone: "UTC" }).format(day)),
+          el("span", "phone-icon-day", String(day.getUTCDate())),
+        );
+        tile.append(plate);
+      }
+    } else if (icon !== "calendar") tile.innerHTML = glyphSvg(icon);
     if (badgeCount > 0) {
       const dot = el("span", "phone-badge", String(badgeCount));
       dot.setAttribute("aria-hidden", "true");
@@ -373,7 +411,7 @@ export function mountPhone(deps: PhoneDeps): PhoneHandle {
     grid.setAttribute("aria-label", "Apps");
     for (const app of GRID) {
       const item = el("li");
-      const open = iconButton(app.icon, app.label, life, 0, "");
+      const open = iconButton(app.icon, app.label, life.today, 0, "");
       open.addEventListener("click", iconAction(app.icon));
       item.append(open);
       grid.append(item);
@@ -392,7 +430,7 @@ export function mountPhone(deps: PhoneDeps): PhoneHandle {
     for (const app of DOCK) {
       const item = el("li");
       const count = app.icon === "notes" ? openNotes : app.icon === "feed" ? feedNew : 0;
-      const open = iconButton(app.icon, app.label, life, count, app.icon === "notes" ? "open" : "new");
+      const open = iconButton(app.icon, app.label, life.today, count, app.icon === "notes" ? "open" : "new");
       open.addEventListener("click", iconAction(app.icon));
       item.append(open);
       dock.append(item);

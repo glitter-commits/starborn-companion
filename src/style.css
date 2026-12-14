@@ -127,6 +127,20 @@ button { cursor: pointer; }
 
 .brand { margin-right: auto; }
 
+/* Homepage icon from the new icon set, beside the Starborn Companion name. */
+.brand:has(.brand-icon) {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  flex: none;
+}
+
 .header-tools {
   display: flex;
   flex-wrap: wrap;
