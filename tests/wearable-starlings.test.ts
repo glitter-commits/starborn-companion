@@ -171,6 +171,8 @@ describe("head and body alignment", () => {
 
   it("keeps each head's neck point on the middle of its chin", () => {
     for (const sign of PILOT_SIGNS) expect(headData(sign).neckAnchor[0], sign).toBe(NECK_X[sign]);
+    // The Sagittarius horse sits a little lower on the collar: neckAnchor y 222 instead of 229.
+    expect(headData("sagittarius").neckAnchor).toEqual([112, 222]);
   });
 
   it("keeps each standing outfit's head point on the centre of its collar, including Aquarius and Pisces", () => {

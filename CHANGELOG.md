@@ -9,7 +9,7 @@ What has landed in Starborn Companion, newest first. Each note follows this repo
 Rooms.
 
 - Heads now sit centred on the collar. The Sagittarius, Capricorn and Scorpio heads sat too far left on every body, and every head sat too far left on the standing Aquarius and Pisces outfits.
-- The Sagittarius horse head now sits centred on the coat, at the same height as before.
+- The Sagittarius horse head now sits centred on the coat, and a little lower.
 
 ### Head and body signs for each Starling
 
