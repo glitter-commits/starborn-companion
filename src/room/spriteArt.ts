@@ -157,7 +157,7 @@ async function buildWear(moon: PilotSign, pose: SpritePose, sun: number): Promis
   head.ctx.scale(lay.headScale, lay.headScale);
   head.ctx.drawImage(headImg, -lay.neckAnchor[0], -lay.neckAnchor[1], lay.headSize[0], lay.headSize[1]);
   // Neck cover: an open collar can leave a see-through notch between the chin and the collar's V. Fill it on the body, under
-  // the shadow, head and collar, so the room wall never shows through as a bare patch.
+  // the shadow, head and collar, so the room wall never shows through as a bare patch. Tinted with a darker shade of the outfit beside the collar's V.
   if (collarImg) {
     const probe = blank(w, h);
     probe.ctx.drawImage(body, lay.body.x, lay.body.y, lay.body.w, lay.body.h);
