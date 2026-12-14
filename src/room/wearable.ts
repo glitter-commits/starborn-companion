@@ -213,50 +213,161 @@ export function chinShadowAlpha(headAlpha: Uint8ClampedArray | Uint8Array, bodyA
 /* ---------- Neck cover (pure pixel maths) ---------- */
 
 /**
- * Where the neck cover looks, around the head's neck point, in composite pixels. The collar tips are searched for within
- * halfWidth columns of the neck point and from up px above it to down px below it. reach is how far above (for the head)
- * and below (for the cloth) a gap pixel may look. solid is the alpha that counts as drawn. shade darkens the fill.
+ * Where the neck cover looks, around the head's neck point, in composite pixels. The collar is searched within halfWidth
+ * columns of the neck point, from up px above it to down px below it. reach is how far above a gap pixel may look for the head.
+ * solid is the alpha that counts as drawn. feather is how many rows the top of the cover fades in over. shade is how much of the
+ * local collar colour the cover keeps (about 0.7, a darker shade of the fabric beside the V). inset is how far inside the collar
+ * edges the fabric is sampled, and sample is how many pixels deep that sample band is.
  */
-export const NECK_COVER = { halfWidth: 34, up: 14, down: 40, reach: 18, solid: 200, shade: 0.5 } as const;
+export const NECK_COVER = { halfWidth: 56, up: 14, down: 40, reach: 18, solid: 200, feather: 3, shade: 0.7, inset: 2, sample: 4 } as const;
+export type NeckCoverSpec = { halfWidth: number; up: number; down: number; reach: number; solid: number; feather: number; shade: number; inset: number; sample: number };
+
+const lumOf = (r: number, g: number, b: number): number => 0.2126 * r + 0.7152 * g + 0.0722 * b;
+const median = (v: number[]): number => { const s = [...v].sort((a, b) => a - b); return s[Math.floor(s.length / 2)] ?? 0; };
+
+/** One row of the collar opening: the inner edge of the left collar, the inner edge of the right collar, and whether the right edge was mirrored. */
+type Opening = { y: number; li: number; ri: number; mirrored: boolean };
+
+/**
+ * Finds the collar's V row by row. The opening is the see-through gap between the left collar and the right collar. A row with only
+ * a left collar (or only a right collar) has its missing edge mirrored around the neck centre, so the V stays symmetric; the head or
+ * beard drawn above then covers whatever reaches past the real opening. Rows where the cloth runs across the neck, or where the
+ * gap is not next to the neck centre, are not part of the V.
+ */
+function collarOpenings(body: Uint8ClampedArray, w: number, cx: number, x0: number, x1: number, y0: number, y1: number, solid: number): Opening[] {
+  const cloth = (x: number, y: number): boolean => body[(y * w + x) * 4 + 3]! >= solid;
+  const out: Opening[] = [];
+  // The centre of the neck: the neck point, unless it sits on cloth while the row has an opening, in which case the middle of
+  // the opening nearest the neck point. Used to mirror a missing edge.
+  for (let y = y0; y <= y1; y += 1) {
+    const runs: [number, number][] = [];
+    let start = -1;
+    for (let x = x0; x <= x1 + 1; x += 1) {
+      const on = x <= x1 && cloth(x, y);
+      if (on && start < 0) start = x;
+      if (!on && start >= 0) { runs.push([start, x - 1]); start = -1; }
+    }
+    if (!runs.length) continue;
+    // Gaps between runs.
+    const gaps: [number, number][] = [];
+    for (let i = 0; i + 1 < runs.length; i += 1) if (runs[i + 1]![0] - runs[i]![1] >= 3) gaps.push([runs[i]![1], runs[i + 1]![0]]);
+    if (gaps.length) {
+      let best = gaps[0]!;
+      const dist = (g: [number, number]) => (cx < g[0] ? g[0] - cx : cx > g[1] ? cx - g[1] : 0);
+      for (const g of gaps) if (dist(g) < dist(best)) best = g;
+      if (dist(best) > 0 && Math.min(Math.abs(best[0] - cx), Math.abs(best[1] - cx)) > 24) continue;
+      out.push({ y, li: best[0], ri: best[1], mirrored: false });
+      continue;
+    }
+    if (runs.length > 1) continue;
+    const [a, b] = runs[0]!;
+    // One run. A closed collar runs across the neck and on past it to both sides of the body.
+    const spansLeft = a < cx - 8, spansRight = b > cx + 8;
+    if (a <= cx && cx <= b && spansLeft && spansRight) continue;
+    // Open on the right: the cloth ends at or left of the neck area and nothing is drawn to its right.
+    if (b < x1 - 2 && b <= cx + 20 && a < cx) {
+      const centre = neckCentre(out, cx);
+      const ri = Math.round(2 * centre - b);
+      if (ri - b >= 2 && ri <= x1 + spec0) out.push({ y, li: b, ri, mirrored: true });
+      continue;
+    }
+    // Open on the left: the cloth starts at or right of the neck area and nothing is drawn to its left.
+    if (a > x0 + 2 && a >= cx - 20 && b > cx) {
+      const centre = neckCentre(out, cx);
+      const li = Math.round(2 * centre - a);
+      if (a - li >= 2) out.push({ y, li, ri: a, mirrored: true });
+    }
+  }
+  return out;
+}
+const spec0 = 34;
+
+/** The neck centre for mirroring: the median middle of the openings seen so far on rows that had both collars, else the neck point. */
+function neckCentre(seen: Opening[], cx: number): number {
+  const mids = seen.filter((o) => !o.mirrored).map((o) => (o.li + o.ri) / 2);
+  return mids.length ? median(mids) : cx;
+}
 
 /**
  * An open collar (Virgo, Libra, Scorpio, Capricorn, Aquarius and Pisces, depending on the pose and the head) can leave a
  * see-through notch between the chin and the V of the collar, which showed the room wall as a bare beige patch at the front
  * of the neck. This returns a w x h RGBA layer that fills only that notch, to be drawn on the body under the head and collar,
  * or null when there is nothing to fill. body is the RGBA of the body with its collar already drawn and headAlpha is the head's
- * alpha (one byte per pixel) on the same composite. The notch is the see-through pixels between the two collar tips that have the
- * head above them and cloth below them. Each column is one flat colour running from the left tip to the right tip, darkened like
- * the inside of a collar, so it reads as a shaded neck and never as a streak. Pure, so tests can use it.
+ * alpha (one byte per pixel) on the same composite.
+ * The notch is clipped to the collar's V: on each row the cover runs from the inner edge of the left collar to the inner edge of
+ * the right collar, so it never ends in a straight vertical edge. Where a row has no collar on one side, that edge is the other
+ * edge mirrored around the neck centre, and the head or beard drawn above covers it. A pixel is filled when it is see-through,
+ * lies between those edges, and has the head above it. The top of the cover fades in over feather rows.
+ * The tint is taken from the outfit right beside the V, a few px inside the collar edges: shade (about 0.7) times the median
+ * colour of those pixels, never brighter than that median. Pure, so tests can use it.
  */
-export function neckCoverLayer(body: Uint8ClampedArray, headAlpha: Uint8ClampedArray | Uint8Array, w: number, h: number, neck: Pt, spec: { halfWidth: number; up: number; down: number; reach: number; solid: number; shade: number } = NECK_COVER): Uint8ClampedArray | null {
+export function neckCoverLayer(body: Uint8ClampedArray, headAlpha: Uint8ClampedArray | Uint8Array, w: number, h: number, neck: Pt, spec: NeckCoverSpec = NECK_COVER): Uint8ClampedArray | null {
   const cx = Math.round(neck[0]), cy = Math.round(neck[1]);
   const x0 = Math.max(0, cx - spec.halfWidth), x1 = Math.min(w - 1, cx + spec.halfWidth);
   const y0 = Math.max(0, cy - spec.up), y1 = Math.min(h - 1, cy + spec.down);
   const cloth = (x: number, y: number): boolean => body[(y * w + x) * 4 + 3]! >= spec.solid;
-  // The topmost cloth pixel on each side of the neck point is that side's collar tip.
-  const tip = (from: number, to: number): [number, number] | null => {
-    let best: [number, number] | null = null;
-    for (let x = from; x <= to; x += 1) for (let y = y0; y <= y1; y += 1) if (cloth(x, y)) { if (!best || y < best[1]) best = [x, y]; break; }
-    return best;
-  };
-  const left = tip(x0, cx - 1), right = tip(cx, x1);
-  if (!left || !right || right[0] <= left[0]) return null;
-  const lc = (left[1] * w + left[0]) * 4, rc = (right[1] * w + right[0]) * 4;
-  const out = new Uint8ClampedArray(w * h * 4);
+  const openings = collarOpenings(body, w, cx, x0, x1, y0, y1, spec.solid);
+  if (!openings.length) return null;
+  const filledAt = new Uint8Array(w * h);
   let filled = 0;
-  for (let x = left[0]; x <= right[0]; x += 1) {
-    const t = (x - left[0]) / (right[0] - left[0]);
-    for (let y = y0; y <= y1; y += 1) {
+  for (const { y, li, ri } of openings) {
+    for (let x = Math.max(0, li + 1); x < Math.min(w, ri); x += 1) {
       if (cloth(x, y)) continue;
-      let head = false, below = false;
+      let head = false;
       for (let k = 1; k <= spec.reach && !head; k += 1) if (y - k >= 0 && headAlpha[(y - k) * w + x]! >= 128) head = true;
-      for (let k = 1; k <= spec.reach && !below; k += 1) if (y + k < h && cloth(x, y + k)) below = true;
-      if (!head || !below) continue;
-      const o = (y * w + x) * 4;
-      for (let c = 0; c < 3; c += 1) out[o + c] = Math.round((body[lc + c]! * (1 - t) + body[rc + c]! * t) * spec.shade);
-      out[o + 3] = 255;
+      if (!head) continue;
+      filledAt[y * w + x] = 1;
       filled += 1;
     }
+    // Where the mirrored edge stops short of the head or beard beside the opening, carry the cover on to it, across a short
+    // stretch of see-through pixels only, so no bare strip is left between the cover and the head.
+    const row = openings.find((o) => o.y === y)!;
+    if (row.mirrored) {
+      for (const dir of [1, -1]) {
+        let edge = -1;
+        if (dir === 1) { for (let x = Math.min(w - 1, row.ri - 1); x > row.li; x -= 1) if (filledAt[y * w + x]) { edge = x; break; } }
+        else { for (let x = Math.max(0, row.li + 1); x < row.ri; x += 1) if (filledAt[y * w + x]) { edge = x; break; } }
+        if (edge < 0) continue;
+        const gap: number[] = [];
+        let x = edge + dir, met = false;
+        while (x >= 0 && x < w && gap.length < 12) {
+          if (headAlpha[y * w + x]! >= 128 || cloth(x, y)) { met = true; break; }
+          gap.push(x);
+          x += dir;
+        }
+        if (met && gap.length) for (const gx of gap) { if (!filledAt[y * w + gx]) { filledAt[y * w + gx] = 1; filled += 1; } }
+      }
+    }
   }
-  return filled > 0 ? out : null;
+  if (!filled) return null;
+  // Local tint: fabric a few px inside the collar edges, on the rows of the V.
+  const samples: number[][] = [[], [], []];
+  for (const { y, li, ri, mirrored } of openings) {
+    for (let k = spec.inset; k < spec.inset + spec.sample; k += 1) {
+      const lx = li - k;
+      if (lx >= 0 && cloth(lx, y)) for (let c = 0; c < 3; c += 1) samples[c]!.push(body[(y * w + lx) * 4 + c]!);
+      const rx = ri + k;
+      if (!mirrored && rx < w && cloth(rx, y)) for (let c = 0; c < 3; c += 1) samples[c]!.push(body[(y * w + rx) * 4 + c]!);
+    }
+  }
+  if (!samples[0]!.length) return null;
+  const local = [0, 1, 2].map((c) => median(samples[c]!)) as [number, number, number];
+  const colour = local.map((v) => v * Math.min(1, spec.shade)) as [number, number, number];
+  // Never brighter than the surrounding fabric.
+  const ll = lumOf(local[0], local[1], local[2]), cl = lumOf(colour[0], colour[1], colour[2]);
+  if (cl > ll && cl > 0) for (let c = 0; c < 3; c += 1) colour[c] = colour[c]! * (ll / cl);
+  const out = new Uint8ClampedArray(w * h * 4);
+  for (let y = y0; y <= y1; y += 1) {
+    for (let x = x0; x <= x1; x += 1) {
+      if (!filledAt[y * w + x]) continue;
+      // Feather: count how many filled rows sit directly above this pixel, up to feather rows.
+      let above = 0;
+      while (above < spec.feather && y - above - 1 >= 0 && filledAt[(y - above - 1) * w + x]) above += 1;
+const alpha = Math.round(255 * Math.min(1, (above + 1) / (spec.feather + 1)));
+      const o = (y * w + x) * 4;
+      for (let c = 0; c < 3; c += 1) out[o + c] = Math.round(colour[c]!);
+      out[o + 3] = alpha;
+    }
+  }
+  return out;
 }

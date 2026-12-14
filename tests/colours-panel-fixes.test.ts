@@ -221,7 +221,9 @@ describe("neck cover: no bare notch under the chin", () => {
     const cover = neckCoverLayer(px, head, w, h, [20, 9])!;
     expect(cover).not.toBeNull();
     expect(alphaAt(cover, 20, 20)).toBe(255);
-    expect(alphaAt(cover, 18, 12)).toBe(255);
+    // Near the chin the top of the cover fades in over the feather rows, and it is fully there below them.
+    expect(alphaAt(cover, 18, 12)).toBeGreaterThan(0);
+    expect(alphaAt(cover, 18, 16)).toBe(255);
     // Cloth, the head, and open air outside the collar tips are left alone.
     expect(alphaAt(cover, 10, 20)).toBe(0);
     expect(alphaAt(cover, 28, 20)).toBe(0);
