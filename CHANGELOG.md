@@ -4,6 +4,45 @@ What has landed in Starborn Companion, newest first. Each note follows this repo
 
 ## 14 December 2026
 
+### Starlings speak in a natural voice on calls
+
+Calls. From pull request #60.
+
+- Starlings can now speak in a natural voice during calls. Each Starling's voice follows the sign of their Mercury, so the four elements sound different from one another.
+- If the voice service cannot be reached, your browser's own voice reads the line instead, so a call never goes quiet.
+- Turn Voice off on the call screen and nothing is sent anywhere.
+- The privacy page now explains what is sent while voice is on: only the words the Starling is about to say, never anything you say or type.
+
+### Which islands are open is now remembered
+
+Islands. From pull request #58.
+
+- Each Starling now has a small save of which islands are open. The islands for their Sun, Moon and Rising signs open when they hatch, the island for the current season is always open, and each finished goal opens one island of your choice.
+- Once an island is open it stays open. Saves from earlier versions still load, and goals you finished before this update count.
+- This is groundwork. The map for stepping into the islands is not in this build yet.
+
+### Painted art for the season's keepsakes
+
+Rooms. From pull requests #56 and #57.
+
+- Sky & Room now shows painted art for the two keepsakes that belong to the current season, at the right of the Tonight's sky line.
+- One of the pieces was replaced with new art in a follow-up.
+
+### Colours panel and neck fixes
+
+Rooms. From pull requests #54 and #55.
+
+- The shade labels and swatches now follow the head and body signs you pick, instead of always reading from the Sun and Moon.
+- The room redraws on every head and body change, and a picture that fails to load no longer shows an out-of-date one.
+- Outfits with an open collar now get a small neck cover, shaped to the collar opening and tinted from the cloth beside it.
+- The Crest/Animal, outfit colour and shade rows still save but do not change the painted art yet.
+
+### Island and keepsake names stay out of the record
+
+Changelog. From pull requests #51 and #53.
+
+- The changelog no longer names islands or keepsakes. Corrections to earlier credits are in pull requests #51 and #53.
+
 ### Starling outfits recoloured by element
 
 Companion.
