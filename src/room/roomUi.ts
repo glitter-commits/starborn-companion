@@ -16,6 +16,7 @@ import { islandLife } from "../island";
 import { finishedGoalCount } from "../goals";
 import { ISLANDS, islandFor } from "../islands/islandConfig";
 import { islandMapModel, chosenLine } from "../islands/islandMap";
+import { CHOOSE_ALREADY_OPEN, CHOOSE_NOT_OPENED, CHOOSE_NO_CHOICE, fillMap } from "../islands/islandMapCopy";
 import { chooseIsland, loadIslandSave, openAtHatch, recordFinishedGoals, saveIslandSave, type IslandId, type IslandSave } from "../islands/islandSave";
 import { bigThreeOf, chartFor } from "./starlingInfo";
 
@@ -106,7 +107,8 @@ export function mountRoom(deps: RoomDeps): { refresh(): void; view(): HomeView }
       finished[companion.id] = finishedGoalsFor(companion);
     }
     save = recordFinishedGoals(save, finished);
-    saveIslandSave(store, save, deps.now());
+    // Write only when the sync changed something, so redrawing the Islands tab does not rewrite the save.
+    if (store && JSON.stringify(save) !== JSON.stringify(loadIslandSave(store, deps.now()))) saveIslandSave(store, save, deps.now());
     return save;
   }
 
@@ -189,7 +191,8 @@ export function mountRoom(deps: RoomDeps): { refresh(): void; view(): HomeView }
               const result = chooseIsland(syncedIslands(), id, deps.now().toISOString());
               if (result.ok) saveIslandSave(store, result.save, deps.now());
               const name = ISLANDS.find((island) => island.id === id)?.name ?? "";
-              mapOptions = { focus: id, notice: result.ok ? chosenLine(name) : null, selected: result.ok ? null : id };
+              const failed = result.ok ? null : result.reason === "already-open" ? CHOOSE_ALREADY_OPEN : result.reason === "no-choice" ? CHOOSE_NO_CHOICE : CHOOSE_NOT_OPENED;
+              mapOptions = { focus: id, notice: result.ok ? chosenLine(name) : fillMap(failed!, { island: name }), selected: result.ok ? null : id };
               paint();
             },
           },

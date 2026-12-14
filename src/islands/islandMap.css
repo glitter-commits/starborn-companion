@@ -41,9 +41,15 @@
 .isl-choose { justify-self: start; }
 .isl-visit-line { margin: 0; color: var(--ember); }
 
-/* Wide: the islands sit on a ring around a compass, like a sea chart. */
+/* Middle widths: four columns, so every island keeps a generous tap area that no neighbour shares. */
 @media (min-width: 560px) {
-  .isl-map { aspect-ratio: 1 / 1; max-width: 640px; margin-inline: auto; padding: 0; }
+  .isl-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* Wide enough for the ring: the islands sit on a ring around a compass, like a sea chart. Below this the ring would be
+   too small and neighbouring islands' labels would run into each other. */
+@media (min-width: 850px) {
+  .isl-map { aspect-ratio: 1 / 1; max-width: 760px; margin-inline: auto; padding: 0; }
   .isl-sea { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
   .isl-route { fill: none; stroke: var(--gold); stroke-width: 0.25; stroke-dasharray: 1 1.4; opacity: 0.55; vector-effect: non-scaling-stroke; }
   .isl-compass { fill: none; stroke: var(--gold); stroke-width: 0.3; opacity: 0.6; vector-effect: non-scaling-stroke; }
@@ -53,7 +59,19 @@
   .isl-name { font-size: 12px; }
   .isl-pin { background: transparent; overflow: visible; }
   .isl-name, .isl-state { background: var(--field); padding: 0 4px; border-radius: 4px; }
+  /* Only the island's own art and words take taps, so a neighbour's transparent button box never covers them. */
+  .isl-pin { pointer-events: none; }
+  .isl-pin > * { pointer-events: auto; }
+  /* The list item is only a place on the ring: taps on it fall through to the sea, never to a neighbour. */
+  .isl-item { pointer-events: none; }
 }
+
+/* On wide screens the map uses the full card, with its panel underneath, so the ring has room for every name. */
+@media (min-width: 900px) {
+  .home-body:has(> .home-stage > .isl-map) { grid-template-columns: minmax(0, 1fr); }
+  .home-body:has(> .home-stage > .isl-map) .isl-panel { max-width: 760px; margin-inline: auto; width: 100%; }
+}
+
 @media (prefers-reduced-motion: reduce) { .isl-pin { transition: none; } }
 @media (forced-colors: active) {
   .isl-shore, .isl-surf, .isl-mark, .isl-route, .isl-compass { stroke: CanvasText; fill: none; }

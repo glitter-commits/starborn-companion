@@ -19,7 +19,7 @@ Islands. From pull request #58.
 
 - Each Starling now has a small save of which islands are open. The islands for their Sun, Moon and Rising signs open when they hatch, the island for the current season is always open, and each finished goal opens one island of your choice.
 - Once an island is open it stays open. Saves from earlier versions still load, and goals you finished before this update count.
-- This is groundwork. The map for stepping into the islands is not in this build yet.
+- This save is what the island map reads to show which islands are open.
 
 ### Painted art for the season's keepsakes
 

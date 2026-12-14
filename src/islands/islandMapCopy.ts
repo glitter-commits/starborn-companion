@@ -22,6 +22,10 @@ export const CHOICE_ONE = "A finished goal has given you one island of your choi
 export const CHOICE_MANY = "Finished goals have given you {count} islands of your choice.";
 export const CHOOSE_BUTTON = "Open {island}";
 export const CHOSEN_LINE = "{island} is open now, and it stays open.";
+/** Shown when a goal choice could not open the island, for example because it opened in another tab meanwhile. */
+export const CHOOSE_ALREADY_OPEN = "{island} is open already. The map is up to date.";
+export const CHOOSE_NO_CHOICE = "That choice has been used, so the map is up to date.";
+export const CHOOSE_NOT_OPENED = "{island} could not be opened just now. Please try again.";
 
 export const ISLAND_VISIT_LINE = "{name} is visiting {island}.";
 export const ISLAND_BACK = "Back to the island map";
@@ -39,5 +43,6 @@ export const ISLAND_MAP_COPY: readonly string[] = [
   STATE_OPEN, STATE_SEASON, STATE_CLOSED,
   PIN_OPEN_ARIA, PIN_SEASON_ARIA, PIN_CLOSED_ARIA,
   HOW_IT_OPENS, CHOICE_ONE, CHOICE_MANY, CHOOSE_BUTTON, CHOSEN_LINE,
+  CHOOSE_ALREADY_OPEN, CHOOSE_NO_CHOICE, CHOOSE_NOT_OPENED,
   ISLAND_VISIT_LINE, ISLAND_BACK, ISLAND_ROOM_ARIA, ISLAND_ROOM_EMPTY,
 ];
