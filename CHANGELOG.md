@@ -4,11 +4,17 @@ What has landed in Starborn Companion, newest first. Each note follows this repo
 
 ## 14 December 2026
 
+### Leo island renamed
+
+Islands.
+
+- The Leo island is now called Castle Freyjania.
+
 ### Island names and keepsakes
 
 Islands. Pull request #44.
 
-- The twelve zodiac islands now have their final names: Mount Basquiat, Prosperity Gardens, Jojo's Bazaar, Cherry Cove, Castle Freyja, Karri Tall Timbers, Diemond Valley, Blackwood Abyss, Sienna's Comet, Waratah Summit, Nova Atoll and Silverfin Lagoon.
+- The twelve zodiac islands now have their final names: Mount Basquiat, Prosperity Gardens, Jojo's Bazaar, Cherry Cove, Castle Freyjania, Karri Tall Timbers, Diemond Valley, Blackwood Abyss, Sienna's Comet, Waratah Summit, Nova Atoll and Silverfin Lagoon.
 - Each island now has two seasonal keepsakes with their final names, and each pair unlocks a system, from Inventory on Mount Basquiat to Music & dreams on Silverfin Lagoon.
 - Tonight's sky in Sky & Room uses the new island names, and reads "It's Sagittarius season on Sienna's Comet."
 - In the southern hemisphere, the little Moon in Tonight's sky is now drawn the way it looks from there: the waxing Moon is lit on the left.
