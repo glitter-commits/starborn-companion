@@ -719,6 +719,12 @@ function mount(): void {
       .then((mod) => mod.openFriends(friendsDeps))
       .catch(() => announce("Friends did not load. Reload the page to try again."));
   });
+  const bugButton = qs<HTMLButtonElement>("#bugBtn");
+  bugButton.addEventListener("click", () => {
+    import("./bugReport")
+      .then((mod) => mod.openBugReport({ trigger: bugButton }))
+      .catch(() => announce("The bug report form did not load. Reload the page and try again."));
+  });
   qs<HTMLButtonElement>("#friendsClose").addEventListener("click", () => friendsDialog.close());
   friendsDialog.addEventListener("close", () => qs<HTMLButtonElement>("#friendsBtn").focus());
   // Only players who have shared before have anything queued; nobody else makes a request.

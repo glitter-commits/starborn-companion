@@ -2,6 +2,17 @@
 
 What has landed in Starborn Companion, newest first. Each note follows this repository. Dates are the days the work joined `main`. The same record is on the site at `changelog.html`.
 
+## Not released yet
+
+### A Report a bug button
+
+Feedback.
+
+- Starborn Companion now has a Report a bug button in the footer. It opens a short, gentle form with two boxes: what happened, and what you were doing (optional).
+- Each report also carries basic device info: the app version, the screen you were on, your browser, your screen size and the theme. It never includes birth details, names or diary text.
+- The team can read the latest reports on the admin page.
+- The privacy page now explains what a bug report keeps and for how long.
+
 ## 14 December 2026
 
 ### Starlings speak in a natural voice on calls

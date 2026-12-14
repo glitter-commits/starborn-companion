@@ -1,7 +1,8 @@
 /**
  * Starborn Phase 4A API (PHASE-4-SPEC.md section 4.4). All JSON, all under /api/v1/.
- * The server never receives or stores a birth date, birth time, born_utc, IP address,
- * user agent or request log. Errors are { error: "code" } and never echo user input.
+ * The server never receives or stores a birth date, birth time, born_utc, IP address
+ * or request log. The one thing it keeps that a browser sends is the short device summary
+ * (including the browser's user agent) in a bug report the player chose to send. Errors are { error: "code" } and never echo user input.
  */
 import { SIGN_ONLY_FROM_VERSION, SIGN_ONLY_KEYS, signOfDegree, signStartDegree, type ChartPositions } from "../src/share/chartCard";
 import { CIRCLE_NAME_MAX, checkSharedName } from "../src/share/names";
@@ -9,6 +10,7 @@ import { constantTimeEqual, isId, isToken, newId, newInviteCode, newToken, norma
 import type { D1Database, Env } from "./env";
 import { allowRequest, pepperConfigured, type Bucket } from "./rateLimit";
 import { handleAdmin } from "./admin";
+import { BUG_BODY_MAX_BYTES, BugReportFull, storeBugReport, validateBugReport } from "./bugReport";
 import { deleteCardsWithHandover, planCreatorHandover } from "./handover";
 import { onlyFields, validateCard } from "./validate";
 import { synthesiseLine, validateVoiceRequest, voiceConfigured, VoiceError } from "./voice";
@@ -154,6 +156,7 @@ export function friendView(card: CardRow) {
 function bucketFor(method: string, segments: string[]): Bucket {
   if (method === "GET") return "read";
   if (method === "POST" && segments.length === 1 && segments[0] === "voice") return "voice";
+  if (method === "POST" && segments.length === 1 && segments[0] === "bug-report") return "report";
   const path = segments.join("/");
   if (method === "POST" && (path === "cards" || path === "circles" || path === "circles/join" || /^circles\/[^/]+\/rotate-code$/.test(path))) return "strict";
   return "write";
@@ -372,10 +375,24 @@ async function deleteCircle(db: D1Database, request: Request, circleId: string):
   return noContent();
 }
 
+/** "Report a bug": what the player typed plus a short allow-list of device facts. Browsers only. */
+async function createBugReport(db: D1Database, request: Request, now: Date): Promise<Response> {
+  if (request.headers.get("Origin") === null) return fail(403, "origin_not_allowed");
+  const parsed = validateBugReport(await readJson(request, BUG_BODY_MAX_BYTES));
+  if (!parsed.ok) return fail(400, parsed.error);
+  try {
+    return json(201, { id: await storeBugReport(db, parsed.value, now) });
+  } catch (error) {
+    if (error instanceof BugReportFull) return fail(503, "reports_full");
+    throw error;
+  }
+}
+
 async function route(db: D1Database, request: Request, segments: string[], now: Date): Promise<Response> {
   const method = request.method.toUpperCase();
   const [a, b, c, d] = segments;
   const n = segments.length;
+  if (a === "bug-report" && n === 1 && method === "POST") return createBugReport(db, request, now);
   if (a === "cards") {
     if (n === 1 && method === "POST") return createCard(db, request, now);
     if (n === 2 && b === "delete-all" && method === "POST") return deleteAll(db, request, now);

@@ -1,3 +1,4 @@
+import { execSync } from "node:child_process";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
@@ -16,7 +17,19 @@ const dropUnusedDracoCopies = {
   },
 };
 
+/** The commit this build came from: Cloudflare Pages sets CF_PAGES_COMMIT_SHA, a local build asks git. Shown in bug reports only. */
+function appCommit(): string {
+  const fromPages = process.env.CF_PAGES_COMMIT_SHA;
+  if (fromPages && /^[0-9a-f]{7,40}$/i.test(fromPages)) return fromPages.slice(0, 7);
+  try {
+    return execSync("git rev-parse --short=7 HEAD", { cwd: rootDir, stdio: ["ignore", "pipe", "ignore"] }).toString().trim() || "unknown";
+  } catch {
+    return "unknown";
+  }
+}
+
 export default defineConfig({
+  define: { __APP_COMMIT__: JSON.stringify(appCommit()) },
   base: "./",
   plugins: [dropUnusedDracoCopies],
   build: {

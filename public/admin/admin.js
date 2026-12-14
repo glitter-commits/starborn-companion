@@ -118,6 +118,31 @@
     return isNaN(d.getTime()) ? String(iso || "") : d.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
   }
 
+  /* A bug report from the player's "Report a bug" form: what they typed (text only) and basic device info. */
+  function bugNode(report) {
+    var node = el("article", "card bug");
+    node.dataset.id = report.id;
+    var head = el("div", "badges");
+    head.append(el("span", report.status === "new" ? "badge" : "badge off", report.status === "new" ? "New" : String(report.status)));
+    node.append(head);
+    node.append(el("p", "meta", "Sent " + when(report.createdAt)));
+    node.append(el("p", "bug-message", report.message));
+    if (report.steps) {
+      node.append(el("p", "meta", "What they were doing"));
+      node.append(el("p", "bug-message", report.steps));
+    }
+    var c = report.context || {};
+    var lines = [
+      c.commit ? "Version " + c.commit : "",
+      c.page || c.screen ? "Screen " + [c.page, c.screen].filter(Boolean).join(" · ") : "",
+      c.viewport ? "Window " + c.viewport + (c.screenSize ? " on a " + c.screenSize + " screen" : "") + (c.pixelRatio ? " at " + c.pixelRatio + "x" : "") : "",
+      c.theme ? "Theme " + c.theme : "",
+      c.userAgent ? "Browser " + c.userAgent : ""
+    ].filter(Boolean);
+    lines.forEach(function (line) { node.append(el("p", "meta", line)); });
+    return node;
+  }
+
   function cardNode(card) {
     var node = el("article", "card");
     node.dataset.id = card.id;
@@ -152,14 +177,16 @@
   }
 
   function render() {
-    grid.replaceChildren.apply(grid, state.cards.map(cardNode));
-    if (state.cards.length === 0 && !statusLine.textContent) say(state.tab === "gallery" ? "Nobody has ticked the gallery yet." : "No shared cards yet.");
+    grid.replaceChildren.apply(grid, state.cards.map(state.tab === "bugs" ? bugNode : cardNode));
+    grid.dataset.tab = state.tab;
+    if (state.cards.length === 0 && !statusLine.textContent) say(state.tab === "bugs" ? "No bug reports yet." : state.tab === "gallery" ? "Nobody has ticked the gallery yet." : "No shared cards yet.");
     var n = state.pending.length;
     pill.hidden = n === 0;
     pill.textContent = n + " new";
     loadMore.hidden = !state.more;
     tabs.cards.setAttribute("aria-selected", state.tab === "cards" ? "true" : "false");
     tabs.gallery.setAttribute("aria-selected", state.tab === "gallery" ? "true" : "false");
+    tabs.bugs.setAttribute("aria-selected", state.tab === "bugs" ? "true" : "false");
   }
 
   function errorFor(status) {
@@ -183,10 +210,11 @@
 
   /* poll = the 30-second background refresh. The server does not log those (page open and tab switches are logged, at most once per 10 minutes). */
   function listPath(before, poll) {
-    var base = state.tab === "gallery" ? "gallery" : "cards";
+    var base = state.tab === "bugs" ? "bug-reports" : state.tab === "gallery" ? "gallery" : "cards";
     return base + "?limit=50" + (before ? "&before=" + encodeURIComponent(before) : "") + (poll ? "&poll=1" : "");
   }
-  function cursor(card) { return state.tab === "gallery" ? card.galleryAt : card.sharedAt; }
+  function cursor(card) { return state.tab === "bugs" ? card.createdAt : state.tab === "gallery" ? card.galleryAt : card.sharedAt; }
+  function items(data) { return (data && (data.reports || data.cards)) || []; }
 
   function load() {
     state.pending = []; state.confirming = null;
@@ -194,7 +222,7 @@
     var tab = state.tab;
     return call("GET", listPath()).then(function (data) {
       if (tab !== state.tab) return;
-      state.cards = data.cards; state.more = data.cards.length === 50;
+      state.cards = items(data); state.more = state.cards.length === 50;
       say(""); render();
     }, function (e) { state.cards = []; state.more = false; render(); say(errorFor(e.status)); });
   }
@@ -205,17 +233,18 @@
     var tab = state.tab;
     call("GET", listPath(null, true)).then(function (data) {
       if (tab !== state.tab) return;
+      var list = items(data);
       var shown = new Map(state.cards.map(function (c) { return [c.id, c]; }));
-      var fresh = new Set(data.cards.map(function (c) { return c.id; }));
+      var fresh = new Set(list.map(function (c) { return c.id; }));
       var newest = state.cards.length ? cursor(state.cards[0]) : "";
       var pending = [];
-      data.cards.forEach(function (c) {
+      list.forEach(function (c) {
         if (shown.has(c.id)) Object.assign(shown.get(c.id), c);
         else if (!newest || cursor(c) >= newest) pending.push(c);
       });
       // A card gone from the newest page that would have been on it (deleted, unticked or hidden) leaves the list.
-      var floor = data.cards.length ? cursor(data.cards[data.cards.length - 1]) : "";
-      state.cards = state.cards.filter(function (c) { return fresh.has(c.id) || (data.cards.length === 50 && cursor(c) < floor); });
+      var floor = list.length ? cursor(list[list.length - 1]) : "";
+      state.cards = state.cards.filter(function (c) { return fresh.has(c.id) || (list.length === 50 && cursor(c) < floor); });
       state.pending = pending;
       if (state.confirming === null) render(); else { pill.hidden = pending.length === 0; pill.textContent = pending.length + " new"; }
     }, function () { /* try again next time */ });
@@ -255,8 +284,9 @@
     call("GET", listPath(cursor(last))).then(function (data) {
       if (tab !== state.tab) return;
       var have = new Set(state.cards.map(function (c) { return c.id; }));
-      state.cards = state.cards.concat(data.cards.filter(function (c) { return !have.has(c.id); }));
-      state.more = data.cards.length === 50;
+      var list = items(data);
+      state.cards = state.cards.concat(list.filter(function (c) { return !have.has(c.id); }));
+      state.more = list.length === 50;
       render();
     }, function (e) { say(errorFor(e.status)); });
   }
@@ -271,9 +301,10 @@
     pill = document.getElementById("newPill");
     statusLine = document.getElementById("status");
     loadMore = document.getElementById("loadMore");
-    tabs = { cards: document.getElementById("tab-cards"), gallery: document.getElementById("tab-gallery") };
+    tabs = { cards: document.getElementById("tab-cards"), gallery: document.getElementById("tab-gallery"), bugs: document.getElementById("tab-bugs") };
     tabs.cards.addEventListener("click", function () { switchTab("cards"); });
     tabs.gallery.addEventListener("click", function () { switchTab("gallery"); });
+    tabs.bugs.addEventListener("click", function () { switchTab("bugs"); });
     pill.addEventListener("click", showPending);
     loadMore.addEventListener("click", more);
     load();

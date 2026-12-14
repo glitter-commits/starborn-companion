@@ -34,3 +34,6 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .art { width: 100%; max-width: 180px; max-height: 260px; margin: 0 auto; display: flex; justify-content: center; }
 .art canvas { display: block; height: 100%; width: auto; max-width: 100%; object-fit: contain; }
 .more { display: flex; justify-content: center; margin-top: 16px; }
+.bug-message { white-space: pre-wrap; }
+.grid[data-tab="bugs"] { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+.bug .meta { overflow-wrap: anywhere; }

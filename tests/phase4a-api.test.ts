@@ -64,7 +64,7 @@ beforeEach(() => {
 describe("Phase 4A schema (migrations)", () => {
   it("has no birth date, birth time, born_utc, offset, time zone, IP or device column anywhere", () => {
     const tables = raw.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all().map((row) => row.name);
-    expect(tables.sort()).toEqual(["admin_audit", "circle_members", "circle_removals", "circles", "rate_counters", "rate_salts", "shared_cards", "sqlite_sequence"]);
+    expect(tables.sort()).toEqual(["admin_audit", "bug_reports", "circle_members", "circle_removals", "circles", "rate_counters", "rate_salts", "shared_cards", "sqlite_sequence"]);
     for (const table of tables) {
       const columns = raw.prepare("PRAGMA table_info(" + table + ")").all().map((row) => row.name);
       for (const column of columns) {

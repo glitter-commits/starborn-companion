@@ -7,6 +7,7 @@
  * The admin view never includes owner token hashes or lat/lon.
  */
 import { adminEmail } from "./adminAuth";
+import { bugReportView, type BugReportRow } from "./bugReport";
 import { isId } from "./crypto";
 import type { D1Database, Env } from "./env";
 import { deleteCardsWithHandover } from "./handover";
@@ -39,7 +40,7 @@ const json = (body: unknown, status = 200) =>
 export const LOOK_LOG_WINDOW_MS = 10 * 60_000;
 
 /** Log a list or gallery look: skipped for the 30-second poll (?poll=1), and for repeat looks inside the window. Hide, unhide and delete always call audit directly. */
-async function auditLook(db: D1Database, email: string, action: "list" | "gallery", poll: boolean, now: Date) {
+async function auditLook(db: D1Database, email: string, action: "list" | "gallery" | "bugs", poll: boolean, now: Date) {
   if (poll) return;
   const since = new Date(now.getTime() - LOOK_LOG_WINDOW_MS).toISOString();
   const recent = await db.prepare("SELECT 1 AS yes FROM admin_audit WHERE admin_email = ? AND action = ? AND at > ? LIMIT 1").bind(email, action, since).first();
@@ -101,6 +102,12 @@ export async function handleAdmin(request: Request, env: Env, segments: string[]
       const rows = await (before ? db.prepare(q).bind(before, limit) : db.prepare(q).bind(limit)).all<AdminRow>();
       await auditLook(db, email, "gallery", poll, now);
       return json({ cards: rows.results.map(adminView) });
+    }
+    if (method === "GET" && a === "bug-reports" && !id) {
+      const q = `SELECT id, created_at, message, steps, context, status FROM bug_reports${before ? " WHERE created_at < ?" : ""} ORDER BY created_at DESC, id DESC LIMIT ?`;
+      const rows = await (before ? db.prepare(q).bind(before, limit) : db.prepare(q).bind(limit)).all<BugReportRow>();
+      await auditLook(db, email, "bugs", poll, now);
+      return json({ reports: rows.results.map(bugReportView) });
     }
     if (method === "POST" && a === "cards" && id && verb === "hide") {
       if (!isId(id)) return json({ error: "not_found" }, 404);
