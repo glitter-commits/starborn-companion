@@ -18,7 +18,7 @@ export type TonightsSky = {
   label: string;
   /** "Waxing Crescent Moon." */
   moon: string;
-  /** "It's Sagittarius season on Sienna's Comet." */
+  /** "It's Sagittarius season." The island's name is left out while the islands are undiscovered. */
   season: string;
   /** Only on a New or Full Moon night. */
   note: string | null;
@@ -42,7 +42,7 @@ export function signLabel(id: string): string {
 export function tonightsSky(calendar: SkyCalendar): TonightsSky {
   const { season, moon } = calendar;
   const moonText = `${moonLabel(moon.name)}.`;
-  const seasonText = `It's ${signLabel(season.island.id)} season on ${season.island.name}.`;
+  const seasonText = `It's ${signLabel(season.island.id)} season.`;
   const note = moon.event ? MOON_EVENT_NOTES[moon.event] : null;
   const summary = [TONIGHTS_SKY_LABEL + ".", moonText, seasonText, note].filter(Boolean).join(" ");
   return { label: TONIGHTS_SKY_LABEL, moon: moonText, season: seasonText, note, event: moon.event, illumination: moon.illumination, waxing: moon.waxing, summary };

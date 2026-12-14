@@ -4,6 +4,14 @@ What has landed in Starborn Companion, newest first. Each note follows this repo
 
 ## 15 December 2026
 
+### The island map has new painted artwork
+
+Islands. From pull request #69.
+
+- The island map has new painted artwork: twelve painted coins on a slate board with a compass and a chain, set in a ring on wide screens and a tidy grid on phones.
+- The islands are still to be charted, so the coins carry no names and there is nothing to tap yet.
+- Starlings no longer visit an island from the map, so the Room always shows their own home. Tonight's sky no longer names an island either.
+
 ### A Report a bug button
 
 Feedback. From pull request #65.
