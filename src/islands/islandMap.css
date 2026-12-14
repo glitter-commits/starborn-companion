@@ -1,5 +1,6 @@
-/* The island map: painted coins on a slate board with a compass and a chain. No island is built yet, so each shows only its
-   coin, with no name and nothing to tap. The board is dark in both themes; the panel under the map uses the theme variables. */
+/* The island map: painted coins on a slate board with a compass and a chain. Each shows only its coin, with no name and
+   nothing to tap. A coin that is not released yet is dimmed: drained of colour, darker and a little see-through, so the
+   painted gold and pewter coins read equally dim. A released coin shows in full colour. The board is dark in both themes; the panel under the map uses the theme variables. */
 .home-stage[data-view="islands"] { aspect-ratio: auto; max-height: none; place-items: stretch; overflow: visible; container: islmap / inline-size; }
 .isl-map {
   position: relative;
@@ -27,6 +28,10 @@
 .isl-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 10px; }
 .isl-pin { display: grid; justify-items: center; }
 .isl-coin { display: block; width: 100%; max-width: 104px; height: auto; filter: drop-shadow(0 6px 6px rgba(0, 0, 0, 0.6)); }
+/* Not released yet. */
+.isl-pin[data-released="false"] .isl-coin { filter: grayscale(1) brightness(0.64) opacity(0.88) drop-shadow(0 6px 6px rgba(0, 0, 0, 0.6)); }
+/* Released: a soft warm glow around the coin, so it stands out on the board. */
+.isl-pin[data-released="true"] .isl-coin { filter: drop-shadow(0 0 8px rgba(239, 202, 107, 0.6)) drop-shadow(0 6px 6px rgba(0, 0, 0, 0.6)); }
 .isl-panel { display: grid; gap: 8px; }
 .isl-title { margin: 0; font-family: Cinzel, Georgia, serif; font-size: 18px; color: var(--gold); }
 .isl-intro { margin: 0; }

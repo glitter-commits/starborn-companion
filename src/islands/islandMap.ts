@@ -1,27 +1,41 @@
 /**
- * The island map: twelve painted island coins on a slate board with a compass and a chain. None of the islands is built
- * yet, so each one shows only its coin: no name, no state, nothing to tap or visit. The coins keep the gold or pewter
- * they were painted with.
+ * The island map: twelve painted island coins on a slate board with a compass and a chain. An island opens only when it is
+ * rolled out on the release list (islandRelease.ts). A released coin shows in full colour; every other coin is dimmed.
+ * Either way a coin shows no name and nothing to tap or visit.
+ * TODO: let a released island be entered once its level has been designed.
  * islandMapModel, islandCoinUrl and pinPosition are pure. renderIslandMap only builds DOM; it never reads or writes a save.
  * The art is plain img elements made when the map is drawn, so nothing is fetched until the Islands tab opens.
- * The island data (islandConfig.ts) and the open and choose rules (islandSave.ts) stay in code for when islands open.
+ * The island data (islandConfig.ts) and the older per-save open rules (islandSave.ts) stay in code, but decide nothing here.
  */
 import { ISLANDS } from "./islandConfig";
 import type { IslandId } from "./islandSave";
 import { MAP_ARIA, MAP_INTRO, MAP_TITLE, coinAlt } from "./islandMapCopy";
+import { RELEASED_ISLANDS, isIslandReleased } from "./islandRelease";
 
 export type IslandPin = {
   id: IslandId;
   index: number;
   /** The coin's alt text. Never the island's real name. */
   label: string;
+  /** True only when the island is on the release list. Released coins show in full colour; the rest are dimmed. */
+  released: boolean;
 };
 
 export type IslandMapModel = { pins: IslandPin[] };
 
-/** Everything the map shows: twelve unnamed coins in zodiac order, clockwise from the top. Pure, and it reads no save. */
-export function islandMapModel(): IslandMapModel {
-  return { pins: ISLANDS.map((island): IslandPin => ({ id: island.id, index: island.index, label: coinAlt(island.index + 1) })) };
+/**
+ * Everything the map shows: twelve unnamed coins in zodiac order, clockwise from the top. Pure, and it reads no save:
+ * only the release list decides which coins show in full colour. The list argument is for tests.
+ */
+export function islandMapModel(released: readonly number[] = RELEASED_ISLANDS): IslandMapModel {
+  return {
+    pins: ISLANDS.map((island): IslandPin => ({
+      id: island.id,
+      index: island.index,
+      label: coinAlt(island.index + 1),
+      released: isIslandReleased(island.index, released),
+    })),
+  };
 }
 
 /** Painted art for the map, in public/art/islands/: one coin per island (256px wide WebP, numbered 01 to 12) and the slate board (1024px). */
@@ -94,6 +108,7 @@ export function renderIslandMap(stage: HTMLElement, side: HTMLElement, model: Is
     // Not a button: there is nothing to open yet, so nothing takes a tap or a keystroke.
     const tile = el("div", "isl-pin");
     tile.dataset.island = pin.id;
+    tile.dataset.released = pin.released ? "true" : "false";
     tile.append(coinArt(pin));
     item.append(tile);
     list.append(item);

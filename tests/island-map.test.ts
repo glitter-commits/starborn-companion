@@ -9,6 +9,7 @@ import { describe, expect, it } from "vitest";
 import { ISLANDS } from "../src/islands/islandConfig";
 import { ISLAND_BOARD_URL, islandCoinUrl, islandMapModel, pinPosition, renderIslandMap } from "../src/islands/islandMap";
 import { ISLAND_MAP_COPY, MAP_TAB } from "../src/islands/islandMapCopy";
+import { RELEASED_ISLANDS, isIslandReleased } from "../src/islands/islandRelease";
 import { roomScene } from "../src/room/roomData";
 import { castChart } from "../src/chart";
 
@@ -38,7 +39,7 @@ describe("island map model", () => {
     expect(model.pins.map((pin) => pin.id)).toEqual(ISLANDS.map((island) => island.id));
     model.pins.forEach((pin, index) => {
       expect(pin.label).toBe("Undiscovered island " + (index + 1));
-      expect(Object.keys(pin).sort()).toEqual(["id", "index", "label"]);
+      expect(Object.keys(pin).sort()).toEqual(["id", "index", "label", "released"]);
     });
   });
 
@@ -61,6 +62,53 @@ describe("island map model", () => {
     expect(pinPosition(6).y).toBeGreaterThan(80);
     expect(pinPosition(9).x).toBeLessThan(20);
     for (const spot of spots) expect(Math.abs(Math.hypot(spot.x - 50, spot.y - 49.4) - 37)).toBeLessThan(0.2);
+  });
+});
+
+describe("island release list", () => {
+  const releasedOf = (root) => [...root.querySelectorAll(".isl-pin")].map((tile) => tile.dataset.released);
+
+  it("starts empty, and nothing is rolled out until it is added to the list", () => {
+    expect(RELEASED_ISLANDS).toEqual([]);
+    for (let index = 0; index < 12; index += 1) expect(isIslandReleased(index)).toBe(false);
+    expect(isIslandReleased(0, [1])).toBe(true);
+    expect(isIslandReleased(1, [1])).toBe(false);
+  });
+
+  it("with an empty list, all twelve coins are dimmed, nothing can be tapped and no names show", () => {
+    const model = islandMapModel([]);
+    expect(model.pins.map((pin) => pin.released)).toEqual(Array(12).fill(false));
+    const stage = document.createElement("div");
+    const side = document.createElement("div");
+    renderIslandMap(stage, side, model);
+    expect(releasedOf(stage)).toEqual(Array(12).fill("false"));
+    expect(stage.querySelectorAll("button, a, [tabindex]")).toHaveLength(0);
+    for (const island of ISLANDS) expect(stage.innerHTML + side.innerHTML).not.toContain(island.name);
+  });
+
+  it("adding an island to the list lights up just that coin, and it stays unnamed and untappable", () => {
+    const stage = document.createElement("div");
+    const side = document.createElement("div");
+    renderIslandMap(stage, side, islandMapModel([5]));
+    expect(releasedOf(stage)).toEqual(["false", "false", "false", "false", "true", "false", "false", "false", "false", "false", "false", "false"]);
+    expect(stage.querySelectorAll("button, a, [tabindex]")).toHaveLength(0);
+    expect(stage.querySelectorAll(".isl-pin")[4].textContent).toBe("");
+    for (const island of ISLANDS) expect(stage.innerHTML + side.innerHTML).not.toContain(island.name);
+    const two = document.createElement("div");
+    renderIslandMap(two, document.createElement("div"), islandMapModel([1, 12]));
+    expect(releasedOf(two).filter((value) => value === "true")).toHaveLength(2);
+    expect(releasedOf(two)[0]).toBe("true");
+    expect(releasedOf(two)[11]).toBe("true");
+  });
+
+  it("no per-save state decides the tab: the map reads no save and takes no season", () => {
+    expect(islandMapModel.length).toBe(0);
+    const ui = read("src/room/roomUi.ts");
+    expect(ui).toContain("islandMapModel()");
+    expect(ui).not.toMatch(/islandSave|isIslandOpen|syncedIslands|openAtHatch/);
+    expect(read("src/islands/islandMap.ts")).not.toMatch(/isIslandOpen|loadIslandSave/);
+    const css = read("src/islands/islandMap.css");
+    expect(css).toMatch(/\.isl-pin\[data-released="false"\] \.isl-coin \{[^}]*grayscale\(1\)/);
   });
 });
 

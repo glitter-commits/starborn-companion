@@ -98,6 +98,46 @@ describe("island map coins", () => {
   }
 });
 
+describe("island release list in the browser", () => {
+  it("with an empty list every coin is dimmed the same way, and a saved open island or choices change nothing", async () => {
+    const { context, page } = await openMap(1280, { islands: { version: 1, opened: { aries: { by: "hatch", at: "2026-12-01T00:00:00.000Z" }, leo: { by: "goal", at: "2026-12-02T00:00:00.000Z" } }, goalsCounted: { a: 2 }, choices: 2 } });
+    await page.waitForFunction(() => [...document.querySelectorAll(".isl-coin")].every((img) => img.complete && img.naturalWidth > 0));
+    const info = await page.evaluate(() => ({
+      released: [...document.querySelectorAll(".isl-pin")].map((tile) => tile.dataset.released),
+      filters: [...new Set([...document.querySelectorAll(".isl-coin")].map((img) => getComputedStyle(img).filter))],
+      buttons: document.querySelectorAll("#homeStage button, #homeSide button, #homeStage a").length,
+    }));
+    expect(info.released).toEqual(Array(12).fill("false"));
+    expect(info.filters).toHaveLength(1);
+    expect(info.filters[0]).toContain("grayscale(1)");
+    expect(info.buttons).toBe(0);
+    // Clicking a coin does nothing.
+    const before = page.url();
+    await page.locator(".isl-coin").first().click();
+    await page.waitForTimeout(200);
+    expect(page.url()).toBe(before);
+    expect(await page.locator(".isl-pin").count()).toBe(12);
+    expect(await page.locator("#islandsTab").getAttribute("aria-pressed")).toBe("true");
+    await context.close();
+  }, 60_000);
+
+  it("an island on the release list would show in full colour, unlike the dimmed ones", async () => {
+    const { context, page } = await openMap(1280);
+    await page.waitForFunction(() => [...document.querySelectorAll(".isl-coin")].every((img) => img.complete && img.naturalWidth > 0));
+    // Stand in for a release by marking one coin the way the renderer marks a released island.
+    const filters = await page.evaluate(() => {
+      const tiles = [...document.querySelectorAll(".isl-pin")];
+      const dim = getComputedStyle(tiles[0].querySelector("img")).filter;
+      tiles[4].dataset.released = "true";
+      const lit = getComputedStyle(tiles[4].querySelector("img")).filter;
+      return { dim, lit };
+    });
+    expect(filters.dim).toContain("grayscale(1)");
+    expect(filters.lit).not.toContain("grayscale");
+    await context.close();
+  }, 60_000);
+});
+
 describe("islands save", () => {
   it("is not read or written by the map, and a saved visit or open island changes nothing on screen", async () => {
     const { context, page } = await openMap(1280, { islands: { version: 1, opened: { aries: { by: "hatch", at: "2026-12-01T00:00:00.000Z" } }, goalsCounted: {}, choices: 2 } });
