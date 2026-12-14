@@ -29,6 +29,18 @@ const SELECT = `SELECT c.id, c.name, c.chart_positions, c.place_label, c.hatched
   c.showcase, c.showcase_at, c.hidden_by_admin,
   (SELECT COUNT(*) FROM circle_members m WHERE m.card_id = c.id) AS circles FROM shared_cards c`;
 
+/** Whole-table counts for the admin header. Counts only, never names or places. */
+const TOTALS = `SELECT COUNT(*) AS shared,
+  COALESCE(SUM(CASE WHEN showcase = 1 AND hidden_by_admin = 0 THEN 1 ELSE 0 END), 0) AS gallery,
+  COALESCE(SUM(CASE WHEN hidden_by_admin = 1 THEN 1 ELSE 0 END), 0) AS hidden FROM shared_cards`;
+
+type TotalsRow = { shared: number; gallery: number; hidden: number };
+
+async function totals(db: D1Database): Promise<{ shared: number; gallery: number; hidden: number }> {
+  const row = await db.prepare(TOTALS).first<TotalsRow>();
+  return { shared: Number(row?.shared ?? 0), gallery: Number(row?.gallery ?? 0), hidden: Number(row?.hidden ?? 0) };
+}
+
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
     status,
@@ -93,14 +105,14 @@ export async function handleAdmin(request: Request, env: Env, segments: string[]
       const q = before ? `${SELECT} WHERE c.created_at < ? ORDER BY c.created_at DESC, c.id DESC LIMIT ?` : `${SELECT} ORDER BY c.created_at DESC, c.id DESC LIMIT ?`;
       const rows = await (before ? db.prepare(q).bind(before, limit) : db.prepare(q).bind(limit)).all<AdminRow>();
       await auditLook(db, email, "list", poll, now);
-      return json({ cards: rows.results.map(adminView) });
+      return json({ cards: rows.results.map(adminView), totals: await totals(db) });
     }
     if (method === "GET" && a === "gallery" && !id) {
       const where = `WHERE c.showcase = 1 AND c.hidden_by_admin = 0${before ? " AND c.showcase_at < ?" : ""}`;
       const q = `${SELECT} ${where} ORDER BY c.showcase_at DESC, c.id DESC LIMIT ?`;
       const rows = await (before ? db.prepare(q).bind(before, limit) : db.prepare(q).bind(limit)).all<AdminRow>();
       await auditLook(db, email, "gallery", poll, now);
-      return json({ cards: rows.results.map(adminView) });
+      return json({ cards: rows.results.map(adminView), totals: await totals(db) });
     }
     if (method === "POST" && a === "cards" && id && verb === "hide") {
       if (!isId(id)) return json({ error: "not_found" }, 404);
