@@ -2,16 +2,30 @@
 
 What has landed in Starborn Companion, newest first. Each note follows this repository. Dates are the days the work joined `main`. The same record is on the site at `changelog.html`.
 
-## Not released yet
+## 15 December 2026
 
 ### A Report a bug button
 
-Feedback.
+Feedback. From pull request #65.
 
 - Starborn Companion now has a Report a bug button in the footer. It opens a short, gentle form with two boxes: what happened, and what you were doing (optional).
 - Each report also carries basic device info: the app version, the screen you were on, your browser, your screen size and the theme. It never includes birth details, names or diary text.
 - The team can read the latest reports on the admin page.
 - The privacy page now explains what a bug report keeps and for how long.
+
+### An island map in Sky & Room
+
+Islands. From pull request #62.
+
+- Sky & Room has an Islands tab with a map of the twelve islands. Open islands are marked, and tapping one steps into its painted room. An island that is not open yet shows how it opens.
+- On wide screens the islands sit in a ring. On narrower screens they sit in a tidy grid, so every island is easy to tap.
+- When a goal gives you an island of your choice, you pick it from the map. If a choice cannot be saved, a gentle message says so and the map stays up to date.
+
+### A new app icon for Starborn Companion
+
+App icon. From pull request #64.
+
+- Starborn Companion has a new app icon, a witch hat with glowing purple eyes. It is the icon in the browser tab, the icon saved to a phone's home screen, and it now sits beside the name at the top of the homepage. Seven apps on the Starling phone also have new painted icons: Calendar, Photos, Diary, Goal, Sky, StarFeed and Lock.
 
 ## 14 December 2026
 

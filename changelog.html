@@ -7,7 +7,12 @@
   <meta name="description" content="What has landed in Starborn Companion, newest first, from the hatchery through visits.">
   <meta name="color-scheme" content="only dark">
   <meta name="theme-color" content="#150c1f">
-  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="./icons/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="icon" href="./icons/favicon-48.png" type="image/png" sizes="48x48">
+  <link rel="icon" href="./icons/app-icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="./icons/app-icon-180.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <meta name="apple-mobile-web-app-title" content="Starborn">
   <script>
     (function () {
       try {
@@ -50,8 +55,8 @@
       <p class="lede">What has landed in Starborn Companion, newest first. Each note follows the repository. Nothing here is a plan dressed up as a feature.</p>
     </header>
 
-    <section aria-labelledby="not-released">
-      <h2 id="not-released" class="changelog-day">Not released yet</h2>
+    <section aria-labelledby="day-2026-12-15">
+      <h2 id="day-2026-12-15" class="changelog-day"><time datetime="2026-12-15">15 December 2026</time></h2>
       <ol class="changelog">
         <li>
           <article class="card changelog-entry">
@@ -63,6 +68,29 @@
               <li>The team can read the latest reports on the admin page.</li>
               <li>The privacy page now explains what a bug report keeps and for how long.</li>
             </ul>
+            <p class="hint">From pull request #65.</p>
+          </article>
+        </li>
+        <li>
+          <article class="card changelog-entry">
+            <p class="kicker">Islands</p>
+            <h3 class="section-title">An island map in Sky &amp; Room</h3>
+            <ul>
+              <li>Sky &amp; Room has an Islands tab with a map of the twelve islands. Open islands are marked, and tapping one steps into its painted room. An island that is not open yet shows how it opens.</li>
+              <li>On wide screens the islands sit in a ring. On narrower screens they sit in a tidy grid, so every island is easy to tap.</li>
+              <li>When a goal gives you an island of your choice, you pick it from the map. If a choice cannot be saved, a gentle message says so and the map stays up to date.</li>
+            </ul>
+            <p class="hint">From pull request #62.</p>
+          </article>
+        </li>
+        <li>
+          <article class="card changelog-entry">
+            <p class="kicker">App icon</p>
+            <h3 class="section-title">A new app icon for Starborn Companion</h3>
+            <ul>
+              <li>Starborn Companion has a new app icon, a witch hat with glowing purple eyes. It is the icon in the browser tab, the icon saved to a phone's home screen, and it now sits beside the name at the top of the homepage. Seven apps on the Starling phone also have new painted icons: Calendar, Photos, Diary, Goal, Sky, StarFeed and Lock.</li>
+            </ul>
+            <p class="hint">From pull request #64.</p>
           </article>
         </li>
       </ol>

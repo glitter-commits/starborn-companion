@@ -17,7 +17,7 @@
   var CONFIRM_TEXT = "This deletes the shared card for everyone in its circles. The player keeps their companion.";
 
   var state = { tab: "cards", cards: [], pending: [], confirming: null, busy: false, more: false, timer: 0 };
-  var grid, pill, statusLine, loadMore, tabs;
+  var grid, pill, statusLine, loadMore, tabs, totalsLine;
 
   function el(tag, className, text) {
     var node = document.createElement(tag);
@@ -176,6 +176,24 @@
     return node;
   }
 
+  /* Whole-table counts from the server (counts only). textContent only, like the rest of this page. */
+  function plural(n, one, many) { return n === 1 ? one : many; }
+  function chip(n, label, extra) {
+    var span = document.createElement("span");
+    span.className = "total" + (extra ? " " + extra : "");
+    var num = document.createElement("strong");
+    num.textContent = String(n);
+    span.append(num, document.createTextNode(label));
+    return span;
+  }
+  function showTotals(t) {
+    if (!t || !totalsLine) return;
+    var shared = Number(t.shared) || 0, gallery = Number(t.gallery) || 0, hidden = Number(t.hidden) || 0;
+    var chips = [chip(shared, plural(shared, "shared companion", "shared companions")), chip(gallery, "in the gallery")];
+    if (hidden > 0) chips.push(chip(hidden, "hidden", "ember"));
+    totalsLine.replaceChildren.apply(totalsLine, chips);
+  }
+
   function render() {
     grid.replaceChildren.apply(grid, state.cards.map(state.tab === "bugs" ? bugNode : cardNode));
     grid.dataset.tab = state.tab;
@@ -223,6 +241,7 @@
     return call("GET", listPath()).then(function (data) {
       if (tab !== state.tab) return;
       state.cards = items(data); state.more = state.cards.length === 50;
+      if (tab === "bugs") { if (totalsLine) totalsLine.replaceChildren(); } else showTotals(data.totals);
       say(""); render();
     }, function (e) { state.cards = []; state.more = false; render(); say(errorFor(e.status)); });
   }
@@ -232,6 +251,7 @@
     if (document.hidden || state.busy) return;
     var tab = state.tab;
     call("GET", listPath(null, true)).then(function (data) {
+      showTotals(data.totals);
       if (tab !== state.tab) return;
       var list = items(data);
       var shown = new Map(state.cards.map(function (c) { return [c.id, c]; }));
@@ -300,6 +320,7 @@
     grid = document.getElementById("grid");
     pill = document.getElementById("newPill");
     statusLine = document.getElementById("status");
+    totalsLine = document.getElementById("totals");
     loadMore = document.getElementById("loadMore");
     tabs = { cards: document.getElementById("tab-cards"), gallery: document.getElementById("tab-gallery"), bugs: document.getElementById("tab-bugs") };
     tabs.cards.addEventListener("click", function () { switchTab("cards"); });

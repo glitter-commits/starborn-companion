@@ -23,7 +23,7 @@ describe("changelog", () => {
 
   it("lists shipped work newest first, through Phase 5A visits", () => {
     const dates = [...page.matchAll(/datetime="(\d{4}-\d{2}-\d{2})"/g)].map((match) => match[1]);
-    expect(dates[0]).toBe("2026-12-14");
+    expect(dates[0]).toBe("2026-12-15");
     const ordered = [...dates].sort((a, b) => (a < b ? 1 : a > b ? -1 : 0));
     expect(dates).toEqual(ordered);
     for (const text of [page, doc]) {

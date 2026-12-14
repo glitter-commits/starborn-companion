@@ -231,8 +231,9 @@ describe("words and the record", () => {
       expect(text).toContain("Starborn Companion now has a Report a bug button in the footer.");
     }
     const section = read("CHANGELOG.md").split("## 14 December 2026")[0];
+    expect(section).toContain("## 15 December 2026");
     expect(section).not.toMatch(BANNED);
     expect(section).not.toMatch(EMOJI);
-    expect(section).not.toMatch(/\bKimi\b|\bKojima\b|\bDirk\b|\bClaude\b|pull request #/);
+    expect(section).not.toMatch(/\bKimi\b|\bKojima\b|\bDirk\b|\bClaude\b/);
   });
 });

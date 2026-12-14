@@ -1,0 +1,14 @@
+{
+  "name": "Starborn Companion",
+  "short_name": "Starborn",
+  "description": "Hatch a Starling born under the real sky.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#150c1f",
+  "theme_color": "#150c1f",
+  "icons": [
+    { "src": "./icons/app-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/app-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

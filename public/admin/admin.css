@@ -34,6 +34,11 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .art { width: 100%; max-width: 180px; max-height: 260px; margin: 0 auto; display: flex; justify-content: center; }
 .art canvas { display: block; height: 100%; width: auto; max-width: 100%; object-fit: contain; }
 .more { display: flex; justify-content: center; margin-top: 16px; }
+.totals { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; padding: 0; }
+.totals:empty { display: none; }
+.total { display: inline-flex; align-items: baseline; gap: 6px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); color: var(--dim); font-size: 14px; }
+.total strong { color: var(--gold); font-size: 18px; font-variant-numeric: tabular-nums; }
+.total.ember strong { color: var(--danger); }
 .bug-message { white-space: pre-wrap; }
 .grid[data-tab="bugs"] { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
 .bug .meta { overflow-wrap: anywhere; }

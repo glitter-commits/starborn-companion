@@ -9,7 +9,12 @@
   <meta name="color-scheme" content="only dark">
   <meta name="theme-color" content="#150c1f">
   <title>Starborn admin · Shared cards</title>
-  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../icons/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="icon" href="../icons/favicon-48.png" type="image/png" sizes="48x48">
+  <link rel="icon" href="../icons/app-icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="../icons/app-icon-180.png">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <meta name="apple-mobile-web-app-title" content="Starborn">
   <link rel="stylesheet" href="./admin.css">
   <script src="../theme-init.js"></script>
   <script src="./admin.js" defer></script>
@@ -24,6 +29,7 @@
         <button type="button" role="tab" id="tab-gallery" aria-selected="false" aria-controls="grid">Gallery</button>
         <button type="button" role="tab" id="tab-bugs" aria-selected="false" aria-controls="grid">Bug reports</button>
       </nav>
+      <p id="totals" class="totals" aria-live="polite"></p>
     </header>
     <button type="button" id="newPill" class="pill" hidden></button>
     <p id="status" class="status" role="status"></p>
