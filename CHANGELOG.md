@@ -4,6 +4,17 @@ What has landed in Starborn Companion, newest first. Each note follows this repo
 
 ## 15 December 2026
 
+### Call voices only say a Starling's own lines
+
+Calls.
+
+- During a call, Starborn Companion sends a short description of the line. The server rebuilds the Starling's words and sends only those to xAI for the audio.
+- A diary read-out, and any line that names a birth place, stays on this device. The browser's own voice says it.
+- There is a daily and a monthly limit on how much the voice can say. When that limit is used up, or the voice cannot be reached, the browser's own voice says the line, so a call never goes quiet.
+- The privacy page now names xAI and says only the Starling's lines are sent there.
+
+From pull request #74.
+
 ### The room is already open, and the islands glow
 
 Companion page.

@@ -5,15 +5,18 @@
  * cleaned of speech tags, and repeat lines come from the edge cache instead of a new paid request.
  * Errors are { error: "code" } and never echo what was sent.
  */
+import { renderLine } from "../src/call/lineRender";
 import { isAllowedVoice, VOICE_MAX_CHARS, VOICE_SPEED_MAX, VOICE_SPEED_MIN, type VoiceId } from "../src/call/voiceMap";
 import { sha256Hex } from "./crypto";
-import type { Env } from "./env";
+import type { D1Database, Env } from "./env";
+import { capsFor, refundChars, reserveChars } from "./voiceBudget";
 
 export const XAI_TTS_URL = "https://api.x.ai/v1/tts";
 export const VOICE_UPSTREAM_TIMEOUT_MS = 8000;
 export const VOICE_MAX_AUDIO_BYTES = 2 * 1024 * 1024;
 const CACHE_ORIGIN = "https://voice-cache.starborn.invalid/";
 
+/** text is the line rebuilt on the server from template ids; it is never taken from the request. */
 export type VoiceRequest = { text: string; voice: VoiceId; speed: number };
 export type VoiceParse = { ok: true; value: VoiceRequest } | { ok: false; error: string };
 
@@ -23,21 +26,17 @@ export class VoiceError extends Error {
   }
 }
 
-/** Speech tags and markup are the caller's to avoid, not the player's: they are stripped, never passed on. */
-export function cleanVoiceText(text: string): string {
-  return text.replace(/<[^>]*>/g, " ").replace(/\[[^\]]*\]/g, " ").replace(/[<>\[\]]/g, " ").replace(/\s+/g, " ").trim();
-}
-
+/**
+ * The body is { voice, speed?, line } and nothing else. line names templates the call engine owns
+ * (src/call/lineParts.ts) plus their checked parameters. Free text, a "text" field or any unknown
+ * field is refused, and the audio is made from the rebuilt line only.
+ */
 export function validateVoiceRequest(body: unknown): VoiceParse {
   if (typeof body !== "object" || body === null || Array.isArray(body)) return { ok: false, error: "invalid_body" };
   const record = body as Record<string, unknown>;
   for (const key of Object.keys(record)) {
-    if (key !== "text" && key !== "voice" && key !== "speed") return { ok: false, error: "invalid_body" };
+    if (key !== "line" && key !== "voice" && key !== "speed") return { ok: false, error: "invalid_body" };
   }
-  if (typeof record.text !== "string") return { ok: false, error: "invalid_text" };
-  const text = cleanVoiceText(record.text);
-  if (text.length === 0 || !/[\p{L}\p{N}]/u.test(text)) return { ok: false, error: "invalid_text" };
-  if (text.length > VOICE_MAX_CHARS) return { ok: false, error: "text_too_long" };
   if (!isAllowedVoice(record.voice)) return { ok: false, error: "invalid_voice" };
   let speed = 1;
   if (record.speed !== undefined) {
@@ -46,7 +45,11 @@ export function validateVoiceRequest(body: unknown): VoiceParse {
     }
     speed = Math.round(record.speed * 100) / 100;
   }
-  return { ok: true, value: { text, voice: record.voice, speed } };
+  const rebuilt = renderLine(record.line);
+  if (!rebuilt.ok) return { ok: false, error: rebuilt.error };
+  if (rebuilt.text.length === 0 || !/[\p{L}\p{N}]/u.test(rebuilt.text)) return { ok: false, error: "invalid_line" };
+  if (rebuilt.text.length > VOICE_MAX_CHARS) return { ok: false, error: "text_too_long" };
+  return { ok: true, value: { text: rebuilt.text, voice: record.voice, speed } };
 }
 
 type CacheLike = { match(request: Request): Promise<Response | undefined>; put(request: Request, response: Response): Promise<void> };
@@ -54,6 +57,9 @@ type CacheLike = { match(request: Request): Promise<Response | undefined>; put(r
 export type VoiceDeps = {
   fetch?: (url: string, init: RequestInit) => Promise<Response>;
   cache?: CacheLike | null;
+  /** The starborn-friends database, for the character budget. Without it the voice is unavailable. */
+  db?: D1Database;
+  now?: Date;
 };
 
 function edgeCache(): CacheLike | null {
@@ -90,6 +96,25 @@ export async function synthesiseLine(request: VoiceRequest, env: Env, deps: Voic
       // a cache hiccup only costs one new request
     }
   }
+  // A cache hit above cost nothing. From here on the request is paid for, so the characters are
+  // reserved first; when either cap is reached (or the budget cannot be checked) the browser voice speaks.
+  const db = deps.db;
+  const now = deps.now ?? new Date();
+  const chars = request.text.length;
+  let reserved = false;
+  try {
+    reserved = db ? await reserveChars(db, chars, capsFor(env), now) : false;
+  } catch {
+    reserved = false;
+  }
+  if (!db || !reserved) throw new VoiceError(503, "voice_unavailable");
+  const refund = async (): Promise<void> => {
+    try {
+      await refundChars(db, chars, now);
+    } catch {
+      // the budget stays a little pessimistic, which is the safe side
+    }
+  };
   const send = deps.fetch ?? ((url: string, init: RequestInit) => fetch(url, init));
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), VOICE_UPSTREAM_TIMEOUT_MS);
@@ -110,12 +135,16 @@ export async function synthesiseLine(request: VoiceRequest, env: Env, deps: Voic
     if (!upstream.ok) throw new VoiceError(upstream.status === 429 ? 429 : 502, upstream.status === 429 ? "voice_busy" : "voice_failed");
     bytes = await upstream.arrayBuffer();
   } catch (error) {
+    await refund();
     if (error instanceof VoiceError) throw error;
     throw new VoiceError(504, "voice_timeout");
   } finally {
     clearTimeout(timer);
   }
-  if (bytes.byteLength === 0 || bytes.byteLength > VOICE_MAX_AUDIO_BYTES) throw new VoiceError(502, "voice_failed");
+  if (bytes.byteLength === 0 || bytes.byteLength > VOICE_MAX_AUDIO_BYTES) {
+    await refund();
+    throw new VoiceError(502, "voice_failed");
+  }
   if (cache) {
     try {
       await cache.put(cacheKey, new Response(bytes.slice(0), { headers: { "Content-Type": "audio/mpeg", "Cache-Control": "public, max-age=604800" } }));

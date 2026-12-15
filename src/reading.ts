@@ -141,6 +141,17 @@ function eventSentence(hit: SkyAspect): string {
   return `${hit.planet} is ${hit.aspect} their ${label}, ${TEXTURE[hit.aspect]}. It ${PLANET_ACT[hit.planet]} ${POINT_TOPIC[hit.point]}.`;
 }
 
+/** Every sky event sentence the app can write, for the voice route's list of allowed words. */
+export function allEventSentences(): string[] {
+  const out: string[] = [];
+  for (const planet of Object.keys(PLANET_ACT) as BodyName[]) {
+    for (const aspect of Object.keys(TEXTURE) as AspectName[]) {
+      for (const point of NATAL_POINTS) out.push(eventSentence({ planet, aspect, point } as SkyAspect));
+    }
+  }
+  return out;
+}
+
 export function characterLine(name: string): string {
   return `${name} is a character in this story. They live on the island either way.`;
 }
