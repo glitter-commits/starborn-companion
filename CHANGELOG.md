@@ -4,6 +4,12 @@ What has landed in Starborn Companion, newest first. Each note follows this repo
 
 ## 15 December 2026
 
+### Painted icons for Wallet, Settings, Call and Notes
+
+Phone.
+
+- Wallet, Settings, Call and Notes on the Starling phone now use painted icons, the same treatment as the other painted phone icons.
+
 ### The island map has new painted artwork
 
 Islands. From pull request #69.
