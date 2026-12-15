@@ -32,7 +32,7 @@ export function voiceForElement(element: ElementName, map: Partial<Record<Elemen
 }
 
 /** Longest line the server will voice. Longer lines stay with the browser voice instead of being cut. */
-export const VOICE_MAX_CHARS = 300;
+export const VOICE_MAX_CHARS = 320;
 /** The speech speed the server accepts (xAI allows 0.7 to 1.5; calls stay in a narrower, natural band). */
 export const VOICE_SPEED_MIN = 0.7;
 export const VOICE_SPEED_MAX = 1.5;

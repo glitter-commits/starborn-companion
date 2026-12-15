@@ -443,7 +443,7 @@ export async function handleApi(request: Request, env: Env, now: Date = new Date
     if (isVoice) {
       const parsed = validateVoiceRequest(await readJson(request, MAX_BODY_BYTES));
       if (!parsed.ok) return fail(400, parsed.error);
-      return await synthesiseLine(parsed.value, env);
+      return await synthesiseLine(parsed.value, env, { db, now });
     }
     return await route(db, request, segments, now);
   } catch (error) {
