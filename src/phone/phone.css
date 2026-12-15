@@ -314,8 +314,10 @@
 }
 @keyframes phone-shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
 
-/* Home */
-#phoneDialog .phone-home { position: relative; flex: 1 1 auto; display: flex; flex-direction: column; gap: 14px; }
+/* Home. The orbit wallpaper is decoration and stays under the screen. */
+#phoneDialog .phone-wallpaper { z-index: 0; }
+#phoneDialog .phone-home { position: relative; z-index: 1; flex: 1 1 auto; display: flex; flex-direction: column; gap: 14px; }
+#phoneDialog .phone-lock { position: relative; z-index: 1; }
 #phoneDialog .phone-home-top { display: grid; gap: 2px; justify-content: start; }
 #phoneDialog .phone-owner { font: 700 22px/1.1 Cinzel, Georgia, serif; color: var(--gold); text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7); }
 #phoneDialog .phone-signs { font: 500 14px/1.3 Inter, sans-serif; color: var(--ink); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8); }
@@ -421,7 +423,17 @@
   background: radial-gradient(circle at 50% 25%, #ffc29a, #ff8a4c 55%, #d9602a);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
 }
-#phoneDialog .phone-today { display: grid; gap: 4px; padding: 12px 14px; }
+#phoneDialog .phone-today {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 4px;
+  padding: 12px 14px;
+  /* A solid ground under the gloss, so the orbit cannot show through the words. */
+  background:
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.06) 50%, rgba(0, 0, 0, 0.22) 51%, rgba(0, 0, 0, 0.34)),
+    var(--ph-panel);
+}
 #phoneDialog .phone-today-title { font: 700 15px/1.2 Cinzel, Georgia, serif; color: var(--gold); }
 #phoneDialog .phone-today .hint { color: var(--ph-dim); }
 #phoneDialog .phone-status { margin-top: 2px; }

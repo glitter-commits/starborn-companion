@@ -1,6 +1,8 @@
-/* The island map: painted coins on a slate board with a compass and a chain. Each shows only its coin, with no name and
-   nothing to tap. A coin that is not released yet is dimmed: drained of colour, darker and a little see-through, so the
-   painted gold and pewter coins read equally dim. A released coin shows in full colour. The board is dark in both themes; the panel under the map uses the theme variables. */
+/* The island map: painted coins on a slate board with a compass and a chain. A coin that is not released yet is pewter:
+   drained of colour and a little darker, so the painted gold and pewter coins read equally dim. A released coin shows in
+   full colour. Names sit with the coin. On the ring they sit outside it, so the chain through the coin's middle does not
+   cross the words. On the grid a dark plate keeps the board's chain from showing through the words.
+   The board is dark in both themes; the panel under the map uses the theme variables. */
 .home-stage[data-view="islands"] { aspect-ratio: auto; max-height: none; place-items: stretch; overflow: visible; container: islmap / inline-size; }
 .isl-map {
   position: relative;
@@ -26,15 +28,67 @@
     linear-gradient(rgba(8, 6, 12, 0.4), rgba(8, 6, 12, 0.4));
 }
 .isl-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 10px; }
-.isl-pin { display: grid; justify-items: center; }
+.isl-item { min-width: 0; }
+.isl-pin {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #f6e7c2;
+  font: inherit;
+  cursor: pointer;
+}
+.isl-pin:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .isl-coin { display: block; width: 100%; max-width: 104px; height: auto; filter: drop-shadow(0 6px 6px rgba(0, 0, 0, 0.6)); }
 /* Not released yet. */
 .isl-pin[data-released="false"] .isl-coin { filter: grayscale(1) brightness(0.64) opacity(0.88) drop-shadow(0 6px 6px rgba(0, 0, 0, 0.6)); }
 /* Released: a soft warm glow around the coin, so it stands out on the board. */
 .isl-pin[data-released="true"] .isl-coin { filter: drop-shadow(0 0 8px rgba(239, 202, 107, 0.6)) drop-shadow(0 6px 6px rgba(0, 0, 0, 0.6)); }
+.isl-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 100%;
+  margin-top: 4px;
+  padding: 1px 4px 2px;
+  border-radius: 6px;
+  background: rgba(12, 11, 16, 0.88);
+  text-align: center;
+}
+.isl-name, .isl-state, .isl-detail-name, .isl-detail-state {
+  display: block;
+  max-width: 100%;
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: none;
+}
+.isl-name, .isl-state { width: 100%; }
+.isl-name {
+  font-family: Cinzel, Georgia, serif;
+  font-weight: 700;
+  font-size: 11px;
+  line-height: 1.15;
+  color: #f6e7c2;
+}
+.isl-state {
+  font-family: Cinzel, Georgia, serif;
+  font-weight: 500;
+  font-size: 10px;
+  line-height: 1.15;
+  color: #e4d3ae;
+}
+.isl-pin[aria-pressed="true"] .isl-name { color: var(--gold); }
 .isl-panel { display: grid; gap: 8px; }
 .isl-title { margin: 0; font-family: Cinzel, Georgia, serif; font-size: 18px; color: var(--gold); }
 .isl-intro { margin: 0; }
+.isl-detail { display: grid; gap: 2px; }
+.isl-detail:empty { display: none; }
+.isl-detail-name { margin: 0; font-family: Cinzel, Georgia, serif; font-size: 16px; color: var(--gold); }
+.isl-detail-state { margin: 0; }
 
 /* Middle widths: four columns. */
 @media (min-width: 560px) {
@@ -42,15 +96,30 @@
 }
 
 /* Wide enough for the ring (judged by the map's own width, not the page's, so a narrow column on a wide screen keeps the
-   grid): the coins hang on the board's chain around the compass, like a sea chart. */
+   grid): the coins hang on the board's chain around the compass, like a sea chart. Names sit just outside each coin. */
 @container islmap (min-width: 700px) {
   .isl-map { aspect-ratio: 1 / 1; max-width: 760px; margin-inline: auto; padding: 0; }
   .isl-board { object-fit: fill; }
   .isl-map::after { background: radial-gradient(ellipse 78% 78% at 50% 50%, transparent 62%, rgba(8, 6, 12, 0.72) 100%); }
   .isl-list { display: block; position: absolute; inset: 0; }
-  /* Each coin's middle sits on the chain. */
+  /* Each coin's middle sits on the chain. The name is taken out of that box so it does not shift the coin. */
   .isl-item { position: absolute; left: var(--x); top: var(--y); width: 13%; transform: translate(-50%, -50%); }
   .isl-coin { max-width: none; }
+  .isl-pin { display: block; }
+  .isl-copy {
+    position: absolute;
+    z-index: 2;
+    left: 50%;
+    top: 50%;
+    width: 8.4em;
+    margin-top: 0;
+    font-size: 10px;
+    background: rgba(12, 11, 16, 0.72);
+    /* Inward, into the gap between the coin and the compass, so the name stays on the map and off the chain. */
+    transform: translate(-50%, -50%) translate(calc(cos(var(--a)) * -6em), calc(sin(var(--a)) * -6em));
+  }
+  .isl-name { font-size: 1em; }
+  .isl-state { font-size: 0.9em; }
 }
 
 /* On wide screens the map uses the full card, with its panel underneath. */

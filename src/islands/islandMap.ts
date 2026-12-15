@@ -1,40 +1,49 @@
 /**
- * The island map: twelve painted island coins on a slate board with a compass and a chain. An island opens only when it is
- * rolled out on the release list (islandRelease.ts). A released coin shows in full colour; every other coin is dimmed.
- * Either way a coin shows no name and nothing to tap or visit.
- * TODO: let a released island be entered once its level has been designed.
+ * The island map: twelve painted coins on the slate board from the release (islandRelease.ts).
+ * An island is open here only when its number is on that list. A released coin stays in full colour.
+ * Every other coin is pewter. The older per-save rules (islandSave.ts) decide nothing here.
+ * Each coin is a button with its canonical name and its open state. Tapping one repeats that under the map.
+ * It does not open the island and it does not enter a room.
  * islandMapModel, islandCoinUrl and pinPosition are pure. renderIslandMap only builds DOM; it never reads or writes a save.
  * The art is plain img elements made when the map is drawn, so nothing is fetched until the Islands tab opens.
- * The island data (islandConfig.ts) and the older per-save open rules (islandSave.ts) stay in code, but decide nothing here.
  */
 import { ISLANDS } from "./islandConfig";
 import type { IslandId } from "./islandSave";
-import { MAP_ARIA, MAP_INTRO, MAP_TITLE, coinAlt } from "./islandMapCopy";
+import { MAP_ARIA, MAP_INTRO, MAP_TITLE, PIN_CLOSED_ARIA, PIN_OPEN_ARIA, STATE_CLOSED, STATE_OPEN, fillMap } from "./islandMapCopy";
 import { RELEASED_ISLANDS, isIslandReleased } from "./islandRelease";
 
 export type IslandPin = {
   id: IslandId;
   index: number;
-  /** The coin's alt text. Never the island's real name. */
+  /** Canonical name from the island data. */
+  name: string;
+  /** The button's accessible name, including whether the island is open. */
   label: string;
-  /** True only when the island is on the release list. Released coins show in full colour; the rest are dimmed. */
+  /** The short line under the name. */
+  stateText: string;
+  /** True when the island is on the release list. */
   released: boolean;
 };
 
 export type IslandMapModel = { pins: IslandPin[] };
 
 /**
- * Everything the map shows: twelve unnamed coins in zodiac order, clockwise from the top. Pure, and it reads no save:
- * only the release list decides which coins show in full colour. The list argument is for tests.
+ * Everything the map shows: twelve coins in zodiac order, clockwise from the top. Pure, and it reads no save.
+ * The release list decides which coins are open. The list argument is for tests.
  */
 export function islandMapModel(released: readonly number[] = RELEASED_ISLANDS): IslandMapModel {
   return {
-    pins: ISLANDS.map((island): IslandPin => ({
-      id: island.id,
-      index: island.index,
-      label: coinAlt(island.index + 1),
-      released: isIslandReleased(island.index, released),
-    })),
+    pins: ISLANDS.map((island): IslandPin => {
+      const open = isIslandReleased(island.index, released);
+      return {
+        id: island.id,
+        index: island.index,
+        name: island.name,
+        label: fillMap(open ? PIN_OPEN_ARIA : PIN_CLOSED_ARIA, { island: island.name }),
+        stateText: open ? STATE_OPEN : STATE_CLOSED,
+        released: open,
+      };
+    }),
   };
 }
 
@@ -71,7 +80,7 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, t
 function coinArt(pin: IslandPin): HTMLImageElement {
   const coin = el("img", "isl-coin");
   coin.src = islandCoinUrl(pin.index);
-  coin.alt = pin.label;
+  coin.alt = "";
   coin.width = 256;
   coin.height = 227;
   coin.decoding = "async";
@@ -92,33 +101,53 @@ function boardArt(): HTMLImageElement {
   return board;
 }
 
-/** Draws the map into the stage and its panel into the side. Returns nothing to dispose: it has no timers or listeners. */
+/** Draws the map into the stage and its panel into the side. Returns nothing to dispose: it has no timers or listeners outside its own nodes. */
 export function renderIslandMap(stage: HTMLElement, side: HTMLElement, model: IslandMapModel): void {
   const map = el("div", "isl-map");
   map.setAttribute("role", "group");
   map.setAttribute("aria-label", MAP_ARIA);
   map.append(boardArt());
   const list = el("ol", "isl-list");
+  const buttons = new Map<IslandId, HTMLButtonElement>();
+
+  const panel = el("section", "isl-panel");
+  const heading = el("h3", "isl-title", MAP_TITLE);
+  heading.id = "islandMapTitle";
+  const detail = el("div", "isl-detail");
+  detail.id = "islandDetail";
+  detail.setAttribute("aria-live", "polite");
+  panel.append(heading, el("p", "hint isl-intro", MAP_INTRO), detail);
+
+  const select = (pin: IslandPin): void => {
+    for (const [id, button] of buttons) button.setAttribute("aria-pressed", id === pin.id ? "true" : "false");
+    detail.replaceChildren(el("p", "isl-detail-name", pin.name), el("p", "isl-detail-state", pin.stateText));
+    detail.dataset.island = pin.id;
+  };
 
   for (const pin of model.pins) {
     const item = el("li", "isl-item");
     const spot = pinPosition(pin.index);
     item.style.setProperty("--x", spot.x + "%");
     item.style.setProperty("--y", spot.y + "%");
-    // Not a button: there is nothing to open yet, so nothing takes a tap or a keystroke.
-    const tile = el("div", "isl-pin");
-    tile.dataset.island = pin.id;
-    tile.dataset.released = pin.released ? "true" : "false";
-    tile.append(coinArt(pin));
-    item.append(tile);
+    item.style.setProperty("--a", (-90 + pin.index * 30) + "deg");
+    const button = el("button", "isl-pin");
+    button.type = "button";
+    button.dataset.island = pin.id;
+    button.dataset.released = pin.released ? "true" : "false";
+    button.setAttribute("aria-label", pin.label);
+    button.setAttribute("aria-pressed", "false");
+    const copy = el("span", "isl-copy");
+    copy.append(el("span", "isl-name", pin.name), el("span", "isl-state", pin.stateText));
+    button.append(coinArt(pin), copy);
+    button.addEventListener("click", () => {
+      select(pin);
+      detail.scrollIntoView?.({ block: "nearest" });
+    });
+    buttons.set(pin.id, button);
+    item.append(button);
     list.append(item);
   }
   map.append(list);
   stage.append(map);
-
-  const panel = el("section", "isl-panel");
-  const heading = el("h3", "isl-title", MAP_TITLE);
-  heading.id = "islandMapTitle";
-  panel.append(heading, el("p", "hint isl-intro", MAP_INTRO));
   side.append(panel);
 }

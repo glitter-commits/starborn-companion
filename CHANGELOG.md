@@ -4,6 +4,13 @@ What has landed in Starborn Companion, newest first. Each note follows this repo
 
 ## 15 December 2026
 
+### Island names on the coin map
+
+Islands and phone.
+
+- Each coin on Starborn Companion's island map now shows its name, and whether that island is open. A coin that is not open yet stays pewter. Starlings' charts do not open an island.
+- On a Starling's phone, the gold orbit no longer covers the words in Today.
+
 ### Painted icons for Wallet, Settings, Call and Notes
 
 Phone.

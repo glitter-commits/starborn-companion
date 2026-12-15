@@ -223,6 +223,20 @@ describe("4. Home: icons, dock and badges", () => {
     expect(phone.app("feed").getAttribute("aria-label")).toBe("StarFeed, " + fresh + " new");
   });
 
+  it("keeps the orbit under the home screen, and the Today card is solid", () => {
+    expect(phoneCss).toMatch(/#phoneDialog \.phone-wallpaper \{[^}]*z-index: 0/);
+    expect(phoneCss).toMatch(/#phoneDialog \.phone-home \{[^}]*z-index: 1/);
+    expect(phoneCss).toMatch(/#phoneDialog \.phone-today \{[^}]*var\(--ph-panel\)/);
+    const phone = setup();
+    phone.open();
+    phone.wake();
+    const today = document.querySelector("#phoneToday");
+    expect(today.classList.contains("phone-glass")).toBe(true);
+    const wall = document.querySelector(".phone-wallpaper");
+    expect(wall.getAttribute("aria-hidden")).toBe("true");
+    expect(phone.dialog.querySelector(".phone-home").compareDocumentPosition(wall) & Node.DOCUMENT_POSITION_FOLLOWING).toBe(0);
+  });
+
   it("Diary, Goal, Sky and Call close the dialog and call their deps; Lock goes back to the lock screen", () => {
     for (const [id, dep, args] of [["diary", "openDiary", [null]], ["goal", "openGoal", []], ["sky", "openSky", []], ["call", "openCall", []]]) {
       const phone = setup();
