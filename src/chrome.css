@@ -1,0 +1,84 @@
+/* Button states and the islands glow. Kept out of style.css, which stays free of hover rules and shadows. */
+
+.button, .icon-button {
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+
+.button:hover, .icon-button:hover {
+  background: color-mix(in srgb, var(--gold) 14%, transparent);
+  border-color: var(--gold);
+}
+
+.button:active, .icon-button:active {
+  background: color-mix(in srgb, var(--gold) 28%, transparent);
+}
+
+.button.primary:hover {
+  background: color-mix(in srgb, var(--gold) 88%, white);
+  color: var(--on-gold);
+}
+
+.button.primary:active {
+  background: color-mix(in srgb, var(--gold) 80%, black);
+  color: var(--on-gold);
+}
+
+.home-tabs .button[aria-pressed="true"]:hover,
+.home-tabs .button[aria-pressed="true"]:active {
+  background: var(--pill-bg);
+  color: var(--gold);
+  border-color: var(--gold);
+}
+
+.button:disabled:hover, .icon-button:disabled:hover,
+.button:disabled:active, .icon-button:disabled:active {
+  background: transparent;
+}
+
+.button.primary:disabled, .button.primary:disabled:hover, .button.primary:disabled:active {
+  background: var(--gold);
+  color: var(--on-gold);
+}
+
+.button.share-danger:hover, .button.share-danger:active {
+  background: color-mix(in srgb, var(--danger) 16%, transparent);
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+.islands-teaser {
+  animation: islands-glow 5.6s ease-in-out infinite;
+}
+
+.islands-teaser::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 32%, color-mix(in srgb, var(--gold) 22%, transparent) 50%, transparent 68%);
+  transform: translateX(-70%);
+  animation: islands-sheen 7.5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.islands-teaser-sky { animation: islands-drift 8s ease-in-out infinite; }
+
+.islands-teaser:hover {
+  border-color: var(--gold);
+}
+
+@keyframes islands-glow {
+  50% { border-color: var(--gold); background-color: color-mix(in srgb, var(--gold) 8%, transparent); }
+}
+
+@keyframes islands-sheen {
+  55%, 100% { transform: translateX(70%); }
+}
+
+@keyframes islands-drift {
+  50% { transform: translateY(-3px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button, .icon-button { transition: none; }
+  .islands-teaser, .islands-teaser::after, .islands-teaser-sky { animation: none; }
+}

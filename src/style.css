@@ -209,6 +209,16 @@ a.brand {
   background: transparent;
   color: var(--gold);
   font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+}
+
+.button, .icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-align: center;
 }
 
 .roster-button { padding: 0 14px; white-space: nowrap; }
@@ -216,6 +226,7 @@ a.brand {
 .button.primary {
   background: var(--gold);
   color: var(--on-gold);
+  border-color: var(--gold);
 }
 
 /* The active pill: a plum (dark) or pearl (light) fill with a gold border and gold text. */
@@ -228,6 +239,18 @@ a.brand {
 .button { padding: 0 18px; }
 
 .icon-button { min-width: 44px; padding: 0 12px; }
+
+.button:disabled, .icon-button:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.phone-entry .button,
+.home-hub .button,
+.home-tabs .button[data-home-view] {
+  flex: 1 1 auto;
+  min-width: min(100%, 9.25rem);
+}
 
 button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a.brand:focus-visible, .site-links a:focus-visible, .site-footer a:focus-visible {
   outline: 2px solid var(--ember);
@@ -1223,7 +1246,103 @@ img.pr-held[hidden] { display: none; }
 .home-legend-dot-other { background: var(--gold); border-color: var(--gold); }
 .home-legend-dot-friend { background: var(--friend-pin); border-color: var(--friend-pin); }
 
-/* Coming Soon / In Development: a quiet look ahead, below the hatchery and the companion cards. */
+/* The islands, still closed: a glowing card on the Starling page and a larger one on the hatchery. */
+.islands-teaser {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  margin: 0;
+  padding: 14px 16px;
+  overflow: hidden;
+  border-radius: 16px;
+  border: 1px solid color-mix(in srgb, var(--gold) 58%, var(--line));
+  background:
+    radial-gradient(ellipse 70% 140% at 0% 50%, color-mix(in srgb, var(--gold) 24%, transparent), transparent 62%),
+    radial-gradient(ellipse 46% 90% at 100% 0%, color-mix(in srgb, var(--ember) 16%, transparent), transparent 58%),
+    linear-gradient(155deg, var(--panel-soft), var(--panel));
+  color: var(--ink);
+  font: inherit;
+  font-weight: 400;
+  text-align: left;
+  cursor: pointer;
+}
+
+.islands-teaser-sky, .islands-teaser-copy { position: relative; z-index: 1; }
+
+.islands-teaser-sky {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 32% 32%, color-mix(in srgb, var(--gold) 88%, white) 0 7px, transparent 8px),
+    radial-gradient(circle at 70% 66%, color-mix(in srgb, var(--ember) 80%, transparent) 0 2.5px, transparent 3.5px),
+    radial-gradient(circle at 22% 74%, var(--gold) 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--gold) 16%, var(--panel)), color-mix(in srgb, var(--bg) 62%, var(--ink)));
+}
+
+.islands-teaser-copy { display: grid; gap: 2px; min-width: 0; }
+
+.islands-teaser-kicker {
+  margin: 0;
+  font-family: Cinzel, Georgia, serif;
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ember);
+}
+
+.islands-teaser-title {
+  margin: 0;
+  font-family: Cinzel, Georgia, serif;
+  font-size: clamp(22px, 4vw, 28px);
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--gold);
+}
+
+.islands-teaser-line {
+  margin: 2px 0 0;
+  color: var(--dim);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.islands-teaser-action {
+  margin-top: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.islands-teaser:focus-visible {
+  outline: 2px solid var(--ember);
+  outline-offset: 3px;
+}
+
+.islands-teaser[aria-pressed="true"] {
+  border-color: var(--gold);
+  background:
+    radial-gradient(ellipse 70% 140% at 0% 50%, color-mix(in srgb, var(--gold) 32%, transparent), transparent 62%),
+    linear-gradient(155deg, var(--panel-soft), var(--panel));
+}
+
+.islands-hero {
+  padding: 22px 20px;
+  cursor: default;
+}
+
+.islands-hero .islands-teaser-sky { width: 72px; height: 72px; }
+.islands-hero .islands-teaser-title { font-size: clamp(28px, 6vw, 40px); }
+
+#companion:not([hidden]) ~ #comingSoon .islands-hero { display: none; }
+
+/* Coming Soon / In Development: below the hatchery and the companion cards, led by the islands. */
 .coming-soon {
   margin-top: 48px;
   padding: 32px 0 8px;

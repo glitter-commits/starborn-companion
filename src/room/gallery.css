@@ -359,7 +359,11 @@
 
 /* Sky & Room tabs beside the Gallery */
 :root[data-theme="light"] .home-tabs .button { border-color: color-mix(in srgb, var(--gal-blush-line) 80%, #9a6f1d); color: #a32a68; }
-:root[data-theme="light"] .home-tabs .button[aria-pressed="true"] { background: #fce8f2; border-color: #b83276; color: #a32a68; }
+:root[data-theme="light"] .home-tabs .button:hover { background: #fce8f2; border-color: #b83276; color: #a32a68; box-shadow: 0 0 0 1px color-mix(in srgb, #b83276 28%, transparent); }
+:root[data-theme="light"] .home-tabs .button:active { background: #fce8f2; border-color: #b83276; color: #a32a68; }
+:root[data-theme="light"] .home-tabs .button[aria-pressed="true"],
+:root[data-theme="light"] .home-tabs .button[aria-pressed="true"]:hover,
+:root[data-theme="light"] .home-tabs .button[aria-pressed="true"]:active { background: #fce8f2; border-color: #b83276; color: #a32a68; }
 :root[data-theme="light"] .home-tabs #homeFlat { border-color: #e8a8c7; }
 :root[data-theme="light"] .home-tabs #homeFlat::before { border-color: #c23b7e; }
 :root[data-theme="light"] .home-tabs #homeFlat[aria-pressed="true"] { background: #fce8f2; }
@@ -380,5 +384,6 @@
 
 /* Light theme: the Sky & Room hub buttons (The goal, From the chart, Natal chart, Their phone) match the pink tabs above. */
 :root[data-theme="light"] .home-hub .button { border-color: #e8a8c7; color: #a32a68; }
-:root[data-theme="light"] .home-hub .button:hover { border-color: #b83276; background: #fce8f2; }
+:root[data-theme="light"] .home-hub .button:hover { border-color: #b83276; background: #fce8f2; color: #a32a68; box-shadow: 0 0 0 1px color-mix(in srgb, #b83276 28%, transparent); }
+:root[data-theme="light"] .home-hub .button:active { border-color: #b83276; background: #fce8f2; color: #a32a68; }
 :root[data-theme="light"] .home-hub .button:focus-visible { outline-color: #b83276; }
