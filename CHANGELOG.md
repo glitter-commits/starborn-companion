@@ -4,6 +4,13 @@ What has landed in Starborn Companion, newest first. Each note follows this repo
 
 ## 15 December 2026
 
+### The natal chart sits below the Starling and their room
+
+Companion page. From pull request #72.
+
+- On every screen width the Starling's profile and Sky & Room stay at the top. The natal chart comes after both of them.
+- On a wide screen the chart spans the page under those two cards, and Today's sky with their text sits under the chart.
+
 ### Island names on the coin map
 
 Islands and phone.

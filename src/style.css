@@ -353,7 +353,7 @@ input, select, textarea {
 @keyframes twinkle { from { opacity: 0.35; } to { opacity: 1; } }
 
 .layout { display: grid; gap: 16px; }
-/* Below 900px the stack adds nothing: Today's sky and the text stay plain items of the page grid. */
+/* Below 900px the stack adds nothing: Today's sky and the text stay plain items of the page grid, after the room and before the natal chart. */
 .today-stack { display: contents; }
 
 .card, .letter {
@@ -990,20 +990,22 @@ img.charm-icon-painted { width: 48px; height: 48px; object-fit: contain; filter:
 
 @media (min-width: 900px) {
   .home-card { grid-area: home; }
-  /* Two columns that each tell one story. Left: who they are (profile, the reading, then the wheel it comes from).
-     Right: their life now (Sky & Room, then today's sky with their text). Phones keep the page order.
-     If Sky & Room is taller than the profile and reading together (Colours open), the 1fr row takes the extra height,
-     so the space falls under "From the chart", never between cards. */
+  /* Profile and Sky & Room share the top. The natal chart is a full-width row after both of them,
+     so it cannot sit in the first column or in the room's rows. "From the chart" stays under the profile.
+     If Sky & Room is taller than the profile and that reading together (Colours open), the 1fr row takes the extra height,
+     so the space falls under "From the chart", never between those two cards, and never under the chart.
+     Today's sky and the text sit together under the chart. Phones keep the page order. */
   .layout {
     grid-template-areas:
       "who home"
       "traits home"
-      "wheel today"
+      "wheel wheel"
+      "today today"
       "diary diary"
       "goal goal"
       "actions actions"
       "confirm confirm";
-    grid-template-rows: auto 1fr;
+    grid-template-rows: auto 1fr auto auto auto auto auto auto;
   }
   .who { grid-area: who; }
   .traits-card { grid-area: traits; }
