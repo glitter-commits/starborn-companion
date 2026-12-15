@@ -1,4 +1,4 @@
-/** Companion page layout from 900px: left column is who they are, right column is their life now. Phones keep the page order. */
+/** Companion page: profile and Sky & Room are the top, and the natal chart comes after both. Phones keep source order. */
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -6,19 +6,39 @@ import { describe, expect, it } from "vitest";
 const css = readFileSync(path.resolve("src/style.css"), "utf8");
 const html = readFileSync(path.resolve("index.html"), "utf8");
 
+function areaRows(): string[][] {
+  const areas = css.match(/grid-template-areas:\s*((?:"[^"]+"\s*)+);/);
+  expect(areas).not.toBeNull();
+  return [...areas![1].matchAll(/"([^"]+)"/g)].map((m) => m[1].trim().split(/\s+/));
+}
+
 describe("companion layout", () => {
-  it("puts Sky & Room beside the profile and the natal chart under the reading", () => {
-    const areas = css.match(/grid-template-areas:\s*((?:"[^"]+"\s*)+);/);
-    expect(areas).not.toBeNull();
-    const rows = [...areas![1].matchAll(/"([^"]+)"/g)].map((m) => m[1].trim().split(/\s+/));
-    expect(rows.slice(0, 3)).toEqual([
+  it("puts the profile and Sky & Room on top, and the natal chart on a later full-width row", () => {
+    const rows = areaRows();
+    expect(rows.slice(0, 4)).toEqual([
       ["who", "home"],
       ["traits", "home"],
-      ["wheel", "today"],
+      ["wheel", "wheel"],
+      ["today", "today"],
     ]);
-    expect(rows.slice(3).every(([a, b]) => a === b)).toBe(true);
-    // The extra height of a tall Sky & Room goes under "From the chart", not between the profile and the reading.
-    expect(css).toMatch(/grid-template-rows: auto 1fr;/);
+    expect(rows.slice(4).every(([a, b]) => a === b)).toBe(true);
+    const wheelRow = rows.findIndex((row) => row.includes("wheel"));
+    const homeRows = rows.map((row, index) => (row.includes("home") ? index : -1)).filter((index) => index >= 0);
+    const whoRows = rows.map((row, index) => (row.includes("who") ? index : -1)).filter((index) => index >= 0);
+    expect(wheelRow).toBeGreaterThan(Math.max(...homeRows, ...whoRows));
+    expect(rows[wheelRow]).toEqual(["wheel", "wheel"]);
+    // The extra height of a tall Sky & Room goes under "From the chart", and the chart's own row is listed after that.
+    expect(css).toMatch(/grid-template-rows: auto 1fr auto auto auto auto auto auto;/);
+  });
+
+  it("keeps the profile and the room ahead of the natal chart in the page source", () => {
+    const companion = html.slice(html.indexOf('id="companion"'), html.indexOf('id="comingSoon"'));
+    const who = companion.indexOf('class="card who"');
+    const home = companion.indexOf('id="homeCard"');
+    const wheel = companion.indexOf('class="card wheel-card"');
+    expect(who).toBeGreaterThan(-1);
+    expect(who).toBeLessThan(home);
+    expect(home).toBeLessThan(wheel);
   });
 
   it("keeps Today's sky and the text together in one stack, invisible to layout on phones", () => {
