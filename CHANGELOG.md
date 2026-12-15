@@ -12,6 +12,8 @@ Companion page.
 - The islands have a Coming soon banner on that page and on the hatchery. The map is still closed.
 - The hatchery and Starling page buttons share one height, one shape, and the same hover, focus and pressed states. Hatch stays the gold primary.
 
+From pull request #73.
+
 ### The natal chart sits below the Starling and their room
 
 Companion page. From pull request #72.
