@@ -14,10 +14,13 @@ import { renderTonightsSky } from "../islands/tonightsSky";
 import "../islands/tonightsSky.css";
 import { islandMapModel } from "../islands/islandMap";
 
+/** Same sentence as LOADING_3D. Kept here so the visit lines stay out of this bundle. */
+const ROOM_LOADING = "Setting up the room…";
+
 /**
- * Sky & Room hub (main bundle, kept tiny). Three.js and the room/globe code load through
- * dynamic import() only when the player taps "Show their home" or "Shared Sky".
- * Reads companions; never writes starborn.companions.v2.
+ * Sky & Room hub (main bundle, kept tiny). The room and globe code load through
+ * dynamic import() when the Starling's page is showing, and again when a tab is chosen.
+ * The room itself shows with no extra tap. Reads companions; never writes starborn.companions.v2.
  */
 export type RoomDeps = {
   current: () => Companion | null;
@@ -55,12 +58,12 @@ function highlight(selector: string, focus: string): void {
 export function mountRoom(deps: RoomDeps): { refresh(): void; view(): HomeView } {
   const stage = document.querySelector<HTMLElement>("#homeStage");
   const side = document.querySelector<HTMLElement>("#homeSide");
-  const show = document.querySelector<HTMLButtonElement>("#homeShow");
   const tabs = [...document.querySelectorAll<HTMLButtonElement>("[data-home-view]")];
   const flatButton = document.querySelector<HTMLButtonElement>("#homeFlat");
-  let opened = false;
+  const teaser = document.querySelector<HTMLButtonElement>("#islandsTeaser");
   let view: HomeView = "room";
   let flat = new URLSearchParams(window.location.search).get("flat") === "1";
+  let paintGeneration = 0;
   let webgl: boolean | null = null;
   // The player's shade and charm picks (starborn.avatar.v1). Its own key: the companion, phone and call saves are never touched.
   const store = deviceStore();
@@ -79,7 +82,14 @@ export function mountRoom(deps: RoomDeps): { refresh(): void; view(): HomeView }
   function paint(): void {
     paintSky();
     const companion = deps.current();
-    if (!opened || !companion || !stage || !side) return;
+    if (!companion || !stage || !side) return;
+    setView(view);
+    if (stage.childElementCount === 0) {
+      const note = document.createElement("p");
+      note.className = "hint";
+      note.textContent = ROOM_LOADING;
+      stage.append(note);
+    }
     let natal;
     try {
       natal = castChart(new Date(companion.born), companion.place.lat, companion.place.lon);
@@ -159,9 +169,14 @@ export function mountRoom(deps: RoomDeps): { refresh(): void; view(): HomeView }
         if (sourcesChanged) window.dispatchEvent(new CustomEvent(AVATAR_PREFS_EVENT));
       },
     };
+    const generation = ++paintGeneration;
     import("./roomView")
-      .then((mod) => mod.renderHome(stage, side, ctx))
+      .then((mod) => {
+        if (generation !== paintGeneration) return;
+        mod.renderHome(stage, side, ctx);
+      })
       .catch(() => {
+        if (generation !== paintGeneration) return;
         side.replaceChildren();
         const note = document.createElement("p");
         note.className = "hint";
@@ -171,9 +186,12 @@ export function mountRoom(deps: RoomDeps): { refresh(): void; view(): HomeView }
   }
 
   function setView(next: HomeView): void {
-    opened = true;
     view = next;
     for (const tab of tabs) tab.setAttribute("aria-pressed", tab.dataset.homeView === view ? "true" : "false");
+    if (teaser) {
+      teaser.hidden = view !== "room";
+      teaser.setAttribute("aria-pressed", view === "islands" ? "true" : "false");
+    }
     if (flatButton) flatButton.hidden = view === "gallery" || view === "islands";
   }
 
@@ -182,11 +200,13 @@ export function mountRoom(deps: RoomDeps): { refresh(): void; view(): HomeView }
     paint();
   }
 
-  show?.addEventListener("click", () => open("room"));
+  teaser?.addEventListener("click", () => open("islands"));
   for (const tab of tabs) {
     tab.addEventListener("click", () => {
       const wanted = tab.dataset.homeView;
-      open(wanted === "globe" ? "globe" : wanted === "gallery" ? "gallery" : wanted === "islands" ? "islands" : "room");
+      const next: HomeView = wanted === "globe" ? "globe" : wanted === "gallery" ? "gallery" : wanted === "islands" ? "islands" : "room";
+      if (next === view && stage?.dataset.view === next) return;
+      open(next);
     });
   }
   flatButton?.addEventListener("click", () => {

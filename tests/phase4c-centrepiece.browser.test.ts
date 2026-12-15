@@ -72,7 +72,7 @@ async function hatch(page, name, city, date, time) {
 }
 
 async function openGlobe(page, settle = 1800) {
-  if (await page.locator("#globeTab").isHidden()) await page.locator("#homeShow").click();
+  await page.locator("#homeStage[data-view='room']").waitFor({ timeout: 20000 });
   await page.locator("#globeTab").click();
   await page.waitForFunction(() => !document.querySelector(".home-loading"), null, { timeout: 20000 });
   await page.waitForTimeout(settle);
@@ -116,11 +116,9 @@ describe("Phase 4C centrepiece (browser)", () => {
     const { page } = s;
     await page.goto(BASE, { waitUntil: "load" });
     await hatch(page, "Nyx", "Perth", "1999-04-20", "07:30");
-    await page.waitForTimeout(600);
-    expect(s.models).toEqual([]);
-    await page.locator("#homeShow").click();
-    await page.waitForTimeout(1500);
-    expect(s.models).toEqual([]); // the Room tab never fetches it
+    await page.locator("#homeStage[data-view='room']").waitFor({ timeout: 20000 });
+    expect(await page.locator("#homeShow").count()).toBe(0);
+    expect(s.models).toEqual([]); // the Room shows on its own and never fetches the globe model
     await openGlobe(page, 3000);
     expect(s.models).toEqual(["crescent-moon-draco.glb"]);
     // In 3D the Flat view switch is off: dashed outline, no fill.
@@ -141,7 +139,7 @@ describe("Phase 4C centrepiece (browser)", () => {
     const { page } = s;
     await page.goto(BASE, { waitUntil: "load" });
     await hatch(page, "Nyx", "Perth", "1999-04-20", "07:30");
-    await page.locator("#homeShow").click();
+    await page.locator("#homeStage[data-view='room']").waitFor({ timeout: 20000 });
     await page.getByRole("button", { name: "Flat view" }).click();
     await page.locator("#globeTab").click();
     await page.locator(".home-flat svg .globe-cutout").waitFor();

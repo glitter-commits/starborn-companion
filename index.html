@@ -160,9 +160,16 @@
           <button type="button" class="button" id="homeFlat" aria-pressed="false" hidden>Flat view</button>
         </div>
         <div class="home-body">
-          <div id="homeStage" class="home-stage">
-            <button type="button" class="button primary" id="homeShow">Show their home</button>
-          </div>
+          <div id="homeStage" class="home-stage"></div>
+          <button type="button" class="islands-teaser" id="islandsTeaser" aria-pressed="false" aria-label="The islands, coming soon">
+            <span class="islands-teaser-sky" aria-hidden="true"></span>
+            <span class="islands-teaser-copy">
+              <span class="islands-teaser-kicker">Coming soon</span>
+              <span class="islands-teaser-title">The islands</span>
+              <span class="islands-teaser-line">Twelve shores are still to be charted. None of them are open yet.</span>
+              <span class="islands-teaser-action">See the map</span>
+            </span>
+          </button>
           <div id="homeSide" class="home-side"></div>
         </div>
         <nav class="home-hub" aria-label="Sky &amp; Room">
@@ -246,6 +253,14 @@
     </section>
 
     <section id="comingSoon" class="coming-soon" aria-labelledby="comingSoonTitle">
+      <div class="islands-teaser islands-hero">
+        <span class="islands-teaser-sky" aria-hidden="true"></span>
+        <div class="islands-teaser-copy">
+          <p class="islands-teaser-kicker">Coming soon</p>
+          <p class="islands-teaser-title">The islands</p>
+          <p class="islands-teaser-line">Twelve shores are still to be charted. None of them are open yet.</p>
+        </div>
+      </div>
       <div class="coming-soon-head">
         <p class="kicker">Coming Soon / In Development</p>
         <h2 id="comingSoonTitle" class="coming-soon-title">What your Starling may do next</h2>
