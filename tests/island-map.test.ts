@@ -38,8 +38,10 @@ describe("island map model", () => {
     const model = islandMapModel();
     expect(model.pins.map((pin) => pin.id)).toEqual(ISLANDS.map((island) => island.id));
     model.pins.forEach((pin, index) => {
-      expect(pin.label).toBe("Undiscovered island " + (index + 1));
-      expect(Object.keys(pin).sort()).toEqual(["id", "index", "label", "released"]);
+      expect(pin.name).toBe(ISLANDS[index].name);
+      expect(pin.label).toBe(pin.name + ", not open yet");
+      expect(pin.stateText).toBe("Not open yet");
+      expect(Object.keys(pin).sort()).toEqual(["id", "index", "label", "name", "released", "stateText"]);
     });
   });
 
@@ -75,25 +77,32 @@ describe("island release list", () => {
     expect(isIslandReleased(1, [1])).toBe(false);
   });
 
-  it("with an empty list, all twelve coins are dimmed, nothing can be tapped and no names show", () => {
+  it("with an empty list, all twelve coins are pewter, named, and say they are not open yet", () => {
     const model = islandMapModel([]);
     expect(model.pins.map((pin) => pin.released)).toEqual(Array(12).fill(false));
+    expect(model.pins.map((pin) => pin.stateText)).toEqual(Array(12).fill("Not open yet"));
     const stage = document.createElement("div");
     const side = document.createElement("div");
     renderIslandMap(stage, side, model);
     expect(releasedOf(stage)).toEqual(Array(12).fill("false"));
-    expect(stage.querySelectorAll("button, a, [tabindex]")).toHaveLength(0);
-    for (const island of ISLANDS) expect(stage.innerHTML + side.innerHTML).not.toContain(island.name);
+    const buttons = [...stage.querySelectorAll("button.isl-pin")];
+    expect(buttons).toHaveLength(12);
+    buttons.forEach((button, index) => {
+      expect(button.getAttribute("aria-label")).toBe(ISLANDS[index].name + ", not open yet");
+      expect(button.querySelector(".isl-name").textContent).toBe(ISLANDS[index].name);
+      expect(button.querySelector(".isl-state").textContent).toBe("Not open yet");
+    });
   });
 
-  it("adding an island to the list lights up just that coin, and it stays unnamed and untappable", () => {
+  it("adding an island to the list marks just that coin open, and it keeps its canonical name", () => {
     const stage = document.createElement("div");
     const side = document.createElement("div");
     renderIslandMap(stage, side, islandMapModel([5]));
     expect(releasedOf(stage)).toEqual(["false", "false", "false", "false", "true", "false", "false", "false", "false", "false", "false", "false"]);
-    expect(stage.querySelectorAll("button, a, [tabindex]")).toHaveLength(0);
-    expect(stage.querySelectorAll(".isl-pin")[4].textContent).toBe("");
-    for (const island of ISLANDS) expect(stage.innerHTML + side.innerHTML).not.toContain(island.name);
+    const open = stage.querySelectorAll(".isl-pin")[4];
+    expect(open.querySelector(".isl-state").textContent).toBe("Open");
+    expect(open.getAttribute("aria-label")).toBe(ISLANDS[4].name + ", open");
+    expect(open.querySelector(".isl-name").textContent).toBe(ISLANDS[4].name);
     const two = document.createElement("div");
     renderIslandMap(two, document.createElement("div"), islandMapModel([1, 12]));
     expect(releasedOf(two).filter((value) => value === "true")).toHaveLength(2);
@@ -141,13 +150,13 @@ describe("island map art", () => {
     const stage = document.createElement("div");
     expect(stage.querySelectorAll("img")).toHaveLength(0);
     renderIslandMap(stage, document.createElement("div"), islandMapModel());
-    expect(stage.querySelectorAll("img")).toHaveLength(13);
+    expect(stage.querySelectorAll("img.isl-coin, img.isl-board")).toHaveLength(13);
     for (const img of stage.querySelectorAll("img")) expect(img.getAttribute("loading")).toBe("lazy");
   });
 });
 
 describe("island map drawing", () => {
-  it("is a labelled group of twelve coins, each an image with neutral alt text and nothing else", () => {
+  it("is a labelled group of twelve coins, each a button with its canonical name and state", () => {
     const { stage, side } = draw();
     const group = stage.querySelector(".isl-map");
     expect(group.getAttribute("role")).toBe("group");
@@ -156,10 +165,12 @@ describe("island map drawing", () => {
     expect(tiles).toHaveLength(12);
     tiles.forEach((tile, index) => {
       const coin = tile.querySelector("img.isl-coin");
-      expect(tile.children).toHaveLength(1);
-      expect(tile.textContent).toBe("");
-      expect(coin.getAttribute("alt")).toBe("Undiscovered island " + (index + 1));
+      expect(tile.tagName).toBe("BUTTON");
+      expect(tile.getAttribute("aria-label")).toBe(ISLANDS[index].name + ", not open yet");
+      expect(tile.querySelector(".isl-name").textContent).toBe(ISLANDS[index].name);
+      expect(coin.getAttribute("alt")).toBe("");
       expect(coin.getAttribute("src")).toBe(islandCoinUrl(index));
+      expect(coin.getAttribute("loading")).toBe("lazy");
     });
     const board = stage.querySelector("img.isl-board");
     expect(board.getAttribute("alt")).toBe("");
@@ -168,18 +179,27 @@ describe("island map drawing", () => {
     expect(side.querySelector(".isl-title").textContent).toBe("The twelve islands");
   });
 
-  it("has nothing to tap: no buttons, links, or panel for a chosen island", () => {
+  it("a tap repeats the island's name and state, and does not offer a visit or a goal choice", () => {
     const { stage, side } = draw();
-    expect(stage.querySelectorAll("button, a, [tabindex]")).toHaveLength(0);
-    expect(side.querySelectorAll("button, a, .isl-detail, .isl-choose, .isl-choice-line")).toHaveLength(0);
+    const button = stage.querySelector("button.isl-pin");
+    button.click();
+    expect(button.getAttribute("aria-pressed")).toBe("true");
+    expect(side.querySelector(".isl-detail-name").textContent).toBe(ISLANDS[0].name);
+    expect(side.querySelector(".isl-detail-state").textContent).toBe("Not open yet");
+    expect(side.querySelectorAll(".isl-choose, .isl-choice-line, a")).toHaveLength(0);
+    expect(side.textContent).not.toMatch(/visiting|Back to the island map|Sun, Moon|finished goal/);
   });
 
-  it("never shows an island's name, a sign, an open state, or how an island opens", () => {
+  it("shows every canonical name, wraps names on spaces, and does not say a chart opens an island", () => {
     const { stage, side } = draw();
-    const text = allRenderedText() + "\n" + stage.innerHTML + side.innerHTML;
-    for (const island of ISLANDS) expect(text).not.toContain(island.name);
+    const text = allRenderedText();
+    for (const island of ISLANDS) expect(text).toContain(island.name);
     expect(text).not.toMatch(/Aries|Taurus|Gemini|Cancer|Leo|Virgo|Libra|Scorpio|Sagittarius|Capricorn|Aquarius|Pisces/);
-    expect(text).not.toMatch(/visiting|Back to the island map|opens when|Not open yet|Not charted|>Open</i);
+    expect(text).not.toMatch(/visiting|Back to the island map|opens when|Sun, Moon or Rising/);
+    const css = read("src/islands/islandMap.css");
+    expect(css).toMatch(/\.isl-name[^{]*\{[^}]*overflow-wrap: normal/);
+    expect(css).toMatch(/\.isl-name[^{]*\{[^}]*word-break: normal/);
+    expect(css).toMatch(/\.isl-name[^{]*\{[^}]*hyphens: none/);
   });
 });
 

@@ -1,5 +1,5 @@
 // @ts-nocheck
-/** Phase 6.4 in a real browser, with every island undiscovered: tiles never overlap, show no names, take no taps, and the Room never shows a visit. */
+/** The painted island map in a real browser: coins on the ring, names that wrap on spaces, real open state, and the Room never shows a visit. */
 import { execFileSync, spawn } from "node:child_process";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -66,33 +66,72 @@ async function tileCheck(page) {
       }
     }
     const outside = parts.filter((p) => p.rects.some((r) => r.left < 0 || r.right > innerWidth + 0.5)).map((p) => p.id);
-    return { ring, stageWidth, overlaps: [...new Set(overlaps)], outside, tiles: pins.length, buttons: document.querySelectorAll("#homeStage button, #homeSide button").length, text: document.querySelector("#homeStage").textContent + document.querySelector("#homeSide").textContent,
+    const names = [...document.querySelectorAll(".isl-name")].map((el) => {
+      const text = el.textContent;
+      const node = el.firstChild;
+      const range = document.createRange();
+      const lines = [];
+      let current = "";
+      let last = null;
+      for (let i = 0; i < text.length; i++) {
+        range.setStart(node, i);
+        range.setEnd(node, i + 1);
+        const top = range.getBoundingClientRect().top;
+        if (last !== null && top - last > 2) { lines.push(current); current = text[i]; }
+        else current += text[i];
+        last = top;
+      }
+      if (current) lines.push(current);
+      const words = text.split(" ");
+      let at = 0;
+      const whole = lines.every((line) => line.trim().split(/\s+/).filter(Boolean).every((part) => part === words[at++]));
+      const box = el.parentElement.getBoundingClientRect().width;
+      return { text, lines, whole: whole && at === words.length, overflow: el.scrollWidth > box + 1 };
+    });
+    const board = document.querySelector(".isl-board").getBoundingClientRect();
+    const cx = board.left + board.width * 0.5;
+    const cy = board.top + board.height * 0.494;
+    const outer = board.width * 0.37;
+    const thick = Math.max(4, board.width * 0.018);
+    const chainHits = [...document.querySelectorAll(".isl-name, .isl-state")].filter((el) => {
+      const r = el.getBoundingClientRect();
+      const pts = [[r.left, r.top], [r.right, r.top], [r.left, r.bottom], [r.right, r.bottom], [(r.left + r.right) / 2, (r.top + r.bottom) / 2]];
+      return pts.some(([x, y]) => Math.abs(Math.hypot(x - cx, y - cy) - outer) < thick);
+    }).map((el) => el.textContent);
+    return { ring, stageWidth, overlaps: [...new Set(overlaps)], outside, tiles: pins.length, buttons: document.querySelectorAll("#homeStage button.isl-pin").length, text: document.querySelector("#homeStage").textContent + document.querySelector("#homeSide").textContent,
       html: document.querySelector("#homeStage").innerHTML + document.querySelector("#homeSide").innerHTML,
       loaded: [...document.querySelectorAll(".isl-map img")].every((img) => img.complete && img.naturalWidth > 0),
       coins: document.querySelectorAll(".isl-coin").length,
-      minCoin: Math.min(...[...document.querySelectorAll(".isl-coin")].map((img) => img.getBoundingClientRect().width)), scrollX: document.documentElement.scrollWidth > innerWidth };
+      minCoin: Math.min(...[...document.querySelectorAll(".isl-coin")].map((img) => img.getBoundingClientRect().width)), scrollX: document.documentElement.scrollWidth > innerWidth,
+      names, chainHits };
   });
 }
 
 describe("island map coins", () => {
   for (const width of [1440, 1280, 900, 850, 849, 700, 560, 390, 375]) {
-    it("at " + width + "px wide twelve unnamed coins load, never overlap and nothing takes a tap", async () => {
+    it("at " + width + "px wide twelve named coins keep the existing layout, wrap on spaces, and stay off the chain", async () => {
       const { context, page } = await openMap(width);
       const result = await tileCheck(page);
       expect(result.tiles).toBe(12);
       expect(result.overlaps).toEqual([]);
       expect(result.outside).toEqual([]);
       expect(result.scrollX).toBe(false);
-      expect(result.buttons).toBe(0);
+      expect(result.buttons).toBe(12);
       // The ring needs room, judged by the map's own width. A narrow map keeps the grid.
       expect(result.ring).toBe(result.stageWidth >= 700);
       expect(result.coins).toBe(12);
       expect(result.loaded).toBe(true);
       expect(result.minCoin).toBeGreaterThanOrEqual(width >= 850 ? 80 : 60);
-      // No name, no state line: the stage and its panel hold only the title and intro as text.
-      expect(result.text.replace(/\s+/g, " ").trim()).toBe("The twelve islandsTwelve islands are still to be charted. Each one will appear here when it opens.");
-      for (const island of ISLANDS) expect(result.html).not.toContain(island.name);
-      expect(result.html).not.toMatch(/Open for|Not open yet|Not charted/);
+      if (result.ring) expect(result.chainHits).toEqual([]);
+      expect(result.names).toHaveLength(12);
+      for (const island of ISLANDS) {
+        const row = result.names.find((name) => name.text === island.name);
+        expect(row, island.name).toBeTruthy();
+        expect(row.whole, island.name + " " + row.lines.join("|")).toBe(true);
+        expect(row.overflow, island.name).toBe(false);
+      }
+      expect(result.text).toContain("Not open yet");
+      expect(result.text).not.toMatch(/Open for|Not charted|Sun, Moon or Rising/);
       await context.close();
     }, 60_000);
   }
@@ -105,19 +144,22 @@ describe("island release list in the browser", () => {
     const info = await page.evaluate(() => ({
       released: [...document.querySelectorAll(".isl-pin")].map((tile) => tile.dataset.released),
       filters: [...new Set([...document.querySelectorAll(".isl-coin")].map((img) => getComputedStyle(img).filter))],
-      buttons: document.querySelectorAll("#homeStage button, #homeSide button, #homeStage a").length,
+      buttons: document.querySelectorAll("#homeStage button.isl-pin").length,
     }));
     expect(info.released).toEqual(Array(12).fill("false"));
     expect(info.filters).toHaveLength(1);
     expect(info.filters[0]).toContain("grayscale(1)");
-    expect(info.buttons).toBe(0);
-    // Clicking a coin does nothing.
+    expect(info.buttons).toBe(12);
+    // A tap stays on the map and repeats the name. It does not write a save or leave the tab.
     const before = page.url();
-    await page.locator(".isl-coin").first().click();
+    await page.locator(".isl-pin").first().click();
     await page.waitForTimeout(200);
     expect(page.url()).toBe(before);
+    expect(await page.locator(".isl-detail-name").textContent()).toBe(ISLANDS[0].name);
+    expect(await page.locator(".isl-detail-state").textContent()).toBe("Not open yet");
     expect(await page.locator(".isl-pin").count()).toBe(12);
     expect(await page.locator("#islandsTab").getAttribute("aria-pressed")).toBe("true");
+    expect(await page.evaluate(() => window.__islandWrites)).toBe(0);
     await context.close();
   }, 60_000);
 
