@@ -13,6 +13,8 @@ Calls.
 - There is a daily and a monthly limit on how much the voice can say. When that limit is used up, or the voice cannot be reached, the browser's own voice says the line, so a call never goes quiet.
 - The privacy page now names xAI and says only the Starling's lines are sent there.
 
+From pull request #74.
+
 ### The room is already open, and the islands glow
 
 Companion page.
