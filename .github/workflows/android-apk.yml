@@ -29,14 +29,18 @@ jobs:
           distribution: temurin
           java-version: 21
 
+      # v3 of this action asks sdkmanager for the removed "tools" package and exits 1.
+      # v4 skips that package and installs the platform this project compiles against.
       - name: Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
+        with:
+          packages: platform-tools platforms;android-37.0 build-tools;36.0.0
 
-      - name: SDK packages for this Capacitor project
+      - name: Point compileSdk 37 at the installed platform
         run: |
-          sdkmanager --install "platforms;android-37.0" "build-tools;36.0.0"
-          if [ ! -e "${ANDROID_HOME}/platforms/android-37" ] && [ -d "${ANDROID_HOME}/platforms/android-37.0" ]; then
-            ln -s android-37.0 "${ANDROID_HOME}/platforms/android-37"
+          sdk="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          if [ ! -e "${sdk}/platforms/android-37" ] && [ -d "${sdk}/platforms/android-37.0" ]; then
+            ln -s android-37.0 "${sdk}/platforms/android-37"
           fi
 
       - name: Install
