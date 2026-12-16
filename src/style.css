@@ -596,14 +596,54 @@ input, select, textarea {
 }
 
 .letter.text-phone {
+  container-type: inline-size;
   background: transparent;
   border: 0;
   padding: 0;
-  justify-items: center;
-  gap: 12px;
 }
-.letter.text-phone .why,
-.letter.text-phone .character { width: min(40em, 100%); }
+.text-phone-row {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  width: 100%;
+}
+.text-phone-aside {
+  display: grid;
+  justify-items: center;
+  gap: 1.75rem;
+  max-width: 16rem;
+  text-align: center;
+}
+.text-phone-why { display: grid; justify-items: center; gap: 0.35rem; }
+.text-phone-kicker,
+.letter.text-phone .why {
+  margin: 0;
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 1.35rem;
+  line-height: 1.25;
+  font-style: normal;
+}
+.text-phone-kicker {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+}
+.letter.text-phone .character {
+  margin: 0;
+  width: auto;
+  color: color-mix(in srgb, var(--ink) 88%, transparent);
+  font-weight: 400;
+  font-style: italic;
+  font-size: 1.2rem;
+  line-height: 1.35;
+}
+@container (min-width: 520px) {
+  .text-phone-row { flex-direction: row; align-items: center; justify-content: center; gap: 20px; }
+  .text-phone-aside { order: -1; flex: 1 1 0; min-width: 0; }
+  .text-phone-device { flex: 0 0 auto; }
+}
 
 /* Hatch another and Let them go: a pair, still the app's gold and ember, set apart from the plain outline buttons. */
 .star-button { gap: 8px; }

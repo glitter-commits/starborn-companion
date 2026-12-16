@@ -27,7 +27,7 @@ async function hatch(page) {
   const character = await page.locator("#character").innerText();
   const positions = await page.locator("#positions").innerText();
   if (!mood.trim()) throw new Error("Mood was empty");
-  if (!why.startsWith("Why they wrote:")) throw new Error(why);
+  if (!why.startsWith("Why they reached out:")) throw new Error(why);
   if (!character.includes("character")) throw new Error(character);
   if (!positions.includes("Rising")) throw new Error(positions);
   if ((await page.locator("#wheel svg").count()) !== 1) throw new Error("Chart wheel missing");

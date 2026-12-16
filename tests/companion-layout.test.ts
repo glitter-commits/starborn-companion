@@ -76,6 +76,20 @@ describe("companion layout", () => {
     expect(app).toContain('"#diarySummary"');
   });
 
+  it("puts the reason to the left of the phone, and the phone first when the section is narrow", () => {
+    const letter = html.slice(html.indexOf('<article class="letter '), html.indexOf('class="card diary"'));
+    expect(letter.indexOf("text-phone-device")).toBeLessThan(letter.indexOf("text-phone-aside"));
+    expect(letter).toContain("Why they reached out:");
+    expect(letter).toContain('id="why"');
+    expect(letter).toContain('id="character"');
+    expect(css).toMatch(/\.text-phone-row \{[^}]*flex-direction: column/);
+    expect(css).toMatch(/@container \(min-width: 520px\) \{\s*\.text-phone-row \{[^}]*flex-direction: row/);
+    expect(css).toMatch(/\.text-phone-aside \{ order: -1/);
+    expect(css).toMatch(/\.text-phone-kicker \{[^}]*text-decoration: underline/);
+    expect(css).toMatch(/\.letter\.text-phone \.character \{[^}]*font-style: italic/);
+    expect(css).toMatch(/\.letter\.text-phone \.why \{[^}]*font-weight: 700/);
+  });
+
   it("no longer pins cards to numbered rows, so the areas decide where everything sits", () => {
     for (const sel of [".who", ".traits-card", ".wheel-card", ".sky", ".letter", ".diary", "#goalCard", ".home-card"]) {
       const escaped = sel.replace(/[.#]/g, (c) => "\\" + c);

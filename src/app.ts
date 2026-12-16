@@ -541,7 +541,8 @@ function mount(): void {
     qs<HTMLElement>("#letterStamp").textContent = "Noon";
     qs<HTMLElement>("#retroNote").hidden = !daily.mercuryRetrograde;
     qs<HTMLElement>("#message").textContent = daily.message;
-    qs<HTMLElement>("#why").textContent = daily.why;
+    const whyPrefix = "Why they reached out: ";
+    qs<HTMLElement>("#why").textContent = daily.why.startsWith(whyPrefix) ? daily.why.slice(whyPrefix.length) : daily.why;
     qs<HTMLElement>("#character").textContent = daily.characterLine;
   }
 
