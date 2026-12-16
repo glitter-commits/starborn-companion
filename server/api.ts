@@ -11,6 +11,7 @@ import type { D1Database, Env } from "./env";
 import { allowRequest, pepperConfigured, type Bucket } from "./rateLimit";
 import { handleAdmin } from "./admin";
 import { BUG_BODY_MAX_BYTES, BugReportFull, storeBugReport, validateBugReport } from "./bugReport";
+import { RANT_BODY_MAX_BYTES, RantFull, storeRant, validateRant } from "./rant";
 import { deleteCardsWithHandover, planCreatorHandover } from "./handover";
 import { onlyFields, validateCard } from "./validate";
 import { synthesiseLine, validateVoiceRequest, voiceConfigured, VoiceError } from "./voice";
@@ -157,6 +158,7 @@ function bucketFor(method: string, segments: string[]): Bucket {
   if (method === "GET") return "read";
   if (method === "POST" && segments.length === 1 && segments[0] === "voice") return "voice";
   if (method === "POST" && segments.length === 1 && segments[0] === "bug-report") return "report";
+  if (method === "POST" && segments.length === 1 && segments[0] === "rant") return "rant";
   const path = segments.join("/");
   if (method === "POST" && (path === "cards" || path === "circles" || path === "circles/join" || /^circles\/[^/]+\/rotate-code$/.test(path))) return "strict";
   return "write";
@@ -375,6 +377,19 @@ async function deleteCircle(db: D1Database, request: Request, circleId: string):
   return noContent();
 }
 
+/** "Rant at Ruby": the message only. Browsers only. No name, no email, no IP stored. */
+async function createRant(db: D1Database, request: Request, now: Date): Promise<Response> {
+  if (request.headers.get("Origin") === null) return fail(403, "origin_not_allowed");
+  const parsed = validateRant(await readJson(request, RANT_BODY_MAX_BYTES));
+  if (!parsed.ok) return fail(400, parsed.error);
+  try {
+    return json(201, { id: await storeRant(db, parsed.value, now) });
+  } catch (error) {
+    if (error instanceof RantFull) return fail(503, "rants_full");
+    throw error;
+  }
+}
+
 /** "Report a bug": what the player typed plus a short allow-list of device facts. Browsers only. */
 async function createBugReport(db: D1Database, request: Request, now: Date): Promise<Response> {
   if (request.headers.get("Origin") === null) return fail(403, "origin_not_allowed");
@@ -393,6 +408,7 @@ async function route(db: D1Database, request: Request, segments: string[], now: 
   const [a, b, c, d] = segments;
   const n = segments.length;
   if (a === "bug-report" && n === 1 && method === "POST") return createBugReport(db, request, now);
+  if (a === "rant" && n === 1 && method === "POST") return createRant(db, request, now);
   if (a === "cards") {
     if (n === 1 && method === "POST") return createCard(db, request, now);
     if (n === 2 && b === "delete-all" && method === "POST") return deleteAll(db, request, now);

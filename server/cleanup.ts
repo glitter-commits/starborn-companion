@@ -5,7 +5,7 @@
  * longest-standing remaining member through the shared handover (server/handover.ts),
  * and is deleted only if no members remain. No query binds more than 90 parameters
  * (D1 allows 100): card ids are only ever matched through subqueries or chunked lists. Stale rate-limit rows and salts are pruned too,
- * and admin_audit rows and bug reports older than 12 months are deleted.
+ * and admin_audit rows, bug reports and Rant at Ruby notes older than 12 months are deleted.
  */
 import type { D1Database } from "./env";
 import { planCreatorHandover } from "./handover";
@@ -40,6 +40,7 @@ export async function runCleanup(db: D1Database, now: Date): Promise<CleanupResu
     db.prepare("DELETE FROM rate_salts WHERE day < ?").bind(day),
     db.prepare("DELETE FROM admin_audit WHERE at < ?").bind(cutoff),
     db.prepare("DELETE FROM bug_reports WHERE created_at < ?").bind(cutoff),
+    db.prepare("DELETE FROM rants WHERE created_at < ?").bind(cutoff),
   ]);
   return {
     cardsDeleted: inactiveIds.length,

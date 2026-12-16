@@ -897,6 +897,15 @@ function mount(): void {
   });
   armStatusTimer();
 
+  // The note box loads its own chunk, the same way the bug report form does.
+  qs<HTMLFormElement>("#rantForm").addEventListener("submit", (event) => {
+    event.preventDefault();
+    void import("./rant").then((mod) => mod.submitRant());
+  });
+  qs<HTMLButtonElement>("#rantAgain").addEventListener("click", () => {
+    void import("./rant").then((mod) => mod.writeAnother());
+  });
+
   render();
 }
 

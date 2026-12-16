@@ -21,8 +21,8 @@ describe("companion layout", () => {
       ["wheel", "home"],
       ["today", "home"],
       ["diary", "home"],
-      ["goal", "goal"],
-      ["actions", "actions"],
+      ["goal", "rant"],
+      ["actions", "rant"],
     ]);
     const wheelRow = rows.findIndex((row) => row.includes("wheel"));
     const traitsRow = rows.findIndex((row) => row.includes("traits"));
