@@ -11,8 +11,10 @@ import "@fontsource/inter/latin-ext-600.css";
 import "./style.css";
 import "./chrome.css";
 import { startApp } from "./app";
+import { installNativeShell } from "./nativeShell";
 
 startApp();
+installNativeShell();
 
 // Dev-only preview clock. Vite drops this branch from the production bundle.
 if (import.meta.env.DEV && new URLSearchParams(window.location.search).get("dev") === "1") {

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Changelog · Starborn Companion</title>
   <meta name="description" content="What has landed in Starborn Companion, newest first, from the hatchery through visits.">
   <meta name="color-scheme" content="only dark">
@@ -12,7 +12,11 @@
   <link rel="icon" href="./icons/app-icon-192.png" type="image/png" sizes="192x192">
   <link rel="apple-touch-icon" href="./icons/app-icon-180.png">
   <link rel="manifest" href="./manifest.webmanifest">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Starborn">
+  <script src="./sw-register.js" defer></script>
   <script>
     (function () {
       try {

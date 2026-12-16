@@ -1,3 +1,4 @@
+import { apiUrl } from "../apiBase";
 import { spokenText, speak, stopSpeaking, type SpeakOptions, type SpeechEnv } from "./callSpeech";
 import type { LineSpec } from "./lineParts";
 import { VOICE_MAX_CHARS, VOICE_SPEED_MAX, VOICE_SPEED_MIN, type VoiceId } from "./voiceMap";
@@ -152,7 +153,7 @@ export function speakLine(env: SpeechEnv, text: string, options: LineOptions, on
   }
   const timer = setTimeout(() => controller.abort(), deps.timeoutMs ?? VOICE_TIMEOUT_MS);
   deps
-    .fetch(VOICE_ROUTE, {
+    .fetch(apiUrl(VOICE_ROUTE), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ voice: options.voice, speed, line: recipe }),

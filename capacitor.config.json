@@ -1,0 +1,22 @@
+{
+  "appId": "dev.starborn.companion",
+  "appName": "Starborn Companion",
+  "webDir": "dist",
+  "backgroundColor": "#150c1f",
+  "android": {
+    "backgroundColor": "#150c1f",
+    "zoomEnabled": false,
+    "allowMixedContent": false
+  },
+  "server": {
+    "androidScheme": "https",
+    "hostname": "localhost",
+    "cleartext": false
+  },
+  "plugins": {
+    "SystemBars": {
+      "style": "DARK",
+      "initialViewportFitValueHint": "cover"
+    }
+  }
+}

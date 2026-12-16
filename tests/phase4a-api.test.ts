@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
-import { handleApi, MAX_CIRCLE_SIZE, originAllowed } from "../server/api";
+import { handleApi, isAppShellOrigin, MAX_CIRCLE_SIZE, originAllowed } from "../server/api";
 import { runCleanup } from "../server/cleanup";
 import { constantTimeEqual, INVITE_ALPHABET, newInviteCode, normaliseInviteCode, sha256Hex } from "../server/crypto";
 import { hashedClientKey, RATE_LIMITS } from "../server/rateLimit";
@@ -494,11 +494,34 @@ describe("Origin check and rate limits (section 4.5)", () => {
     expect(originAllowed("https://starborn-companion.pages.dev.evil.example", {})).toBe(false);
     expect(originAllowed("http://localhost:8788", {})).toBe(false);
     expect(originAllowed("http://localhost:8788", { ALLOWED_ORIGINS: "http://localhost:8788" })).toBe(true);
+    expect(isAppShellOrigin("https://localhost")).toBe(true);
+    expect(originAllowed("https://localhost", {})).toBe(true);
+    expect(originAllowed("capacitor://localhost", {})).toBe(true);
+    expect(originAllowed("http://localhost", {})).toBe(false);
+    expect(originAllowed("https://localhost:5173", {})).toBe(false);
     expect((await call("POST", "cards", { body: cardBody() })).status).toBe(201);
     expect((await call("POST", "cards", { body: cardBody(), origin: "https://starborn-companion.pages.dev" })).status).toBe(201);
     const refused = await call("POST", "cards", { body: cardBody(), origin: "https://evil.example" });
     expect(refused.status).toBe(403);
     expect(await refused.json()).toEqual({ error: "origin_not_allowed" });
+    expect(refused.headers.get("Access-Control-Allow-Origin")).toBeNull();
+  });
+
+  it("lets the installed app call the API and answers its preflight", async () => {
+    const preflight = await call("OPTIONS", "cards", { origin: "https://localhost" });
+    expect(preflight.status).toBe(204);
+    expect(preflight.headers.get("Access-Control-Allow-Origin")).toBe("https://localhost");
+    expect(preflight.headers.get("Access-Control-Allow-Headers")).toContain("Authorization");
+    expect(preflight.headers.get("Access-Control-Allow-Headers")).toContain("X-Card-Id");
+    const created = await call("POST", "cards", { body: cardBody(), origin: "https://localhost" });
+    expect(created.status).toBe(201);
+    expect(created.headers.get("Access-Control-Allow-Origin")).toBe("https://localhost");
+    const website = await call("POST", "cards", { body: cardBody(), origin: "https://starborn-companion.pages.dev" });
+    expect(website.status).toBe(201);
+    expect(website.headers.get("Access-Control-Allow-Origin")).toBeNull();
+    const evil = await call("OPTIONS", "cards", { origin: "https://evil.example" });
+    expect(evil.status).toBe(403);
+    expect(evil.headers.get("Access-Control-Allow-Origin")).toBeNull();
   });
 
   it("returns 429 after 10 strict requests a minute from one IP, per IP, and resets next window", async () => {
