@@ -46,6 +46,53 @@
   border-color: var(--danger);
 }
 
+.button.star-button {
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
+}
+
+.button.star-button-hatch:hover {
+  background:
+    radial-gradient(circle at 28% 18%, color-mix(in srgb, white 55%, var(--gold)), transparent 46%),
+    linear-gradient(180deg, color-mix(in srgb, var(--gold) 78%, white), color-mix(in srgb, var(--gold) 92%, white));
+  color: var(--on-gold);
+  border-color: color-mix(in srgb, var(--gold) 70%, white);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--gold) 45%, transparent), 0 0 18px color-mix(in srgb, var(--gold) 55%, transparent);
+}
+
+.button.star-button-hatch:active {
+  background: color-mix(in srgb, var(--gold) 82%, black);
+  color: var(--on-gold);
+  box-shadow: none;
+}
+
+.button.star-button-release:hover {
+  background:
+    radial-gradient(circle at 18% 0%, color-mix(in srgb, var(--ember) 48%, transparent), transparent 58%),
+    color-mix(in srgb, var(--ember) 14%, var(--panel));
+  color: var(--ember);
+  border-color: var(--ember);
+  box-shadow: 0 0 16px color-mix(in srgb, var(--ember) 42%, transparent);
+}
+
+.button.star-button-release:active {
+  background: color-mix(in srgb, var(--ember) 24%, var(--panel));
+  color: var(--ember);
+  box-shadow: none;
+}
+
+.button.letgo-confirm:hover {
+  background: color-mix(in srgb, var(--ember) 84%, white);
+  color: var(--on-ember);
+  border-color: var(--ember);
+  box-shadow: 0 0 16px color-mix(in srgb, var(--ember) 45%, transparent);
+}
+
+.button.letgo-confirm:active {
+  background: color-mix(in srgb, var(--ember) 82%, black);
+  color: var(--on-ember);
+  box-shadow: none;
+}
+
 .islands-teaser {
   animation: islands-glow 5.6s ease-in-out infinite;
 }
@@ -79,6 +126,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .button, .icon-button { transition: none; }
+  .button, .icon-button, .button.star-button { transition: none; }
   .islands-teaser, .islands-teaser::after, .islands-teaser-sky { animation: none; }
 }

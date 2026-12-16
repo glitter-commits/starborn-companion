@@ -1,5 +1,5 @@
 // @ts-nocheck
-/** Real layout boxes: the natal chart starts after the profile card and after Sky & Room, at phone, tablet and desktop widths. */
+/** Real layout boxes: on a phone the natal chart stays below the profile and the room. From 900px it sits in the left column, directly under From the chart, and does not cross into Sky & Room. */
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -20,9 +20,8 @@ const pageHtml = `<!DOCTYPE html>
   <article class="card diary" style="height:48px">This week</article>
   <article class="card" id="goalCard" style="height:80px">The goal</article>
   <article class="card traits-card" style="height:var(--traits, 420px)">From the chart</article>
-  <article class="card wheel-card" style="height:480px"><h2>Natal chart</h2></article>
+  <article class="card wheel-card"><h2>Natal chart</h2><div class="wheel"><svg viewBox="0 0 640 640"></svg></div></article>
   <div class="actions" style="height:44px">Actions</div>
-  <div id="confirm" class="confirm" style="height:40px">Confirm</div>
 </section>
 </body></html>`;
 
@@ -43,13 +42,23 @@ async function boxes(page) {
       const r = el.getBoundingClientRect();
       return { top: r.top + scrollY, bottom: r.bottom + scrollY, left: r.left, width: r.width };
     };
-    return { who: box(".who"), home: box(".home-card"), wheel: box(".wheel-card"), layout: box(".layout") };
+    const svg = document.querySelector(".wheel svg");
+    const svgBox = svg ? svg.getBoundingClientRect() : null;
+    return {
+      who: box(".who"),
+      home: box(".home-card"),
+      traits: box(".traits-card"),
+      wheel: box(".wheel-card"),
+      layout: box(".layout"),
+      svg: svgBox ? { width: svgBox.width, height: svgBox.height } : null,
+      overflow: document.querySelector(".wheel-card").scrollWidth - document.querySelector(".wheel-card").clientWidth,
+    };
   });
 }
 
-describe("natal chart follows the Starling and the room", () => {
-  for (const width of [375, 768, 960, 1280, 1440]) {
-    it(`keeps the chart below both cards at ${width}px, including when the room is the tall card`, async () => {
+describe("natal chart sits with From the chart", () => {
+  for (const width of [375, 768]) {
+    it(`keeps the chart below the profile and the room at ${width}px`, async () => {
       const page = await browser.newPage({ viewport: { width, height: 900 } });
       await page.setContent(pageHtml, { waitUntil: "load" });
       for (const heights of [
@@ -66,7 +75,39 @@ describe("natal chart follows the Starling and the room", () => {
         expect(placed.who.top).toBeLessThanOrEqual(placed.home.top + 1);
         expect(placed.wheel.top).toBeGreaterThanOrEqual(placed.who.bottom - 1);
         expect(placed.wheel.top).toBeGreaterThanOrEqual(placed.home.bottom - 1);
-        if (width >= 900) expect(placed.wheel.width).toBeGreaterThan(placed.layout.width - 2);
+        expect(placed.wheel.top - placed.traits.bottom).toBeLessThanOrEqual(24);
+        expect(placed.overflow).toBeLessThanOrEqual(1);
+      }
+      await page.close();
+    }, 30_000);
+  }
+
+  for (const width of [960, 1280, 1440]) {
+    it(`places the chart in the left column, directly under From the chart, at ${width}px`, async () => {
+      const page = await browser.newPage({ viewport: { width, height: 900 } });
+      await page.setContent(pageHtml, { waitUntil: "load" });
+      for (const heights of [
+        { who: "360px", home: "720px", traits: "420px" },
+        { who: "280px", home: "1600px", traits: "200px" },
+      ]) {
+        await page.evaluate((next) => {
+          const layout = document.querySelector(".layout");
+          layout.style.setProperty("--who", next.who);
+          layout.style.setProperty("--home", next.home);
+          layout.style.setProperty("--traits", next.traits);
+        }, heights);
+        const placed = await boxes(page);
+        expect(placed.wheel.top - placed.traits.bottom).toBeGreaterThanOrEqual(0);
+        expect(placed.wheel.top - placed.traits.bottom).toBeLessThanOrEqual(24);
+        expect(Math.abs(placed.wheel.left - placed.traits.left)).toBeLessThanOrEqual(1);
+        expect(placed.wheel.left + placed.wheel.width).toBeLessThanOrEqual(placed.home.left + 1);
+        expect(placed.wheel.width).toBeGreaterThan(placed.layout.width * 0.3);
+        expect(placed.wheel.width).toBeLessThan(placed.layout.width - 40);
+        expect(placed.overflow).toBeLessThanOrEqual(1);
+        expect(placed.svg).not.toBeNull();
+        expect(placed.svg.height).toBeGreaterThan(0);
+        expect(Math.abs(placed.svg.width - placed.svg.height)).toBeLessThanOrEqual(2);
+        expect(placed.svg.width).toBeLessThanOrEqual(placed.wheel.width);
       }
       await page.close();
     }, 30_000);
