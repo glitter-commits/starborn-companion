@@ -202,19 +202,31 @@
       </article>
 
       <article class="letter text-phone">
-        <div class="text-phone-body">
-          <div class="text-phone-notch" aria-hidden="true"></div>
-          <div class="text-phone-status" aria-hidden="true">
-            <span>STARNET</span>
-            <span>text</span>
-          </div>
-          <header class="text-phone-head">
-            <span class="text-phone-avatar" id="letterAvatar" aria-hidden="true"></span>
-            <h2 class="section-title" id="letterTitle">A text</h2>
-          </header>
-          <div class="text-phone-thread">
-            <p id="retroNote" class="retro" hidden>Mercury retrograde</p>
-            <p id="message" class="bubble"></p>
+        <div class="text-phone-device">
+          <span class="text-phone-side text-phone-side-silent" aria-hidden="true"></span>
+          <span class="text-phone-side text-phone-side-volume" aria-hidden="true"></span>
+          <span class="text-phone-side text-phone-side-power" aria-hidden="true"></span>
+          <div class="text-phone-body">
+            <div class="text-phone-island" aria-hidden="true"></div>
+            <div class="text-phone-status" aria-hidden="true">
+              <span id="letterTime">12:00</span>
+              <span class="text-phone-radios">
+                <svg viewBox="0 0 18 12" focusable="false"><rect x="0" y="8" width="3" height="4" rx="0.5"/><rect x="5" y="5" width="3" height="7" rx="0.5"/><rect x="10" y="2" width="3" height="10" rx="0.5"/><rect x="15" y="0" width="3" height="12" rx="0.5"/></svg>
+                <svg viewBox="0 0 26 12" focusable="false"><rect x="0.75" y="0.75" width="21" height="10.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="23" y="3.5" width="2.2" height="5" rx="0.8"/><rect x="2.4" y="2.6" width="14" height="6.8" rx="1"/></svg>
+              </span>
+            </div>
+            <header class="text-phone-head">
+              <span class="text-phone-avatar" id="letterAvatar" aria-hidden="true"></span>
+              <h2 class="section-title" id="letterTitle">A text</h2>
+            </header>
+            <div class="text-phone-thread">
+              <p id="retroNote" class="retro" hidden>Mercury retrograde</p>
+              <div class="text-phone-incoming">
+                <p id="message" class="bubble"></p>
+                <p id="letterStamp" class="text-phone-stamp">Noon</p>
+              </div>
+            </div>
+            <div class="text-phone-composer" aria-hidden="true"><span>Message</span></div>
           </div>
         </div>
         <p id="why" class="why"></p>

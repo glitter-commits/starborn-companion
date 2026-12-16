@@ -531,6 +531,8 @@ function mount(): void {
     qs<HTMLElement>("#moodWhy").textContent = daily.moodReason;
     qs<HTMLElement>("#event").textContent = daily.eventSentence ?? "No sharp transit to the chart today.";
     qs<HTMLElement>("#letterTitle").textContent = `A text from ${companion.name}`;
+    qs<HTMLElement>("#letterTime").textContent = "12:00";
+    qs<HTMLElement>("#letterStamp").textContent = "Noon";
     qs<HTMLElement>("#retroNote").hidden = !daily.mercuryRetrograde;
     qs<HTMLElement>("#message").textContent = daily.message;
     qs<HTMLElement>("#why").textContent = daily.why;
