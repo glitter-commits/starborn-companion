@@ -19,8 +19,7 @@ describe("companion layout", () => {
       ["who", "home"],
       ["traits", "home"],
       ["wheel", "home"],
-      ["today", "home"],
-      ["diary", "home"],
+      ["today", "diary"],
       ["goal", "rant"],
       ["actions", "rant"],
     ]);
@@ -29,8 +28,10 @@ describe("companion layout", () => {
     expect(wheelRow).toBe(traitsRow + 1);
     expect(rows[wheelRow]).toEqual(["wheel", "home"]);
     expect(rows[traitsRow]?.[0]).toBe("traits");
-    // Extra height from a tall Sky & Room goes under the week, not between From the chart and the wheel.
-    expect(css).toMatch(/grid-template-rows: auto auto auto auto minmax\(auto, 1fr\) auto auto;/);
+    // Extra height from a tall Sky & Room stays under the wheel, and the week is the column under the room.
+    expect(css).toMatch(/grid-template-rows: auto auto minmax\(auto, 1fr\) auto auto auto;/);
+    expect(css).toMatch(/\.diary-entries \{[^}]*max-height:/);
+    expect(css).toMatch(/\.diary-entries \{[^}]*overflow-y: auto;/);
     const block = css.slice(css.indexOf("@media (min-width: 900px) {\n  .home-card"));
     expect(block).toMatch(/\.wheel-card \{[^}]*align-self: start/);
     expect(css).toMatch(/\.wheel svg \{ width: 100%; max-width: 100%; height: auto; display: block; \}/);
@@ -49,7 +50,7 @@ describe("companion layout", () => {
   it("keeps Today's sky and the text together in one stack, invisible to layout on phones", () => {
     const open = html.indexOf('<div class="today-stack">');
     const sky = html.indexOf('class="card sky"');
-    const letter = html.indexOf('<article class="letter">');
+    const letter = html.indexOf('<article class="letter ');
     const diary = html.indexOf('class="card diary"');
     expect(open).toBeGreaterThan(-1);
     expect(open).toBeLessThan(sky);

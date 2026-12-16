@@ -125,6 +125,13 @@
   border-color: var(--gold);
 }
 
+.coming-soon-card {
+  transition: transform 180ms ease;
+}
+.coming-soon-card:hover {
+  transform: rotate(0deg) translateY(-4px);
+}
+
 @keyframes islands-glow {
   50% { border-color: var(--gold); background-color: color-mix(in srgb, var(--gold) 8%, transparent); }
 }
@@ -137,7 +144,19 @@
   50% { transform: translateY(-3px); }
 }
 
+.cheer-button:hover {
+  border-color: var(--gold);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--gold) 40%, transparent);
+}
+.cheer-button[aria-pressed="true"]:hover {
+  background: color-mix(in srgb, var(--gold) 26%, var(--panel));
+  color: var(--gold);
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .button, .icon-button, .button.star-button { transition: none; }
+  .button, .icon-button, .button.star-button, .cheer-button { transition: none; }
+  .cheer-button.cheer-pop .cheer-spark { animation: none; }
+  .coming-soon-card { transition: none; }
+  .coming-soon-card:hover { transform: none; }
   .islands-teaser, .islands-teaser::after, .islands-teaser-sky { animation: none; }
 }

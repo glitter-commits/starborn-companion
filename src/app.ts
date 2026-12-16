@@ -348,6 +348,7 @@ function mount(): void {
     qs<HTMLElement>("#cBorn").textContent = `Born ${born} · ${companion.place.label}`;
     qs<HTMLElement>("#portrait").textContent = daily.portrait;
     qs<HTMLElement>("#sigil").innerHTML = sigilSvg(natal);
+    qs<HTMLElement>("#letterAvatar").textContent = SIGN_GLYPH[signIndex(natal.planets.Sun.lon)] ?? "";
 
     const big3 = qs<HTMLElement>("#big3");
     big3.replaceChildren();
@@ -427,7 +428,7 @@ function mount(): void {
     fold.textContent = life.folded ?? "";
     const phoneDay = phone.lifeFor(companion);
     const entries = qs<HTMLElement>("#diaryEntries");
-    entries.replaceChildren();
+    const blocks: { date: string; node: HTMLElement }[] = [];
     for (const entry of life.entries) {
       const block = document.createElement("article");
       block.className = "diary-entry";
@@ -456,7 +457,7 @@ function mount(): void {
         note.textContent = feedNote.text;
         block.append(note);
       }
-      entries.append(block);
+      blocks.push({ date: entry.date, node: block });
     }
     // A call on a day with no written entry still gets its line, for the last seven days only.
     const written = new Set(life.entries.map((entry) => entry.date));
@@ -471,20 +472,29 @@ function mount(): void {
       const line = document.createElement("p");
       line.textContent = note.text;
       block.append(title, line);
-      entries.append(block);
+      blocks.push({ date: note.date, node: block });
     }
+    blocks.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+    entries.replaceChildren(...blocks.map((item) => item.node));
     qs<HTMLElement>("#goalTitle").textContent = goalCardTitle(life.goal);
     const list = qs<HTMLElement>("#milestones");
     list.replaceChildren();
     const states = milestoneStates(life.goal);
+    const star = `<svg class="milestone-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2.2 14.7 8.6 21.6 9.2 16.4 13.6 18 20.4 12 16.8 6 20.4 7.6 13.6 2.4 9.2 9.3 8.6Z"/></svg>`;
     life.goal.milestones.forEach((label, index) => {
       const item = document.createElement("li");
       const state = states[index] ?? "ahead";
       item.dataset.state = state;
       if (state === "now") item.setAttribute("aria-current", "step");
-      item.textContent = label;
+      const labelNode = document.createElement("span");
+      labelNode.className = "milestone-label";
+      labelNode.textContent = label;
+      item.innerHTML = star;
+      item.append(labelNode);
       list.append(item);
     });
+    const shownStep = Math.min(4, Math.max(1, life.goal.step + 1));
+    qs<HTMLElement>("#goalProgress").textContent = `Step ${shownStep} of 4`;
     const celebration = qs<HTMLElement>("#celebration");
     if (life.goal.completedGoal) {
       celebration.hidden = false;
@@ -496,8 +506,9 @@ function mount(): void {
     const cheer = qs<HTMLButtonElement>("#cheer");
     const today = civilDateInput(now(), companion.place.tz);
     const cheered = companion.cheeredDates.includes(today);
-    cheer.disabled = cheered;
-    cheer.textContent = cheered ? "Cheered today" : "Cheer them on";
+    cheer.disabled = false;
+    cheer.setAttribute("aria-pressed", cheered ? "true" : "false");
+    qs<HTMLElement>("#cheerLabel").textContent = cheered ? "Cheered today" : "Cheer them on";
     const message = qs<HTMLElement>("#message");
     const extra = [life.memoryLine ? `Still thinking about ${life.memoryLine}.` : "", todayGossip(life)].filter((line) => line.length > 0);
     message.textContent = [withPhoneLine(daily.message, phoneDay?.messageLine ?? null, daily.mercuryRetrograde), ...extra].join(" ");
@@ -872,6 +883,10 @@ function mount(): void {
     const companion = current();
     if (!companion) return;
     const today = civilDateInput(now(), companion.place.tz);
+    const cheer = qs<HTMLButtonElement>("#cheer");
+    cheer.classList.remove("cheer-pop");
+    void cheer.offsetWidth;
+    cheer.classList.add("cheer-pop");
     if (companion.cheeredDates.includes(today)) return;
     companion.cheeredDates = [...companion.cheeredDates, today];
     persist();

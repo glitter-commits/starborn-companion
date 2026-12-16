@@ -201,10 +201,22 @@
         <p id="event" class="event"></p>
       </article>
 
-      <article class="letter">
-        <h2 class="section-title" id="letterTitle">A text</h2>
-        <p id="retroNote" class="retro" hidden>Mercury retrograde</p>
-        <p id="message" class="bubble"></p>
+      <article class="letter text-phone">
+        <div class="text-phone-body">
+          <div class="text-phone-notch" aria-hidden="true"></div>
+          <div class="text-phone-status" aria-hidden="true">
+            <span>STARNET</span>
+            <span>text</span>
+          </div>
+          <header class="text-phone-head">
+            <span class="text-phone-avatar" id="letterAvatar" aria-hidden="true"></span>
+            <h2 class="section-title" id="letterTitle">A text</h2>
+          </header>
+          <div class="text-phone-thread">
+            <p id="retroNote" class="retro" hidden>Mercury retrograde</p>
+            <p id="message" class="bubble"></p>
+          </div>
+        </div>
         <p id="why" class="why"></p>
         <p id="character" class="character"></p>
       </article>
@@ -213,16 +225,22 @@
       <article class="card diary" id="diary">
         <h2 class="section-title" id="diarySummary" tabindex="-1">This week</h2>
         <p id="diaryFold" class="fold" hidden></p>
-        <div id="diaryEntries"></div>
+        <div id="diaryEntries" class="diary-entries" tabindex="0" role="region" aria-labelledby="diarySummary"></div>
       </article>
 
       <article class="card" id="goalCard">
-        <h2 class="section-title">The goal</h2>
+        <div class="goal-head">
+          <h2 class="section-title">The goal</h2>
+          <p id="goalProgress" class="goal-progress">Step 1 of 4</p>
+        </div>
         <p id="goalTitle"></p>
-        <ol id="milestones" class="milestone-list"></ol>
+        <ol id="milestones" class="milestone-trail"></ol>
         <p id="celebration" class="celebration" hidden></p>
         <div class="form-actions">
-          <button type="button" class="button" id="cheer">Cheer them on</button>
+          <button type="button" class="button cheer-button" id="cheer" aria-pressed="false">
+            <svg class="cheer-spark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2.2 14.7 8.6 21.6 9.2 16.4 13.6 18 20.4 12 16.8 6 20.4 7.6 13.6 2.4 9.2 9.3 8.6Z"/></svg>
+            <span id="cheerLabel">Cheer them on</span>
+          </button>
         </div>
       </article>
 
@@ -285,31 +303,37 @@
       <ol class="coming-soon-grid">
         <li class="coming-soon-card">
           <p class="coming-soon-index" aria-hidden="true">I</p>
+          <svg class="coming-soon-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path fill="currentColor" d="M24 4.5 27.2 14H37l-8 6 3 10L24 28l-8 6 3-10-8-6h9.8z"/><path fill="currentColor" d="M8 30h32a6 6 0 0 1 0 12H8a6 6 0 0 1 0-12z" opacity="0.85"/></svg>
           <h3>Mini-games with your Starling</h3>
           <p>Quick cozy games together: stargazing, constellation puzzles, card and tarot pulls, and tea-making.</p>
         </li>
         <li class="coming-soon-card">
           <p class="coming-soon-index" aria-hidden="true">II</p>
+          <svg class="coming-soon-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><circle cx="24" cy="24" r="10" fill="currentColor"/><ellipse cx="24" cy="24" rx="18" ry="6" fill="none" stroke="currentColor" stroke-width="3" transform="rotate(-24 24 24)"/></svg>
           <h3>Exploring planets</h3>
           <p>Travel out from your room to planetary realms, from the Venus gardens to the Mercury markets and the rings of Saturn, and bring back souvenirs.</p>
         </li>
         <li class="coming-soon-card">
           <p class="coming-soon-index" aria-hidden="true">III</p>
+          <svg class="coming-soon-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 18a4 4 0 0 1 4-4h2v10H10a2 2 0 0 1-2-2zm28 0v8h4a2 2 0 0 0 2-2v-2a4 4 0 0 0-4-4h-2zM14 16h20v12H14zM8 28h32v6a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2zm4 8h4v4h-4zm20 0h4v4h-4z"/></svg>
           <h3>Room decorating &amp; cozy shop</h3>
           <p>Unlock and place new furniture, plants, rugs, and wall art.</p>
         </li>
         <li class="coming-soon-card">
           <p class="coming-soon-index" aria-hidden="true">IV</p>
+          <svg class="coming-soon-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18 8h12l1 7h-4l1 3 9 20H11l9-20 1-3h-4z"/></svg>
           <h3>Wardrobe &amp; earnable outfits</h3>
           <p>Collect new robes, accessories, hairstyles, and Rising charms from daily check-ins.</p>
         </li>
         <li class="coming-soon-card">
           <p class="coming-soon-index" aria-hidden="true">V</p>
+          <svg class="coming-soon-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="3" d="M15 8h18v32H15z"/><circle cx="29" cy="24" r="1.8" fill="currentColor"/><path fill="currentColor" d="M24 16c-2.2-2.6-6 .4-3 3.6L24 23l3-3.4c3-3.2-.8-6.2-3-3.6z"/></svg>
           <h3>Visiting friends' rooms</h3>
           <p>Drop into friends' painted rooms, leave little gifts, and see how your charts click.</p>
         </li>
         <li class="coming-soon-card">
           <p class="coming-soon-index" aria-hidden="true">VI</p>
+          <svg class="coming-soon-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path fill="currentColor" d="M28 8a14 14 0 1 0 8 25.2A12 12 0 1 1 28 8z"/></svg>
           <h3>Daily transit quests &amp; keepsakes</h3>
           <p>Real-sky events, such as full moons, eclipses, and retrogrades, that drop seasonal room items.</p>
         </li>

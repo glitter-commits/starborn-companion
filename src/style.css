@@ -506,6 +506,14 @@ input, select, textarea {
   outline-offset: 2px;
 }
 
+.diary { display: flex; flex-direction: column; min-height: 0; }
+.diary-entries {
+  order: 1;
+  max-height: min(28rem, 70vh);
+  overflow-y: auto;
+  min-height: 0;
+}
+#diaryFold { order: 2; }
 .diary-entry {
   margin-top: 14px;
   padding-top: 12px;
@@ -519,16 +527,50 @@ input, select, textarea {
   color: var(--dim);
 }
 
-.milestone-list {
-  margin: 12px 0 0;
-  padding-left: 1.2em;
+.goal-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 12px; }
+.goal-progress { margin: 0; color: var(--gold); font-weight: 600; font-size: 14px; }
+.milestone-trail {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0 0 0 4px;
   display: grid;
-  gap: 6px;
+  gap: 0;
 }
-
-.milestone-list li[data-state="done"] { color: var(--dim); }
-
-.milestone-list li[data-state="now"] { font-weight: 600; }
+.milestone-trail li {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+  position: relative;
+  padding: 0 0 14px;
+}
+.milestone-trail li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: 13px;
+  top: 22px;
+  bottom: 0;
+  width: 2px;
+  background: color-mix(in srgb, var(--gold) 45%, var(--line));
+}
+.milestone-mark { width: 22px; height: 22px; color: var(--line); margin-top: 1px; }
+.milestone-trail li[data-state="done"] .milestone-mark { color: var(--gold); }
+.milestone-trail li[data-state="done"] .milestone-label { color: var(--dim); }
+.milestone-trail li[data-state="now"] .milestone-mark { color: var(--ember); }
+.milestone-trail li[data-state="now"] .milestone-label { font-weight: 600; }
+.milestone-trail li[data-state="ahead"] .milestone-mark { color: color-mix(in srgb, var(--gold) 35%, var(--line)); }
+.cheer-button { gap: 8px; }
+.cheer-spark { width: 16px; height: 16px; flex: none; display: block; }
+.cheer-button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--gold) 18%, var(--panel));
+  color: var(--gold);
+  border-color: var(--gold);
+}
+.cheer-button.cheer-pop .cheer-spark { animation: cheer-pop 0.45s ease; }
+@keyframes cheer-pop {
+  40% { transform: scale(1.35) rotate(16deg); }
+  100% { transform: none; }
+}
 
 .celebration {
   margin-top: 12px;
@@ -553,6 +595,68 @@ input, select, textarea {
   font-weight: 700;
 }
 
+.letter.text-phone {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  gap: 10px;
+}
+.text-phone-body {
+  position: relative;
+  border-radius: 32px;
+  border: 8px solid #120a1c;
+  outline: 1px solid color-mix(in srgb, var(--gold) 58%, var(--line));
+  background:
+    radial-gradient(ellipse 80% 50% at 50% 0%, color-mix(in srgb, var(--gold) 12%, transparent), transparent 60%),
+    var(--panel);
+  overflow: hidden;
+}
+.text-phone-notch {
+  width: 96px;
+  height: 14px;
+  margin: 6px auto 0;
+  border-radius: 0 0 12px 12px;
+  background: #120a1c;
+}
+.text-phone-status {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 2px 14px 0;
+  color: var(--gold);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+.text-phone-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px 10px;
+  border-bottom: 1px solid var(--line);
+}
+.text-phone-avatar {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--gold);
+  background: var(--field);
+  color: var(--gold);
+  font-family: "Noto Sans Symbols", "Segoe UI Symbol", sans-serif;
+  font-size: 18px;
+  line-height: 1;
+}
+.text-phone-head .section-title { font-size: 16px; }
+.text-phone-thread {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  padding: 14px;
+  min-height: 96px;
+}
 .bubble {
   justify-self: start;
   max-width: 40em;
@@ -562,6 +666,8 @@ input, select, textarea {
   padding: 12px 14px;
   font-weight: 500;
 }
+.letter.text-phone .why,
+.letter.text-phone .character { padding: 0 4px; }
 
 /* Hatch another and Let them go: a pair, still the app's gold and ember, set apart from the plain outline buttons. */
 .star-button { gap: 8px; }
@@ -1069,19 +1175,19 @@ img.charm-icon-painted { width: 48px; height: 48px; object-fit: contain; filter:
 @media (min-width: 900px) {
   .home-card { grid-area: home; align-self: start; }
   /* Profile, From the chart, and the natal chart stack in the left column. Sky & Room
-     fills the right column beside them. Today's sky and the week follow the chart.
-     The goal and the hatch buttons sit under that, with Rant at Ruby beside both of
-     them so the blank to the right of the buttons is the note box. Phones keep page order. */
+     fills the right column beside those three. The week sits under the room, beside
+     today's sky and the text, and scrolls inside itself when the days pile up.
+     The goal and the hatch buttons stay on the left, with Rant at Ruby beside them.
+     Phones keep page order. */
   .layout {
     grid-template-areas:
       "who home"
       "traits home"
       "wheel home"
-      "today home"
-      "diary home"
+      "today diary"
       "goal rant"
       "actions rant";
-    grid-template-rows: auto auto auto auto minmax(auto, 1fr) auto auto;
+    grid-template-rows: auto auto minmax(auto, 1fr) auto auto auto;
   }
   .who { grid-area: who; }
   .traits-card { grid-area: traits; }
@@ -1091,7 +1197,7 @@ img.charm-icon-painted { width: 48px; height: 48px; object-fit: contain; filter:
     min-width: 0;
   }
   .today-stack { grid-area: today; display: grid; gap: 16px; align-content: start; }
-  .diary { grid-area: diary; }
+  .diary { grid-area: diary; align-self: stretch; }
   #goalCard { grid-area: goal; }
   .actions { grid-area: actions; align-self: end; }
   .rant-card { grid-area: rant; align-self: stretch; }
@@ -1399,30 +1505,48 @@ img.pr-held[hidden] { display: none; }
 
 #companion:not([hidden]) ~ #comingSoon .islands-hero { display: none; }
 
-/* Coming Soon / In Development: below the hatchery and the companion cards, led by the islands. */
+/* Coming Soon / In Development: a sneak-peek zone, sticker cards on the dark page. */
 .coming-soon {
   margin-top: 48px;
-  padding: 32px 0 8px;
-  border-top: 1px solid var(--line);
+  padding: 28px 8px 12px;
+  border-top: 1px dashed color-mix(in srgb, var(--gold) 55%, var(--line));
   display: grid;
   gap: 22px;
+  background:
+    radial-gradient(ellipse 40% 30% at 8% 0%, color-mix(in srgb, var(--gold) 16%, transparent), transparent 70%),
+    radial-gradient(ellipse 36% 28% at 100% 12%, color-mix(in srgb, var(--ember) 14%, transparent), transparent 72%),
+    linear-gradient(180deg, color-mix(in srgb, var(--panel) 55%, transparent), transparent 42%);
 }
 
-.coming-soon-head { display: grid; gap: 4px; max-width: 68ch; }
-.coming-soon-head .kicker { margin: 0; }
+.coming-soon-head { display: grid; gap: 6px; max-width: 68ch; }
+.coming-soon-head .kicker {
+  margin: 0;
+  justify-self: start;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 82%, var(--gold));
+  color: var(--on-gold);
+  font-family: Inter, "Segoe UI", sans-serif;
+  letter-spacing: 0.04em;
+  text-transform: none;
+}
 
 .coming-soon-title {
   margin: 0;
-  font-size: clamp(24px, 4.5vw, 34px);
-  color: var(--gold);
+  font-family: Inter, "Segoe UI", sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  font-size: clamp(26px, 4.5vw, 36px);
+  line-height: 1.05;
+  color: color-mix(in srgb, var(--ink) 78%, var(--gold));
 }
 
 .coming-soon-grid {
   list-style: none;
   margin: 0;
-  padding: 0;
+  padding: 8px 4px 0;
   display: grid;
-  gap: 16px;
+  gap: 18px;
   grid-template-columns: minmax(0, 1fr);
 }
 
@@ -1431,45 +1555,60 @@ img.pr-held[hidden] { display: none; }
   display: grid;
   gap: 8px;
   align-content: start;
-  padding: 22px 20px 20px;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  background: linear-gradient(160deg, var(--panel) 0%, var(--panel-soft) 100%);
   min-width: 0;
+  padding: 18px 18px 16px;
+  border: 2px solid color-mix(in srgb, var(--on-gold) 18%, var(--line));
+  border-radius: 26px;
+  color: var(--on-gold);
+  background: color-mix(in srgb, var(--ink) 86%, var(--panel-soft));
 }
+.coming-soon-card:nth-child(6n + 1) { background: color-mix(in srgb, var(--ink) 78%, var(--gold)); transform: rotate(-1.1deg); }
+.coming-soon-card:nth-child(6n + 2) { background: color-mix(in srgb, var(--ink) 72%, var(--ember)); transform: rotate(1deg); }
+.coming-soon-card:nth-child(6n + 3) { background: color-mix(in srgb, var(--ink) 74%, var(--earth)); transform: rotate(-0.6deg); }
+.coming-soon-card:nth-child(6n + 4) { background: color-mix(in srgb, var(--ink) 76%, var(--air)); transform: rotate(0.8deg); }
+.coming-soon-card:nth-child(6n + 5) { background: color-mix(in srgb, var(--ink) 74%, var(--water)); transform: rotate(-0.9deg); }
+.coming-soon-card:nth-child(6n + 6) { background: color-mix(in srgb, var(--ink) 80%, var(--gold)); transform: rotate(0.7deg); }
 
-.coming-soon-card::before {
-  content: "";
-  position: absolute;
-  inset: 0 20px auto;
-  height: 2px;
-  border-radius: 0 0 2px 2px;
-  background: linear-gradient(90deg, var(--gold), transparent);
-  opacity: 0.7;
+.coming-soon-icon {
+  width: 42px;
+  height: 42px;
+  display: block;
+  color: color-mix(in srgb, var(--on-gold) 78%, var(--gold));
 }
 
 .coming-soon-index {
+  position: absolute;
+  top: 12px;
+  right: 12px;
   margin: 0;
-  font-family: Cinzel, Georgia, serif;
-  font-size: 13px;
-  letter-spacing: 0.18em;
-  color: var(--gold);
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--gold) 72%, var(--ink));
+  color: var(--on-gold);
+  font-family: Inter, "Segoe UI", sans-serif;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  transform: rotate(8deg);
 }
 
 .coming-soon-card h3 {
   margin: 0;
-  font-family: Cinzel, Georgia, serif;
+  padding-right: 36px;
+  font-family: Inter, "Segoe UI", sans-serif;
+  font-weight: 800;
   font-size: 18px;
-  line-height: 1.3;
-  color: var(--ink);
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: var(--on-gold);
 }
 
 .coming-soon-card p:not(.coming-soon-index) {
   margin: 0;
-  color: var(--dim);
+  color: color-mix(in srgb, var(--on-gold) 82%, var(--dim));
 }
 
-.coming-soon-note { margin: 0; }
+.coming-soon-note { margin: 0; color: var(--dim); }
 .coming-soon-note a { color: var(--gold); }
 
 @media (min-width: 640px) {
