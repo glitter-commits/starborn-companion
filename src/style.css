@@ -559,16 +559,65 @@ input, select, textarea {
   font-weight: 500;
 }
 
-.confirm {
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 12px;
-  display: grid;
-  gap: 10px;
-  background: var(--panel);
+/* Hatch another and Let them go: a pair, still the app's gold and ember, set apart from the plain outline buttons. */
+.star-button { gap: 8px; }
+.star-button-icon { width: 16px; height: 16px; flex: none; display: block; }
+.star-button-hatch {
+  border-color: color-mix(in srgb, var(--gold) 72%, white);
+  background:
+    radial-gradient(circle at 28% 18%, color-mix(in srgb, white 42%, var(--gold)), transparent 46%),
+    linear-gradient(180deg, color-mix(in srgb, var(--gold) 88%, white), var(--gold));
+  color: var(--on-gold);
+}
+.star-button-release {
+  border-color: var(--ember);
+  background:
+    radial-gradient(circle at 18% 0%, color-mix(in srgb, var(--ember) 34%, transparent), transparent 58%),
+    var(--panel);
+  color: var(--ember);
 }
 
-.wheel svg { width: 100%; height: auto; display: block; }
+/* Let them go: a modal farewell. The dialog box covers the viewport so a click
+   outside the panel hits the dialog itself; the dim layer is the backdrop. */
+.letgo-dialog {
+  margin: 0;
+  border: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  background: transparent;
+  color: var(--ink);
+}
+.letgo-dialog[open] { display: grid; place-items: center; }
+.letgo-dialog::backdrop { background: color-mix(in srgb, var(--bg) 82%, transparent); }
+.letgo-panel {
+  width: min(28rem, calc(100vw - 32px));
+  display: grid;
+  gap: 12px;
+  padding: 22px 20px 18px;
+  border: 1px solid color-mix(in srgb, var(--gold) 62%, var(--line));
+  border-radius: 16px;
+  background:
+    radial-gradient(ellipse 80% 70% at 0% 0%, color-mix(in srgb, var(--gold) 22%, transparent), transparent 62%),
+    radial-gradient(ellipse 55% 45% at 100% 100%, color-mix(in srgb, var(--ember) 16%, transparent), transparent 58%),
+    var(--panel);
+}
+.letgo-stars { display: flex; gap: 6px; margin: 0; color: var(--gold); }
+.letgo-stars svg { width: 14px; height: 14px; display: block; }
+.letgo-stars svg:nth-child(2) { width: 18px; height: 18px; }
+.letgo-panel h2 { color: var(--gold); font-size: 26px; }
+.letgo-text { margin: 0; }
+.letgo-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+.letgo-confirm {
+  background: var(--ember);
+  color: var(--on-ember);
+  border-color: var(--ember);
+}
+
+.wheel { min-width: 0; }
+.wheel svg { width: 100%; max-width: 100%; height: auto; display: block; }
 
 .positions { margin-top: 10px; }
 
@@ -610,7 +659,9 @@ input, select, textarea {
 }
 
 @media (forced-colors: active) {
-  button, input, select, .card, .letter { border: 1px solid ButtonText; }
+  button, input, select, .card, .letter, .letgo-panel { border: 1px solid ButtonText; }
+  .star-button-hatch, .letgo-confirm { background: ButtonFace; color: ButtonText; }
+  .letgo-dialog::backdrop { background: Canvas; }
 }
 
 /* Phase 3A: their phone. The frame is the only 28px radius in the app (D2). */
@@ -1012,32 +1063,35 @@ img.charm-icon-painted { width: 48px; height: 48px; object-fit: contain; filter:
 .phone-latest-thumb svg { width: 100%; height: auto; display: block; border-radius: 8px; }
 
 @media (min-width: 900px) {
-  .home-card { grid-area: home; }
-  /* Profile and Sky & Room share the top. The natal chart is a full-width row after both of them,
-     so it cannot sit in the first column or in the room's rows. "From the chart" stays under the profile.
-     If Sky & Room is taller than the profile and that reading together (Colours open), the 1fr row takes the extra height,
-     so the space falls under "From the chart", never between those two cards, and never under the chart.
-     Today's sky and the text sit together under the chart. Phones keep the page order. */
+  .home-card { grid-area: home; align-self: start; }
+  /* Profile, From the chart, and the natal chart stack in the left column. Sky & Room
+     fills the right column beside them, so the chart sits under From the chart instead
+     of on a full-width row beneath both. Today's sky and the week follow the chart in
+     that same column, which keeps the two columns level while Colours is open. Any
+     leftover height lands under the week, not between the reading and the chart. The
+     wheel scales to the column width. Phones keep page order. */
   .layout {
     grid-template-areas:
       "who home"
       "traits home"
-      "wheel wheel"
-      "today today"
-      "diary diary"
+      "wheel home"
+      "today home"
+      "diary home"
       "goal goal"
-      "actions actions"
-      "confirm confirm";
-    grid-template-rows: auto 1fr auto auto auto auto auto auto;
+      "actions actions";
+    grid-template-rows: auto auto auto auto minmax(auto, 1fr) auto auto;
   }
   .who { grid-area: who; }
   .traits-card { grid-area: traits; }
-  .wheel-card { grid-area: wheel; }
+  .wheel-card {
+    grid-area: wheel;
+    align-self: start;
+    min-width: 0;
+  }
   .today-stack { grid-area: today; display: grid; gap: 16px; align-content: start; }
   .diary { grid-area: diary; }
   #goalCard { grid-area: goal; }
   .actions { grid-area: actions; }
-  .confirm { grid-area: confirm; }
   /* Half the page is too narrow for the room and its side panel side by side: the panel goes under the room. */
   .home-body { grid-template-columns: minmax(0, 1fr); align-items: start; }
   .home-stage { aspect-ratio: 5 / 4; }

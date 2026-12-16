@@ -1,4 +1,4 @@
-/** Companion page: profile and Sky & Room are the top, and the natal chart comes after both. Phones keep source order. */
+/** Companion page: on a wide screen the natal chart sits in the left column under From the chart. Phones keep source order. */
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -13,22 +13,27 @@ function areaRows(): string[][] {
 }
 
 describe("companion layout", () => {
-  it("puts the profile and Sky & Room on top, and the natal chart on a later full-width row", () => {
+  it("puts the natal chart in the left column, directly under From the chart", () => {
     const rows = areaRows();
-    expect(rows.slice(0, 4)).toEqual([
+    expect(rows).toEqual([
       ["who", "home"],
       ["traits", "home"],
-      ["wheel", "wheel"],
-      ["today", "today"],
+      ["wheel", "home"],
+      ["today", "home"],
+      ["diary", "home"],
+      ["goal", "goal"],
+      ["actions", "actions"],
     ]);
-    expect(rows.slice(4).every(([a, b]) => a === b)).toBe(true);
     const wheelRow = rows.findIndex((row) => row.includes("wheel"));
-    const homeRows = rows.map((row, index) => (row.includes("home") ? index : -1)).filter((index) => index >= 0);
-    const whoRows = rows.map((row, index) => (row.includes("who") ? index : -1)).filter((index) => index >= 0);
-    expect(wheelRow).toBeGreaterThan(Math.max(...homeRows, ...whoRows));
-    expect(rows[wheelRow]).toEqual(["wheel", "wheel"]);
-    // The extra height of a tall Sky & Room goes under "From the chart", and the chart's own row is listed after that.
-    expect(css).toMatch(/grid-template-rows: auto 1fr auto auto auto auto auto auto;/);
+    const traitsRow = rows.findIndex((row) => row.includes("traits"));
+    expect(wheelRow).toBe(traitsRow + 1);
+    expect(rows[wheelRow]).toEqual(["wheel", "home"]);
+    expect(rows[traitsRow]?.[0]).toBe("traits");
+    // Extra height from a tall Sky & Room goes under the week, not between From the chart and the wheel.
+    expect(css).toMatch(/grid-template-rows: auto auto auto auto minmax\(auto, 1fr\) auto auto;/);
+    const block = css.slice(css.indexOf("@media (min-width: 900px) {\n  .home-card"));
+    expect(block).toMatch(/\.wheel-card \{[^}]*align-self: start/);
+    expect(css).toMatch(/\.wheel svg \{ width: 100%; max-width: 100%; height: auto; display: block; \}/);
   });
 
   it("keeps the profile and the room ahead of the natal chart in the page source", () => {

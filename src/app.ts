@@ -550,7 +550,6 @@ function mount(): void {
     activeChart = natal;
     hatch.hidden = true;
     companionSection.hidden = false;
-    qs<HTMLElement>("#confirm").hidden = true;
     paintChart(companion, natal);
   }
 
@@ -732,26 +731,89 @@ function mount(): void {
     void import("./share/friendsUi").then((mod) => mod.maintainShares(friendsDeps)).catch(() => undefined);
   }
 
-  qs<HTMLButtonElement>("#letGo").addEventListener("click", () => {
+  const letGoDialog = qs<HTMLDialogElement>("#letGoDialog");
+  const letGoCancel = qs<HTMLButtonElement>("#letGoCancel");
+  const letGoConfirm = qs<HTMLButtonElement>("#letGoConfirm");
+  let letGoConfirmed = false;
+
+  function letGoCopy(name: string, shared: boolean): string {
+    const farewell = `${name} will be gone for good. This clears them from this browser.`;
+    return shared ? `${farewell} Their shared card goes too.` : farewell;
+  }
+
+  function letGoFocusable(): HTMLElement[] {
+    return [...letGoDialog.querySelectorAll<HTMLElement>("button, [href], input, select, textarea")].filter((el) => !el.hidden && !el.hasAttribute("disabled"));
+  }
+
+  function openLetGo(): void {
     const companion = current();
-    if (!companion) return;
-    qs<HTMLElement>("#confirmText").textContent = `Let ${companion.name} go? This only removes them from this browser.`;
-    qs<HTMLElement>("#confirm").hidden = false;
-    qs<HTMLButtonElement>("#confirmNo").focus();
+    if (!companion || letGoDialog.open) return;
+    qs<HTMLElement>("#letGoText").textContent = letGoCopy(companion.name, Boolean(loadShareSave(store).cards[companion.id]));
+    letGoConfirmed = false;
+    if (typeof letGoDialog.showModal === "function") letGoDialog.showModal();
+    else letGoDialog.setAttribute("open", "");
+    letGoCancel.focus();
+  }
+
+  function closeLetGo(): void {
+    if (!letGoDialog.open && !letGoDialog.hasAttribute("open")) return;
+    if (typeof letGoDialog.close === "function") letGoDialog.close();
+    else letGoDialog.removeAttribute("open");
+  }
+
+  qs<HTMLButtonElement>("#letGo").addEventListener("click", openLetGo);
+  letGoCancel.addEventListener("click", () => closeLetGo());
+  // A click on the dimmed page (the dialog box around the panel) cancels. The panel's own clicks do not.
+  letGoDialog.addEventListener("click", (event) => {
+    if (event.target === letGoDialog) closeLetGo();
   });
-  qs<HTMLButtonElement>("#confirmNo").addEventListener("click", () => {
-    qs<HTMLElement>("#confirm").hidden = true;
-    qs<HTMLButtonElement>("#letGo").focus();
+  letGoDialog.addEventListener("cancel", (event) => {
+    event.preventDefault();
+    closeLetGo();
   });
-  qs<HTMLButtonElement>("#confirmYes").addEventListener("click", () => {
+  letGoDialog.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      closeLetGo();
+      return;
+    }
+    if (event.key !== "Tab") return;
+    const items = letGoFocusable();
+    const first = items[0];
+    const last = items[items.length - 1];
+    if (!first || !last) {
+      event.preventDefault();
+      return;
+    }
+    const active = document.activeElement;
+    if (event.shiftKey) {
+      if (active === first || !letGoDialog.contains(active)) {
+        event.preventDefault();
+        last.focus();
+      }
+    } else if (active === last || !letGoDialog.contains(active)) {
+      event.preventDefault();
+      first.focus();
+    }
+  });
+  letGoDialog.addEventListener("close", () => {
+    if (letGoConfirmed) return;
+    if (!companionSection.hidden) qs<HTMLButtonElement>("#letGo").focus();
+  });
+  letGoConfirm.addEventListener("click", () => {
     const leaving = current();
+    if (!leaving) {
+      closeLetGo();
+      return;
+    }
+    letGoConfirmed = true;
+    closeLetGo();
     roster = {
       list: roster.list.filter((companion) => companion.id !== roster.currentId),
       currentId: null,
     };
     roster.currentId = roster.list[roster.list.length - 1]?.id ?? null;
     persist();
-    qs<HTMLElement>("#confirm").hidden = true;
     if (!roster.currentId) {
       view = "hatch";
       render();
@@ -761,14 +823,13 @@ function mount(): void {
       skyDay = skyInstant(now(), staying?.place.tz ?? browserZone());
       view = "companion";
       render();
+      qs<HTMLElement>("#cName").focus();
     }
-    if (leaving) {
-      // A shared companion's card is deleted from the server too (queued if offline).
-      if (loadShareSave(store).cards[leaving.id]) void import("./share/friendsUi").then((mod) => mod.letGoShared(friendsDeps, leaving.id)).catch(() => undefined);
-      phone.forget(leaving.id);
-      call.forget(leaving.id);
-      announce(`${leaving.name} has left this browser.`);
-    }
+    // A shared companion's card is deleted from the server too (queued if offline).
+    if (loadShareSave(store).cards[leaving.id]) void import("./share/friendsUi").then((mod) => mod.letGoShared(friendsDeps, leaving.id)).catch(() => undefined);
+    phone.forget(leaving.id);
+    call.forget(leaving.id);
+    announce(`${leaving.name} has left this browser.`);
   });
 
   qs<HTMLButtonElement>("#prevDay").addEventListener("click", () => {
