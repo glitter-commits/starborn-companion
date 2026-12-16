@@ -490,14 +490,7 @@ input, select, textarea {
 
 .diary { margin: 0; }
 
-.diary summary {
-  cursor: pointer;
-  font-family: Cinzel, Georgia, serif;
-  font-size: 20px;
-  color: var(--gold);
-}
-
-.diary summary:focus-visible {
+.diary .section-title:focus-visible {
   outline: 2px solid var(--ember);
   outline-offset: 2px;
 }

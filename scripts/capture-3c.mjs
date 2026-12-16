@@ -117,8 +117,7 @@ const desktop = { width: 1280, height: 900 };
   const roster = JSON.parse(rosterAfter);
   if (rosterAfter.length < 10 || JSON.stringify(Object.keys(roster.list[0]).sort()) !== JSON.stringify(Object.keys(JSON.parse(rosterBefore).list[0]).sort())) throw new Error("Companion shape changed");
   const diary = await page.locator("#diaryEntries").innerText();
-  await page.locator("#diary summary").click();
-  if (!/phone/i.test(await page.locator("#diaryEntries").innerText())) throw new Error(`Call line missing from the diary: ${diary}`);
+  if (!/phone/i.test(diary)) throw new Error(`Call line missing from the diary: ${diary}`);
   if (errors.length > 0) throw new Error(`Console errors: ${errors.join(" | ")}`);
   console.log("typed call ok; summary:", Object.values(call.calls).flat()[0].summary);
 }

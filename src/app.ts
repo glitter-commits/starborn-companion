@@ -120,11 +120,11 @@ function mount(): void {
       qs<HTMLInputElement>("#skyDate").focus();
     },
     openDiary: (date) => {
-      const diary = qs<HTMLDetailsElement>("#diary");
-      diary.open = true;
+      const diary = qs<HTMLElement>("#diary");
       const target = date ? diary.querySelector<HTMLElement>(`[data-date="${date}"]`) : null;
-      (target ?? qs<HTMLElement>("#diarySummary")).scrollIntoView({ block: "start" });
-      qs<HTMLElement>("#diarySummary").focus();
+      const heading = qs<HTMLElement>("#diarySummary");
+      (target ?? heading).scrollIntoView({ block: "start" });
+      heading.focus();
     },
     openGoal: () => {
       const title = qs<HTMLElement>("#goalTitle");

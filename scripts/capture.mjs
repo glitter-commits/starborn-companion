@@ -183,9 +183,6 @@ async function shootLife(browser, theme, shot, scene, prepare) {
   await page.reload({ waitUntil: "load" });
   await page.evaluate((value) => localStorage.setItem("starborn.theme", value), theme);
   await prepare(page);
-  await page.locator("#diary").evaluate((node) => {
-    node.open = true;
-  });
   await page.locator("#devClock").evaluate((node) => {
     node.hidden = true;
   });
