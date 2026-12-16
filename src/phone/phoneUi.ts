@@ -131,8 +131,10 @@ function shortDate(date: string): string {
 }
 
 /** Wallpaper: the sigil idea, a glow tinted by the Sun's element with the planets placed by longitude. */
-export function wallpaperSvg(natal: NatalChart): string {
+export function wallpaperSvg(natal: NatalChart, prefix = "phone"): string {
   const glow = ELEMENT_VAR[elementOf(natal.planets.Sun.lon)];
+  const baseId = `${prefix}Base`;
+  const glowId = `${prefix}Glow`;
   const dots = BODIES.map((body) => {
     const angle = ((natal.planets[body].lon - natal.ascendant + 180) * Math.PI) / 180;
     const x = 195 + Math.cos(angle) * 150;
@@ -140,9 +142,9 @@ export function wallpaperSvg(natal: NatalChart): string {
     return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3" fill="var(--gold)"/>`;
   }).join("");
   return `<svg class="phone-wallpaper" viewBox="0 0 390 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
-    <defs><radialGradient id="phoneBase" cx="50%" cy="38%" r="75%"><stop offset="0" stop-color="var(--ph-glow)"/><stop offset="0.45" stop-color="var(--ph-glow-2)"/><stop offset="1" stop-color="var(--ph-bg)"/></radialGradient><radialGradient id="phoneGlow" cx="50%" cy="43%" r="60%"><stop offset="0" stop-color="${glow}" stop-opacity="0.18"/><stop offset="1" stop-color="${glow}" stop-opacity="0"/></radialGradient></defs>
-    <rect width="390" height="700" fill="url(#phoneBase)"/>
-    <rect width="390" height="700" fill="url(#phoneGlow)"/>
+    <defs><radialGradient id="${baseId}" cx="50%" cy="38%" r="75%"><stop offset="0" stop-color="var(--ph-glow)"/><stop offset="0.45" stop-color="var(--ph-glow-2)"/><stop offset="1" stop-color="var(--ph-bg)"/></radialGradient><radialGradient id="${glowId}" cx="50%" cy="43%" r="60%"><stop offset="0" stop-color="${glow}" stop-opacity="0.18"/><stop offset="1" stop-color="${glow}" stop-opacity="0"/></radialGradient></defs>
+    <rect width="390" height="700" fill="url(#${baseId})"/>
+    <rect width="390" height="700" fill="url(#${glowId})"/>
     ${STARS.map(([x, y], index) => `<circle cx="${x}" cy="${y}" r="${index % 3 === 0 ? 1.4 : 0.9}" fill="#ffffff" fill-opacity="0.7"/>`).join("")}
     <circle cx="195" cy="300" r="150" fill="none" stroke="var(--gold)" stroke-opacity="0.45"/>
     <circle cx="195" cy="300" r="120" fill="none" stroke="var(--gold)" stroke-opacity="0.3" stroke-dasharray="2 5"/>
@@ -203,6 +205,8 @@ export function mountPhone(deps: PhoneDeps): PhoneHandle {
   let openedBefore: string | null = null;
   let clockTimer = 0;
   if (dialog) dialog.dataset.phoneTheme = theme;
+  const textPhone = document.querySelector<HTMLElement>(".text-phone-device");
+  if (textPhone) textPhone.dataset.phoneTheme = theme;
 
   function persist(): void {
     if (!savePhone(deps.store, save)) deps.announce("This browser did not keep that. It will stay until you close the tab.");
@@ -211,6 +215,8 @@ export function mountPhone(deps: PhoneDeps): PhoneHandle {
   function setTheme(next: PhoneTheme): void {
     theme = next;
     if (dialog) dialog.dataset.phoneTheme = next;
+    const textPhone = document.querySelector<HTMLElement>(".text-phone-device");
+    if (textPhone) textPhone.dataset.phoneTheme = next;
     deps.announce(`Phone theme: ${PHONE_THEME_LABEL[next]}`);
     if (!savePhoneTheme(deps.store, next)) deps.announce("This browser did not keep that. It will stay until you close the tab.");
   }
@@ -641,7 +647,10 @@ export function mountPhone(deps: PhoneDeps): PhoneHandle {
     screenHost.replaceChildren();
     screenHost.dataset.screen = screen;
     if (dialog) dialog.dataset.screen = screen;
-    if (statusTime) statusTime.textContent = clockText().time;
+    const clockNow = clockText().time;
+    if (statusTime) statusTime.textContent = clockNow;
+    const letterTime = document.querySelector<HTMLElement>("#letterTime");
+    if (letterTime) letterTime.textContent = clockNow;
     if (!life) {
       screenHost.append(el("p", "", "The phone did not open this time."));
       return;
@@ -680,6 +689,8 @@ export function mountPhone(deps: PhoneDeps): PhoneHandle {
     clockTimer = window.setInterval(() => {
       const { time } = clockText();
       if (statusTime) statusTime.textContent = time;
+      const letterTime = document.querySelector<HTMLElement>("#letterTime");
+      if (letterTime) letterTime.textContent = time;
       if (screen !== "lock") return;
       const node = document.querySelector<HTMLElement>("#phoneClock");
       if (node) {

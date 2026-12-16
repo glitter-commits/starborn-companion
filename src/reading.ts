@@ -182,8 +182,8 @@ export function composeDaily(companion: Companion, natal: NatalChart, when: Date
   const plain = `${helloFor(natal.planets.Mercury.lon)}Moon's in ${moonSign}, so today feels ${phrase}. ${hit ? REACTION[hit.planet] : "Nothing sharp in the sky, so the ordinary work continues."} Still working to ${goal}.`;
   const mercuryRetrograde = isRetrograde("Mercury", atNoon);
   const why = hit
-    ? `Why they wrote: ${hit.planet} is ${hit.aspect} their natal ${POINT_LABEL[hit.point]}.`
-    : `Why they wrote: the Moon is in ${moonSign}, and that was reason enough.`;
+    ? `Why they reached out: ${hit.planet} is ${hit.aspect} their natal ${POINT_LABEL[hit.point]}.`
+    : `Why they reached out: the Moon is in ${moonSign}, and that was reason enough.`;
   const event = hit ? eventSentence(hit) : null;
   const voice = characterLine(companion.name);
   const brief: SkyFacts = {
