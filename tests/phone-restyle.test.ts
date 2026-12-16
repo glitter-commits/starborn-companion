@@ -225,8 +225,8 @@ describe("4. Home: icons, dock and badges", () => {
 
   it("keeps the orbit under the home screen, and the Today card is solid", () => {
     expect(phoneCss).toMatch(/#phoneDialog \.phone-wallpaper \{[^}]*z-index: 0/);
-    expect(phoneCss).toMatch(/#phoneDialog \.phone-home \{[^}]*z-index: 1/);
-    expect(phoneCss).toMatch(/#phoneDialog \.phone-today \{[^}]*var\(--ph-panel\)/);
+    expect(phoneCss).toMatch(/#phoneDialog \.phone-home[^{]*\{[^}]*z-index: 1/);
+    expect(phoneCss).toMatch(/#phoneDialog \.phone-today[^{]*\{[^}]*var\(--ph-panel\)/);
     const phone = setup();
     phone.open();
     phone.wake();
@@ -286,11 +286,11 @@ describe("6. The call dialog is unchanged", () => {
     expect(call).toBe("  <dialog id=\"callDialog\" class=\"phone call\" aria-labelledby=\"callTitle\">\n    <div class=\"phone-frame\">\n      <div class=\"phone-bar\">\n        <h2 id=\"callTitle\" class=\"phone-title\">Call</h2>\n        <button type=\"button\" class=\"icon-button\" id=\"callClose\" aria-label=\"End the call and close\">✕</button>\n      </div>\n      <div id=\"callScreen\" class=\"phone-screen call-screen\"></div>\n      <div id=\"callDock\" class=\"call-dock\"></div>\n    </div>\n  </dialog>");
   });
 
-  it("every phone restyle rule is scoped to #phoneDialog, so nothing reaches the call dialog", () => {
+  it("every phone restyle rule is scoped to #phoneDialog or the daily text, so nothing reaches the call dialog", () => {
     const withoutComments = phoneCss.replace(/\/\*[\s\S]*?\*\//g, "");
     const preludes = [...withoutComments.matchAll(/([^{}]+)\{/g)].map((match) => match[1].trim()).filter((prelude) => !prelude.startsWith("@") && !/^(from|to|\d+%)$/.test(prelude));
     expect(preludes.length).toBeGreaterThan(50);
-    for (const prelude of preludes) for (const selector of prelude.split(",")) expect(selector.trim(), selector).toMatch(/^#phoneDialog\b/);
+    for (const prelude of preludes) for (const selector of prelude.split(",")) expect(selector.trim(), selector).toMatch(/^(#phoneDialog|\.text-phone-device)\b/);
     expect(withoutComments).not.toMatch(/callDialog|\.call\b|\.call-/);
   });
 });
@@ -354,7 +354,7 @@ describe("old starborn.phone.v1 saves", () => {
 });
 
 describe("theme tokens and top bar contrast", () => {
-  const block = (theme) => new RegExp('#phoneDialog\\[data-phone-theme="' + theme + '"\\] \\{([^}]*)\\}').exec(phoneCss)?.[1] ?? "";
+  const block = (theme) => new RegExp('#phoneDialog\\[data-phone-theme="' + theme + '"\\][^{]*\\{([^}]*)\\}').exec(phoneCss)?.[1] ?? "";
   const token = (theme, name) => new RegExp("--" + name + ": (#[0-9a-f]{6});").exec(block(theme))?.[1];
   const lum = (hex) => {
     const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
@@ -390,12 +390,12 @@ describe("theme tokens and top bar contrast", () => {
   });
 
   it("pins the phone to its own dark device in both app modes (P2), with only dark colour-scheme", () => {
-    const root = /#phoneDialog \{([^}]*)\}/.exec(phoneCss)[1];
+    const root = /#phoneDialog,\s*\.text-phone-device \{([^}]*)\}/.exec(phoneCss)[1];
     for (const line of ["color-scheme: only dark;", "--ink: #f8effa;", "--gold: #ecc472;", "--ember: #ff8a4c;"]) expect(root).toContain(line);
   });
 
   it("forced colours drop the gloss, and reduced motion stops the shimmer and the tilt", () => {
     expect(phoneCss).toMatch(/@media \(forced-colors: active\) \{[\s\S]*background-image: none !important; box-shadow: none !important;/);
-    expect(phoneCss).toMatch(/@media \(prefers-reduced-motion: reduce\) \{[\s\S]*\.phone-glide-text \{ animation: none;[\s\S]*\.phone-photo \{ transform: none; \}/);
+    expect(phoneCss).toMatch(/@media \(prefers-reduced-motion: reduce\) \{[\s\S]*\.phone-glide-text[^{]*\{ animation: none;[\s\S]*\.phone-photo[^{]*\{ transform: none; \}/);
   });
 });

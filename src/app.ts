@@ -14,7 +14,7 @@ import { goalCardTitle, goalChartRow, milestoneStates } from "./goals";
 import { islandLife, voiceBrief, type IslandLife } from "./island";
 import { mountCall } from "./call/callEntry";
 import { TOPICS, withPhoneLine } from "./phone/phoneCopy";
-import { mountPhone } from "./phone/phoneUi";
+import { mountPhone, wallpaperSvg } from "./phone/phoneUi";
 import { mountRoom } from "./room/roomUi";
 import { deviceStore, emptyPrefs, loadAvatarPrefs, sourcesForStarling } from "./room/avatarStore";
 import { mountRosterStrip } from "./room/rosterStrip";
@@ -25,7 +25,7 @@ import { loadRoster, saveRoster, THEME_KEY, type Companion, type KeyValueStore }
 import { setFriendPins } from "./share/friendCache";
 import { CHART_VERSION } from "./share/chartCard";
 import { loadShareSave, needsMaintenance, SHARE_KEY } from "./share/shareStore";
-import { civilDateInput, noonInZone, parseCivilDate, shiftCivilDay, skyInstant, TIME_ZONES, zonedToUtc } from "./time";
+import { civilDateInput, noonInZone, parseCivilDate, shiftCivilDay, skyInstant, TIME_ZONES, zonedClock, zonedToUtc } from "./time";
 import { applyThemeMeta } from "./theme";
 import { sigilSvg, wheelSvg } from "./wheel";
 
@@ -349,6 +349,9 @@ function mount(): void {
     qs<HTMLElement>("#portrait").textContent = daily.portrait;
     qs<HTMLElement>("#sigil").innerHTML = sigilSvg(natal);
     qs<HTMLElement>("#letterAvatar").textContent = SIGN_GLYPH[signIndex(natal.planets.Sun.lon)] ?? "";
+    const letterScreen = qs<HTMLElement>("#letterScreen");
+    letterScreen.querySelector(".phone-wallpaper")?.remove();
+    letterScreen.insertAdjacentHTML("afterbegin", wallpaperSvg(natal, "letter"));
 
     const big3 = qs<HTMLElement>("#big3");
     big3.replaceChildren();
@@ -531,7 +534,10 @@ function mount(): void {
     qs<HTMLElement>("#moodWhy").textContent = daily.moodReason;
     qs<HTMLElement>("#event").textContent = daily.eventSentence ?? "No sharp transit to the chart today.";
     qs<HTMLElement>("#letterTitle").textContent = `A text from ${companion.name}`;
-    qs<HTMLElement>("#letterTime").textContent = "12:00";
+    qs<HTMLElement>("#letterFrom").textContent = companion.name;
+    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+    const clock = zonedClock(now(), zone);
+    qs<HTMLElement>("#letterTime").textContent = `${String(clock.hour).padStart(2, "0")}:${String(clock.minute).padStart(2, "0")}`;
     qs<HTMLElement>("#letterStamp").textContent = "Noon";
     qs<HTMLElement>("#retroNote").hidden = !daily.mercuryRetrograde;
     qs<HTMLElement>("#message").textContent = daily.message;
