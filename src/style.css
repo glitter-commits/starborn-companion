@@ -490,14 +490,18 @@ input, select, textarea {
 
 .diary { margin: 0; }
 
-.diary summary {
-  cursor: pointer;
-  font-family: Cinzel, Georgia, serif;
-  font-size: 20px;
-  color: var(--gold);
-}
+.rant-card { display: grid; gap: 8px; align-content: start; }
+.rant-form { display: grid; gap: 10px; }
+.rant-form textarea { min-height: 120px; resize: vertical; }
+.rant-row { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
+.rant-status { flex: 1 1 auto; min-height: 1.4em; }
+.rant-status[data-state="error"] { color: var(--ember); font-weight: 600; }
+.rant-send { width: 44px; height: 44px; border-radius: 50%; padding: 0; color: var(--gold); }
+.rant-send svg { width: 22px; height: 22px; display: block; }
+.rant-sent { display: grid; gap: 10px; align-content: start; }
+.rant-sent p:focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }
 
-.diary summary:focus-visible {
+.diary .section-title:focus-visible {
   outline: 2px solid var(--ember);
   outline-offset: 2px;
 }
@@ -1065,11 +1069,9 @@ img.charm-icon-painted { width: 48px; height: 48px; object-fit: contain; filter:
 @media (min-width: 900px) {
   .home-card { grid-area: home; align-self: start; }
   /* Profile, From the chart, and the natal chart stack in the left column. Sky & Room
-     fills the right column beside them, so the chart sits under From the chart instead
-     of on a full-width row beneath both. Today's sky and the week follow the chart in
-     that same column, which keeps the two columns level while Colours is open. Any
-     leftover height lands under the week, not between the reading and the chart. The
-     wheel scales to the column width. Phones keep page order. */
+     fills the right column beside them. Today's sky and the week follow the chart.
+     The goal and the hatch buttons sit under that, with Rant at Ruby beside both of
+     them so the blank to the right of the buttons is the note box. Phones keep page order. */
   .layout {
     grid-template-areas:
       "who home"
@@ -1077,8 +1079,8 @@ img.charm-icon-painted { width: 48px; height: 48px; object-fit: contain; filter:
       "wheel home"
       "today home"
       "diary home"
-      "goal goal"
-      "actions actions";
+      "goal rant"
+      "actions rant";
     grid-template-rows: auto auto auto auto minmax(auto, 1fr) auto auto;
   }
   .who { grid-area: who; }
@@ -1091,7 +1093,8 @@ img.charm-icon-painted { width: 48px; height: 48px; object-fit: contain; filter:
   .today-stack { grid-area: today; display: grid; gap: 16px; align-content: start; }
   .diary { grid-area: diary; }
   #goalCard { grid-area: goal; }
-  .actions { grid-area: actions; }
+  .actions { grid-area: actions; align-self: end; }
+  .rant-card { grid-area: rant; align-self: stretch; }
   /* Half the page is too narrow for the room and its side panel side by side: the panel goes under the room. */
   .home-body { grid-template-columns: minmax(0, 1fr); align-items: start; }
   .home-stage { aspect-ratio: 5 / 4; }

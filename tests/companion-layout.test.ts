@@ -21,8 +21,8 @@ describe("companion layout", () => {
       ["wheel", "home"],
       ["today", "home"],
       ["diary", "home"],
-      ["goal", "goal"],
-      ["actions", "actions"],
+      ["goal", "rant"],
+      ["actions", "rant"],
     ]);
     const wheelRow = rows.findIndex((row) => row.includes("wheel"));
     const traitsRow = rows.findIndex((row) => row.includes("traits"));
@@ -58,6 +58,21 @@ describe("companion layout", () => {
     expect(close).toBeLessThan(diary);
     expect(css).toMatch(/^\.today-stack \{ display: contents; \}/m);
     expect(css).toMatch(/\.today-stack \{ grid-area: today; display: grid; gap: 16px; align-content: start; \}/);
+  });
+
+  it("shows the week as an always-open card with the same heading as the other panels", () => {
+    const card = html.slice(html.indexOf('class="card diary"'), html.indexOf('id="goalCard"'));
+    expect(card).toContain('id="diary"');
+    expect(card).toContain('id="diarySummary"');
+    expect(card).toContain('class="section-title"');
+    expect(card).toContain('id="diaryFold"');
+    expect(card).toContain('id="diaryEntries"');
+    expect(card).not.toContain("<details");
+    expect(card).not.toContain("<summary");
+    expect(css).not.toMatch(/\.diary summary/);
+    const app = readFileSync(path.resolve("src/app.ts"), "utf8");
+    expect(app).not.toContain("diary.open");
+    expect(app).toContain('"#diarySummary"');
   });
 
   it("no longer pins cards to numbered rows, so the areas decide where everything sits", () => {
