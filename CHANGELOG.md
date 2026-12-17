@@ -273,7 +273,7 @@ Colours. Pull request #38.
 Coming Soon. Pull request #37.
 
 - The companions now have their official species name, **Starlings**. The hatchery invites you to hatch a Starborn Starling.
-- A **Coming Soon / In Development** section sits below the hatchery and the companion cards, in the Velvet Plum & Gold and Moonlit Pearl colours. It lists six ideas taking shape: mini-games with your Starling, exploring planets, room decorating and a cozy shop, a wardrobe and earnable outfits, visiting friends' rooms, and daily transit quests and keepsakes.
+- A **Coming Soon / In Development** section sits below the hatchery and the companion cards, in the Velvet Plum & Gold and Moonlit Pearl colours. It lists six ideas taking shape: mini-games with your Starling, exploring planets, room decorating and a cosy shop, a wardrobe and earnable outfits, visiting friends' rooms, and daily transit quests and keepsakes.
 - None of those six is in the app yet.
 
 ### Their phone looks like a phone

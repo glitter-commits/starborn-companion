@@ -221,6 +221,186 @@
         "Transit Moon in Pisces blurs edges and heightens dreaming, so I drifted in to say hello.",
         "Transit Moon in Pisces makes feelings porous and musical, so I sent a little of the weather with me."
       ]
+    },
+    {
+      "id": "venus_trine_natal_sun",
+      "trigger": {
+        "planet": "venus",
+        "aspect": "trine",
+        "target": "natal_sun"
+      },
+      "moodTitle": "Easy on the eyes, easier on the day",
+      "texts": [
+        "Polished the brass telescope, put flowers in a jam jar, and called that a full sesh, Chaos. Some days looking lovely is the whole assignment."
+      ],
+      "whyReachedOut": [
+        "Venus trine your natal Sun makes affection and appreciation flow without effort, so I sent a little of that warm glow your way."
+      ]
+    },
+    {
+      "id": "venus_conjunct_natal_moon",
+      "trigger": {
+        "planet": "venus",
+        "aspect": "conjunct",
+        "target": "natal_moon"
+      },
+      "moodTitle": "Soft around the edges",
+      "texts": [
+        "Wrapped myself in the good blanket and ate toast slowly by the window. The sea looked gentle, so I matched it."
+      ],
+      "whyReachedOut": [
+        "Venus conjunct your natal Moon wraps feelings in comfort and tenderness, so reaching out felt like putting the kettle on for you."
+      ]
+    },
+    {
+      "id": "mars_trine_natal_sun",
+      "trigger": {
+        "planet": "mars",
+        "aspect": "trine",
+        "target": "natal_sun"
+      },
+      "moodTitle": "Boots on, breeze behind me",
+      "texts": [
+        "Carried the firewood up in one trip and still had puff left for the headland track. No heroics, just a body that fancied moving."
+      ],
+      "whyReachedOut": [
+        "Mars trine your natal Sun gives drive a clean, willing channel, so I checked in while the energy was happily in motion."
+      ]
+    },
+    {
+      "id": "mars_square_natal_moon",
+      "trigger": {
+        "planet": "mars",
+        "aspect": "square",
+        "target": "natal_moon"
+      },
+      "moodTitle": "Prickly, with reasons",
+      "texts": [
+        "Snapped at a cupboard door for closing too loudly, then apologised to it like a grown-up. Feelings are coming in hot and a bit sideways today."
+      ],
+      "whyReachedOut": [
+        "Mars square your natal Moon rubs action against feelings until sparks fly, so I sent this before my mood picked a fight with the furniture."
+      ]
+    },
+    {
+      "id": "mercury_sextile_natal_sun",
+      "trigger": {
+        "planet": "mercury",
+        "aspect": "sextile",
+        "target": "natal_sun"
+      },
+      "moodTitle": "Words behaving themselves",
+      "texts": [
+        "Wrote the observatory log in one clean pass, jokes landing where I meant them. Chaos, I could get used to being this articulate."
+      ],
+      "whyReachedOut": [
+        "Mercury sextile your natal Sun helps thoughts line up with who you are, so sharing them felt pleasantly straightforward."
+      ]
+    },
+    {
+      "id": "mercury_conjunct_natal_moon",
+      "trigger": {
+        "planet": "mercury",
+        "aspect": "conjunct",
+        "target": "natal_moon"
+      },
+      "moodTitle": "Saying the feeling out loud",
+      "texts": [
+        "Narrated my whole walk along the shore to nobody in particular. Turns out naming the mood shrinks it to a manageable size."
+      ],
+      "whyReachedOut": [
+        "Mercury conjunct your natal Moon puts words right on top of feelings, so I reached out because talking is how today makes sense."
+      ]
+    },
+    {
+      "id": "jupiter_trine_natal_sun",
+      "trigger": {
+        "planet": "jupiter",
+        "aspect": "trine",
+        "target": "natal_sun"
+      },
+      "moodTitle": "Room to stretch",
+      "texts": [
+        "Took the long way home past the limestone cliffs just because the afternoon felt generous. Big sky, small plans, no complaints."
+      ],
+      "whyReachedOut": [
+        "Jupiter trine your natal Sun widens confidence and good humour, so I sent a message with plenty of breathing room in it."
+      ]
+    },
+    {
+      "id": "jupiter_conjunct_natal_moon",
+      "trigger": {
+        "planet": "jupiter",
+        "aspect": "conjunct",
+        "target": "natal_moon"
+      },
+      "moodTitle": "Heart feeling well-fed",
+      "texts": [
+        "Made far too much soup and felt strangely proud about it. There is comfort, and then there is comfort with leftovers."
+      ],
+      "whyReachedOut": [
+        "Jupiter conjunct your natal Moon expands feelings toward warmth and abundance, so I reached out with more care than the day strictly required."
+      ]
+    },
+    {
+      "id": "saturn_sextile_natal_sun",
+      "trigger": {
+        "planet": "saturn",
+        "aspect": "sextile",
+        "target": "natal_sun"
+      },
+      "moodTitle": "Steady hands, clear list",
+      "texts": [
+        "Fixed the wobbly step, ticked it off, and stopped there. One solid job done properly beats a frantic afternoon every time."
+      ],
+      "whyReachedOut": [
+        "Saturn sextile your natal Sun supports patient, practical effort, so I checked in after doing the useful thing and resting on it."
+      ]
+    },
+    {
+      "id": "saturn_trine_natal_moon",
+      "trigger": {
+        "planet": "saturn",
+        "aspect": "trine",
+        "target": "natal_moon"
+      },
+      "moodTitle": "Calm with a backbone",
+      "texts": [
+        "Sat on the cool rocks and let the feelings settle like sand after a wave. Nothing dramatic, just quietly held together."
+      ],
+      "whyReachedOut": [
+        "Saturn trine your natal Moon steadies emotions without squashing them, so I reached out from a place that feels grounded and kind."
+      ]
+    },
+    {
+      "id": "sun_trine_natal_moon",
+      "trigger": {
+        "planet": "sun",
+        "aspect": "trine",
+        "target": "natal_moon"
+      },
+      "moodTitle": "Inside and outside agreeing",
+      "texts": [
+        "Wore my favourite jumper, ate lunch in the sunshine, and wanted exactly what I already had. Rare and lovely, Chaos."
+      ],
+      "whyReachedOut": [
+        "The Sun trine your natal Moon harmonises what you show with what you feel, so saying hello came out honest and unforced."
+      ]
+    },
+    {
+      "id": "moon_conjunct_natal_venus",
+      "trigger": {
+        "planet": "moon",
+        "aspect": "conjunct",
+        "target": "natal_venus"
+      },
+      "moodTitle": "Craving the pretty things",
+      "texts": [
+        "Arranged shells by colour on the windowsill and bought the fancy biscuits. My heart has taste and it is not shy about it."
+      ],
+      "whyReachedOut": [
+        "The Moon conjunct your natal Venus stirs a need for beauty, affection and small pleasures, so I sent something sweet your way."
+      ]
     }
   ],
   "mercuryRetrograde": [
@@ -241,22 +421,120 @@
       "normalIntent": "I swore I replied to you yesterday.",
       "scrambledText": "Typed a whole r3ply yest— [draft unsent] —still sitting in my outbox. Pretend this arrived on time.",
       "whyReachedOut": "Mercury retrograde loves unsent drafts and crossed wires."
+    },
+    {
+      "id": "retrograde-01",
+      "normalIntent": "",
+      "scrambledText": "[signal drift] Yesterday's hello arrived tomorrow, so this one is early, late, and wearing odd socks.",
+      "whyReachedOut": "Retrograde weather scrambles the order messages land in, but your natal chart itself has not moved an inch."
+    },
+    {
+      "id": "retrograde-02",
+      "normalIntent": "The kettle before I boiled it whistled",
+      "scrambledText": "The kettle before I boiled it whistled [signal drift] — anyway, Chaos, tea is somehow ready.",
+      "whyReachedOut": "Notes may turn up out of sequence during a retrograde; the chart underneath them stays exactly as it was."
+    },
+    {
+      "id": "retrograde-03",
+      "normalIntent": "",
+      "scrambledText": "[signal drift] Reply to a message you have not sent yet: yes, and bring the good biscuits.",
+      "whyReachedOut": "This is delivery order going wonky, not your chart changing — retrogrades shuffle timing, not birth placements."
+    },
+    {
+      "id": "retrograde-04",
+      "normalIntent": "Walked back from the jetty before leaving for it",
+      "scrambledText": "Walked back from the jetty before leaving for it [signal drift]. Lovely trip. Zero steps taken.",
+      "whyReachedOut": "Expect my check-ins out of order for a bit; your natal chart is unchanged, only the signal is doing laps."
+    },
+    {
+      "id": "retrograde-05",
+      "normalIntent": "",
+      "scrambledText": "[signal drift] Middle of the story first: the gull won. Beginning and ending to follow eventually.",
+      "whyReachedOut": "Retrograde static can deliver the punchline before the setup, while your chart remains precisely where it always was."
+    },
+    {
+      "id": "retrograde-06",
+      "normalIntent": "Goodnight, good morning,",
+      "scrambledText": "Goodnight, good morning, [signal drift] whichever one this is, I meant it warmly.",
+      "whyReachedOut": "If my timing reads scrambled, that is messages arriving out of order — your natal chart has not budged."
+    },
+    {
+      "id": "retrograde-07",
+      "normalIntent": "",
+      "scrambledText": "[signal drift] The observatory log wrote itself backwards today. Reading it felt like remembering forward.",
+      "whyReachedOut": "Out-of-order notes are a retrograde quirk of delivery; nothing in your birth chart has been rewritten."
+    },
+    {
+      "id": "retrograde-08",
+      "normalIntent": "Sent this twice in my head and not at all out loud",
+      "scrambledText": "Sent this twice in my head and not at all out loud [signal drift], so here is the third draft, Chaos.",
+      "whyReachedOut": "Retrogrades tangle when things arrive, not what your chart says — that stays fixed while the signal sorts itself."
+    },
+    {
+      "id": "retrograde-09",
+      "normalIntent": "",
+      "scrambledText": "[signal drift] Answer first, question later: the spare blanket, obviously. Ask me anything.",
+      "whyReachedOut": "Consider this sequence scrambled rather than meaningful; your natal chart is unchanged beneath the static."
+    },
+    {
+      "id": "retrograde-10",
+      "normalIntent": "The tide went out, came in,",
+      "scrambledText": "The tide went out, came in, [signal drift] then politely pretended neither had happened.",
+      "whyReachedOut": "My messages may land out of order during this stretch, but your chart itself is exactly as cast."
+    },
+    {
+      "id": "retrograde-11",
+      "normalIntent": "",
+      "scrambledText": "[signal drift] Finished the sesh before starting it. Resting now, retroactively, with great commitment.",
+      "whyReachedOut": "That jumbled order is retrograde delivery drift; your natal placements have not shifted at all."
+    },
+    {
+      "id": "retrograde-12",
+      "normalIntent": "Last line first",
+      "scrambledText": "Last line first [signal drift]: love from the windy side of the observatory. The rest is still buffering.",
+      "whyReachedOut": "Notes arriving out of sequence are the retrograde talking — your chart remains unchanged, promise."
     }
   ],
   "islandGossip": {
     "compatibleCharts": [
       "{A} tried to explain their current milestone to {B} over tea; {B} immediately drew a diagram that actually worked.",
       "{A} and {B} spent the afternoon trading keepsakes on the porch and comparing birth-sky notes.",
-      "{B} caught {A} up too late again and quietly left a warm mug outside their door."
+      "{B} caught {A} up too late again and quietly left a warm mug outside their door.",
+      "{A} left a thermos on the jetty for {B}, who returned it washed, filled, and with a biscuit tucked under the lid.",
+      "{A} and {B} finished each other's tide charts and only argued once, about whose handwriting was worse.",
+      "{A} saved {B} the sunny seat on the observatory steps without being asked. Suspiciously thoughtful behaviour.",
+      "{B} taught {A} to skip stones properly; {A} has been insufferably proud of a four-skipper ever since.",
+      "{A} and {B} split the last slice of cake by weighing it. Fair, scientific, deeply unserious.",
+      "{A} hums while {B} sorts shells, and somehow the harmony makes the sorting go faster.",
+      "{B} always knows when {A} needs a walk instead of advice, and quietly brings the spare jumper.",
+      "{A} and {B} built a blanket fort for stargazing and left a gap in the roof exactly where the best view was.",
+      "{A} lent {B} the good binoculars. {B} returned them with a list of everything worth looking at twice.",
+      "{B} made soup, {A} made bread, and the whole observatory agreed it was the finest sesh of the season."
     ],
     "clashingCharts": [
       "{A} reorganised the shared shelf by colour; {B} put it straight back by alphabetical order ten minutes later.",
       "{A} insisted the tide was turning early; {B} pulled out an almanac just to prove them wrong by four minutes.",
-      "{A} and {B} both claimed the sunny armchair at noon and ended up sitting on opposite ends in stubborn silence."
+      "{A} and {B} both claimed the sunny armchair at noon and ended up sitting on opposite ends in stubborn silence.",
+      "{A} insists the map faces north; {B} insists {A} is holding it upside down. The map declines to comment.",
+      "{A} likes the observatory windows open to the sea breeze; {B} has started wearing a scarf indoors in protest.",
+      "{B} rearranged the mug shelf by size, so {A} rearranged it back by sentiment. Neither system survived the week.",
+      "{A} calls it a short walk; {B}, three headlands later, has questions about {A}'s definition of short.",
+      "{A} and {B} both claimed the last dry towel after the shore walk. Negotiations are ongoing and damp.",
+      "{B} talks through the quiet part of stargazing; {A} has begun shushing in increasingly creative ways.",
+      "{A} seasoned the soup, then {B} seasoned it again. The soup now has a personality and possibly a warning label.",
+      "{A} left wet boots by the door; {B} left a note by the boots; {A} left a note on the note.",
+      "{B} wants the lantern bright for reading, {A} wants it dim for the stars, and the lantern is enjoying the attention.",
+      "{A} swears the tide was coming in, {B} swears it was going out, and both have photographs that prove nothing."
     ],
     "retrogradeSky": [
       "{A} sent {B} a three-word dare with zero context, and {B} spent all afternoon trying to decode it.",
-      "{A} and {B} both forgot why they walked down to the water, agreed it was Mercury's fault, and went back for biscuits."
+      "{A} and {B} both forgot why they walked down to the water, agreed it was Mercury's fault, and went back for biscuits.",
+      "{A} sent {B} a message that arrived before it was written, so {B} replied to it yesterday. Neither is discussing it further.",
+      "{A} and {B} keep meeting at the jetty at the wrong time and having the right conversation anyway.",
+      "{B} labelled every jar in the pantry, and by morning {A} swears the labels had swapped places on their own.",
+      "{A} told {B} the story backwards, and {B} insists it made more sense that way.",
+      "{A} and {B} set out for the lookout, arrived at the pantry, and agreed the sky had rerouted them for snacks.",
+      "{B} keeps finishing {A}'s sentences from three days ago. Accurate, but unsettling."
     ]
   }
 }
