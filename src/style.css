@@ -289,6 +289,9 @@ h1 { font-size: clamp(32px, 7vw, 48px); color: var(--gold); }
 textarea { min-height: 96px; resize: vertical; font-family: inherit; line-height: 1.45; }
 
 .field { display: grid; gap: 6px; font-size: 14px; font-weight: 600; }
+/* The DD/MM/YYYY (en-AU) readout under each native date input, which draws in the device's locale. */
+.date-au { font-size: 12px; font-weight: 400; color: var(--dim); font-variant-numeric: tabular-nums; }
+.date-au:empty { display: none; }
 
 input, select, textarea {
   width: 100%;

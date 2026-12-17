@@ -1,5 +1,19 @@
 import { BODIES, wrap360, type BodyName, type NatalChart } from "./chart";
 
+/** Every date the app shows is Australian English: numeric dates read DD/MM/YYYY. */
+export const APP_LOCALE = "en-AU";
+
+/** A civil date as DD/MM/YYYY, from its parts (month 1 to 12). */
+export function formatDateAU(year: number, month: number, day: number): string {
+  return `${String(day).padStart(2, "0")}/${String(month).padStart(2, "0")}/${String(year).padStart(4, "0")}`;
+}
+
+/** A YYYY-MM-DD input value (what <input type="date"> holds) as DD/MM/YYYY, or "" when it is not a date. */
+export function inputDateAU(value: string): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value.trim());
+  return match ? formatDateAU(Number(match[1]), Number(match[2]), Number(match[3])) : "";
+}
+
 export const SIGNS = [
   "Aries",
   "Taurus",
@@ -76,7 +90,7 @@ export function cleanName(value: string): string {
 }
 
 export function formatBirth(iso: string, timeZone: string): string {
-  return new Intl.DateTimeFormat("en-GB", {
+  return new Intl.DateTimeFormat(APP_LOCALE, {
     day: "numeric",
     month: "short",
     year: "numeric",

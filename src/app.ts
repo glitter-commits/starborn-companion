@@ -1,10 +1,12 @@
 import { castChart, type NatalChart } from "./chart";
 import { now } from "./clock";
 import {
+  APP_LOCALE,
   cleanName,
   describeChart,
   formatBirth,
   formatCoords,
+  inputDateAU,
   signOf,
   SIGN_GLYPH,
   signIndex,
@@ -43,10 +45,18 @@ function browserZone(): string {
   return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
 }
 
+/** Native date inputs draw in the device's own locale (a US phone shows 12/15/2026), so each one carries a DD/MM/YYYY readout. */
+function showDateAU(inputSelector: string, readoutSelector: string): void {
+  const input = document.querySelector<HTMLInputElement>(inputSelector);
+  const readout = document.querySelector<HTMLElement>(readoutSelector);
+  if (!input || !readout) return;
+  readout.textContent = inputDateAU(input.value);
+}
+
 function headingDate(value: string): string {
   const parsed = parseCivilDate(value);
   if (!parsed) return value;
-  return new Intl.DateTimeFormat("en-GB", {
+  return new Intl.DateTimeFormat(APP_LOCALE, {
     day: "numeric",
     month: "short",
     year: "numeric",
@@ -526,6 +536,7 @@ function mount(): void {
   function paintSky(companion: Companion, natal: NatalChart): void {
     const daily = composeDaily(companion, natal, skyDay, lifeFor(companion).goal.goal);
     qs<HTMLInputElement>("#skyDate").value = civilDateInput(skyDay, companion.place.tz);
+    showDateAU("#skyDate", "#skyDateAU");
     qs<HTMLElement>("#mood").textContent = daily.mood;
     const moodNote = qs<HTMLElement>("#moodNote");
     moodNote.hidden = daily.moodNote.length === 0;
@@ -623,6 +634,9 @@ function mount(): void {
 
   const clock = now();
   dateInput.value = civilDateInput(clock, browserZone());
+  showDateAU("#fDate", "#fDateAU");
+  dateInput.addEventListener("input", () => showDateAU("#fDate", "#fDateAU"));
+  dateInput.addEventListener("change", () => showDateAU("#fDate", "#fDateAU"));
   timeInput.value = `${String(clock.getHours()).padStart(2, "0")}:${String(clock.getMinutes()).padStart(2, "0")}`;
   fillTimeZones(tzSelect);
   applyTheme(themeName(), false);
@@ -870,6 +884,7 @@ function mount(): void {
     const picked = parseCivilDate(input.value);
     if (picked && companion) changeSky(noonInZone(picked.year, picked.month, picked.day, companion.place.tz));
     else if (companion) input.value = civilDateInput(skyDay, companion.place.tz);
+    showDateAU("#skyDate", "#skyDateAU");
   });
 
   function changeSky(next: Date): void {
