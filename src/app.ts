@@ -8,6 +8,7 @@ import {
   signOf,
   SIGN_GLYPH,
   signIndex,
+  APP_LOCALE,
 } from "./format";
 import { cityLabel, searchCities, type City } from "./places";
 import { goalCardTitle, goalChartRow, milestoneStates } from "./goals";
@@ -46,7 +47,7 @@ function browserZone(): string {
 function headingDate(value: string): string {
   const parsed = parseCivilDate(value);
   if (!parsed) return value;
-  return new Intl.DateTimeFormat("en-GB", {
+  return new Intl.DateTimeFormat(APP_LOCALE, {
     day: "numeric",
     month: "short",
     year: "numeric",

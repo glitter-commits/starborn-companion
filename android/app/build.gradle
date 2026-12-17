@@ -1,5 +1,19 @@
 apply plugin: 'com.android.application'
 
+// Release signing reads android/keystore.properties (gitignored) or, in CI, environment variables.
+// Neither the keystore nor its passwords are ever committed. See docs/android-release.md.
+def keystoreProps = new Properties()
+def keystorePropsFile = rootProject.file('keystore.properties')
+if (keystorePropsFile.exists()) {
+    keystorePropsFile.withInputStream { keystoreProps.load(it) }
+}
+def releaseSetting = { String key, String envName ->
+    def fromFile = keystoreProps.getProperty(key)
+    return fromFile ?: System.getenv(envName)
+}
+def releaseStoreFile = releaseSetting('storeFile', 'STARBORN_KEYSTORE_FILE')
+def hasReleaseSigning = releaseStoreFile && releaseSetting('storePassword', 'STARBORN_KEYSTORE_PASSWORD') && releaseSetting('keyAlias', 'STARBORN_KEY_ALIAS') && releaseSetting('keyPassword', 'STARBORN_KEY_PASSWORD')
+
 def androidxAppCompatVersion = rootProject.ext.androidxAppCompatVersion
 def androidxCoordinatorLayoutVersion = rootProject.ext.androidxCoordinatorLayoutVersion
 def coreSplashScreenVersion = rootProject.ext.coreSplashScreenVersion
@@ -23,10 +37,25 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        release {
+            if (hasReleaseSigning) {
+                storeFile rootProject.file(releaseStoreFile)
+                storePassword releaseSetting('storePassword', 'STARBORN_KEYSTORE_PASSWORD')
+                keyAlias releaseSetting('keyAlias', 'STARBORN_KEY_ALIAS')
+                keyPassword releaseSetting('keyPassword', 'STARBORN_KEY_PASSWORD')
+            }
+        }
+    }
     buildTypes {
         release {
             minifyEnabled true
+            shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            // Without a keystore the release build stays unsigned instead of failing; it cannot be installed until signed.
+            if (hasReleaseSigning) {
+                signingConfig signingConfigs.release
+            }
         }
     }
 }

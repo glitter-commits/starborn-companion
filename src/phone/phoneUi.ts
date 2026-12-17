@@ -1,5 +1,5 @@
 import { castChart, BODIES, type NatalChart } from "../chart";
-import { elementOf, signOf } from "../format";
+import { APP_LOCALE, elementOf, signOf } from "../format";
 import type { IslandLife } from "../island";
 import { dayBand, rosterStatusFor } from "../status";
 import type { Companion, KeyValueStore } from "../storage";
@@ -127,7 +127,7 @@ function glyphSvg(id: Exclude<IconId, "calendar">): string | null {
 const STARS = [[40, 60], [92, 140], [330, 90], [300, 210], [60, 420], [350, 470], [150, 560], [260, 620], [30, 250], [365, 330], [210, 40], [120, 300]] as const;
 
 function shortDate(date: string): string {
-  return new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(`${date}T12:00:00Z`));
+  return new Intl.DateTimeFormat(APP_LOCALE, { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(`${date}T12:00:00Z`));
 }
 
 /** Wallpaper: the sigil idea, a glow tinted by the Sun's element with the planets placed by longitude. */
@@ -257,7 +257,7 @@ export function mountPhone(deps: PhoneDeps): PhoneHandle {
   function clockText(): { time: string; date: string } {
     const zone = browserZone();
     const clock = zonedClock(deps.now(), zone);
-    const date = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: zone }).format(deps.now());
+    const date = new Intl.DateTimeFormat(APP_LOCALE, { weekday: "long", day: "numeric", month: "long", timeZone: zone }).format(deps.now());
     return { time: `${String(clock.hour).padStart(2, "0")}:${String(clock.minute).padStart(2, "0")}`, date };
   }
 
@@ -377,7 +377,7 @@ export function mountPhone(deps: PhoneDeps): PhoneHandle {
         const day = new Date(`${today}T12:00:00Z`);
         const plate = el("span", "phone-icon-date");
         plate.append(
-          el("span", "phone-icon-weekday", new Intl.DateTimeFormat("en-GB", { weekday: "short", timeZone: "UTC" }).format(day)),
+          el("span", "phone-icon-weekday", new Intl.DateTimeFormat(APP_LOCALE, { weekday: "short", timeZone: "UTC" }).format(day)),
           el("span", "phone-icon-day", String(day.getUTCDate())),
         );
         tile.append(plate);
@@ -488,7 +488,7 @@ export function mountPhone(deps: PhoneDeps): PhoneHandle {
     const daysIn = new Date(Date.UTC(year, month, 0)).getUTCDate();
     const marked = new Map<string, number>();
     for (const item of life.calendar) marked.set(item.date, (marked.get(item.date) ?? 0) + 1);
-    const caption = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric", timeZone: "UTC" }).format(first);
+    const caption = new Intl.DateTimeFormat(APP_LOCALE, { month: "long", year: "numeric", timeZone: "UTC" }).format(first);
     const wrap = el("div", "phone-cal");
     const table = el("table", "phone-month");
     table.append(el("caption", "phone-cal-month", caption));
