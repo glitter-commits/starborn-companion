@@ -39,3 +39,21 @@ describe("handover content packs", () => {
     expect(packGossipLine("clashingCharts", "Chaos", "Nova", 0)).toMatch(/^Chaos .*Nova/);
   });
 });
+
+describe("Mars goal prop art", () => {
+  it("falls back to the room's existing art and the pack roomCopy while a stage image is missing", () => {
+    const step = packMarsStep("aries", 0)!;
+    expect(step.stageAsset).toBeNull();
+    expect(step.plannedAsset).toBe("art/props/goals/aries-brazier-1.webp");
+    expect(step.roomCopy).toContain("step 1 of 4");
+  });
+
+  it("lists missing prop images without failing, and never claims art that is not there", async () => {
+    const { existsSync } = await import("node:fs");
+    const { GOAL_PROP_ART } = await import("../src/brief");
+    const planned = MARS_PACK.marsGoalsBySign.flatMap((goal) => goal.stageAssets);
+    const missing = planned.filter((path) => !existsSync(`public/${path}`));
+    if (missing.length) console.info(`Mars goal prop art still missing (${missing.length}/${planned.length}):\n  ${missing.join("\n  ")}`);
+    for (const path of GOAL_PROP_ART) expect(existsSync(`public/${path}`), path).toBe(true);
+  });
+});

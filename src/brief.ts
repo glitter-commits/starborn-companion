@@ -1,5 +1,6 @@
 import dailyPackJson from "./data/starborn-daily-texts-and-gossip-pack.json";
 import marsPackJson from "./data/starborn-12-mars-goals-and-props.json";
+import propArtJson from "./data/goal-prop-art.json";
 
 /**
  * Facts a later companion voice can take. Phase 1 writes the text itself
@@ -130,9 +131,14 @@ export type PackMarsStep = {
   stepCount: number;
   roomCopy: string;
   milestone: string;
-  /** Art path for this stage. The art is not in public/art/props/goals yet, so the room must not load it until it is. */
-  stageAsset: string;
+  /** Art path for this stage, or null while its .webp is not committed: the room then keeps its existing art and shows roomCopy. */
+  stageAsset: string | null;
+  /** The pack's planned path for this stage, present or not. */
+  plannedAsset: string;
 };
+
+/** Stage art paths that really exist under public/ (src/data/goal-prop-art.json). */
+export const GOAL_PROP_ART: ReadonlySet<string> = new Set((propArtJson as { available: string[] }).available);
 
 /** One transit aspect to a natal point, as the pack names them: planet "venus", aspect "trine", target "natal_moon". */
 export type PackAspect = { planet: string; aspect: string; target: string };
@@ -192,7 +198,8 @@ export function packMarsStep(marsSign: string, step: number): PackMarsStep | nul
     stepCount: goal.steps.length,
     roomCopy: stage.roomCopy,
     milestone: stage.milestone,
-    stageAsset: goal.stageAssets[at] ?? "",
+    stageAsset: GOAL_PROP_ART.has(goal.stageAssets[at] ?? "") ? goal.stageAssets[at]! : null,
+    plannedAsset: goal.stageAssets[at] ?? "",
   };
 }
 
