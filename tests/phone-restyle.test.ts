@@ -399,3 +399,27 @@ describe("theme tokens and top bar contrast", () => {
     expect(phoneCss).toMatch(/@media \(prefers-reduced-motion: reduce\) \{[\s\S]*\.phone-glide-text[^{]*\{ animation: none;[\s\S]*\.phone-photo[^{]*\{ transform: none; \}/);
   });
 });
+
+describe("Option B dock pill", () => {
+  it("names the pill for the Starling and badges only what is new since the last open", () => {
+    const first = setup();
+    first.handle.refresh();
+    const pill = document.querySelector("#phoneBtn");
+    expect(document.querySelector("#phoneDockLabel").textContent).toBe("Nyx's Phone");
+    expect(pill.getAttribute("aria-label")).toBe("Nyx's Phone");
+    // First open ever: no badge, same as the old marker.
+    expect(document.querySelector("#phoneNew").hidden).toBe(true);
+
+    const store = memoryStore();
+    store.setItem(PHONE_KEY, JSON.stringify({ version: 1, openedAt: { nyx: "2026-03-16T04:00:00.000Z" }, hiddenFeedIds: {}, calls: {} }));
+    const later = setup(store);
+    later.handle.refresh();
+    const badge = document.querySelector("#phoneNew");
+    expect(badge.hidden).toBe(false);
+    expect(Number(badge.textContent)).toBeGreaterThan(0);
+    expect(document.querySelector("#phoneBtn").getAttribute("aria-label")).toBe(`Nyx's Phone, ${badge.textContent} new`);
+    // Opening the phone clears the badge, as before.
+    later.open();
+    expect(document.querySelector("#phoneNew").hidden).toBe(true);
+  });
+});
