@@ -87,11 +87,13 @@
       "moodTitle": "First out the door",
       "texts": [
         "Woke up already mid-errand. Boots on, kettle ignored, tide chased. Chaos, keep up.",
-        "Challenged the headland wind to a race and lost with dignity. Rematch at sunset, obviously."
+        "Challenged the headland wind to a race and lost with dignity. Rematch at sunset, obviously.",
+        "Your Starling is pacing the floorboards, ready to start three things before breakfast. Point that impatience at one clean task so it doesn't turn into a row."
       ],
       "whyReachedOut": [
         "Transit Moon in Aries sparks quick starts and brave little impulses, so I texted before the kettle boiled.",
-        "Transit Moon in Aries turns feelings into motion, so I reached out at full sprint."
+        "Transit Moon in Aries turns feelings into motion, so I reached out at full sprint.",
+        "Transiting Moon in Aries fires up your impulse and quickens your emotional reaction time."
       ]
     },
     {
@@ -103,11 +105,13 @@
       "moodTitle": "Two thoughts at once",
       "texts": [
         "Started three notes, finished none, learned everything. The observatory log is just questions today.",
-        "Told the gulls the whole story twice, differently both times. You get the director's cut."
+        "Told the gulls the whole story twice, differently both times. You get the director's cut.",
+        "Seventeen half-finished thoughts and an urge to text everyone at once. Jot the best two down before they scatter."
       ],
       "whyReachedOut": [
         "Transit Moon in Gemini makes the mind chatty and curious, so I sent the interesting bits first.",
-        "Transit Moon in Gemini favours swapping stories over sitting still, so I checked in with updates."
+        "Transit Moon in Gemini favours swapping stories over sitting still, so I checked in with updates.",
+        "Transiting Moon in Gemini pulls your focus toward chatter, curiosity, and quick mental pivots."
       ]
     },
     {
@@ -119,11 +123,13 @@
       "moodTitle": "Home is a tide pool",
       "texts": [
         "Rearranged the cushions into a small fort and made soup for one, plus a spare bowl, just in case.",
-        "Kept every shell from this morning's walk. Some days the shore hands you keepsakes and you say thank you."
+        "Kept every shell from this morning's walk. Some days the shore hands you keepsakes and you say thank you.",
+        "Everything feels a touch louder than usual today. Keep your circle small, make something warm, and protect your quiet corner."
       ],
       "whyReachedOut": [
         "Transit Moon in Cancer turns feelings homeward, so I reached out from the cosiest corner.",
-        "Transit Moon in Cancer heightens tenderness and memory, so small things felt worth sharing."
+        "Transit Moon in Cancer heightens tenderness and memory, so small things felt worth sharing.",
+        "Transiting Moon in Cancer draws attention inward toward comfort, memory, and familiar ground."
       ]
     },
     {
@@ -183,11 +189,13 @@
       "moodTitle": "Quiet waters, deep pockets",
       "texts": [
         "Sat by the black rocks saying nothing for an hour. Best conversation I've had all week.",
-        "Kept one secret today and it wasn't even mine. The tide knows. The tide is discreet."
+        "Kept one secret today and it wasn't even mine. The tide knows. The tide is discreet.",
+        "Surface small talk won't cut it right now—your Starling wants the real story or silence. Trust your read on the room."
       ],
       "whyReachedOut": [
         "Transit Moon in Scorpio pulls feelings deep and private, so I surfaced just to say I'm here.",
-        "Transit Moon in Scorpio heightens intensity and loyalty, so I reached out without spilling anything."
+        "Transit Moon in Scorpio heightens intensity and loyalty, so I reached out without spilling anything.",
+        "Transiting Moon in Scorpio sharpens emotional perception and favours depth over pleasantries."
       ]
     },
     {
@@ -493,6 +501,42 @@
       "normalIntent": "Last line first",
       "scrambledText": "Last line first [signal drift]: love from the windy side of the observatory. The rest is still buffering.",
       "whyReachedOut": "Notes arriving out of sequence are the retrograde talking — your chart remains unchanged, promise."
+    },
+    {
+      "id": "retrograde-13",
+      "normalIntent": "Sent a message to the wrong group chat,",
+      "scrambledText": "[signal drift] Sent a message to the wrong group chat and somehow both chats replied as if it made sense.",
+      "whyReachedOut": "Mercury is retrograde today; messages are arriving out of order, though their chart hasn't changed."
+    },
+    {
+      "id": "retrograde-14",
+      "normalIntent": "Your Starling tried to set an alarm for tomorrow,",
+      "scrambledText": "[signal drift] Your Starling tried to set an alarm for tomorrow and accidentally booked a reminder for last Tuesday.",
+      "whyReachedOut": "Mercury is retrograde today; messages are arriving out of order, though their chart hasn't changed."
+    },
+    {
+      "id": "retrograde-15",
+      "normalIntent": "Three drafts typed, zero sent,,",
+      "scrambledText": "[signal drift] Three drafts typed, zero sent, and the autocorrect just invented a word that feels vaguely threatening.",
+      "whyReachedOut": "Mercury is retrograde today; messages are arriving out of order, though their chart hasn't changed."
+    },
+    {
+      "id": "retrograde-16",
+      "normalIntent": "The train timetable says on time, the platform board says delayed,,",
+      "scrambledText": "[signal drift] The train timetable says on time, the platform board says delayed, and your Starling says stay home with a cuppa.",
+      "whyReachedOut": "Mercury is retrograde today; messages are arriving out of order, though their chart hasn't changed."
+    },
+    {
+      "id": "retrograde-17",
+      "normalIntent": "Found the missing keys inside the pocket of the coat you swore you already checked twice,",
+      "scrambledText": "[signal drift] Found the missing keys inside the pocket of the coat you swore you already checked twice.",
+      "whyReachedOut": "Mercury is retrograde today; messages are arriving out of order, though their chart hasn't changed."
+    },
+    {
+      "id": "retrograde-18",
+      "normalIntent": "Signal's fuzzy—double-check the date, the postcode,,",
+      "scrambledText": "[signal drift] Signal's fuzzy—double-check the date, the postcode, and whether you actually hit 'save' before closing the tab.",
+      "whyReachedOut": "Mercury is retrograde today; messages are arriving out of order, though their chart hasn't changed."
     }
   ],
   "islandGossip": {
@@ -509,7 +553,9 @@
       "{B} always knows when {A} needs a walk instead of advice, and quietly brings the spare jumper.",
       "{A} and {B} built a blanket fort for stargazing and left a gap in the roof exactly where the best view was.",
       "{A} lent {B} the good binoculars. {B} returned them with a list of everything worth looking at twice.",
-      "{B} made soup, {A} made bread, and the whole observatory agreed it was the finest sesh of the season."
+      "{B} made soup, {A} made bread, and the whole observatory agreed it was the finest sesh of the season.",
+      "Word around the dock is your charts line up cleanly today—less explaining, more finishing each other's sentences.",
+      "Spotted two Starlings sharing snacks without keeping score. Rare harmony; don't overanalyse it."
     ],
     "clashingCharts": [
       "{A} reorganised the shared shelf by colour; {B} put it straight back by alphabetical order ten minutes later.",
@@ -524,7 +570,9 @@
       "{A} seasoned the soup, then {B} seasoned it again. The soup now has a personality and possibly a warning label.",
       "{A} left wet boots by the door; {B} left a note by the boots; {A} left a note on the note.",
       "{B} wants the lantern bright for reading, {A} wants it dim for the stars, and the lantern is enjoying the attention.",
-      "{A} swears the tide was coming in, {B} swears it was going out, and both have photographs that prove nothing."
+      "{A} swears the tide was coming in, {B} swears it was going out, and both have photographs that prove nothing.",
+      "Someone's stubborn streak is colliding with someone else's impatience—give the room extra air before weighing in.",
+      "Two strong opinions, one small table. Neither side is budging before afternoon tea."
     ],
     "retrogradeSky": [
       "{A} sent {B} a three-word dare with zero context, and {B} spent all afternoon trying to decode it.",
@@ -534,7 +582,9 @@
       "{B} labelled every jar in the pantry, and by morning {A} swears the labels had swapped places on their own.",
       "{A} told {B} the story backwards, and {B} insists it made more sense that way.",
       "{A} and {B} set out for the lookout, arrived at the pantry, and agreed the sky had rerouted them for snacks.",
-      "{B} keeps finishing {A}'s sentences from three days ago. Accurate, but unsettling."
+      "{B} keeps finishing {A}'s sentences from three days ago. Accurate, but unsettling.",
+      "Half the gossip going round today is a recycled rumour from three weeks ago wearing a fresh hat.",
+      "Check your receipts before repeating that—Mercury's got everyone misquoting everybody else."
     ]
   }
 }
