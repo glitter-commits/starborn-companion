@@ -1,3 +1,5 @@
+import { isNativeApp } from "./apiBase";
+
 export type ThemeName = "light" | "dark";
 
 /**
@@ -14,4 +16,17 @@ export function applyThemeMeta(theme: ThemeName, doc: Pick<Document, "querySelec
   const meta = THEME_META[theme];
   doc.querySelector('meta[name="theme-color"]')?.setAttribute("content", meta.themeColor);
   doc.querySelector('meta[name="color-scheme"]')?.setAttribute("content", meta.colorScheme);
+  syncNativeChrome(theme);
+}
+
+/** Status icons follow the theme inside the installed app. The website has no native chrome to set. */
+function syncNativeChrome(theme: ThemeName): void {
+  if (!isNativeApp()) return;
+  const color = THEME_META[theme].themeColor;
+  void import("@capacitor/status-bar").then(({ StatusBar, Style }) => {
+    // Style.Dark is light icons on a dark ground. Style.Light is dark icons on a light ground.
+    const style = theme === "dark" ? Style.Dark : Style.Light;
+    void StatusBar.setStyle({ style }).catch(() => undefined);
+    void StatusBar.setBackgroundColor({ color }).catch(() => undefined);
+  });
 }

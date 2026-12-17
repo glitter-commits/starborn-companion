@@ -69,7 +69,12 @@ body {
     var(--bg);
   color: var(--ink);
   font: 16px/1.55 Inter, "Noto Sans Symbols", "Segoe UI Symbol", "DejaVu Sans", sans-serif;
-  padding-bottom: env(safe-area-inset-bottom);
+  /* Notch and home indicator. Zero when the device has none, including a desktop browser.
+     The installed app also sets --safe-area-inset-* when it draws under the system bars. */
+  padding-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+  padding-right: var(--safe-area-inset-right, env(safe-area-inset-right, 0px));
+  padding-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+  padding-left: var(--safe-area-inset-left, env(safe-area-inset-left, 0px));
 }
 
 h1, h2, h3 {
@@ -676,7 +681,15 @@ input, select, textarea {
   background: transparent;
   color: var(--ink);
 }
-.letgo-dialog[open] { display: grid; place-items: center; }
+.letgo-dialog[open] {
+  display: grid;
+  place-items: center;
+  padding:
+    var(--safe-area-inset-top, env(safe-area-inset-top, 0px))
+    var(--safe-area-inset-right, env(safe-area-inset-right, 0px))
+    var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))
+    var(--safe-area-inset-left, env(safe-area-inset-left, 0px));
+}
 .letgo-dialog::backdrop { background: color-mix(in srgb, var(--bg) 82%, transparent); }
 .letgo-panel {
   width: min(28rem, calc(100vw - 32px));
@@ -767,7 +780,17 @@ input, select, textarea {
 
 .phone::backdrop { background: color-mix(in srgb, var(--bg) 82%, transparent); }
 
-.phone[open] { display: block; position: fixed; inset: 0; z-index: 5; }
+.phone[open] {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  padding:
+    max(8px, var(--safe-area-inset-top, env(safe-area-inset-top, 0px)))
+    max(8px, var(--safe-area-inset-right, env(safe-area-inset-right, 0px)))
+    max(8px, var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)))
+    max(8px, var(--safe-area-inset-left, env(safe-area-inset-left, 0px)));
+}
 
 .phone-frame {
   height: 100%;

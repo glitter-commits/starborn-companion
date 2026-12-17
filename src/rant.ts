@@ -2,6 +2,7 @@
  * The "Rant at Ruby" box on the profile. It posts { message } only to POST /api/v1/rant.
  * No name, no email, no birth details.
  */
+import { apiUrl } from "./apiBase";
 import { RANT_COPY as COPY, RANT_MESSAGE_MAX } from "./rantCopy";
 
 export type RantDeps = {
@@ -52,7 +53,7 @@ export function submitRant(): void {
   send.disabled = true;
   form.setAttribute("aria-busy", "true");
   const post = fetchImpl ?? ((input: string, init?: RequestInit) => fetch(input, init));
-  void post("/api/v1/rant", {
+  void post(apiUrl("/api/v1/rant"), {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ message: text }),

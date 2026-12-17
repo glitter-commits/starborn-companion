@@ -25,6 +25,50 @@ Friends is the one part that calls a server, and only after you choose it: shari
 
 Screenshots in this README were taken from the built site. To take them again, run `npm run build`, then `npm run preview`, then `node scripts/capture.mjs` while the preview is on port 4173. That script needs Chrome and the `playwright-core` dev dependency.
 
+## Install on Android
+
+The hatchery on the phone is the same site. Companions stay on the device. Friends, call voices, bug reports, and Rant at Ruby call the live site at `https://starborn-companion.pages.dev`.
+
+### Add to Home screen
+
+Open [starborn-companion.pages.dev](https://starborn-companion.pages.dev) in Chrome or Samsung Internet and choose **Add to Home screen** (in Chrome: menu, then **Install app**). The icon is the Starborn hat, and the page opens without the browser bar.
+
+### Download the APK
+
+GitHub Actions builds a debug-signed APK when a tag named `app-v*` is pushed (for example `app-v0.1.0`) and attaches `starborn-companion.apk` to that GitHub Release. The direct file for the first release is:
+
+`https://github.com/glitter-commits/starborn-companion/releases/download/app-v0.1.0/starborn-companion.apk`
+
+On the phone:
+
+1. Download `starborn-companion.apk`.
+2. Open the file. If Android asks, allow that app to install unknown apps (Settings → Security → Install unknown apps, then turn it on for Chrome, Files, or whichever app is opening the download).
+3. Install, then open **Starborn Companion**.
+
+The APK is sideloaded. Android says it is from an unknown source. That prompt is the one to accept.
+
+### Rebuild
+
+The Android tools need Node.js 24. `npm test` and `npm run build` stay as they are.
+
+```bash
+npm install
+npm run android:apk
+```
+
+The debug APK is written to `android/app/build/outputs/apk/debug/app-debug.apk`.
+
+To publish a release, tag the commit and push the tag. `.github/workflows/android-apk.yml` builds the APK and attaches it:
+
+```bash
+git tag app-v0.1.0
+git push origin app-v0.1.0
+```
+
+The same workflow can be run by hand from the Actions tab. A tag is what publishes the Release.
+
+Call uses the Android WebView's speech tools when the phone has them, and the typed call when it does not. Friends, voices, bug reports, and Rant at Ruby reach the live API once this server change is deployed to Cloudflare Pages. The app's origin is `https://localhost`, and the API allows that origin.
+
 ## Is it fun before anything unlocks?
 
 Yes. Nothing is behind a lock, a currency, or a streak, and staying away does not punish anyone.

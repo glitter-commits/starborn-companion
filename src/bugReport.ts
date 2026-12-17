@@ -2,6 +2,7 @@
  * "Report a bug" form. Lazy-loaded from the footer button. It sends what the player typed plus a short list of
  * basic device facts (never birth data, names, diary text or Starling names) to POST /api/v1/bug-report.
  */
+import { apiUrl } from "./apiBase";
 import { BUG_COPY as COPY, BUG_MESSAGE_MAX, BUG_STEPS_MAX } from "./bugReportCopy";
 
 export type BugContext = {
@@ -192,7 +193,7 @@ export function openBugReport(deps: BugReportDeps = {}): void {
     const steps = p.steps.value.trim();
     const body = { message, ...(steps ? { steps } : {}), context: buildContext(now()) };
     try {
-      const response = await doFetch("/api/v1/bug-report", {
+      const response = await doFetch(apiUrl("/api/v1/bug-report"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
