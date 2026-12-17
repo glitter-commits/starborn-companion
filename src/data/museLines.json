@@ -1,0 +1,68 @@
+{
+  "dailyMoods": [
+    {
+      "id": "venus_taurus",
+      "moodTitle": "Soft things, slowly",
+      "texts": [
+        "Warmed my paws, ate the good snack first, and did absolutely nothing at speed. Ten out of ten."
+      ],
+      "trigger": {
+        "planet": "venus",
+        "sign": "taurus"
+      },
+      "whyReachedOut": [
+        "Venus in Taurus favours comfort and unhurried pleasure, so today was all texture and taste."
+      ]
+    },
+    {
+      "id": "mars_leo",
+      "moodTitle": "Main-character energy, responsibly",
+      "texts": [
+        "Polished my goal prop until it caught the light. If the shore is watching, give it a show."
+      ],
+      "trigger": {
+        "planet": "mars",
+        "sign": "leo"
+      },
+      "whyReachedOut": [
+        "Mars in Leo wants to be seen doing the brave thing, so I made progress where it sparkles."
+      ]
+    },
+    {
+      "id": "mercury_virgo",
+      "moodTitle": "Lists within lists",
+      "texts": [
+        "Sorted the shells, then sorted the list of shells. Chaos, your inbox fears me now."
+      ],
+      "trigger": {
+        "planet": "mercury",
+        "sign": "virgo"
+      },
+      "whyReachedOut": [
+        "Mercury in Virgo sharpens detail and tidying, so I reached out with a plan and subheadings."
+      ]
+    },
+    {
+      "id": "sun_pisces",
+      "moodTitle": "Half here, half tide-pool",
+      "texts": [
+        "Dreamed through breakfast and woke up with a song stuck in my whiskers. No notes."
+      ],
+      "trigger": {
+        "planet": "sun",
+        "sign": "pisces"
+      },
+      "whyReachedOut": [
+        "Sun in Pisces blurs edges and heightens dreaming, so I drifted in to say hello."
+      ]
+    }
+  ],
+  "locale": {
+    "dateFormat": "DD/MM/YYYY",
+    "language": "en-AU",
+    "timezone": "Australia/Perth"
+  },
+  "note": "Fresh Muse mood sets whose planet-in-sign triggers packDailyLine cannot match yet (it matches Moon-sign and aspect triggers only). Each set is trigger-locked: moodTitle, text and whyReachedOut describe the same single transit. Wire these in once PackSky carries other planets' signs, or convert to aspect triggers.",
+  "project": "Starborn Companion",
+  "version": "1.0.0"
+}
