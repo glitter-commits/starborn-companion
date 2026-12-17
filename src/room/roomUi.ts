@@ -223,7 +223,6 @@ export function mountRoom(deps: RoomDeps): { refresh(): void; view(): HomeView }
   document.querySelector("#hubGoal")?.addEventListener("click", () => highlight("#goalCard", ".section-title"));
   document.querySelector("#hubChart")?.addEventListener("click", () => highlight(".traits-card", ".section-title"));
   document.querySelector("#hubWheel")?.addEventListener("click", () => highlight(".wheel-card", ".section-title"));
-  document.querySelector("#hubPhone")?.addEventListener("click", () => document.querySelector<HTMLButtonElement>("#phoneBtn")?.click());
 
   paintSky();
   // A tab left open across a Moon event or a new season catches up on its own.

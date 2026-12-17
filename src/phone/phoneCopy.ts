@@ -1,9 +1,13 @@
 import type { ElementName } from "../format";
 import { scramble } from "../reading";
 
-/** The button that opens the phone, and the hub labels 3B reuses. These are the app's own names. */
-export const PHONE_LABEL = "Their phone";
-export const HUB_LABELS = ["The goal", "From the chart", "Natal chart", "Their phone"] as const;
+/**
+ * The dock pill that opens the phone reads "<Name>'s Phone" once a Starling is showing
+ * (phoneUi sets it); this is the fallback wording before that. The hub labels are the
+ * Sky & Room shortcuts only, now that the phone has its own dock. The app's own names.
+ */
+export const PHONE_LABEL = "Their Phone";
+export const HUB_LABELS = ["The goal", "From the chart", "Natal chart"] as const;
 export const HUB_TITLE = "Sky & Room";
 export const GLOBE_TITLE = "Shared Sky";
 
