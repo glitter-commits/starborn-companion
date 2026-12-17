@@ -18,12 +18,14 @@
       "texts": [
         "Watching the tide line from the high rocks. Everyone's rushing today, I'm just taking notes.",
         "Turned my phone face-down for two hours and solved three things I wasn't even thinking about. You good?",
-        "Not ignoring anyone, just orbiting slightly to the left today. Ping me if something genuinely weird happens."
+        "Not ignoring anyone, just orbiting slightly to the left today. Ping me if something genuinely weird happens.",
+        "Sat on the observatory steps watching the tide do its own thing. Not lonely. Just correctly spaced."
       ],
       "whyReachedOut": [
         "Transit Moon in Aquarius pulls focus toward quiet observation and big-picture patterns.",
         "Transit Moon in Aquarius favours cool detachment and sudden clarity over small talk.",
-        "Transit Moon in Aquarius creates healthy distance so independent ideas can breathe."
+        "Transit Moon in Aquarius creates healthy distance so independent ideas can breathe.",
+        "Moon in Aquarius makes distance feel like fresh air, so I reached out from a comfortable orbit."
       ]
     },
     {
@@ -401,6 +403,20 @@
       "whyReachedOut": [
         "The Moon conjunct your natal Venus stirs a need for beauty, affection and small pleasures, so I sent something sweet your way."
       ]
+    },
+    {
+      "id": "moon_capricorn",
+      "trigger": {
+        "planet": "moon",
+        "sign": "capricorn"
+      },
+      "moodTitle": "Quietly getting it done",
+      "texts": [
+        "Checked the sundial, stacked the firewood, said nothing about either. Competence is a love language."
+      ],
+      "whyReachedOut": [
+        "Moon in Capricorn steadies feelings through useful work, so I checked in between tasks."
+      ]
     }
   ],
   "mercuryRetrograde": [
@@ -493,6 +509,18 @@
       "normalIntent": "Last line first",
       "scrambledText": "Last line first [signal drift]: love from the windy side of the observatory. The rest is still buffering.",
       "whyReachedOut": "Notes arriving out of sequence are the retrograde talking — your chart remains unchanged, promise."
+    },
+    {
+      "id": "merc_rx_grocery_list",
+      "normalIntent": "Meant to send the star chart.",
+      "scrambledText": "meant to send the star chart, sent a grocery list instead [signal drift]",
+      "whyReachedOut": "Mercury retrograde: messages arrive out of order, chart unchanged."
+    },
+    {
+      "id": "merc_rx_constellation_name",
+      "normalIntent": "Your name autocorrected again.",
+      "scrambledText": "your name autocorrected to a constellation again [signal drift]",
+      "whyReachedOut": "Mercury retrograde scrambling, no harm done."
     }
   ],
   "islandGossip": {
@@ -509,7 +537,9 @@
       "{B} always knows when {A} needs a walk instead of advice, and quietly brings the spare jumper.",
       "{A} and {B} built a blanket fort for stargazing and left a gap in the roof exactly where the best view was.",
       "{A} lent {B} the good binoculars. {B} returned them with a list of everything worth looking at twice.",
-      "{B} made soup, {A} made bread, and the whole observatory agreed it was the finest sesh of the season."
+      "{B} made soup, {A} made bread, and the whole observatory agreed it was the finest sesh of the season.",
+      "{A} and {B} split a Golden Pancake Stack and called it diplomacy. It worked.",
+      "{A} swears {B} waters the Prosperity Gardens by moonlight. {B} swears {A} watches."
     ],
     "clashingCharts": [
       "{A} reorganised the shared shelf by colour; {B} put it straight back by alphabetical order ten minutes later.",
@@ -524,7 +554,9 @@
       "{A} seasoned the soup, then {B} seasoned it again. The soup now has a personality and possibly a warning label.",
       "{A} left wet boots by the door; {B} left a note by the boots; {A} left a note on the note.",
       "{B} wants the lantern bright for reading, {A} wants it dim for the stars, and the lantern is enjoying the attention.",
-      "{A} swears the tide was coming in, {B} swears it was going out, and both have photographs that prove nothing."
+      "{A} swears the tide was coming in, {B} swears it was going out, and both have photographs that prove nothing.",
+      "{A} says {B} only visits Mount Basquiat for the dramatic lighting. {B} says the lighting visits them.",
+      "{A} lost a staring contest with {B}. The rematch is scheduled. Snacks are wagered."
     ],
     "retrogradeSky": [
       "{A} sent {B} a three-word dare with zero context, and {B} spent all afternoon trying to decode it.",
