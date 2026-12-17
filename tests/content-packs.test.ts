@@ -30,7 +30,13 @@ describe("handover content packs", () => {
     expect(packDailyLine({ moonSignToday: "Taurus", mercuryRetrograde: true, aspects: [] }, 0)!.scrambled).toBe(true);
     const aspect = packDailyLine({ moonSignToday: "Taurus", mercuryRetrograde: false, aspects: [{ planet: "venus", aspect: "trine", target: "natal_moon" }] }, 0)!;
     expect(aspect.id).toBe("venus_trine_natal_moon");
-    expect(packDailyLine({ moonSignToday: "Leo", mercuryRetrograde: false, aspects: [] }, 0)).toBeNull();
+    expect(packDailyLine({ moonSignToday: "Leo", mercuryRetrograde: false, aspects: [] }, 0)!.id).toBe("moon_leo");
+    for (const sign of ["Aries", "Gemini", "Cancer", "Leo", "Virgo", "Libra", "Scorpio", "Sagittarius", "Pisces"]) {
+      const mood = DAILY_PACK.dailyMoods.find((m) => m.id === `moon_${sign.toLowerCase()}`)!;
+      expect(mood.texts).toHaveLength(2);
+      expect(mood.whyReachedOut).toHaveLength(2);
+      expect(packDailyLine({ moonSignToday: sign, mercuryRetrograde: false, aspects: [] }, 1)!.text).toBe(mood.texts[1]);
+    }
   });
 
   it("gives the Mars prop for a step and fills gossip names", () => {
