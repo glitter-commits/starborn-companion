@@ -771,6 +771,52 @@ input, select, textarea {
 /* Phase 3A: their phone. The frame is the only 28px radius in the app (D2). */
 .phone-entry { margin-top: 14px; }
 
+/* Option B dock: one gold-rimmed floating pill, clear of the home indicator. No shadow (D2). */
+.phone-dock-pill {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(14px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  max-width: calc(100vw - 24px);
+  padding: 8px 18px;
+  border: 2px solid var(--gold);
+  border-radius: 999px;
+  background: var(--pill-bg);
+  color: var(--gold);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+}
+
+.phone-dock-icon { width: 20px; height: 20px; flex: none; }
+
+.phone-dock-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.phone-dock-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--ember);
+  color: var(--on-ember);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* Keep the footer reachable clear of the floating pill while a Starling is showing. */
+body:has(#companion:not([hidden])) .site-footer {
+  padding-bottom: calc(88px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
+}
+
 .phone {
   padding: 8px;
   margin: 0;

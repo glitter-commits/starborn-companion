@@ -181,7 +181,7 @@ describe("2D fallback", () => {
 describe("3B wording and saves", () => {
   it("uses only the app's own names (D4) and passes the no-guilt rules", () => {
     expect(HUB_TITLE).toBe("Sky & Room");
-    expect([...HUB_LABELS]).toEqual(["The goal", "From the chart", "Natal chart", "Their phone"]);
+    expect([...HUB_LABELS]).toEqual(["The goal", "From the chart", "Natal chart"]);
     for (const line of allRoomLines()) {
       expect(line).not.toMatch(BANNED);
       expect(line).not.toMatch(PHONE_BANNED);

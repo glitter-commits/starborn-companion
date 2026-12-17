@@ -145,7 +145,6 @@
         <p id="portrait" class="portrait"></p>
         <div id="big3" class="big3"></div>
         <div class="form-actions phone-entry">
-          <button type="button" class="button" id="phoneBtn" aria-haspopup="dialog" aria-controls="phoneDialog">Their phone<span id="phoneNew" class="phone-new" hidden> · new</span></button>
           <button type="button" class="button" id="callBtn" aria-haspopup="dialog" aria-controls="callDialog">Call</button>
           <button type="button" class="button" id="friendsBtn" aria-haspopup="dialog" aria-controls="friendsDialog">Friends</button>
         </div>
@@ -181,7 +180,6 @@
           <button type="button" class="button" id="hubGoal">The goal</button>
           <button type="button" class="button" id="hubChart">From the chart</button>
           <button type="button" class="button" id="hubWheel">Natal chart</button>
-          <button type="button" class="button" id="hubPhone">Their phone</button>
         </nav>
       </article>
 
@@ -308,6 +306,14 @@
           <button type="button" class="button" id="rantAgain">Write another</button>
         </div>
       </article>
+
+      <!-- Option B: the one phone entry, a floating dock pill. It lives inside #companion so it
+           only shows with a Starling; phoneUi fills in "<Name>'s Phone" and the new-count badge. -->
+      <button type="button" class="phone-dock-pill" id="phoneBtn" aria-haspopup="dialog" aria-controls="phoneDialog">
+        <svg class="phone-dock-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="7" y="2.5" width="10" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10.5 18.8h3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <span class="phone-dock-label" id="phoneDockLabel">Their Phone</span>
+        <span class="phone-dock-badge" id="phoneNew" aria-hidden="true" hidden></span>
+      </button>
     </section>
 
     <section id="comingSoon" class="coming-soon" aria-labelledby="comingSoonTitle">
