@@ -793,7 +793,11 @@ input, select, textarea {
   line-height: 1.2;
 }
 
-.phone-dock-icon { width: 20px; height: 20px; flex: none; }
+.phone-dock-icon { width: 30px; height: 30px; flex: none; }
+.phone-dock-icon-body { fill: currentColor; }
+.phone-dock-icon-screen { fill: var(--pill-bg); }
+.phone-dock-icon-star { fill: currentColor; }
+.phone-dock-icon-speaker, .phone-dock-icon-home { fill: var(--pill-bg); }
 
 .phone-dock-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
