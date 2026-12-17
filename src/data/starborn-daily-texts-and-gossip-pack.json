@@ -10,7 +10,10 @@
   "dailyMoods": [
     {
       "id": "moon_aquarius",
-      "trigger": { "planet": "moon", "sign": "aquarius" },
+      "trigger": {
+        "planet": "moon",
+        "sign": "aquarius"
+      },
       "moodTitle": "A little apart, on purpose",
       "texts": [
         "Watching the tide line from the high rocks. Everyone's rushing today, I'm just taking notes.",
@@ -25,7 +28,11 @@
     },
     {
       "id": "sun_conjunct_natal_mars",
-      "trigger": { "planet": "sun", "aspect": "conjunct", "target": "natal_mars" },
+      "trigger": {
+        "planet": "sun",
+        "aspect": "conjunct",
+        "target": "natal_mars"
+      },
       "moodTitle": "Feeling very main-character",
       "texts": [
         "Laid out every piece by size and weight before breakfast. Nothing gets past me today.",
@@ -40,7 +47,10 @@
     },
     {
       "id": "moon_taurus",
-      "trigger": { "planet": "moon", "sign": "taurus" },
+      "trigger": {
+        "planet": "moon",
+        "sign": "taurus"
+      },
       "moodTitle": "Rooted and unbothered",
       "texts": [
         "Made tea twice because the first cup cooled down while I was staring at a really good cloud.",
@@ -53,7 +63,11 @@
     },
     {
       "id": "venus_trine_natal_moon",
-      "trigger": { "planet": "venus", "aspect": "trine", "target": "natal_moon" },
+      "trigger": {
+        "planet": "venus",
+        "aspect": "trine",
+        "target": "natal_moon"
+      },
       "moodTitle": "Soft around the edges",
       "texts": [
         "Found a shiny pebble that reminded me of your last message, so naturally it lives on my desk now.",
@@ -62,6 +76,150 @@
       "whyReachedOut": [
         "Transit Venus harmonises with your natal Moon, making small gestures feel extra warm.",
         "Transit Venus trine natal Moon encourages gentle connection and cosy hospitality."
+      ]
+    },
+    {
+      "id": "moon_aries",
+      "trigger": {
+        "planet": "moon",
+        "sign": "aries"
+      },
+      "moodTitle": "First out the door",
+      "texts": [
+        "Woke up already mid-errand. Boots on, kettle ignored, tide chased. Chaos, keep up.",
+        "Challenged the headland wind to a race and lost with dignity. Rematch at sunset, obviously."
+      ],
+      "whyReachedOut": [
+        "Transit Moon in Aries sparks quick starts and brave little impulses, so I texted before the kettle boiled.",
+        "Transit Moon in Aries turns feelings into motion, so I reached out at full sprint."
+      ]
+    },
+    {
+      "id": "moon_gemini",
+      "trigger": {
+        "planet": "moon",
+        "sign": "gemini"
+      },
+      "moodTitle": "Two thoughts at once",
+      "texts": [
+        "Started three notes, finished none, learned everything. The observatory log is just questions today.",
+        "Told the gulls the whole story twice, differently both times. You get the director's cut."
+      ],
+      "whyReachedOut": [
+        "Transit Moon in Gemini makes the mind chatty and curious, so I sent the interesting bits first.",
+        "Transit Moon in Gemini favours swapping stories over sitting still, so I checked in with updates."
+      ]
+    },
+    {
+      "id": "moon_cancer",
+      "trigger": {
+        "planet": "moon",
+        "sign": "cancer"
+      },
+      "moodTitle": "Home is a tide pool",
+      "texts": [
+        "Rearranged the cushions into a small fort and made soup for one, plus a spare bowl, just in case.",
+        "Kept every shell from this morning's walk. Some days the shore hands you keepsakes and you say thank you."
+      ],
+      "whyReachedOut": [
+        "Transit Moon in Cancer turns feelings homeward, so I reached out from the cosiest corner.",
+        "Transit Moon in Cancer heightens tenderness and memory, so small things felt worth sharing."
+      ]
+    },
+    {
+      "id": "moon_leo",
+      "trigger": {
+        "planet": "moon",
+        "sign": "leo"
+      },
+      "moodTitle": "Sunbeam, claimed",
+      "texts": [
+        "Found the one patch of sun on the floorboards and have been performing stillness in it ever since.",
+        "Practised my goal-prop wave in the window reflection. The shore deserves a bit of theatre."
+      ],
+      "whyReachedOut": [
+        "Transit Moon in Leo wants warmth noticed and shared, so I sent proof of my excellent sunbeam.",
+        "Transit Moon in Leo makes feelings expressive and generous, so I checked in with flair."
+      ]
+    },
+    {
+      "id": "moon_virgo",
+      "trigger": {
+        "planet": "moon",
+        "sign": "virgo"
+      },
+      "moodTitle": "Sorted, labelled, calm",
+      "texts": [
+        "Reorganised the pantry by height, then by vibes. Both systems are correct and I will not be taking questions.",
+        "Mended the loose button, swept the step, watered the herbs. Tiny fixes, enormous satisfaction."
+      ],
+      "whyReachedOut": [
+        "Transit Moon in Virgo soothes through order and useful detail, so I reached out once everything lined up.",
+        "Transit Moon in Virgo favours care shown through practical help, so I sent a tidy little hello."
+      ]
+    },
+    {
+      "id": "moon_libra",
+      "trigger": {
+        "planet": "moon",
+        "sign": "libra"
+      },
+      "moodTitle": "Everything in balance",
+      "texts": [
+        "Moved the chair three times until the room felt fair. Now the tea tastes better. Science.",
+        "Wrote you a message, deleted it, wrote a kinder one. This is the kinder one, Chaos."
+      ],
+      "whyReachedOut": [
+        "Transit Moon in Libra seeks harmony and pleasing proportions, so I checked in once the room agreed.",
+        "Transit Moon in Libra softens feelings toward fairness and connection, so I chose my words with care."
+      ]
+    },
+    {
+      "id": "moon_scorpio",
+      "trigger": {
+        "planet": "moon",
+        "sign": "scorpio"
+      },
+      "moodTitle": "Quiet waters, deep pockets",
+      "texts": [
+        "Sat by the black rocks saying nothing for an hour. Best conversation I've had all week.",
+        "Kept one secret today and it wasn't even mine. The tide knows. The tide is discreet."
+      ],
+      "whyReachedOut": [
+        "Transit Moon in Scorpio pulls feelings deep and private, so I surfaced just to say I'm here.",
+        "Transit Moon in Scorpio heightens intensity and loyalty, so I reached out without spilling anything."
+      ]
+    },
+    {
+      "id": "moon_sagittarius",
+      "trigger": {
+        "planet": "moon",
+        "sign": "sagittarius"
+      },
+      "moodTitle": "Further than the jetty",
+      "texts": [
+        "Walked past the usual lookout just to see what's next. Answer: more coast, better snacks at home.",
+        "Told the whole shore my theory about clouds. Half of it might even be true."
+      ],
+      "whyReachedOut": [
+        "Transit Moon in Sagittarius stirs restlessness and big horizons, so I texted from further out than planned.",
+        "Transit Moon in Sagittarius makes feelings blunt, funny and philosophical, so I shared the theory."
+      ]
+    },
+    {
+      "id": "moon_pisces",
+      "trigger": {
+        "planet": "moon",
+        "sign": "pisces"
+      },
+      "moodTitle": "Half here, half tide-pool",
+      "texts": [
+        "Dreamed through breakfast and woke with a song stuck in my whiskers. No notes.",
+        "Listened to the rain on the observatory roof until it sounded like applause. Took a small bow."
+      ],
+      "whyReachedOut": [
+        "Transit Moon in Pisces blurs edges and heightens dreaming, so I drifted in to say hello.",
+        "Transit Moon in Pisces makes feelings porous and musical, so I sent a little of the weather with me."
       ]
     }
   ],
