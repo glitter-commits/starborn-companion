@@ -49,11 +49,11 @@ jobs:
       - name: Install
         run: npm ci
 
-      - name: Build the site
-        run: npm run build
+      - name: Build the site for the app (no admin page)
+        run: npm run build:mobile
 
-      - name: Copy the site into the Android project
-        run: npx cap sync android
+      - name: Copy the site into the Android project and check the bundle
+        run: npm run cap:sync
 
       - name: Build the debug APK
         working-directory: android

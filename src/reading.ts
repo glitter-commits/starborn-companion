@@ -153,7 +153,7 @@ export function allEventSentences(): string[] {
 }
 
 export function characterLine(name: string): string {
-  return `${name} is a character in this story. They live on the island either way.`;
+  return `${name} walks the island either way. The story doesn't wait.`;
 }
 
 /**

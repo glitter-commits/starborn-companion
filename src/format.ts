@@ -75,8 +75,20 @@ export function cleanName(value: string): string {
   return value.trim().replace(/\s+/g, " ").slice(0, 24);
 }
 
+/** Starborn shows Australian dates everywhere (DD/MM/YYYY, en-AU). Use this locale for every date shown to a person. */
+export const APP_LOCALE = "en-AU";
+
+/** A civil YYYY-MM-DD date as DD/MM/YYYY. Returns the input unchanged when it is not a civil date. */
+export function formatDateAU(value: string): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(value);
+  if (!match) return value;
+  return new Intl.DateTimeFormat(APP_LOCALE, { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "UTC" }).format(
+    new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]))),
+  );
+}
+
 export function formatBirth(iso: string, timeZone: string): string {
-  return new Intl.DateTimeFormat("en-GB", {
+  return new Intl.DateTimeFormat(APP_LOCALE, {
     day: "numeric",
     month: "short",
     year: "numeric",

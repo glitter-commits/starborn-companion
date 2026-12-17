@@ -20,6 +20,8 @@
   --water: #8ec0e0;
   --danger: #e58a8a;
   --friend-pin: #8ec0e0;
+  --sticker-paper: #f8effa;
+  --sticker-ink: #1a1408;
   /* Hatchery egg orb and sigil: twilight amethyst fading into the plum night. */
   --egg-core: #6b3a8f;
   --egg-edge: #150c1f;
@@ -1196,7 +1198,7 @@ img.charm-icon-painted { width: 48px; height: 48px; object-fit: contain; filter:
     min-width: 0;
   }
   .today-stack { grid-area: today; display: grid; gap: 16px; align-content: start; }
-  .diary { grid-area: diary; align-self: stretch; }
+  .diary { grid-area: diary; align-self: start; }
   #goalCard { grid-area: goal; }
   .actions { grid-area: actions; align-self: end; }
   .rant-card { grid-area: rant; align-self: stretch; }
@@ -1550,6 +1552,9 @@ img.pr-held[hidden] { display: none; }
 }
 
 .coming-soon-card {
+  /* Paper stickers keep their palette when the surrounding page changes theme. */
+  --ink: var(--sticker-paper);
+  --on-gold: var(--sticker-ink);
   position: relative;
   display: grid;
   gap: 8px;
