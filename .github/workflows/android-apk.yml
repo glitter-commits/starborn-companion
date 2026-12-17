@@ -55,6 +55,9 @@ jobs:
       - name: Copy the site into the Android project
         run: npx cap sync android
 
+      - name: Check the APK web bundle (no admin, zips, cordova.js or world samples)
+        run: node scripts/check-bundle.mjs android/app/src/main/assets/public
+
       - name: Build the debug APK
         working-directory: android
         run: ./gradlew assembleDebug --no-daemon

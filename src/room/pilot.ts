@@ -47,7 +47,7 @@ export const SPRITE_POSES: readonly SpritePose[] = ["standing", "busy", "late", 
 
 /** The Sun sign's pyjama motif tile (Option A), only fetched while asleep. */
 export function pjTileUrl(sun: PilotSign, base: string = ART_BASE): string {
-  return base + "companions/pj-tiles/" + sun + ".png";
+  return base + "companions/pj-tiles/" + sun + ".webp";
 }
 
 export type SpriteBox = { x: number; y: number; w: number; h: number };
