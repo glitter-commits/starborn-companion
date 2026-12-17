@@ -10,15 +10,29 @@
  *   - a PNG pyjama tile (the build ships the WebP copies)
  * Usage: node scripts/check-bundle.mjs <dir> [--allow-admin]
  */
-import { readdirSync, readFileSync, statSync } from "node:fs";
-import { join, relative, sep } from "node:path";
+import { lstatSync, readdirSync, readFileSync, realpathSync } from "node:fs";
+import { join, relative, resolve, sep } from "node:path";
 
 const args = process.argv.slice(2);
 const allowAdmin = args.includes("--allow-admin");
-const root = args.find((arg) => !arg.startsWith("--"));
-if (!root) {
+const rootArg = args.find((arg) => !arg.startsWith("--"));
+if (!rootArg) {
   console.error("Usage: node scripts/check-bundle.mjs <dir> [--allow-admin]");
   process.exit(2);
+}
+
+let root;
+try {
+  root = realpathSync(resolve(rootArg));
+} catch (error) {
+  console.error(`check-bundle: cannot read ${rootArg}: ${error.message}`);
+  process.exit(2);
+}
+
+/** Only read regular files that really sit inside the bundle: symlinks are reported, never followed. */
+function insideRoot(full) {
+  const rel = relative(root, full);
+  return rel !== "" && !rel.startsWith("..") && !rel.includes(`..${sep}`) && resolve(root, rel) === full;
 }
 
 const ARCHIVE = /\.(zip|apk|aab|jar|7z|rar|tar|gz|tgz)$/i;
@@ -29,9 +43,12 @@ function walk(dir) {
   const out = [];
   for (const name of readdirSync(dir)) {
     const full = join(dir, name);
-    const info = statSync(full);
-    if (info.isDirectory()) out.push(...walk(full));
-    else out.push({ full, size: info.size, rel: relative(root, full).split(sep).join("/") });
+    if (!insideRoot(full)) continue;
+    const info = lstatSync(full);
+    const rel = relative(root, full).split(sep).join("/");
+    if (info.isSymbolicLink()) out.push({ full, size: 0, rel, link: true });
+    else if (info.isDirectory()) out.push(...walk(full));
+    else if (info.isFile()) out.push({ full, size: info.size, rel });
   }
   return out;
 }
@@ -57,12 +74,16 @@ try {
 const problems = [];
 for (const file of files) {
   const lower = file.rel.toLowerCase();
+  if (file.link) {
+    problems.push(`${file.rel}: symlink in the bundle`);
+    continue;
+  }
   if (!allowAdmin && (lower === "admin" || lower.startsWith("admin/"))) problems.push(`${file.rel}: the admin page must stay out of public and mobile builds`);
   if (ARCHIVE.test(lower)) problems.push(`${file.rel}: nested archive`);
   if (/(^|\/)cordova\.js$/.test(lower)) problems.push(`${file.rel}: cordova.js stub (${file.size} bytes)`);
   if (/(^|\/)world\.json$/.test(lower)) problems.push(`${file.rel}: world.json sample`);
   if (/(^|\/)art\/companions\/pj-tiles\/[^/]+\.png$/.test(lower)) problems.push(`${file.rel}: PNG pyjama tile (ship the .webp)`);
-  if (TEXT.test(lower) && file.size < 8_000_000) {
+  if (TEXT.test(lower) && file.size < 8_000_000 && insideRoot(file.full)) {
     const text = readFileSync(file.full, "utf8");
     if (FOREIGN.test(text) || FOREIGN.test(lower)) problems.push(`${file.rel}: names LaRobotica or TownLink`);
     if (lower.endsWith(".json")) {
