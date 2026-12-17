@@ -300,6 +300,9 @@ describe("page wiring and locked design decisions", () => {
     const companion = html.slice(html.indexOf('id="companion"'), html.indexOf('id="comingSoon"'));
     expect(companion).toMatch(/class="phone-dock-pill" id="phoneBtn"[^>]*aria-haspopup="dialog"[^>]*aria-controls="phoneDialog"/);
     expect(companion).toContain('id="phoneDockLabel"');
+    expect(companion).toContain('class="phone-dock-icon-body"');
+    expect(companion).toContain('class="phone-dock-icon-screen"');
+    expect(css).toContain(".phone-dock-icon { width: 30px; height: 30px;");
     expect(companion).toMatch(/id="phoneNew"[^>]*hidden/);
     const pill = css.slice(css.indexOf(".phone-dock-pill {"), css.indexOf("}", css.indexOf(".phone-dock-pill {")));
     expect(pill).toContain("position: fixed");
