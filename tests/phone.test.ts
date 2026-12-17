@@ -286,18 +286,26 @@ describe("page wiring and locked design decisions", () => {
   const css = readFileSync(path.resolve("src/style.css"), "utf8");
 
   it("D4: hub labels are the app's own names, with no iLands wording anywhere", () => {
-    expect([...HUB_LABELS]).toEqual(["The goal", "From the chart", "Natal chart", "Their phone"]);
-    expect(PHONE_LABEL).toBe("Their phone");
+    expect([...HUB_LABELS]).toEqual(["The goal", "From the chart", "Natal chart"]);
+    expect(PHONE_LABEL).toBe("Their Phone");
     for (const label of ["The goal", "From the chart", "Natal chart"]) expect(html).toContain(label);
     const sources = [html, css, ...readdirSync(path.resolve("src")).filter((name) => name.endsWith(".ts")).map((name) => readFileSync(path.resolve("src", name), "utf8")), ...readdirSync(path.resolve("src/phone")).map((name) => readFileSync(path.resolve("src/phone", name), "utf8"))];
     for (const source of sources) expect(source).not.toMatch(ILANDS);
   });
 
-  it("puts Their phone button in the Who card under the big three, and a labelled dialog", () => {
-    const who = html.slice(html.indexOf('class="card who"'), html.indexOf('class="card sky"'));
-    expect(who.indexOf('id="big3"')).toBeGreaterThan(-1);
-    expect(who.indexOf('id="phoneBtn"')).toBeGreaterThan(who.indexOf('id="big3"'));
-    expect(who).toMatch(/id="phoneBtn"[^>]*>Their phone</);
+  it("opens the phone from one floating dock pill, with a labelled dialog", () => {
+    // Option B: no plain "Their phone" button in the Who card or the Sky & Room hub.
+    expect(html).not.toContain('id="hubPhone"');
+    expect(html.match(/id="phoneBtn"/g)?.length).toBe(1);
+    const companion = html.slice(html.indexOf('id="companion"'), html.indexOf('id="comingSoon"'));
+    expect(companion).toMatch(/class="phone-dock-pill" id="phoneBtn"[^>]*aria-haspopup="dialog"[^>]*aria-controls="phoneDialog"/);
+    expect(companion).toContain('id="phoneDockLabel"');
+    expect(companion).toMatch(/id="phoneNew"[^>]*hidden/);
+    const pill = css.slice(css.indexOf(".phone-dock-pill {"), css.indexOf("}", css.indexOf(".phone-dock-pill {")));
+    expect(pill).toContain("position: fixed");
+    expect(pill).toContain("env(safe-area-inset-bottom");
+    expect(pill).toContain("border: 2px solid var(--gold)");
+    expect(pill).toContain("border-radius: 999px");
     expect(html).toMatch(/<dialog id="phoneDialog"[^>]*aria-labelledby="phoneTitle"/);
     expect(html).toMatch(/id="phoneClose"[^>]*aria-label="Close their phone"/);
   });

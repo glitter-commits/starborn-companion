@@ -186,6 +186,7 @@ function authorShade(author: string): number {
 export function mountPhone(deps: PhoneDeps): PhoneHandle {
   const button = document.querySelector<HTMLButtonElement>("#phoneBtn");
   const badge = document.querySelector<HTMLElement>("#phoneNew");
+  const dockLabel = document.querySelector<HTMLElement>("#phoneDockLabel");
   const dialog = document.querySelector<HTMLDialogElement>("#phoneDialog");
   const screenHost = document.querySelector<HTMLElement>("#phoneScreen");
   const title = document.querySelector<HTMLElement>("#phoneTitle");
@@ -729,7 +730,16 @@ export function mountPhone(deps: PhoneDeps): PhoneHandle {
     const life = lifeOf(companion);
     const previous = save.openedAt[companion.id] ?? null;
     const { fresh } = newSince(life?.notifications ?? [], previous, companion.place.tz);
-    if (badge) badge.hidden = previous === null || fresh.length === 0;
+    // Option B dock pill: "<Name>'s Phone", with the same new-since-last-open count the old
+    // "· new" marker used (hidden on the first open and at zero).
+    const dockName = `${companion.name}'s Phone`;
+    if (dockLabel) dockLabel.textContent = dockName;
+    const newCount = previous === null ? 0 : fresh.length;
+    if (badge) {
+      badge.hidden = newCount === 0;
+      badge.textContent = String(newCount);
+    }
+    button.setAttribute("aria-label", newCount > 0 ? `${dockName}, ${newCount} new` : dockName);
     if (!dialog?.hasAttribute("open")) return;
     // Repainting replaces the screen, so put focus back where goTo() left it (the "glide to wake" button on the lock screen).
     const hadFocus = Boolean(screenHost && document.activeElement && screenHost.contains(document.activeElement));
