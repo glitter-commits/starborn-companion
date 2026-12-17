@@ -7,6 +7,12 @@ def junitVersion = rootProject.ext.junitVersion
 def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
+// Release signing. Nothing secret is in the repository: the keystore and its passwords come from environment
+// variables (CI secrets) or from ~/.gradle/gradle.properties on your own machine. See docs/ANDROID-RELEASE.md.
+def releaseSetting = { String name -> System.getenv(name) ?: (project.findProperty(name) ?: null) }
+def releaseStoreFile = releaseSetting('STARBORN_KEYSTORE_FILE')
+def hasReleaseKeystore = releaseStoreFile && file(releaseStoreFile).exists()
+
 android {
     namespace = "dev.starborn.companion"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -23,9 +29,21 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        if (hasReleaseKeystore) {
+            release {
+                storeFile file(releaseStoreFile)
+                storePassword releaseSetting('STARBORN_KEYSTORE_PASSWORD')
+                keyAlias releaseSetting('STARBORN_KEY_ALIAS')
+                keyPassword releaseSetting('STARBORN_KEY_PASSWORD')
+            }
+        }
+    }
     buildTypes {
         release {
+            if (hasReleaseKeystore) signingConfig signingConfigs.release
             minifyEnabled true
+            shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
