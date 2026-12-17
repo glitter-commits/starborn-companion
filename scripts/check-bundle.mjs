@@ -10,7 +10,7 @@
  *   - a PNG pyjama tile (the build ships the WebP copies)
  * Usage: node scripts/check-bundle.mjs <dir> [--allow-admin]
  */
-import { lstatSync, readdirSync, readFileSync, realpathSync } from "node:fs";
+import { closeSync, constants, fstatSync, lstatSync, openSync, readdirSync, readFileSync, realpathSync } from "node:fs";
 import { join, relative, resolve, sep } from "node:path";
 
 const args = process.argv.slice(2);
@@ -48,7 +48,7 @@ function walk(dir) {
     const rel = relative(root, full).split(sep).join("/");
     if (info.isSymbolicLink()) out.push({ full, size: 0, rel, link: true });
     else if (info.isDirectory()) out.push(...walk(full));
-    else if (info.isFile()) out.push({ full, size: info.size, rel });
+    else if (info.isFile()) out.push({ full, size: info.size, dev: info.dev, ino: info.ino, rel });
   }
   return out;
 }
@@ -89,7 +89,19 @@ for (const file of files) {
       problems.push(file.rel + ": path escapes bundle or changed during scan");
       continue;
     }
-    const text = readFileSync(safePath, "utf8");
+    // Read the same file we inspected, even if its path is replaced during the scan.
+    const fd = openSync(safePath, constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0) | (constants.O_NONBLOCK ?? 0));
+    let text;
+    try {
+      const opened = fstatSync(fd);
+      if (!opened.isFile() || opened.dev !== file.dev || opened.ino !== file.ino || opened.size !== file.size) {
+        problems.push(file.rel + ": file changed during scan");
+        continue;
+      }
+      text = readFileSync(fd, "utf8");
+    } finally {
+      closeSync(fd);
+    }
     if (FOREIGN.test(text) || FOREIGN.test(lower)) problems.push(`${file.rel}: names LaRobotica or TownLink`);
     if (lower.endsWith(".json")) {
       try {
