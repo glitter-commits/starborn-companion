@@ -27,8 +27,9 @@ async function hatch(page) {
   const character = await page.locator("#character").innerText();
   const positions = await page.locator("#positions").innerText();
   if (!mood.trim()) throw new Error("Mood was empty");
-  if (!why.startsWith("Why they reached out:")) throw new Error(why);
-  if (!character.includes("character")) throw new Error(character);
+  if (!why.trim()) throw new Error("Daily text reason was empty");
+  if ((await page.locator(".text-phone-kicker").innerText()) !== "Why they reached out:") throw new Error("Daily text heading missing");
+  if (!character.includes("walks the island either way. The story doesn't wait.")) throw new Error(character);
   if (!positions.includes("Rising")) throw new Error(positions);
   if ((await page.locator("#wheel svg").count()) !== 1) throw new Error("Chart wheel missing");
   const body = await page.locator("body").innerText();
