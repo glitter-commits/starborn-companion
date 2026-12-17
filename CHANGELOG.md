@@ -2,6 +2,62 @@
 
 What has landed in Starborn Companion, newest first. Each note follows this repository. Dates are the days the work joined `main`. The same record is on the site at `changelog.html`.
 
+## 18 December 2026
+
+### Android release polish
+
+Android app.
+
+- Every date shown in the app now uses the Australian format, and date pickers show a DD/MM/YYYY read-out beside them.
+- Inside the Android app the offline cache is switched off, and any older copy it left behind is cleared, so the app always loads the current files.
+- The room tiles now use smaller WebP copies that look the same. The PNG originals stay in the repository.
+- The Android splash screen is rebuilt from the Starborn icon, without the hard black box.
+- The release build is smaller, and it can be signed for release. The admin page is left out of the app bundle.
+
+From pull requests #79 and #80.
+
+## 17 December 2026
+
+### An installable Android app and a home-screen app
+
+Android app and website.
+
+- Starborn Companion can be installed on an Android phone as an app, in portrait, with the existing hat art as its icon and splash.
+- The website can also be added to a phone's home screen, where it opens on its own like an app.
+- The hatchery, art and behaviour are the same as the website.
+
+From pull request #78.
+
+### The week, the daily text, the goal and Coming soon, restyled
+
+Companion page.
+
+- On a wide screen the week sits under Sky & Room. Newest days come first, and a long week scrolls inside its card.
+- The daily text is shown as a peek at the Starling's own phone, with "Why they reached out:" beside it.
+- The goal's steps are drawn as a star trail. The current step is highlighted and finished steps are gold.
+- The six Coming soon sneak peeks are sticker notes in cream, peach, mint and lilac.
+
+From pull request #77.
+
+### The week is always open
+
+Companion page.
+
+- The Starling's week is a normal card that is always open, with no disclosure arrow.
+- On a wide screen, Rant at Ruby fills the space beside the goal and the hatch buttons.
+
+From pull request #76.
+
+### The natal chart in the profile column, and a confirm step before letting a Starling go
+
+Companion page.
+
+- On a wide screen the natal chart sits in the left column under From the chart, scaled so the whole wheel shows.
+- Hatch another is a gold button, and Let them go is an ember button.
+- Letting a Starling go now opens a dialog first. The Starling is only cleared from this browser after the confirm button is pressed.
+
+From pull request #75.
+
 ## 15 December 2026
 
 ### Call voices only say a Starling's own lines
