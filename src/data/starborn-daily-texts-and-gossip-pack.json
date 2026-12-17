@@ -1,0 +1,104 @@
+{
+  "version": "1.0.0",
+  "project": "Starborn Companion",
+  "targetModule": "src/brief.ts",
+  "locale": {
+    "language": "en-AU",
+    "dateFormat": "DD/MM/YYYY",
+    "timezone": "Australia/Perth"
+  },
+  "dailyMoods": [
+    {
+      "id": "moon_aquarius",
+      "trigger": { "planet": "moon", "sign": "aquarius" },
+      "moodTitle": "A little apart, on purpose",
+      "texts": [
+        "Watching the tide line from the high rocks. Everyone's rushing today, I'm just taking notes.",
+        "Turned my phone face-down for two hours and solved three things I wasn't even thinking about. You good?",
+        "Not ignoring anyone, just orbiting slightly to the left today. Ping me if something genuinely weird happens."
+      ],
+      "whyReachedOut": [
+        "Transit Moon in Aquarius pulls focus toward quiet observation and big-picture patterns.",
+        "Transit Moon in Aquarius favours cool detachment and sudden clarity over small talk.",
+        "Transit Moon in Aquarius creates healthy distance so independent ideas can breathe."
+      ]
+    },
+    {
+      "id": "sun_conjunct_natal_mars",
+      "trigger": { "planet": "sun", "aspect": "conjunct", "target": "natal_mars" },
+      "moodTitle": "Feeling very main-character",
+      "texts": [
+        "Laid out every piece by size and weight before breakfast. Nothing gets past me today.",
+        "Picked the hardest task on the shelf just to prove I could finish it before noon. Nearly there.",
+        "If I walk any faster today I'm going to leave scorch marks on the floorboards. Send a target."
+      ],
+      "whyReachedOut": [
+        "Transit Sun meets your natal Mars, sharpening drive and direct action.",
+        "Transit Sun activating natal Mars brings bold energy and zero patience for stalling.",
+        "Transit Sun conjunct natal Mars turns quiet ambition into immediate momentum."
+      ]
+    },
+    {
+      "id": "moon_taurus",
+      "trigger": { "planet": "moon", "sign": "taurus" },
+      "moodTitle": "Rooted and unbothered",
+      "texts": [
+        "Made tea twice because the first cup cooled down while I was staring at a really good cloud.",
+        "Refuse to rush anything before lunch. If it's worth doing, it's worth doing with snacks."
+      ],
+      "whyReachedOut": [
+        "Transit Moon in Taurus slows the pace and rewards simple creature comforts.",
+        "Transit Moon in Taurus grounds the mood in patience, texture, and steady habits."
+      ]
+    },
+    {
+      "id": "venus_trine_natal_moon",
+      "trigger": { "planet": "venus", "aspect": "trine", "target": "natal_moon" },
+      "moodTitle": "Soft around the edges",
+      "texts": [
+        "Found a shiny pebble that reminded me of your last message, so naturally it lives on my desk now.",
+        "Tidied the windowsill just in case you drop by later. No pressure, just good lighting."
+      ],
+      "whyReachedOut": [
+        "Transit Venus harmonises with your natal Moon, making small gestures feel extra warm.",
+        "Transit Venus trine natal Moon encourages gentle connection and cosy hospitality."
+      ]
+    }
+  ],
+  "mercuryRetrograde": [
+    {
+      "id": "merc_rx_keys",
+      "normalIntent": "Left my keys by the kettle again.",
+      "scrambledText": "L3ft my k— [signal drift] —by the k3ttle ag4in. Check the third shelf if I ask later.",
+      "whyReachedOut": "Mercury is retrograde today; messages are arriving out of order, though their chart hasn't changed."
+    },
+    {
+      "id": "merc_rx_reef",
+      "normalIntent": "Do not trust the shortcut past the reef.",
+      "scrambledText": "Do NOT tr*st the sh0rtcut— [packet lost] —boots are full of sand. Take the long path.",
+      "whyReachedOut": "Mercury retrograde is tangling local directions and second-guessing simple plans."
+    },
+    {
+      "id": "merc_rx_reply",
+      "normalIntent": "I swore I replied to you yesterday.",
+      "scrambledText": "Typed a whole r3ply yest— [draft unsent] —still sitting in my outbox. Pretend this arrived on time.",
+      "whyReachedOut": "Mercury retrograde loves unsent drafts and crossed wires."
+    }
+  ],
+  "islandGossip": {
+    "compatibleCharts": [
+      "{A} tried to explain their current milestone to {B} over tea; {B} immediately drew a diagram that actually worked.",
+      "{A} and {B} spent the afternoon trading keepsakes on the porch and comparing birth-sky notes.",
+      "{B} caught {A} up too late again and quietly left a warm mug outside their door."
+    ],
+    "clashingCharts": [
+      "{A} reorganised the shared shelf by colour; {B} put it straight back by alphabetical order ten minutes later.",
+      "{A} insisted the tide was turning early; {B} pulled out an almanac just to prove them wrong by four minutes.",
+      "{A} and {B} both claimed the sunny armchair at noon and ended up sitting on opposite ends in stubborn silence."
+    ],
+    "retrogradeSky": [
+      "{A} sent {B} a three-word dare with zero context, and {B} spent all afternoon trying to decode it.",
+      "{A} and {B} both forgot why they walked down to the water, agreed it was Mercury's fault, and went back for biscuits."
+    ]
+  }
+}

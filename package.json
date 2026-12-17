@@ -6,14 +6,16 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "build": "tsc --noEmit && vite build && node scripts/check-bundle.mjs dist",
+    "build:admin": "tsc --noEmit && STARBORN_INCLUDE_ADMIN=1 vite build && node scripts/check-bundle.mjs dist --allow-admin",
     "preview": "vite preview --host 127.0.0.1",
     "test": "vitest run",
-    "android:apk": "npm run build:mobile && npm run cap:sync && cd android && ./gradlew assembleDebug",
-    "build:mobile": "tsc --noEmit && vite build --mode mobile",
+    "build:mobile": "tsc --noEmit && vite build --mode mobile && node scripts/check-bundle.mjs dist --mobile",
     "check:bundle": "node scripts/check-bundle.mjs dist",
-    "cap:sync": "npx cap sync android && node scripts/fill-cordova-stubs.mjs android/app/src/main/assets/public && node scripts/check-bundle.mjs --mobile dist android/app/src/main/assets/public",
-    "android:release": "npm run build:mobile && npm run cap:sync && cd android && ./gradlew assembleRelease"
+    "cap:sync": "npx cap sync android && node scripts/omit-empty-cordova.mjs android/app/src/main/assets/public && node scripts/check-bundle.mjs android/app/src/main/assets/public --mobile",
+    "android:sync": "npm run build:mobile && npm run cap:sync",
+    "android:apk": "npm run android:sync && cd android && ./gradlew assembleDebug",
+    "android:release": "npm run android:sync && cd android && ./gradlew bundleRelease assembleRelease"
   },
   "dependencies": {
     "@capacitor/android": "^9.2.0",

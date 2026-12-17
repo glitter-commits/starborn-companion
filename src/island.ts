@@ -1,5 +1,5 @@
 import { aspectFamily } from "./aspects";
-import { createVoiceBrief, type SkyFacts, type VoiceBrief } from "./brief";
+import { createVoiceBrief, packMarsStep, type SkyFacts, type VoiceBrief } from "./brief";
 import { castChart, isRetrograde, tropicalLongitude, BODIES, type BodyName, type NatalChart } from "./chart";
 import { eventLine, fillerLine, goalNoteLine, stretchLine } from "./diaryCopy";
 import { signOf } from "./format";
@@ -282,6 +282,7 @@ export function voiceBrief(facts: SkyFacts, life: IslandLife, status: string): V
       stepLabel: life.goal.stepLabel,
       completedGoal: life.goal.completedGoal,
     },
+    goalProp: facts.marsSign ? packMarsStep(facts.marsSign, life.goal.step) : null,
   });
 }
 

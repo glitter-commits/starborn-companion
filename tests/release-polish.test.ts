@@ -67,7 +67,9 @@ describe("bundle guardrail", () => {
     const admin = mkdtempSync(join(tmpdir(), "sb-admin-"));
     mkdirSync(join(admin, "admin"));
     writeFileSync(join(admin, "admin/index.html"), "x");
-    expect(run([admin])).toBe(true);
+    expect(run([admin])).toBe(false);
+    expect(run(["--allow-admin", admin])).toBe(true);
+    expect(run(["--mobile", "--allow-admin", admin])).toBe(false);
     expect(run(["--mobile", admin])).toBe(false);
 
     for (const [name, body] of [["pack.zip", "x"], ["cordova.js", ""], ["world.json", "{}"]] as const) {

@@ -342,7 +342,7 @@ describe("Phase 5A visits", () => {
 
   it("keeps the visit view out of the entry chunk", () => {
     const out = mkdtempSync(path.join(tmpdir(), "starborn-5a-"));
-    execFileSync("npx", ["vite", "build", "--mode", "production", "--outDir", out, "--emptyOutDir", "--bypass-lock"], {
+    execFileSync(process.execPath, ["node_modules/vite/bin/vite.js", "build", "--mode", "production", "--outDir", out, "--emptyOutDir", "--bypass-lock"], {
       stdio: "pipe",
       env: { ...process.env, NODE_ENV: "production" },
     });

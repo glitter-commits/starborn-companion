@@ -20,14 +20,9 @@
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
 
-# Capacitor finds plugins and their methods by reflection: keep them through minifyEnabled.
--keep public class * extends com.getcapacitor.Plugin { *; }
--keep @com.getcapacitor.annotation.CapacitorPlugin public class * {
-    @com.getcapacitor.annotation.PermissionCallback <methods>;
-    @com.getcapacitor.annotation.ActivityCallback <methods>;
-    @com.getcapacitor.PluginMethod public <methods>;
-}
--keepattributes *Annotation*, JavascriptInterface
--keepclassmembers class * {
-    @android.webkit.JavascriptInterface <methods>;
-}
+# Capacitor: keep the bridge, plugins and their @PluginMethod entry points, which are called by reflection.
+-keep class com.getcapacitor.** { *; }
+-keep @com.getcapacitor.annotation.CapacitorPlugin public class * { *; }
+-keepclassmembers class * { @com.getcapacitor.PluginMethod public <methods>; }
+-keepclassmembers class * { @android.webkit.JavascriptInterface <methods>; }
+-keepattributes *Annotation*,JavascriptInterface,Signature,InnerClasses

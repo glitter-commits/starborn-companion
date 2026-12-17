@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-AU">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -115,7 +115,8 @@
           </fieldset>
           <div id="customFields" class="when-fields" hidden>
             <label class="field" for="fDate">Date
-              <input id="fDate" type="date">
+              <input id="fDate" type="date" lang="en-AU" aria-describedby="fDateAU">
+              <output id="fDateAU" class="date-au" for="fDate" aria-live="polite"></output>
             </label>
             <label class="field" for="fTime">Local time
               <input id="fTime" type="time">
@@ -191,7 +192,8 @@
         <div class="daybar">
           <button type="button" class="icon-button" id="prevDay" aria-label="Previous day">‹</button>
           <label class="field" for="skyDate">Sky day
-            <input id="skyDate" type="date" aria-describedby="skyHint">
+            <input id="skyDate" type="date" lang="en-AU" aria-describedby="skyDateAU skyHint">
+            <output id="skyDateAU" class="date-au" for="skyDate" aria-live="polite"></output>
           </label>
           <button type="button" class="icon-button" id="nextDay" aria-label="Next day">›</button>
           <button type="button" class="button" id="todayBtn">Today</button>

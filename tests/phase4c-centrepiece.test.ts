@@ -274,7 +274,7 @@ describe("Phase 4C: the sculpture is decoration only", () => {
       for (const entry of readdirSync(dir, { withFileTypes: true })) {
         const full = path.join(dir, entry.name);
         if (entry.isDirectory()) walk(full);
-        else if (/\.ts$/.test(entry.name) && /new (GLTFLoader|DRACOLoader)\(/.test(readFileSync(full, "utf8"))) hits.push(path.relative(src, full));
+        else if (/\.ts$/.test(entry.name) && /new (GLTFLoader|DRACOLoader)\(/.test(readFileSync(full, "utf8"))) hits.push(path.relative(src, full).split(path.sep).join("/"));
       }
     };
     walk(src);
@@ -317,7 +317,7 @@ describe("Phase 4C: the sculpture is decoration only", () => {
 describe("Phase 4C: bundle", () => {
   it("keeps the model, GLTFLoader and DRACOLoader out of the entry chunk (lazy chunks only)", () => {
     const out = mkdtempSync(path.join(tmpdir(), "starborn-4c-bundle-"));
-    execFileSync("npx", ["vite", "build", "--mode", "production", "--outDir", out, "--emptyOutDir", "--bypass-lock"], { stdio: "pipe", env: { ...process.env, NODE_ENV: "production" } });
+    execFileSync(process.execPath, ["node_modules/vite/bin/vite.js", "build", "--mode", "production", "--outDir", out, "--emptyOutDir", "--bypass-lock"], { stdio: "pipe", env: { ...process.env, NODE_ENV: "production" } });
     const html = readFileSync(path.join(out, "index.html"), "utf8");
     const files = readdirSync(path.join(out, "assets")).filter((name) => name.endsWith(".js"));
     const entry = files.find((name) => html.includes("assets/" + name));

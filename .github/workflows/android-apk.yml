@@ -55,9 +55,39 @@ jobs:
       - name: Copy the site into the Android project and check the bundle
         run: npm run cap:sync
 
+      - name: Check the APK web bundle (no admin, zips, cordova.js or world samples)
+        run: node scripts/check-bundle.mjs android/app/src/main/assets/public
+
       - name: Build the debug APK
         working-directory: android
         run: ./gradlew assembleDebug --no-daemon
+
+      # Release build: R8 minify + resource shrinking, signed with the release keystore when the four
+      # STARBORN_* repository secrets are set (docs/android-signing-ci.md). Without them it is skipped, not faked.
+      - name: Build the signed release APK and bundle
+        env:
+          STARBORN_KEYSTORE_BASE64: ${{ secrets.STARBORN_KEYSTORE_BASE64 }}
+          STARBORN_KEYSTORE_PASSWORD: ${{ secrets.STARBORN_KEYSTORE_PASSWORD }}
+          STARBORN_KEY_ALIAS: ${{ secrets.STARBORN_KEY_ALIAS }}
+          STARBORN_KEY_PASSWORD: ${{ secrets.STARBORN_KEY_PASSWORD }}
+        run: |
+          if [ -z "$STARBORN_KEYSTORE_BASE64" ]; then
+            echo "No release keystore secrets set; skipping the release build."
+            exit 0
+          fi
+          export STARBORN_KEYSTORE_FILE="$RUNNER_TEMP/starborn-release.jks"
+          printf '%s' "$STARBORN_KEYSTORE_BASE64" | base64 -d > "$STARBORN_KEYSTORE_FILE"
+          cd android && ./gradlew assembleRelease bundleRelease --no-daemon
+          rm -f "$STARBORN_KEYSTORE_FILE"
+
+      - name: Upload the release build
+        if: hashFiles('android/app/build/outputs/apk/release/app-release.apk') != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: starborn-companion-release
+          path: |
+            android/app/build/outputs/apk/release/app-release.apk
+            android/app/build/outputs/bundle/release/app-release.aab
 
       - name: Name the download
         run: cp android/app/build/outputs/apk/debug/app-debug.apk starborn-companion.apk

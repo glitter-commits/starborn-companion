@@ -579,7 +579,7 @@ describe("Phase 3C: summaries and the isolated call save", () => {
 describe("Phase 3C: wiring", () => {
   it("keeps the call screen and engine out of the entry bundle, and adds no keys, and its only network call is our own voice route", () => {
     const out = mkdtempSync(path.join(tmpdir(), "starborn-3c-"));
-    execFileSync("npx", ["vite", "build", "--mode", "production", "--outDir", out, "--emptyOutDir", "--bypass-lock"], { stdio: "pipe", env: { ...process.env, NODE_ENV: "production" } });
+    execFileSync(process.execPath, ["node_modules/vite/bin/vite.js", "build", "--mode", "production", "--outDir", out, "--emptyOutDir", "--bypass-lock"], { stdio: "pipe", env: { ...process.env, NODE_ENV: "production" } });
     const assets = readdirSync(path.join(out, "assets")).filter((name) => name.endsWith(".js"));
     const html = readFileSync(path.join(out, "index.html"), "utf8");
     const entry = assets.find((name) => html.includes(`assets/${name}`));

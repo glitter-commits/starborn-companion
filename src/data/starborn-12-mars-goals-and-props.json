@@ -1,0 +1,241 @@
+{
+  "version": "1.0.0",
+  "project": "Starborn Companion",
+  "targetModule": "src/brief.ts",
+  "locale": {
+    "language": "en-AU",
+    "dateFormat": "DD/MM/YYYY",
+    "timezone": "Australia/Perth"
+  },
+  "rule": "Room background and base furniture follow Sun/Rising sign; the interactive 4-stage goal prop overlay follows Mars sign so room copy and visuals always match.",
+  "marsGoalsBySign": [
+    {
+      "marsSign": "aries",
+      "goalId": "forge-signal-beacon",
+      "goalTitle": "Light the Headland Beacon",
+      "propId": "brass-brazier",
+      "propLabel": "brass signal brazier",
+      "stageAssets": [
+        "art/props/goals/aries-brazier-1.webp",
+        "art/props/goals/aries-brazier-2.webp",
+        "art/props/goals/aries-brazier-3.webp",
+        "art/props/goals/aries-brazier-4.webp"
+      ],
+      "steps": [
+        { "step": 1, "roomCopy": "The brass brazier sits unlit on the hearth (step 1 of 4).", "milestone": "Gather dry driftwood and flint from the windswept point." },
+        { "step": 2, "roomCopy": "Kindling and copper reflectors fill the brass brazier (step 2 of 4).", "milestone": "Polish the storm-glass lenses so the flame carries past the reef." },
+        { "step": 3, "roomCopy": "A steady amber ember glows inside the brass brazier (step 3 of 4).", "milestone": "Test the shutter timing against the evening tide." },
+        { "step": 4, "roomCopy": "The brass brazier burns bright and clear (step 4 of 4).", "milestone": "Raise the finished beacon flame to guide boats home." }
+      ]
+    },
+    {
+      "marsSign": "taurus",
+      "goalId": "cure-heirloom-tea-cake",
+      "goalTitle": "Press an Heirloom Tea Cake",
+      "propId": "cedar-tea-press",
+      "propLabel": "cedar tea press",
+      "stageAssets": [
+        "art/props/goals/taurus-tea-press-1.webp",
+        "art/props/goals/taurus-tea-press-2.webp",
+        "art/props/goals/taurus-tea-press-3.webp",
+        "art/props/goals/taurus-tea-press-4.webp"
+      ],
+      "steps": [
+        { "step": 1, "roomCopy": "The empty cedar tea press rests on the sideboard (step 1 of 4).", "milestone": "Harvest silver-tip leaves and wild wattleseed at dawn." },
+        { "step": 2, "roomCopy": "Steamed leaves pack the cedar tea press (step 2 of 4).", "milestone": "Wilt and roll the harvest on warm stone trays." },
+        { "step": 3, "roomCopy": "Weighted stones tighten the cedar tea press (step 3 of 4).", "milestone": "Wrap the compressed cake in breathable mulberry paper." },
+        { "step": 4, "roomCopy": "A stamped, cured tea cake sits beside the cedar tea press (step 4 of 4).", "milestone": "Brew the first celebratory pot and log the tasting notes." }
+      ]
+    },
+    {
+      "marsSign": "gemini",
+      "goalId": "bind-island-field-almanac",
+      "goalTitle": "Bind the Island Field Almanac",
+      "propId": "letterpress-tray",
+      "propLabel": "portable letterpress tray",
+      "stageAssets": [
+        "art/props/goals/gemini-letterpress-1.webp",
+        "art/props/goals/gemini-letterpress-2.webp",
+        "art/props/goals/gemini-letterpress-3.webp",
+        "art/props/goals/gemini-letterpress-4.webp"
+      ],
+      "steps": [
+        { "step": 1, "roomCopy": "Loose lead type clutters the letterpress tray (step 1 of 4).", "milestone": "Collect local weather sayings and tide shortcuts from around the shore." },
+        { "step": 2, "roomCopy": "Half a column of metal type locks into the letterpress tray (step 2 of 4).", "milestone": "Typeset the first four pages and ink the proof roller." },
+        { "step": 3, "roomCopy": "Freshly printed pages dry beside the letterpress tray (step 3 of 4).", "milestone": "Sketch margin maps for the hidden coves." },
+        { "step": 4, "roomCopy": "A stitched pocket almanac crowns the letterpress tray (step 4 of 4).", "milestone": "Hand-sew the spine and tuck a ribbon bookmark inside." }
+      ]
+    },
+    {
+      "marsSign": "cancer",
+      "goalId": "preserve-tidal-lantern-jars",
+      "goalTitle": "Preserve a Shelf of Tidal Jars",
+      "propId": "apothecary-pantry-rack",
+      "propLabel": "oak pantry rack",
+      "stageAssets": [
+        "art/props/goals/cancer-pantry-rack-1.webp",
+        "art/props/goals/cancer-pantry-rack-2.webp",
+        "art/props/goals/cancer-pantry-rack-3.webp",
+        "art/props/goals/cancer-pantry-rack-4.webp"
+      ],
+      "steps": [
+        { "step": 1, "roomCopy": "Empty glass jars line the oak pantry rack (step 1 of 4).", "milestone": "Gather sea-salt crystals, wild berries, and clean rainwater." },
+        { "step": 2, "roomCopy": "Two simmered preserves cool on the oak pantry rack (step 2 of 4).", "milestone": "Simmer coastal jam and seal the lids with beeswax." },
+        { "step": 3, "roomCopy": "Hand-lettered labels decorate the oak pantry rack (step 3 of 4).", "milestone": "Date every jar in DD/MM/YYYY and wrap them in gingham cloth." },
+        { "step": 4, "roomCopy": "Every shelf of the oak pantry rack glows with full jars (step 4 of 4).", "milestone": "Set aside a welcome basket for rainy island evenings." }
+      ]
+    },
+    {
+      "marsSign": "leo",
+      "goalId": "gild-solstice-orrery",
+      "goalTitle": "Gild the Solstice Orrery",
+      "propId": "sunburst-orrery",
+      "propLabel": "gilded tabletop orrery",
+      "stageAssets": [
+        "art/props/goals/leo-orrery-1.webp",
+        "art/props/goals/leo-orrery-2.webp",
+        "art/props/goals/leo-orrery-3.webp",
+        "art/props/goals/leo-orrery-4.webp"
+      ],
+      "steps": [
+        { "step": 1, "roomCopy": "Bare brass rings rest on the tabletop orrery (step 1 of 4).", "milestone": "Align the central sun-sphere to local noon." },
+        { "step": 2, "roomCopy": "Hand-painted enamel planets orbit the tabletop orrery (step 2 of 4).", "milestone": "Fit the inner planetary gears and test their spin." },
+        { "step": 3, "roomCopy": "Gold-leaf stars catch the light on the tabletop orrery (step 3 of 4).", "milestone": "Burnish the outer zodiac ring until it gleams." },
+        { "step": 4, "roomCopy": "The gilded tabletop orrery turns smoothly in full splendour (step 4 of 4).", "milestone": "Unveil the finished centerpiece at sunset." }
+      ]
+    },
+    {
+      "marsSign": "virgo",
+      "goalId": "catalogue-cove-shells",
+      "goalTitle": "Catalogue the Cove Shells",
+      "propId": "specimen-shell-tray",
+      "propLabel": "specimen shell tray",
+      "stageAssets": [
+        "art/props/goals/virgo-shell-tray-1.webp",
+        "art/props/goals/virgo-shell-tray-2.webp",
+        "art/props/goals/virgo-shell-tray-3.webp",
+        "art/props/goals/virgo-shell-tray-4.webp"
+      ],
+      "steps": [
+        { "step": 1, "roomCopy": "Three tide-worn shells sit in the first slot of the specimen shell tray (step 1 of 4).", "milestone": "Collect intact auger and cowrie shells along the low-tide flats." },
+        { "step": 2, "roomCopy": "Sorted shells fill half the specimen shell tray (step 2 of 4).", "milestone": "Clean, measure, and group specimens by spiral count." },
+        { "step": 3, "roomCopy": "Inked taxonomy cards sit beside the specimen shell tray (step 3 of 4).", "milestone": "Cross-check rare finds against the old lighthouse tide ledger." },
+        { "step": 4, "roomCopy": "Every compartment of the specimen shell tray is labelled and complete (step 4 of 4).", "milestone": "Close the velvet lid on a finished coastal archive." }
+      ]
+    },
+    {
+      "marsSign": "libra",
+      "goalId": "balance-wind-chime-mobile",
+      "goalTitle": "Balance the Sea-Glass Mobile",
+      "propId": "sea-glass-mobile",
+      "propLabel": "hanging sea-glass mobile",
+      "stageAssets": [
+        "art/props/goals/libra-mobile-1.webp",
+        "art/props/goals/libra-mobile-2.webp",
+        "art/props/goals/libra-mobile-3.webp",
+        "art/props/goals/libra-mobile-4.webp"
+      ],
+      "steps": [
+        { "step": 1, "roomCopy": "A single driftwood arm hangs from the sea-glass mobile (step 1 of 4).", "milestone": "Gather frosted blue and green sea-glass shards from the cove." },
+        { "step": 2, "roomCopy": "Matched glass drops tilt on the sea-glass mobile (step 2 of 4).", "milestone": "Drill fine wire loops and pair each piece by weight." },
+        { "step": 3, "roomCopy": "Three tiers sway gently on the sea-glass mobile (step 3 of 4).", "milestone": "Adjust the silk threads until every arm hangs level." },
+        { "step": 4, "roomCopy": "The sea-glass mobile chimes softly in perfect balance (step 4 of 4).", "milestone": "Hang it by the window to catch afternoon sea breezes." }
+      ]
+    },
+    {
+      "marsSign": "scorpio",
+      "goalId": "decode-cipher-star-diary",
+      "goalTitle": "Decode the Cipher Star Diary",
+      "propId": "obsidian-ink-stand",
+      "propLabel": "obsidian ink stand",
+      "stageAssets": [
+        "art/props/goals/scorpio-ink-stand-1.webp",
+        "art/props/goals/scorpio-ink-stand-2.webp",
+        "art/props/goals/scorpio-ink-stand-3.webp",
+        "art/props/goals/scorpio-ink-stand-4.webp"
+      ],
+      "steps": [
+        { "step": 1, "roomCopy": "A locked leather folio sits beside the obsidian ink stand (step 1 of 4).", "milestone": "Mix iron-gall ink and trace the faint marginalia." },
+        { "step": 2, "roomCopy": "Decoded star-glyph rubbings surround the obsidian ink stand (step 2 of 4).", "milestone": "Match the symbol wheel to midnight eclipse dates." },
+        { "step": 3, "roomCopy": "A brass key rests unlocked on the obsidian ink stand (step 3 of 4).", "milestone": "Translate the hidden final chapter under candlelight." },
+        { "step": 4, "roomCopy": "The open folio gleams beside the obsidian ink stand (step 4 of 4).", "milestone": "Seal your own coded postscript inside the back cover." }
+      ]
+    },
+    {
+      "marsSign": "sagittarius",
+      "goalId": "chart-twelve-shores-atlas",
+      "goalTitle": "Chart the Twelve Shores Atlas",
+      "propId": "drafting-map-table",
+      "propLabel": "rolled map stand",
+      "stageAssets": [
+        "art/props/goals/sagittarius-map-stand-1.webp",
+        "art/props/goals/sagittarius-map-stand-2.webp",
+        "art/props/goals/sagittarius-map-stand-3.webp",
+        "art/props/goals/sagittarius-map-stand-4.webp"
+      ],
+      "steps": [
+        { "step": 1, "roomCopy": "A blank vellum scroll waits on the rolled map stand (step 1 of 4).", "milestone": "Take compass bearings from the highest ridge at sunrise." },
+        { "step": 2, "roomCopy": "Coastline contours take shape on the rolled map stand (step 2 of 4).", "milestone": "Plot the reefs, currents, and safe anchorages." },
+        { "step": 3, "roomCopy": "Star-navigation lines crisscross the rolled map stand (step 3 of 4).", "milestone": "Ink the cardinal rose and distance scale." },
+        { "step": 4, "roomCopy": "A full-colour island atlas unrolls on the rolled map stand (step 4 of 4).", "milestone": "Mark the horizon route for the next voyage." }
+      ]
+    },
+    {
+      "marsSign": "capricorn",
+      "goalId": "restore-stone-sundial",
+      "goalTitle": "Restore the Cliffside Sundial",
+      "propId": "carved-plinth-dial",
+      "propLabel": "stone plinth sundial",
+      "stageAssets": [
+        "art/props/goals/capricorn-sundial-1.webp",
+        "art/props/goals/capricorn-sundial-2.webp",
+        "art/props/goals/capricorn-sundial-3.webp",
+        "art/props/goals/capricorn-sundial-4.webp"
+      ],
+      "steps": [
+        { "step": 1, "roomCopy": "Weathered limestone blocks sit on the stone plinth sundial (step 1 of 4).", "milestone": "Scrub salt lichen from the carved Roman numerals." },
+        { "step": 2, "roomCopy": "Freshly chiseled hour lines mark the stone plinth sundial (step 2 of 4).", "milestone": "Level the base slab against true south." },
+        { "step": 3, "roomCopy": "A bronze gnomon blade stands bolted to the stone plinth sundial (step 3 of 4).", "milestone": "Calibrate the shadow angle at solar noon." },
+        { "step": 4, "roomCopy": "The stone plinth sundial casts a razor-sharp shadow to the minute (step 4 of 4).", "milestone": "Record the seasonal solstice markers in stone." }
+      ]
+    },
+    {
+      "marsSign": "aquarius",
+      "goalId": "build-sky-wave-receiver",
+      "goalTitle": "Build a Sky-Wave Receiver",
+      "propId": "copper-coil-radio",
+      "propLabel": "copper-coil receiver",
+      "stageAssets": [
+        "art/props/goals/aquarius-receiver-1.webp",
+        "art/props/goals/aquarius-receiver-2.webp",
+        "art/props/goals/aquarius-receiver-3.webp",
+        "art/props/goals/aquarius-receiver-4.webp"
+      ],
+      "steps": [
+        { "step": 1, "roomCopy": "Spools of wire and a crystal diode sit on the copper-coil receiver (step 1 of 4).", "milestone": "Wind the primary copper antenna coil by hand." },
+        { "step": 2, "roomCopy": "Vacuum tubes and dials mount onto the copper-coil receiver (step 2 of 4).", "milestone": "Solder the tuning condenser and ground wire." },
+        { "step": 3, "roomCopy": "A faint blue filament hums inside the copper-coil receiver (step 3 of 4).", "milestone": "Filter out static to isolate high-altitude weather pings." },
+        { "step": 4, "roomCopy": "The copper-coil receiver locks onto crisp celestial signals (step 4 of 4).", "milestone": "Log the first clear transmission from across the water." }
+      ]
+    },
+    {
+      "marsSign": "pisces",
+      "goalId": "paint-dreamtide-triptych",
+      "goalTitle": "Paint the Dreamtide Triptych",
+      "propId": "watercolour-easel",
+      "propLabel": "folding watercolour easel",
+      "stageAssets": [
+        "art/props/goals/pisces-easel-1.webp",
+        "art/props/goals/pisces-easel-2.webp",
+        "art/props/goals/pisces-easel-3.webp",
+        "art/props/goals/pisces-easel-4.webp"
+      ],
+      "steps": [
+        { "step": 1, "roomCopy": "Three stretched cotton panels rest on the folding watercolour easel (step 1 of 4).", "milestone": "Grind lapis, sea-foam, and pearl pigments into shells." },
+        { "step": 2, "roomCopy": "Soft indigo washes bloom across the folding watercolour easel (step 2 of 4).", "milestone": "Lay down the twilight horizon and mist layers." },
+        { "step": 3, "roomCopy": "Silver constellation reflections shimmer on the folding watercolour easel (step 3 of 4).", "milestone": "Detail the tide-pool lanterns with a fine sable brush." },
+        { "step": 4, "roomCopy": "The finished triptych glows warmly on the folding watercolour easel (step 4 of 4).", "milestone": "Varnish the panels and sign the corner with a star sigil." }
+      ]
+    }
+  ]
+}

@@ -9,7 +9,7 @@ if (keystorePropsFile.exists()) {
 }
 def releaseSetting = { String key, String envName ->
     def fromFile = keystoreProps.getProperty(key)
-    return fromFile ?: System.getenv(envName)
+    return fromFile ?: System.getenv(envName) ?: project.findProperty(envName)
 }
 def releaseStoreFile = releaseSetting('storeFile', 'STARBORN_KEYSTORE_FILE')
 def hasReleaseSigning = releaseStoreFile && releaseSetting('storePassword', 'STARBORN_KEYSTORE_PASSWORD') && releaseSetting('keyAlias', 'STARBORN_KEY_ALIAS') && releaseSetting('keyPassword', 'STARBORN_KEY_PASSWORD')

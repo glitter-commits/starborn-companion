@@ -1,6 +1,6 @@
 import { execSync } from "node:child_process";
-import { existsSync, readdirSync, rmSync } from "node:fs";
-import { resolve } from "node:path";
+import { existsSync, readdirSync, rmSync, statSync } from "node:fs";
+import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
 
@@ -19,23 +19,35 @@ const dropUnusedDracoCopies = {
 };
 
 /**
- * public/ is copied into dist/ whole. Two things from it never ship:
- * - the original pj-tiles PNGs (the app loads the WebP copies), on every build;
- * - the admin page, on the Android build (vite build --mode mobile, or npm run build:mobile). The website keeps /admin behind Cloudflare Access.
- * Only files inside the build output are touched; the sources in public/ stay as they are.
+ * Release guardrails. Vite copies all of public/ into dist/, so these source files would otherwise ship to the site and,
+ * through `npx cap sync`, into the APK. They stay in the repository and are only left out of the built output:
+ * - public/admin/ (the Cloudflare Access admin page). Set STARBORN_INCLUDE_ADMIN=1 for a build that keeps it.
+ * - the PNG pyjama tiles, which have WebP copies beside them.
+ * - nested archives and cordova.js stubs, should any reach public/.
+ * scripts/check-bundle.mjs then fails the build if any of them, a world.json sample or a LaRobotica name is still there.
  */
-let buildMode = "production";
-const trimBuildOutput = {
-  name: "trim-build-output",
+const includeAdmin = process.env.STARBORN_INCLUDE_ADMIN === "1";
+const keepOutOfBuilds = {
+  name: "keep-out-of-builds",
   apply: "build" as const,
-  configResolved(config: { mode: string }) {
-    buildMode = config.mode;
-  },
   closeBundle() {
     const outDir = resolve(rootDir, "dist");
-    const tiles = resolve(outDir, "art/companions/pj-tiles");
-    if (existsSync(tiles)) for (const name of readdirSync(tiles)) if (name.endsWith(".png")) rmSync(resolve(tiles, name));
-    if (buildMode === "mobile") rmSync(resolve(outDir, "admin"), { recursive: true, force: true });
+    if (!existsSync(outDir)) return;
+    if (!includeAdmin) rmSync(join(outDir, "admin"), { recursive: true, force: true });
+    const walk = (dir: string): void => {
+      for (const name of readdirSync(dir)) {
+        const full = join(dir, name);
+        if (statSync(full).isDirectory()) {
+          walk(full);
+          continue;
+        }
+        const archive = /\.(zip|apk|aab|jar|7z|rar|tar|gz|tgz)$/i.test(name);
+        const cordova = name.toLowerCase() === "cordova.js";
+        const pjPng = /[\\/]art[\\/]companions[\\/]pj-tiles$/.test(dir) && name.endsWith(".png") && existsSync(join(dir, name.replace(/\.png$/, ".webp")));
+        if (archive || cordova || pjPng) rmSync(full, { force: true });
+      }
+    };
+    walk(outDir);
   },
 };
 
@@ -53,7 +65,7 @@ function appCommit(): string {
 export default defineConfig({
   define: { __APP_COMMIT__: JSON.stringify(appCommit()) },
   base: "./",
-  plugins: [dropUnusedDracoCopies, trimBuildOutput],
+  plugins: [dropUnusedDracoCopies, keepOutOfBuilds],
   build: {
     rollupOptions: {
       input: {
