@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 
 describe("production bundle", () => {
   it("leaves the preview clock out of the built script", () => {
-    execFileSync("npx", ["vite", "build", "--mode", "production", "--bypass-lock"], {
+    execFileSync(process.execPath, ["node_modules/vite/bin/vite.js", "build", "--mode", "production", "--bypass-lock"], {
       stdio: "pipe",
       env: { ...process.env, NODE_ENV: "production" },
     });

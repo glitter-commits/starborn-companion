@@ -14,7 +14,7 @@ import { lstatSync, readdirSync, readFileSync, realpathSync } from "node:fs";
 import { join, relative, resolve, sep } from "node:path";
 
 const args = process.argv.slice(2);
-const allowAdmin = args.includes("--allow-admin");
+const allowAdmin = args.includes("--allow-admin") && !args.includes("--mobile");
 const rootArg = args.find((arg) => !arg.startsWith("--"));
 if (!rootArg) {
   console.error("Usage: node scripts/check-bundle.mjs <dir> [--allow-admin]");
@@ -84,7 +84,12 @@ for (const file of files) {
   if (/(^|\/)world\.json$/.test(lower)) problems.push(`${file.rel}: world.json sample`);
   if (/(^|\/)art\/companions\/pj-tiles\/[^/]+\.png$/.test(lower)) problems.push(`${file.rel}: PNG pyjama tile (ship the .webp)`);
   if (TEXT.test(lower) && file.size < 8_000_000 && insideRoot(file.full)) {
-    const text = readFileSync(file.full, "utf8");
+    const safePath = realpathSync(file.full);
+    if (!insideRoot(safePath) || safePath !== file.full) {
+      problems.push(file.rel + ": path escapes bundle or changed during scan");
+      continue;
+    }
+    const text = readFileSync(safePath, "utf8");
     if (FOREIGN.test(text) || FOREIGN.test(lower)) problems.push(`${file.rel}: names LaRobotica or TownLink`);
     if (lower.endsWith(".json")) {
       try {

@@ -8,7 +8,7 @@
   if (cap && typeof cap.isNativePlatform === "function" && cap.isNativePlatform()) {
     try {
       navigator.serviceWorker.getRegistrations().then(function (registrations) {
-        registrations.forEach(function (registration) { registration.unregister(); });
+        registrations.forEach(function (reg) { reg.unregister(); });
       }).catch(function () {});
       if (window.caches && typeof caches.keys === "function") {
         caches.keys().then(function (keys) {

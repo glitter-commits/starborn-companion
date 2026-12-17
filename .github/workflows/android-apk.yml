@@ -49,11 +49,11 @@ jobs:
       - name: Install
         run: npm ci
 
-      - name: Build the site
-        run: npm run build
+      - name: Build the site for the app (no admin page)
+        run: npm run build:mobile
 
-      - name: Copy the site into the Android project
-        run: npx cap sync android
+      - name: Copy the site into the Android project and check the bundle
+        run: npm run cap:sync
 
       - name: Check the APK web bundle (no admin, zips, cordova.js or world samples)
         run: node scripts/check-bundle.mjs android/app/src/main/assets/public
@@ -63,7 +63,7 @@ jobs:
         run: ./gradlew assembleDebug --no-daemon
 
       # Release build: R8 minify + resource shrinking, signed with the release keystore when the four
-      # STARBORN_* repository secrets are set (docs/ANDROID-RELEASE.md). Without them it is skipped, not faked.
+      # STARBORN_* repository secrets are set (docs/android-signing-ci.md). Without them it is skipped, not faked.
       - name: Build the signed release APK and bundle
         env:
           STARBORN_KEYSTORE_BASE64: ${{ secrets.STARBORN_KEYSTORE_BASE64 }}

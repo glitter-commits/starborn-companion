@@ -4,7 +4,10 @@ import { BODIES, wrap360, type BodyName, type NatalChart } from "./chart";
 export const APP_LOCALE = "en-AU";
 
 /** A civil date as DD/MM/YYYY, from its parts (month 1 to 12). */
-export function formatDateAU(year: number, month: number, day: number): string {
+export function formatDateAU(value: string): string;
+export function formatDateAU(year: number, month: number, day: number): string;
+export function formatDateAU(year: number | string, month?: number, day?: number): string {
+  if (typeof year === "string") return inputDateAU(year) || year;
   return `${String(day).padStart(2, "0")}/${String(month).padStart(2, "0")}/${String(year).padStart(4, "0")}`;
 }
 

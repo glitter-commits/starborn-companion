@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync, symlinkSync } from "node:fs";
+import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -20,6 +21,19 @@ function check(files: Record<string, string>, extra: string[] = []): { ok: boole
 }
 
 describe("release bundle guardrails", () => {
+  it("reports an external directory link without reading the target", () => {
+    const root = mkdtempSync(join(tmpdir(), "starborn-link-"));
+    const bundle = join(root, "bundle");
+    const outside = join(root, "outside");
+    mkdirSync(bundle);
+    mkdirSync(outside);
+    writeFileSync(join(outside, "sample.txt"), "TownLink");
+    symlinkSync(outside, join(bundle, "linked"), "junction");
+    const scan = spawnSync(process.execPath, ["scripts/check-bundle.mjs", bundle], { encoding: "utf8" });
+    expect(scan.status).toBe(1);
+    expect(scan.stderr).toContain("linked: symlink");
+    expect(scan.stderr).not.toContain("TownLink");
+  });
   it("passes a clean bundle", () => {
     expect(check({ "index.html": "<html></html>", "art/companions/pj-tiles/leo.webp": "x" }).ok).toBe(true);
   });
@@ -56,7 +70,8 @@ describe("release bundle guardrails", () => {
   it("runs the guardrails as part of npm run build and the Android sync", () => {
     const scripts = (JSON.parse(readFileSync("package.json", "utf8")) as { scripts: Record<string, string> }).scripts;
     expect(scripts.build).toContain("check-bundle.mjs dist");
-    expect(scripts["android:sync"]).toContain("check-bundle.mjs android/app/src/main/assets/public");
+    expect(scripts["android:sync"]).toContain("npm run cap:sync");
+    expect(scripts["cap:sync"]).toContain("check-bundle.mjs android/app/src/main/assets/public");
     expect(readFileSync("vite.config.ts", "utf8")).toContain('rmSync(join(outDir, "admin")');
   });
 });
