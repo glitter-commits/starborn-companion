@@ -1,4 +1,5 @@
 import type { VoiceBrief } from "../brief";
+import { hasSwearing } from "../profanity";
 import { pickIndex } from "../seed";
 import { awayPhraseOfLine, presenceOfLine, type Presence } from "../status";
 import { fillGossip, GOSSIP } from "../synastry";
@@ -27,7 +28,9 @@ export type Intent =
   | "about"
   | "thanks"
   | "goodbye"
-  | "smalltalk";
+  | "smalltalk"
+  /** The player swore. A kind, in-character nudge; the words are never repeated back. */
+  | "language";
 
 /** Plain-English topic names the end-of-call summary can list. */
 export const INTENT_TOPIC: Record<Intent, string | null> = {
@@ -43,6 +46,7 @@ export const INTENT_TOPIC: Record<Intent, string | null> = {
   thanks: null,
   goodbye: null,
   smalltalk: null,
+  language: null,
 };
 
 export type CallContext = {
@@ -295,7 +299,7 @@ function finish(intent: Intent, body: Frag, ctx: CallContext, state: CallState, 
 /** One reply to what the player typed or said. Mutates `state` (turn count, pools used, topics touched). */
 export function respond(ctx: CallContext, state: CallState, raw: string): CallReply {
   const said = cleanUserText(raw);
-  const intent = classifyIntent(said);
+  const intent: Intent = hasSwearing(said) ? "language" : classifyIntent(said);
   const topic = INTENT_TOPIC[intent];
   if (topic && !state.topics.includes(topic)) state.topics.push(topic);
   if (intent === "goodbye") {
@@ -321,4 +325,25 @@ export function allCallLines(ctx: CallContext): string[] {
   for (const pool of Object.values(AMBIENT)) out.push(...pool);
   out.push(SKY_EVENT_TAIL, INTEREST_LINE.replace("{interest}", "lighthouse songs"));
   return out;
+}
+
+// ---- Quick replies -------------------------------------------------------------------------------
+
+/** Tap-to-say prompts, in the order a phone call tends to go. Each maps to an intent the engine understands. */
+const QUICK: readonly [Intent, string][] = [
+  ["howAreYou", "How are you?"],
+  ["whatDoing", "What are you up to?"],
+  ["dayStory", "How was your day?"],
+  ["goal", "How's your goal going?"],
+  ["gossip", "Any gossip?"],
+  ["sky", "What's the sky doing?"],
+  ["cheer", "Proud of you"],
+];
+
+/** Up to three prompts for topics not touched yet, then a goodbye once the chat has had a few turns. */
+export function quickReplies(topics: readonly string[], userTurns: number): string[] {
+  const fresh = QUICK.filter(([intent]) => !topics.includes(INTENT_TOPIC[intent] ?? "")).map(([, text]) => text);
+  const picks = fresh.slice(0, 3);
+  if (userTurns >= 3 || picks.length < 3) picks.push("Bye for now");
+  return picks;
 }

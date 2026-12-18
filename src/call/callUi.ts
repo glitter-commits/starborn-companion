@@ -4,8 +4,10 @@ import { awayLineFor } from "../status";
 import type { Companion } from "../storage";
 import { civilDateInput } from "../time";
 import { sigilSvg } from "../wheel";
-import { buildCallContext, cleanUserText, newCallState, openingLine, respond, type CallContext, type CallReply, type CallState } from "./callEngine";
+import { quickReplies, buildCallContext, cleanUserText, newCallState, openingLine, respond, type CallContext, type CallReply, type CallState } from "./callEngine";
 import { canStartMic, choiceAfter, initialMic, micReduce, MIC_DENIED, MIC_NOTICE, MIC_UNSUPPORTED, type MicEvent, type MicState } from "./callMic";
+import { withNativeSpeech } from "./nativeSpeech";
+import { hasSwearing, maskSwearing } from "../profanity";
 import { browserSpeechEnv, createRecognizer, speechSupport, type Recognizer, type SpeechEnv } from "./callSpeech";
 import { browserVoiceDeps, speakLine, stopLine, type VoiceDeps } from "./callVoice";
 import { voiceForElement } from "./voiceMap";
@@ -74,7 +76,7 @@ export function openCall(host: CallHost): void {
   const title: HTMLElement = titleNode;
   const closeButton: HTMLButtonElement = closeNode;
 
-  const env = host.env ?? browserSpeechEnv();
+  const env = host.env ?? withNativeSpeech(browserSpeechEnv());
   const support = speechSupport(env);
   const voiceDeps = host.voice !== undefined ? host.voice : host.env ? null : browserVoiceDeps();
   const { companion, snapshot } = host;
@@ -130,7 +132,7 @@ export function openCall(host: CallHost): void {
   caption.hidden = true;
   const transcriptBox = el("section", "call-transcript");
   transcriptBox.setAttribute("aria-label", "Transcript");
-  const transcriptToggle = el("button", "call-transcript-toggle", "Transcript ▴");
+  const transcriptToggle = el("button", "call-transcript-toggle", "Chat ▴");
   transcriptToggle.type = "button";
   transcriptToggle.setAttribute("aria-expanded", "true");
   transcriptToggle.setAttribute("aria-controls", "callLog");
@@ -149,7 +151,7 @@ export function openCall(host: CallHost): void {
     log.hidden = !log.hidden;
     transcriptBox.dataset.open = String(!log.hidden);
     transcriptToggle.setAttribute("aria-expanded", String(!log.hidden));
-    transcriptToggle.textContent = log.hidden ? "Transcript ▾" : "Transcript ▴";
+    transcriptToggle.textContent = log.hidden ? "Chat ▾" : "Chat ▴";
     syncCaption();
     if (!log.hidden) log.scrollTop = log.scrollHeight;
   });
@@ -168,6 +170,9 @@ export function openCall(host: CallHost): void {
   const send = el("button", "button primary", "Send");
   send.type = "submit";
   form.append(typed, send);
+  // Quick replies: one tap says something, so the call feels like a conversation on a phone keyboard.
+  const chips = el("div", "call-chips");
+  chips.setAttribute("aria-label", "Things to say");
   const row = el("div", "call-row");
   const talk = el("button", "button", "Talk");
   talk.type = "button";
@@ -185,7 +190,7 @@ export function openCall(host: CallHost): void {
   const hintLine = el("p", "hint call-hint");
   hintLine.id = "callHint";
   hintLine.setAttribute("role", "status");
-  dock.append(form, row, hintLine);
+  dock.append(chips, form, row, hintLine);
 
   // ---- painting ----
   function paintState(): void {
@@ -219,6 +224,8 @@ export function openCall(host: CallHost): void {
   function paintControls(): void {
     const live = phase === "live";
     form.hidden = phase === "notice";
+    chips.hidden = !live;
+    for (const chip of chips.querySelectorAll("button")) chip.disabled = speaker === "thinking";
     transcriptBox.hidden = phase === "notice";
     typed.disabled = !live;
     send.disabled = !live;
@@ -241,11 +248,34 @@ export function openCall(host: CallHost): void {
     paintControls();
   }
 
+  function paintChips(): void {
+    chips.replaceChildren();
+    for (const say of quickReplies(engine.topics, userTurns)) {
+      const chip = el("button", "call-chip", say);
+      chip.type = "button";
+      chip.addEventListener("click", () => void handleUser(say));
+      chips.append(chip);
+    }
+  }
+
+  let typingRow: HTMLLIElement | null = null;
+  function showTyping(on: boolean): void {
+    typingRow?.remove();
+    typingRow = null;
+    if (!on) return;
+    typingRow = el("li", "call-line call-typing");
+    typingRow.dataset.who = "them";
+    typingRow.setAttribute("aria-label", `${companion.name} is replying`);
+    typingRow.append(el("span", "call-who", companion.name), el("p", "call-bubble call-them call-dots", "• • •"));
+    log.append(typingRow);
+    log.scrollTop = log.scrollHeight;
+  }
+
   function addLine(who: "them" | "you", text: string): void {
     const item = el("li", "call-line");
     item.dataset.who = who;
     const label = el("span", "call-who", who === "them" ? companion.name : "You");
-    const body = el("p", who === "them" ? "bubble call-bubble" : "call-bubble call-you", text);
+    const body = el("p", who === "them" ? "call-bubble call-them" : "call-bubble call-you", text);
     item.append(label, body);
     log.append(item);
     log.scrollTop = log.scrollHeight;
@@ -255,8 +285,12 @@ export function openCall(host: CallHost): void {
     }
   }
 
-  function say(reply: CallReply): void {
+  function say(raw: CallReply): void {
+    // Output side of the swear filter: names and diary lines come from outside the script.
+    const reply = hasSwearing(raw.text) ? { ...raw, text: maskSwearing(raw.text), spoken: maskSwearing(raw.spoken), line: null } : raw;
+    showTyping(false);
     addLine("them", reply.text);
+    paintChips();
     const voice = ctx.voice;
     const talking = speakLine(env, reply.spoken, { rate: voice.rate, pitch: voice.pitch, muted: !settings.voice, voice: voiceForElement(voice.element), line: reply.line }, () => {
       if (phase === "live" && speaker === "speaking") setSpeaker("idle");
@@ -345,13 +379,14 @@ export function openCall(host: CallHost): void {
     window.clearTimeout(thinkId);
     stopLine(env);
     userTurns += 1;
-    addLine("you", text);
+    addLine("you", maskSwearing(text));
     setSpeaker("thinking");
+    showTyping(true);
     const reply = respond(ctx, engine, text);
     await new Promise<void>((resolve) => {
       thinkId = window.setTimeout(resolve, reducedMotion() ? 120 : 520);
     });
-    if (phase !== "live") return;
+    if (phase !== "live") return showTyping(false);
     say(reply);
   }
 
