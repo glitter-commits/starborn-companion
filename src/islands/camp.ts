@@ -16,6 +16,8 @@ import { lunarPhase } from "./skyCalendar";
 export const CAMP_MODEL = "models/camp/camp.glb";
 export const CRYSTAL_MODEL = "models/camp/crystals.glb";
 export const VOLCANO_ART = "art/islands/aries-volcano.webp";
+/** The night sky behind the stargazing block (from Jungle Jim's deep space skybox, CC BY 4.0). */
+export const CRATER_SKY = "art/islands/crater-sky.webp";
 export const CAMP_KEY = "starborn.camp.v1";
 /** Every third ember crystal crack also holds an obsidian shard. */
 export const OBSIDIAN_EVERY = 3;

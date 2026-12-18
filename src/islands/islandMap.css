@@ -167,3 +167,11 @@
 .isl-toast[data-toast="golden"] .isl-act-caption { color: var(--gold); }
 .isl-crack[data-ready="true"] { border-color: #ff7a2f; }
 .isl-inv-item[data-item="obsidian-shard"] .isl-inv-gem { background: linear-gradient(160deg, #6b6475, #1d1a22 55%, #000); }
+
+/* Garden places: one 3D window, three small tabs. */
+.isl-scene-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem; margin: 0.25rem 0 0.5rem; }
+.isl-scene-tab[aria-pressed="true"] { border-color: currentColor; font-weight: 600; }
+.isl-tea { margin-top: 0.75rem; }
+/* Stargazing from the crater rim: deep space behind the words. */
+.isl-gaze { background: linear-gradient(rgba(4, 8, 24, 0.55), rgba(4, 8, 24, 0.7)), var(--sky) center / cover no-repeat, #050816; color: #eef2ff; }
+.isl-gaze .isl-camp-title { color: #c9d4ff; }
