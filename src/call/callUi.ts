@@ -1,3 +1,5 @@
+import { withNativeSpeech } from "./nativeSpeech";
+import {hasSwearing, maskSwearing} from "../profanity";
 import type { VoiceBrief } from "../brief";
 import type { NatalChart } from "../chart";
 import { awayLineFor } from "../status";
@@ -6,7 +8,7 @@ import { civilDateInput } from "../time";
 import { sigilSvg } from "../wheel";
 import { androidVoice, playDeviceVoice } from "./deviceVoice";
 import { PILOT_SIGNS } from "../room/pilotPrefs";
-import { buildCallContext, cleanUserText, newCallState, openingLine, respond, type CallContext, type CallReply, type CallState } from "./callEngine";
+import { quickReplies, buildCallContext, cleanUserText, newCallState, openingLine, respond, type CallContext, type CallReply, type CallState } from "./callEngine";
 import { blockedCallLanguage } from "./callLanguage";
 import { canStartMic, choiceAfter, initialMic, micReduce, MIC_DENIED, MIC_NOTICE, MIC_UNSUPPORTED, type MicEvent, type MicState } from "./callMic";
 import { browserSpeechEnv, createRecognizer, listenFailure, speechSupport, type ListenFailure, type Recognizer, type SpeechEnv } from "./callSpeech";
@@ -78,7 +80,7 @@ export function openCall(host: CallHost): void {
   const title: HTMLElement = titleNode;
   const closeButton: HTMLButtonElement = closeNode;
 
-  const env = host.env ?? browserSpeechEnv();
+  const env = host.env ?? withNativeSpeech(browserSpeechEnv());
   const support = speechSupport(env);
   const device = host.env ? null : androidVoice();
   let stopDevice: (() => void) | undefined;
@@ -194,6 +196,7 @@ export function openCall(host: CallHost): void {
   const send = el("button", "button primary", "Send");
   send.type = "submit";
   form.append(typed, send);
+  // Quick replies: one tap says something, so the call feels like a conversation on a phone keyboard.
   const row = el("div", "call-row");
   const talk = el("button", "button", "Talk");
   talk.type = "button";
@@ -269,11 +272,24 @@ export function openCall(host: CallHost): void {
     paintControls();
   }
 
+  let typingRow: HTMLLIElement | null = null;
+  function showTyping(on: boolean): void {
+    typingRow?.remove();
+    typingRow = null;
+    if (!on) return;
+    typingRow = el("li", "call-line call-typing");
+    typingRow.dataset.who = "them";
+    typingRow.setAttribute("aria-label", `${companion.name} is replying`);
+    typingRow.append(el("span", "call-who", companion.name), el("p", "call-bubble call-them call-dots", "• • •"));
+    log.append(typingRow);
+    log.scrollTop = log.scrollHeight;
+  }
+
   function addLine(who: "them" | "you", text: string): void {
     const item = el("li", "call-line");
     item.dataset.who = who;
     const label = el("span", "call-who", who === "them" ? companion.name : "You");
-    const body = el("p", who === "them" ? "bubble call-bubble" : "call-bubble call-you", text);
+    const body = el("p", who === "them" ? "call-bubble call-them" : "call-bubble call-you", text);
     item.append(label, body);
     log.append(item);
     log.scrollTop = log.scrollHeight;
@@ -283,13 +299,15 @@ export function openCall(host: CallHost): void {
     }
   }
 
-  function say(reply: CallReply): void {
+  function say(raw: CallReply): void {
+    showTyping(false);
+    const reply = hasSwearing(raw.text) ? { ...raw, text: maskSwearing(raw.text), spoken: maskSwearing(raw.spoken), line: null } : raw;
     const choices = engine.prompt === "rough" ? ["Let’s talk", "Tell me a story"]
       : engine.prompt === "highlight" ? ["Yes please", "No thanks"]
       : engine.prompt === "tired" ? ["The sky", "Goodnight"]
       : engine.prompt || reply.intent === "goodbye" ? []
       : ["sky", "dayStory", "goal", "gossip", "about", "whatDoing", "howAreYou"].includes(reply.intent)
-        ? ["Tell me more", "How was your day?"] : ["How are you?", "I had a rough day"];
+        ? ["Tell me more", "How was your day?"] : [quickReplies(engine.topics, userTurns)[0] ?? "How are you?", "I had a rough day"];
     actions.replaceChildren();
     for (const label of choices) {
       const button = el("button", "button", label);
@@ -431,13 +449,14 @@ export function openCall(host: CallHost): void {
     window.clearTimeout(thinkId);
     stopReply();
     userTurns += 1;
-    addLine("you", blockedCallLanguage(text) ? "[Filtered]" : text);
+    addLine("you", blockedCallLanguage(text) || hasSwearing(text) ? "[Filtered]" : text);
     setSpeaker("thinking");
+    showTyping(true);
     const reply = respond(ctx, engine, text);
     await new Promise<void>((resolve) => {
       thinkId = window.setTimeout(resolve, reducedMotion() ? 120 : 520);
     });
-    if (phase !== "live") return;
+    if (phase !== "live") return showTyping(false);
     say(reply);
   }
 

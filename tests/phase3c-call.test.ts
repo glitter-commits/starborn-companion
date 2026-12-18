@@ -11,7 +11,9 @@ import { composeDaily } from "../src/reading";
 import { allStatusEntries, statusLine } from "../src/status";
 import { loadRoster, ROSTER_KEY, saveRoster, type Companion } from "../src/storage";
 import { PHONE_KEY, savePhone, emptyPhoneSave } from "../src/phone/phoneStore";
-import { allCallLines, buildCallContext, classifyIntent, INTENT_TOPIC, MAX_USER_CHARS, newCallState, openingLine, respond, type Intent } from "../src/call/callEngine";
+import { allCallLines, quickReplies, buildCallContext, classifyIntent, INTENT_TOPIC, MAX_USER_CHARS, newCallState, openingLine, respond, type Intent } from "../src/call/callEngine";
+import { hasSwearing, maskSwearing } from "../src/profanity";
+import { nativeRecognitionCtor } from "../src/call/nativeSpeech";
 import { choiceAfter, canStartMic, initialMic, MIC_DENIED, MIC_NOTICE, MIC_UNSUPPORTED, micReduce } from "../src/call/callMic";
 import { allMercuryLines, mercuryVoice, PITCH_MAX, PITCH_MIN, RATE_MAX, RATE_MIN, retrogradeQuirk, SIGN_VOICES, speechTuning } from "../src/call/mercurySpeech";
 import { createRecognizer, speak, spokenText, speechSupport, stopSpeaking } from "../src/call/callSpeech";
@@ -58,7 +60,7 @@ it("reacts to feelings and follows the chosen thread without echoing filtered wo
   const state = newCallState();
   const say = (s: string) => respond(ctx, state, s);
   expect(say("I'm feeling sad today").text).toContain("story");
-  expect(say("f.u.c.k off").text).toContain("friendly");
+  expect(say("f.u.c.k off").intent).toBe("language");
   expect(say("Tell me a story").intent).toBe("dayStory");
   expect(say("Tell me more").intent).toBe("dayStory");
   expect(say("I'm tired").text).toContain("sky");
@@ -639,5 +641,68 @@ describe("Phase 3C: wiring", () => {
     expect(html).toContain('id="callDialog"');
     expect(html).toContain('id="callBtn"');
     expect(html).not.toMatch(ILANDS);
+  });
+});
+
+describe("Call swear filter and phone chat", () => {
+  it("catches swearing, including disguised spellings, and leaves ordinary words alone", () => {
+    for (const bad of ["fuck off", "sh1t", "what the f*ck", "shitty", "bastards!", "fuuuuck", "twatface"]) expect(hasSwearing(bad), bad).toBe(true);
+    for (const ok of ["Scunthorpe", "class analysis", "I passed my assessment", "cocktail", "titanic", "hello there", "I feel suicidal", "spicy noodles", "I used the hoe"]) expect(hasSwearing(ok), ok).toBe(false);
+    expect(maskSwearing("oh fuck, really?")).toBe("oh f***, really?");
+  });
+
+  it("answers swearing with a kind nudge that never repeats the word", () => {
+    const ctx = ctxFor(HOME_STATUS);
+    const reply = respond(ctx, newCallState(), "fuck you");
+    expect(reply.intent).toBe("language");
+    expect(reply.text.toLowerCase()).not.toContain("fuck");
+    expect(reply.line).not.toBeNull();
+  });
+
+  it("no scripted call line trips the output filter", () => {
+    const flagged = allCallLines(ctxFor(HOME_STATUS)).filter((line) => hasSwearing(line));
+    expect(flagged).toEqual([]);
+  });
+
+  it("offers quick replies for fresh topics, then a goodbye", () => {
+    expect(quickReplies([], 0)).toEqual(["How are you?", "What are you up to?", "How was your day?"]);
+    const later = quickReplies([INTENT_TOPIC.howAreYou!, INTENT_TOPIC.whatDoing!], 3);
+    expect(later).not.toContain("How are you?");
+    expect(later.at(-1)).toBe("Bye for now");
+  });
+
+  it("the phone's own recogniser feeds the call like the browser one", async () => {
+    const plugin = {
+      available: async () => ({ available: true }),
+      checkPermissions: async () => ({ speechRecognition: "prompt" }),
+      requestPermissions: async () => ({ speechRecognition: "granted" }),
+      start: async () => ({ matches: ["how are you"] }),
+      stop: async () => undefined,
+    };
+    const Ctor = nativeRecognitionCtor(async () => plugin);
+    const rec = new Ctor();
+    const heard: string[] = [];
+    const ended = new Promise<void>((resolve) => { rec.onend = resolve; });
+    rec.onresult = (e) => heard.push(e.results[0][0].transcript);
+    rec.start();
+    await ended;
+    expect(heard).toEqual(["how are you"]);
+  });
+
+  it("reports a denied mic from the phone recogniser", async () => {
+    const plugin = {
+      available: async () => ({ available: true }),
+      checkPermissions: async () => ({ speechRecognition: "denied" }),
+      requestPermissions: async () => ({ speechRecognition: "denied" }),
+      start: async () => ({ matches: [] }),
+      stop: async () => undefined,
+    };
+    const rec = new (nativeRecognitionCtor(async () => plugin))();
+    const errors: string[] = [];
+    const ended = new Promise<void>((resolve) => { rec.onend = resolve; });
+    rec.onerror = (e) => errors.push(e.error ?? "");
+    rec.start();
+    await ended;
+    expect(errors).toEqual(["not-allowed"]);
   });
 });

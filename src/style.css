@@ -1348,6 +1348,20 @@ img.charm-icon-painted { width: 48px; height: 48px; object-fit: contain; filter:
   border-radius: 16px 16px 4px 16px;
   padding: 12px 14px;
 }
+.call-them {
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--gold) 12%, var(--panel));
+  color: var(--ink);
+  border-radius: 16px 16px 16px 4px;
+  padding: 12px 14px;
+}
+.call-dots { letter-spacing: 2px; color: var(--dim); animation: call-dots 1.1s ease-in-out infinite; }
+@keyframes call-dots { 50% { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) { .call-dots { animation: none; } }
+.call-chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+.call-chips[hidden] { display: none; }
+.call-chip { flex: 0 0 auto; min-height: 40px; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--gold); background: transparent; color: var(--gold); font: inherit; font-size: 15px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.call-chip:disabled { opacity: 0.5; }
 .call-dock { display: grid; gap: 8px; padding: 10px 14px 14px; border-top: 1px solid var(--line); }
 .call-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
 .call-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }

@@ -138,6 +138,14 @@ export const POOLS: Record<PooledIntent, readonly string[]> = {
     "{name}, born under {sun} in {place}. I live on the island either way.",
     "I'm {name}. The sky's short summary of me: {core}.",
   ],
+  language: [
+    "Ooh, language! Let's keep it kind on the island. What's really on your mind?",
+    "Whoa, salty words. I'll pretend I didn't hear those. Tell me something nicer?",
+    "My ears just went pink. Try that again, gentler?",
+    "Hmm, not those words, please. I'm still listening, though.",
+    "Let's leave those words at the shore. How's your day really going?",
+    "Okay, deep breath. Whatever it is, you can tell me without the swearing.",
+  ],
   thanks: [
     "Any time. Really.",
     "Of course. It's easy with you.",
