@@ -101,7 +101,7 @@ describe("painted phone icons", () => {
     const labels = [...document.querySelectorAll("#phoneScreen .phone-app")].map((b) => `${b.dataset.app}:${b.querySelector(".phone-icon-label").textContent}`);
     expect(labels).toEqual(["calendar:Calendar", "photos:Photos", "wallet:Wallet", "diary:Diary", "goal:Goal", "sky:Sky", "settings:Settings", "call:Call", "notes:Notes", "feed:StarFeed", "lock:Lock"]);
     const css = readFileSync(path.resolve("src/phone/phone.css"), "utf8");
-    expect(css).toMatch(/#phoneDialog \.phone-icon, \.text-phone-device \.phone-icon\{[^}]*width: 60px;[^}]*height: 60px;/);
+    expect(css).toMatch(/#phoneDialog \.phone-icon\{[^}]*width: 60px;[^}]*height: 60px;/);
   });
 
   it("shows today's weekday and day over the painted Calendar icon, and on no other tile", () => {

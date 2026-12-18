@@ -207,8 +207,6 @@ export function mountPhone(deps: PhoneDeps): PhoneHandle {
   let openedBefore: string | null = null;
   let clockTimer = 0;
   if (dialog) dialog.dataset.phoneTheme = theme;
-  const textPhone = document.querySelector<HTMLElement>(".text-phone-device");
-  if (textPhone) textPhone.dataset.phoneTheme = theme;
 
   function persist(): void {
     if (!savePhone(deps.store, save)) deps.announce("This browser did not keep that. It will stay until you close the tab.");
@@ -217,8 +215,6 @@ export function mountPhone(deps: PhoneDeps): PhoneHandle {
   function setTheme(next: PhoneTheme): void {
     theme = next;
     if (dialog) dialog.dataset.phoneTheme = next;
-    const textPhone = document.querySelector<HTMLElement>(".text-phone-device");
-    if (textPhone) textPhone.dataset.phoneTheme = next;
     deps.announce(`Phone theme: ${PHONE_THEME_LABEL[next]}`);
     if (!savePhoneTheme(deps.store, next)) deps.announce("This browser did not keep that. It will stay until you close the tab.");
   }
@@ -657,8 +653,6 @@ export function mountPhone(deps: PhoneDeps): PhoneHandle {
     if (dialog) dialog.dataset.screen = screen;
     const clockNow = clockText().time;
     if (statusTime) statusTime.textContent = clockNow;
-    const letterTime = document.querySelector<HTMLElement>("#letterTime");
-    if (letterTime) letterTime.textContent = clockNow;
     if (!life) {
       screenHost.append(el("p", "", "The phone did not open this time."));
       return;
@@ -697,8 +691,6 @@ export function mountPhone(deps: PhoneDeps): PhoneHandle {
     clockTimer = window.setInterval(() => {
       const { time } = clockText();
       if (statusTime) statusTime.textContent = time;
-      const letterTime = document.querySelector<HTMLElement>("#letterTime");
-      if (letterTime) letterTime.textContent = time;
       if (screen !== "lock") return;
       const node = document.querySelector<HTMLElement>("#phoneClock");
       if (node) {

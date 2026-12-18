@@ -11,7 +11,7 @@ import { emptyPhoneSave, loadPhone, PHONE_KEY } from "../src/phone/phoneStore";
 import { DEFAULT_PHONE_THEME, loadPhoneTheme, PHONE_THEME_KEY, savePhoneTheme } from "../src/phone/phoneTheme";
 import { mountPhone } from "../src/phone/phoneUi";
 
-const html = readFileSync(path.resolve("index.html"), "utf8");
+const html = readFileSync(path.resolve("index.html"), "utf8").replace(/\r\n/g, "\n");
 const phoneCss = readFileSync(path.resolve("src/phone/phone.css"), "utf8");
 const phoneHtml = html.slice(html.indexOf('<dialog id="phoneDialog"'), html.indexOf('<dialog id="callDialog"'));
 const EMOJI = /\p{Extended_Pictographic}|\uFE0F/u;
@@ -286,11 +286,11 @@ describe("6. The call dialog is unchanged", () => {
     expect(call).toBe("  <dialog id=\"callDialog\" class=\"phone call\" aria-labelledby=\"callTitle\">\n    <div class=\"phone-frame\">\n      <div class=\"phone-bar\">\n        <h2 id=\"callTitle\" class=\"phone-title\">Call</h2>\n        <button type=\"button\" class=\"icon-button\" id=\"callClose\" aria-label=\"End the call and close\">✕</button>\n      </div>\n      <div id=\"callScreen\" class=\"phone-screen call-screen\"></div>\n      <div id=\"callDock\" class=\"call-dock\"></div>\n    </div>\n  </dialog>");
   });
 
-  it("every phone restyle rule is scoped to #phoneDialog or the daily text, so nothing reaches the call dialog", () => {
+  it("every phone restyle rule is scoped to #phoneDialog, so nothing reaches the call dialog", () => {
     const withoutComments = phoneCss.replace(/\/\*[\s\S]*?\*\//g, "");
     const preludes = [...withoutComments.matchAll(/([^{}]+)\{/g)].map((match) => match[1].trim()).filter((prelude) => !prelude.startsWith("@") && !/^(from|to|\d+%)$/.test(prelude));
     expect(preludes.length).toBeGreaterThan(50);
-    for (const prelude of preludes) for (const selector of prelude.split(",")) expect(selector.trim(), selector).toMatch(/^(#phoneDialog|\.text-phone-device)\b/);
+    for (const prelude of preludes) for (const selector of prelude.split(",")) expect(selector.trim(), selector).toMatch(/^#phoneDialog\b/);
     expect(withoutComments).not.toMatch(/callDialog|\.call\b|\.call-/);
   });
 });
@@ -390,7 +390,7 @@ describe("theme tokens and top bar contrast", () => {
   });
 
   it("pins the phone to its own dark device in both app modes (P2), with only dark colour-scheme", () => {
-    const root = /#phoneDialog,\s*\.text-phone-device \{([^}]*)\}/.exec(phoneCss)[1];
+    const root = /#phoneDialog\s*\{([^}]*)\}/.exec(phoneCss)[1];
     for (const line of ["color-scheme: only dark;", "--ink: #f8effa;", "--gold: #ecc472;", "--ember: #ff8a4c;"]) expect(root).toContain(line);
   });
 

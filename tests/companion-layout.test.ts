@@ -1,4 +1,4 @@
-/** Companion page: on a wide screen the natal chart sits in the left column under From the chart. Phones keep source order. */
+/** Companion page: narrow screens stack panels; wide screens balance them into two columns. */
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -6,34 +6,12 @@ import { describe, expect, it } from "vitest";
 const css = readFileSync(path.resolve("src/style.css"), "utf8");
 const html = readFileSync(path.resolve("index.html"), "utf8");
 
-function areaRows(): string[][] {
-  const areas = css.match(/grid-template-areas:\s*((?:"[^"]+"\s*)+);/);
-  expect(areas).not.toBeNull();
-  return [...areas![1].matchAll(/"([^"]+)"/g)].map((m) => m[1].trim().split(/\s+/));
-}
-
 describe("companion layout", () => {
-  it("puts the natal chart in the left column, directly under From the chart", () => {
-    const rows = areaRows();
-    expect(rows).toEqual([
-      ["who", "home"],
-      ["traits", "home"],
-      ["wheel", "home"],
-      ["today", "diary"],
-      ["goal", "rant"],
-      ["actions", "rant"],
-    ]);
-    const wheelRow = rows.findIndex((row) => row.includes("wheel"));
-    const traitsRow = rows.findIndex((row) => row.includes("traits"));
-    expect(wheelRow).toBe(traitsRow + 1);
-    expect(rows[wheelRow]).toEqual(["wheel", "home"]);
-    expect(rows[traitsRow]?.[0]).toBe("traits");
-    // Extra height from a tall Sky & Room stays under the wheel, and the week is the column under the room.
-    expect(css).toMatch(/grid-template-rows: auto auto minmax\(auto, 1fr\) auto auto auto;/);
-    expect(css).toMatch(/\.diary-entries \{[^}]*max-height:/);
-    expect(css).toMatch(/\.diary-entries \{[^}]*overflow-y: auto;/);
-    const block = css.slice(css.indexOf("@media (min-width: 900px) {\n  .home-card"));
-    expect(block).toMatch(/\.wheel-card \{[^}]*align-self: start/);
+  it("balances the desktop panels into two columns", () => {
+    const block = css.slice(css.indexOf("@media (min-width: 900px) {"));
+    expect(block).toContain("#companion.layout { display: block; column-count: 2; column-gap: 16px; column-fill: balance; }");
+    expect(block).toContain("#companion > :not(#phoneBtn) {");
+    expect(block).toContain("break-inside: avoid;");
     expect(css).toMatch(/\.wheel svg \{ width: 100%; max-width: 100%; height: auto; display: block; \}/);
   });
 
@@ -47,18 +25,12 @@ describe("companion layout", () => {
     expect(home).toBeLessThan(wheel);
   });
 
-  it("keeps Today's sky and the text together in one stack, invisible to layout on phones", () => {
-    const open = html.indexOf('<div class="today-stack">');
-    const sky = html.indexOf('class="card sky"');
-    const letter = html.indexOf('<article class="letter ');
-    const diary = html.indexOf('class="card diary"');
-    expect(open).toBeGreaterThan(-1);
-    expect(open).toBeLessThan(sky);
-    expect(sky).toBeLessThan(letter);
-    const close = html.indexOf("</div>", html.indexOf("</article>", letter));
-    expect(close).toBeLessThan(diary);
-    expect(css).toMatch(/^\.today-stack \{ display: contents; \}/m);
-    expect(css).toMatch(/\.today-stack \{ grid-area: today; display: grid; gap: 16px; align-content: start; \}/);
+  it("removes the duplicate phone mock but keeps the actual phone action", () => {
+    const companion = html.slice(html.indexOf('id="companion"'), html.indexOf('id="comingSoon"'));
+    expect(companion).not.toContain("text-phone-device");
+    expect(companion).not.toContain('id="letterScreen"');
+    expect(companion).toContain('id="phoneBtn"');
+    expect(html).toContain('<dialog id="phoneDialog"');
   });
 
   it("shows the week as an always-open card with the same heading as the other panels", () => {
@@ -76,29 +48,8 @@ describe("companion layout", () => {
     expect(app).toContain('"#diarySummary"');
   });
 
-  it("puts the reason to the left of the phone, and the phone first when the section is narrow", () => {
-    const letter = html.slice(html.indexOf('<article class="letter '), html.indexOf('class="card diary"'));
-    expect(letter.indexOf("text-phone-device")).toBeLessThan(letter.indexOf("text-phone-aside"));
-    expect(letter).toContain("Why they reached out:");
-    expect(letter).toContain('id="why"');
-    expect(letter).toContain('id="character"');
-    expect(css).toMatch(/\.text-phone-row \{[^}]*flex-direction: column/);
-    expect(css).toMatch(/@container \(min-width: 520px\) \{\s*\.text-phone-row \{[^}]*flex-direction: row/);
-    expect(css).toMatch(/\.text-phone-aside \{ order: -1/);
-    expect(css).toMatch(/\.text-phone-kicker \{[^}]*text-decoration: underline/);
-    expect(css).toMatch(/\.letter\.text-phone \.character \{[^}]*font-style: italic/);
-    expect(css).toMatch(/\.letter\.text-phone \.why \{[^}]*font-weight: 700/);
-  });
-
-  it("no longer pins cards to numbered rows, so the areas decide where everything sits", () => {
-    for (const sel of [".who", ".traits-card", ".wheel-card", ".sky", ".letter", ".diary", "#goalCard", ".home-card"]) {
-      const escaped = sel.replace(/[.#]/g, (c) => "\\" + c);
-      expect(css).not.toMatch(new RegExp("^\\s*" + escaped + " \\{ grid-(?:row|column):", "m"));
-    }
-  });
-
   it("stacks the room's side panel under the room once it is half the page wide", () => {
-    const block = css.slice(css.indexOf("@media (min-width: 900px) {\n  .home-card"));
+    const block = css.slice(css.indexOf("@media (min-width: 900px) {"));
     expect(block).toMatch(/\.home-body \{ grid-template-columns: minmax\(0, 1fr\); align-items: start; \}/);
   });
 });
