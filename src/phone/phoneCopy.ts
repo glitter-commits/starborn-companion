@@ -161,20 +161,12 @@ export const NOTE_DONE = "Ticked off a milestone on the goal.";
 export const PLANNED_SOLO = ["Market day", "Bakehouse oven day", "Shell swap at the steps", "Library steps reading", "Lantern hour at the pier", "Long walk to the point", "Tide pool morning", ...PACK_PHONE.plannedSolo] as readonly string[];
 export const PLANNED_WITH = ["Visit {name}", "Soup with {name}", "Walk the reef with {name}", "Swap candles with {name}", "Market day with {name}", "Stargazing with {name}", "Help {name} with the garden", ...PACK_PHONE.plannedWith] as readonly string[];
 
-export const RECEIPT_ITEMS: Record<ElementName, readonly string[]> = {
-  fire: ["a box of good matches", "a brass lamp hook", "lamp oil that smells of oranges", "a red scarf for the path", "a lantern with a bent handle", ...PACK_PHONE.receiptItems.fire],
-  earth: ["a sack of the nice flour", "seed packets, too many", "a clay pot with a thumbprint", "the good salt", "a wooden spoon with a story", ...PACK_PHONE.receiptItems.earth],
-  air: ["a notebook with a gull on it", "a second-hand map", "kite string", "a fountain pen that mostly works", "a postcard of the far reef", ...PACK_PHONE.receiptItems.air],
-  water: ["three jars of tide glass", "a shell from the swap table", "a raincoat the colour of the sea", "a bowl of soup by the water", "a ferry ticket, just to ride", ...PACK_PHONE.receiptItems.water],
-};
-export const RECEIPT_REASONS = ["It felt like the right day for it.", "It was on the way home.", "It matched the sky.", "It will be useful, probably.", "It made the walk home better.", "Nobody else was going to buy it.", "It was small and good.", ...PACK_PHONE.receiptReasons] as readonly string[];
-export const RECEIPT_SHARED = "Split the soup money with {name}.";
 export const EARN_LINE = "A day's work on the goal";
 export const EARN_MILESTONE = "Milestone bonus";
 export const EARN_EARLY = "Shards from the early days";
 export const EARN_REASON = "Steady work on the island.";
 
-export const WALLET_NOTE = "Star-shards are island money. They have no real value, there is no shop, and cheering never changes the balance.";
+export const WALLET_NOTE = "Star-shards have no real-world value. Jojo's Bazaar takes them for keepsakes, seeds and postcards; cheering never changes the balance.";
 
 export const PHOTO_CAPTIONS = {
   horizon: "The cove under a Moon in {sign}.",
@@ -239,8 +231,7 @@ export function allPhoneLines(): string[] {
   for (const topic of Object.values(TOPICS)) lines.push(topic.label, topic.clipping, ...topic.posts);
   lines.push(...FEED_AUTHORS, ...NOTE_THOUGHTS, NOTE_TODO, NOTE_DONE, ...PLANNED_SOLO, ...PLANNED_WITH);
   for (const list of Object.values(NOTE_REMINDERS)) lines.push(...list);
-  for (const list of Object.values(RECEIPT_ITEMS)) lines.push(...list);
-  lines.push(...RECEIPT_REASONS, RECEIPT_SHARED, EARN_LINE, EARN_MILESTONE, EARN_EARLY, EARN_REASON, WALLET_NOTE);
+  lines.push(EARN_LINE, EARN_MILESTONE, EARN_EARLY, EARN_REASON, WALLET_NOTE);
   lines.push(...Object.values(PHOTO_CAPTIONS), MESSAGE_INTEREST, MESSAGE_BOOKMARK, DIARY_INTEREST, DIARY_BOOKMARK);
   lines.push(LOCK_NEW_ONE, LOCK_NEW_MANY, LOCK_NOTHING_NEW, LOCK_FIRST, PHONE_BUTTON_NEW, LOCK_MORE, HOME_LATEST, HOME_PHOTO);
   return lines;

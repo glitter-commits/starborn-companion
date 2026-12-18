@@ -31,14 +31,14 @@ export type Zone = {
 };
 
 /** What an open island offers on its card. Islands with none show their name and description. */
-export type IslandActivity = "garden" | "camp";
+export type IslandActivity = "garden" | "camp" | "bazaar";
 
 export const SHORES: readonly Shore[] = (shoresJson as { shores: Shore[] }).shores;
 export const ZONES: readonly Zone[] = (archipelagoJson as { archipelago: { zones: Zone[] } }).archipelago.zones;
 export const ARCHIPELAGO_NAME: string = (archipelagoJson as { archipelago: { name: string } }).archipelago.name;
 
 /** Taurus hosts the garden. Camping sits by the volcano on Aries. */
-export const ISLAND_ACTIVITY: Readonly<Record<string, IslandActivity>> = { taurus: "garden", aries: "camp" };
+export const ISLAND_ACTIVITY: Readonly<Record<string, IslandActivity>> = { taurus: "garden", aries: "camp", gemini: "bazaar" };
 
 /** The shore for a zodiac index, 0 Aries to 11 Pisces. */
 export function shoreFor(index: number): Shore | undefined {

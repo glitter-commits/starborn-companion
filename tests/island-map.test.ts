@@ -74,9 +74,9 @@ describe("island map model", () => {
 describe("island release list", () => {
   const releasedOf = (root) => [...root.querySelectorAll(".isl-pin")].map((tile) => tile.dataset.released);
 
-  it("rolls out Aries and Taurus (18/12/2026), and nothing else until it is added to the list", () => {
-    expect(RELEASED_ISLANDS).toEqual([1, 2]);
-    for (let index = 0; index < 12; index += 1) expect(isIslandReleased(index)).toBe(index < 2);
+  it("rolls out Aries, Taurus and Gemini (19/12/2026), and nothing else until it is added to the list", () => {
+    expect(RELEASED_ISLANDS).toEqual([1, 2, 3]);
+    for (let index = 0; index < 12; index += 1) expect(isIslandReleased(index)).toBe(index < 3);
     expect(isIslandReleased(0, [1])).toBe(true);
     expect(isIslandReleased(1, [1])).toBe(false);
   });
@@ -185,10 +185,10 @@ describe("island map drawing", () => {
 
   it("a tap repeats the island's name and state, and does not offer a visit or a goal choice", () => {
     const { stage, side } = draw();
-    const button = stage.querySelectorAll("button.isl-pin")[2];
+    const button = stage.querySelectorAll("button.isl-pin")[3];
     button.click();
     expect(button.getAttribute("aria-pressed")).toBe("true");
-    expect(side.querySelector(".isl-detail-name").textContent).toBe(ISLANDS[2].name);
+    expect(side.querySelector(".isl-detail-name").textContent).toBe(ISLANDS[3].name);
     expect(side.querySelector(".isl-activity")).toBeNull();
     expect(side.querySelector(".isl-detail-state").textContent).toBe("Not open yet");
     expect(side.querySelectorAll(".isl-choose, .isl-choice-line, a")).toHaveLength(0);

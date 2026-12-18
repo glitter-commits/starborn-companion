@@ -45,7 +45,7 @@ export const READY_STAGE = 5;
 export const DRY_DAYS = 3;
 
 export type Plot = { crop: CropId | null; stage: number; plantedDay: string | null; wateredDay: string | null };
-export type GardenSave = { v: 1; plots: Plot[]; basket: Partial<Record<CropId, number>> };
+export type GardenSave = { v: 1; plots: Plot[]; basket: Partial<Record<CropId, number>>; seedUse: Partial<Record<CropId, number>> };
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -54,7 +54,7 @@ export function emptyPlot(): Plot {
 }
 
 export function emptyGarden(): GardenSave {
-  return { v: 1, plots: Array.from({ length: PLOT_COUNT }, emptyPlot), basket: {} };
+  return { v: 1, plots: Array.from({ length: PLOT_COUNT }, emptyPlot), basket: {}, seedUse: {} };
 }
 
 export function cropFor(id: string | null): Crop | undefined {
@@ -105,10 +105,13 @@ function withPlot(save: GardenSave, index: number, plot: Plot): GardenSave {
   return { ...save, plots: save.plots.map((old, i) => (i === index ? plot : old)) };
 }
 
-export function plant(save: GardenSave, index: number, crop: CropId, today: string): GardenSave {
+export function plant(save: GardenSave, index: number, crop: CropId, today: string, availableSeeds: number): GardenSave {
   const plot = save.plots[index];
-  if (!plot || plot.crop || !cropFor(crop)) return save;
-  return withPlot(save, index, { crop, stage: 0, plantedDay: today, wateredDay: null });
+  if (!plot || plot.crop || !cropFor(crop) || !Number.isSafeInteger(availableSeeds) || availableSeeds < 1) return save;
+  return {
+    ...withPlot(save, index, { crop, stage: 0, plantedDay: today, wateredDay: null }),
+    seedUse: { ...save.seedUse, [crop]: (save.seedUse[crop] ?? 0) + 1 },
+  };
 }
 
 /** One water a day. A withered crop is revived at the stage it was at; otherwise the crop grows one stage. */
@@ -140,7 +143,7 @@ function cleanPlot(value: unknown): Plot {
 
 export function loadGarden(store: KeyValueStore): GardenSave {
   try {
-    const raw = JSON.parse(store.getItem(GARDEN_KEY) ?? "null") as { v?: number; plots?: unknown[]; basket?: Record<string, unknown> } | null;
+    const raw = JSON.parse(store.getItem(GARDEN_KEY) ?? "null") as { v?: number; plots?: unknown[]; basket?: Record<string, unknown>; seedUse?: Record<string, unknown> } | null;
     if (!raw || raw.v !== 1) return emptyGarden();
     const plots = Array.from({ length: PLOT_COUNT }, (_, i) => cleanPlot(raw.plots?.[i]));
     const basket: GardenSave["basket"] = {};
@@ -148,16 +151,22 @@ export function loadGarden(store: KeyValueStore): GardenSave {
       const n = raw.basket?.[crop.id];
       if (typeof n === "number" && n > 0) basket[crop.id] = Math.trunc(n);
     }
-    return { v: 1, plots, basket };
+    const seedUse: GardenSave["seedUse"] = {};
+    for (const crop of CROPS) {
+      const n = raw.seedUse?.[crop.id];
+      if (typeof n === "number" && Number.isSafeInteger(n) && n > 0) seedUse[crop.id] = n;
+    }
+    return { v: 1, plots, basket, seedUse };
   } catch {
     return emptyGarden();
   }
 }
 
-export function saveGarden(store: KeyValueStore, save: GardenSave): void {
+export function saveGarden(store: KeyValueStore, save: GardenSave): boolean {
   try {
     store.setItem(GARDEN_KEY, JSON.stringify(save));
+    return true;
   } catch {
-    /* Storage full or blocked: the garden still works for this visit. */
+    return false;
   }
 }

@@ -4,7 +4,7 @@
  * - Lava-glow campfire: stoke it once a night. Its flame takes the colour of the Moon sign's element tonight.
  * - Toast marshmallows on the lava: pull one out at the right moment for golden, or leave it for charcoal (for laughs).
  * - Ember crystal hunt: a fire stoked one night cools into a lava crack by the next day. Open it for an ember crystal.
- *   Every third crack also holds an obsidian shard, kept for trading once Jojo's Bazaar opens.
+ *   Every third crack also holds an obsidian shard, kept as a rare Inventory find.
  * - Stargazing from the crater rim: tonight's real Moon phase and sign, and any planets in retrograde.
  *
  * Nothing is scored against the player, nothing is lost and there is no penalty. Pure logic plus a small save.

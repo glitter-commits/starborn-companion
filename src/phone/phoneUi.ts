@@ -8,6 +8,7 @@ import { LOCK_FIRST, LOCK_SHOWN, lockMoreLine, newCountLine, TOPICS, WALLET_NOTE
 import { newSince, phoneLife, type PhoneLife } from "./phoneLife";
 import { forgetCompanion, loadPhone, markOpened, savePhone, type PhoneSave } from "./phoneStore";
 import { loadPhoneTheme, PHONE_THEME_LABEL, PHONE_THEMES, savePhoneTheme, type PhoneTheme } from "./phoneTheme";
+import { loadBazaar, walletWithBazaar } from "../islands/bazaarStore";
 import "./phone.css";
 
 export type PhoneDeps = {
@@ -577,12 +578,18 @@ export function mountPhone(deps: PhoneDeps): PhoneHandle {
     host.append(grid);
   }
 
-  function paintWallet(host: HTMLElement, life: PhoneLife): void {
+  function paintWallet(host: HTMLElement, life: PhoneLife, companionId: string): void {
+    const bazaar = loadBazaar(deps.store);
+    if (!bazaar) {
+      host.append(el("p", "hint", "The Wallet cannot read Jojo's Bazaar purchases from this device. No balance is shown."));
+      return;
+    }
+    const wallet = walletWithBazaar(life.wallet, bazaar, companionId);
     const card = el("div", "phone-leather");
-    card.append(el("p", "phone-leather-label", "Balance"), el("p", "phone-balance", `${life.wallet.balance} star-shards`));
+    card.append(el("p", "phone-leather-label", "Balance"), el("p", "phone-balance", `${wallet.balance} star-shards`));
     host.append(card, el("p", "hint", WALLET_NOTE), el("h4", "phone-app-sub", "Recent receipts"));
     const list = el("ul", "phone-list");
-    for (const receipt of life.wallet.receipts.slice(-10).reverse()) {
+    for (const receipt of wallet.receipts.slice(-10).reverse()) {
       const row = el("li", "phone-row phone-receipt");
       const amount = el("b", "phone-amount", receipt.shards > 0 ? `+${receipt.shards}` : String(receipt.shards));
       amount.dataset.sign = receipt.shards > 0 ? "plus" : "minus";
@@ -678,7 +685,7 @@ export function mountPhone(deps: PhoneDeps): PhoneHandle {
       if (screen === "notes") paintNotes(screenHost, life);
       if (screen === "calendar") paintCalendar(screenHost, life);
       if (screen === "photos") paintPhotos(screenHost, life);
-      if (screen === "wallet") paintWallet(screenHost, life);
+      if (screen === "wallet") paintWallet(screenHost, life, companion.id);
       if (screen === "feed") paintFeed(screenHost, life);
       if (screen === "settings") paintSettings(screenHost);
     }

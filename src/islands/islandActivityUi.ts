@@ -9,10 +9,17 @@ import { grantKeepsakes, inventoryItems, loadInventory, saveInventory } from "./
 import { islandFor } from "./islandConfig";
 import { BACKDROP_MODEL, CAKE_MODEL, COOKIE_MODEL, INSIDE_MODEL, COTTAGE_MODEL, CROPS, WELL_MODEL, cropFor, dayKey, harvest, loadGarden, plant, plotView, saveGarden, water, type CropId, type GardenSave } from "./garden";
 import * as C from "./islandActivityCopy";
+import { BAZAAR_CATEGORIES, BAZAAR_PRODUCTS, availableSeedPackets, isProductOwned, purchaseProduct, type BazaarCategory, type BazaarProduct } from "./bazaar";
+import { loadBazaar, saveBazaar, type BazaarWallet } from "./bazaarStore";
 import type { ModelPeek } from "./modelPeek";
 import { ARCHIPELAGO_NAME, type IslandActivity, type Shore, zoneFor } from "./shores";
 
-export type ActivityDeps = { store: KeyValueStore | null; now: () => Date };
+export type ActivityDeps = {
+  store: KeyValueStore | null;
+  now: () => Date;
+  companionId?: string;
+  wallet?: () => BazaarWallet | null;
+};
 
 const DEFAULT_DEPS: ActivityDeps = {
   store: (() => {
@@ -127,11 +134,21 @@ function renderGarden(root: HTMLElement, deps: ActivityDeps): () => void {
     el("p", "hint isl-credit", C.CREDIT_GARDEN),
   );
 
-  const commit = (next: GardenSave, line = ""): void => {
+  const commit = (next: GardenSave, line = ""): boolean => {
+    if (next === save) {
+      note = line;
+      draw();
+      return false;
+    }
+    if (!saveGarden(store, next)) {
+      note = C.GARDEN_SAVE_FAILED;
+      draw();
+      return false;
+    }
     save = next;
     note = line;
-    saveGarden(store, save);
     draw();
+    return true;
   };
 
   const draw = (): void => {
@@ -162,12 +179,33 @@ function renderGarden(root: HTMLElement, deps: ActivityDeps): () => void {
     actions.replaceChildren();
     if (view.state === "empty") {
       caption.textContent = note || C.PLANT_PROMPT + " " + C.EMPTY_BED;
-      for (const crop of CROPS) actions.append(button(C.fill(C.PLANT_BUTTON, { crop: crop.name }), () => commit(plant(save, selected, crop.id as CropId, dayKey(deps.now())))));
+      const bazaar = loadBazaar(store);
+      for (const crop of CROPS) {
+        const available = bazaar ? availableSeedPackets(bazaar, save, crop.id) : 0;
+        const label = available > 0
+          ? C.fill(C.PLANT_BUTTON_STOCK, { crop: crop.name, count: available })
+          : C.fill(C.PLANT_BUTTON_NO_SEEDS, { crop: crop.name });
+        const plantButton = button(label, () => {
+          const next = plant(save, selected, crop.id as CropId, dayKey(deps.now()), available);
+          if (next === save) {
+            note = C.BAZAAR_LEDGER_ERROR;
+            draw();
+            return;
+          }
+          commit(next, C.fill(C.PLANT_SUCCESS, { crop: crop.name }));
+        });
+        plantButton.disabled = available === 0;
+        actions.append(plantButton);
+      }
     } else {
       caption.textContent = note ? view.caption + " " + note : view.caption;
       if (view.canHarvest) actions.append(button(C.HARVEST_BUTTON, () => {
+        if (!commit(harvest(save, selected, dayKey(deps.now())), C.HARVESTED)) return;
         const found = grantOnce(store, "taurus");
-        commit(harvest(save, selected, dayKey(deps.now())), found ? C.HARVESTED + " " + found : C.HARVESTED);
+        if (found) {
+          note = found;
+          draw();
+        }
       }));
       else if (view.canWater) actions.append(button(C.WATER_BUTTON, () => {
         showScene(WELL_MODEL);
@@ -203,7 +241,7 @@ function renderInventory(root: HTMLElement, store: KeyValueStore): () => void {
   section.append(el("h4", "isl-act-title", C.INVENTORY_TITLE), el("p", "hint", C.INVENTORY_INTRO), grid, empty);
   root.append(section);
   const draw = (): void => {
-    const items = inventoryItems(loadInventory(store), loadGarden(store), loadCamp(store));
+    const items = inventoryItems(loadInventory(store), loadGarden(store), loadCamp(store), loadBazaar(store));
     empty.hidden = items.length > 0;
     grid.hidden = items.length === 0;
     grid.replaceChildren(...items.map((item) => {
@@ -228,6 +266,106 @@ function renderInventory(root: HTMLElement, store: KeyValueStore): () => void {
   };
   draw();
   return draw;
+}
+
+function renderBazaar(root: HTMLElement, deps: ActivityDeps): () => void {
+  const title = el("h4", "isl-act-title", C.BAZAAR_TITLE);
+  const intro = el("p", "hint", C.BAZAAR_INTRO);
+  const balance = el("p", "isl-bazaar-balance");
+  balance.setAttribute("aria-live", "polite");
+  const tabs = el("div", "isl-bazaar-tabs");
+  tabs.setAttribute("role", "group");
+  tabs.setAttribute("aria-label", C.BAZAAR_CATEGORY_LABEL);
+  const products = el("ul", "isl-bazaar-list");
+  const note = el("p", "isl-act-caption");
+  note.setAttribute("aria-live", "polite");
+  root.append(title, intro, balance, tabs, products, note, el("p", "hint isl-bazaar-seed-help", C.BAZAAR_SEED_HELP));
+
+  let category: BazaarCategory = "keepsakes";
+  let message = "";
+
+  const buy = (product: BazaarProduct): void => {
+    const saved = loadBazaar(deps.store);
+    const wallet = deps.wallet?.() ?? null;
+    if (!saved) {
+      message = C.BAZAAR_LEDGER_ERROR;
+      draw();
+      return;
+    }
+    if (!wallet || !deps.companionId) {
+      message = C.BAZAAR_WALLET_ERROR;
+      draw();
+      return;
+    }
+    const result = purchaseProduct(saved, product.id, deps.companionId, dayKey(deps.now()), wallet.balance);
+    if (!result.ok) {
+      message = result.reason === "owned" ? C.BAZAAR_NOT_OWNED
+        : result.reason === "funds" ? C.BAZAAR_NO_FUNDS
+          : C.BAZAAR_PURCHASE_INVALID;
+      draw();
+      return;
+    }
+    if (!saveBazaar(deps.store, result.save)) {
+      message = C.BAZAAR_SAVE_FAILED;
+      draw();
+      return;
+    }
+    message = C.fill(C.BAZAAR_PURCHASED, { product: product.name });
+    draw();
+  };
+
+  const draw = (): void => {
+    const saved = loadBazaar(deps.store);
+    const wallet = saved ? deps.wallet?.() ?? null : null;
+    balance.textContent = !saved ? C.BAZAAR_LEDGER_ERROR
+      : !wallet ? C.BAZAAR_WALLET_ERROR
+        : C.fill(C.BAZAAR_BALANCE, { balance: wallet.balance });
+    note.textContent = message;
+    for (const tab of tabs.children) {
+      const button = tab as HTMLButtonElement;
+      button.setAttribute("aria-pressed", button.dataset.category === category ? "true" : "false");
+    }
+    products.replaceChildren(...BAZAAR_PRODUCTS.filter((product) => product.category === category).map((product) => {
+      const item = el("li", "isl-bazaar-product");
+      item.dataset.category = product.category;
+      const image = el("img", "isl-bazaar-image");
+      image.src = "./" + (product.image ?? "art/islands/coin-03.webp");
+      image.alt = "";
+      image.width = 56;
+      image.height = 56;
+      image.loading = "lazy";
+      image.decoding = "async";
+      const copy = el("div", "isl-bazaar-copy");
+      copy.append(el("h5", "isl-bazaar-name", product.name), el("p", "hint isl-bazaar-description", product.description));
+      const owned = saved ? isProductOwned(saved, product) : false;
+      const stock = saved && product.cropId ? availableSeedPackets(saved, loadGarden(deps.store ?? memoryStore), product.cropId) : null;
+      if (stock !== null) copy.append(el("p", "hint isl-bazaar-stock", C.fill(C.BAZAAR_STOCK, { count: stock })));
+      const status = !saved ? C.BAZAAR_LEDGER_ERROR
+        : !wallet ? C.BAZAAR_WALLET_ERROR
+          : owned ? C.BAZAAR_OWNED
+            : wallet.balance < product.price ? C.fill(C.BAZAAR_NEED, { amount: product.price - wallet.balance })
+              : "";
+      const action = button(owned ? C.BAZAAR_OWNED : C.fill(C.BAZAAR_BUY, { price: product.price }), () => buy(product));
+      action.disabled = !saved || !wallet || owned || wallet.balance < product.price;
+      action.classList.add("isl-bazaar-buy");
+      item.append(image, copy, action);
+      if (status) item.append(el("p", "hint isl-bazaar-status", status));
+      return item;
+    }));
+  };
+
+  for (const entry of BAZAAR_CATEGORIES) {
+    const tab = button(entry.label, () => {
+      category = entry.id;
+      message = "";
+      draw();
+    }, "isl-act-btn");
+    tab.dataset.category = entry.id;
+    tab.setAttribute("aria-pressed", "false");
+    tabs.append(tab);
+  }
+  draw();
+  return () => undefined;
 }
 
 function renderCamp(root: HTMLElement, deps: ActivityDeps): () => void {
@@ -392,5 +530,7 @@ export function renderIslandActivity(root: HTMLElement, shore: Shore | undefined
   const card = el("section", "isl-activity");
   card.dataset.activity = activity;
   root.append(card);
-  return activity === "garden" ? renderGarden(card, deps) : renderCamp(card, deps);
+  if (activity === "garden") return renderGarden(card, deps);
+  if (activity === "camp") return renderCamp(card, deps);
+  return renderBazaar(card, deps);
 }

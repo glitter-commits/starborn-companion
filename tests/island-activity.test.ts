@@ -11,6 +11,8 @@ import { RELEASED_ISLANDS } from "../src/islands/islandRelease";
 import { activityFor, shoreFor, validateShores, ZONES } from "../src/islands/shores";
 import { BACKDROP_MODEL, CAKE_MODEL, INSIDE_MODEL, COOKIE_MODEL, COTTAGE_MODEL, WELL_MODEL, CROPS, DRY_DAYS, MUSHROOM_MODEL, PLANTED_MODEL, SOIL_MODEL, emptyGarden, harvest, loadGarden, plant, plotView, saveGarden, water, GARDEN_KEY } from "../src/islands/garden";
 import { CAMP_MODEL, CAMP_KEY, CRATER_SKY, CRYSTAL_MODEL, VOLCANO_ART, campSky, crackReady, emptyCamp, loadCamp, openCrack, recordToast, stoke, toastResult } from "../src/islands/camp";
+import { BAZAAR_PRODUCTS } from "../src/islands/bazaar";
+import { BAZAAR_KEY, loadBazaar, walletWithBazaar } from "../src/islands/bazaarStore";
 import { ISLAND_ACTIVITY_COPY } from "../src/islands/islandActivityCopy";
 import { emptyInventory, grantKeepsakes, inventoryItems, loadInventory, saveInventory, INVENTORY_KEY } from "../src/islands/inventory";
 import { islandMapModel, renderIslandMap } from "../src/islands/islandMap";
@@ -29,16 +31,17 @@ describe("twelve shores and the archipelago", () => {
     expect(ZONES).toHaveLength(4);
   });
 
-  it("puts the garden on Taurus and camping on Aries", () => {
+  it("puts the garden on Taurus, camping on Aries and trading on Gemini", () => {
     expect(activityFor(ISLANDS[1])).toBe("garden");
     expect(activityFor(ISLANDS[0])).toBe("camp");
-    for (const island of ISLANDS.slice(2)) expect(activityFor(island)).toBeUndefined();
+    expect(activityFor(ISLANDS[2])).toBe("bazaar");
+    for (const island of ISLANDS.slice(3)) expect(activityFor(island)).toBeUndefined();
   });
 });
 
 describe("garden care is guilt-free", () => {
   it("grows one stage per day of water and harvests into the basket", () => {
-    let save = plant(emptyGarden(), 0, "carrot", "2026-12-18");
+    let save = plant(emptyGarden(), 0, "carrot", "2026-12-18", 1);
     expect(plotView(save.plots[0], "2026-12-18").model).toBe(PLANTED_MODEL);
     const days = ["2026-12-18", "2026-12-19", "2026-12-20", "2026-12-21", "2026-12-22"];
     for (const day of days) {
@@ -54,7 +57,7 @@ describe("garden care is guilt-free", () => {
   });
 
   it("a dry crop only looks withered, and one water revives it at the same stage", () => {
-    let save = water(plant(emptyGarden(), 1, "tomato", "2026-12-01"), 1, "2026-12-01");
+    let save = water(plant(emptyGarden(), 1, "tomato", "2026-12-01", 1), 1, "2026-12-01");
     save = water(save, 1, "2026-12-02");
     expect(save.plots[1].stage).toBe(2);
     const later = "2026-12-30";
@@ -69,7 +72,7 @@ describe("garden care is guilt-free", () => {
   });
 
   it("ready crops never wither, and a broken save loads as an empty garden", () => {
-    let save = plant(emptyGarden(), 0, "wheat", "2026-01-01");
+    let save = plant(emptyGarden(), 0, "wheat", "2026-01-01", 1);
     save = { ...save, plots: save.plots.map((p, i) => (i === 0 ? { ...p, stage: 5, wateredDay: "2026-01-01" } : p)) };
     expect(plotView(save.plots[0], "2026-12-31").state).toBe("ready");
     const store = memory();
@@ -77,6 +80,14 @@ describe("garden care is guilt-free", () => {
     expect(loadGarden(store)).toEqual(emptyGarden());
     saveGarden(store, save);
     expect(loadGarden(store).plots[0].crop).toBe("wheat");
+  });
+
+  it("consumes a seed packet when planting and leaves an empty plot unchanged without one", () => {
+    const empty = emptyGarden();
+    expect(plant(empty, 0, "carrot", "2026-12-19", 0)).toBe(empty);
+    const planted = plant(empty, 0, "carrot", "2026-12-19", 1);
+    expect(planted.seedUse.carrot).toBe(1);
+    expect(plant(planted, 1, "carrot", "2026-12-19", 0)).toBe(planted);
   });
 });
 
@@ -131,7 +142,11 @@ describe("Aries inventory", () => {
     const camp = { ...emptyCamp(), crystals: 2, obsidian: 1 };
     const garden = { ...emptyGarden(), basket: { carrot: 3 } };
     const items = inventoryItems(inv, garden, camp);
-    expect(items.map((i) => i.id)).toEqual(["aries-backpack", "aries-chest", "taurus-anzac-biscuits", "taurus-greenhouse-seed-cabinet", "carrot", "ember-crystal", "obsidian-shard"]);
+    expect(items.map((i) => i.id)).toEqual([
+      "aries-backpack", "aries-chest", "taurus-anzac-biscuits", "taurus-greenhouse-seed-cabinet",
+      "seed-cabbage", "seed-carrot", "seed-pumpkin", "seed-tomato", "seed-wheat",
+      "carrot", "ember-crystal", "obsidian-shard",
+    ]);
     expect(items.find((i) => i.id === "carrot").count).toBe(3);
     for (const item of items) if (item.icon) expect(existsSync(path.resolve("public", item.icon)), item.icon).toBe(true);
     const store = memory();
@@ -143,10 +158,10 @@ describe("Aries inventory", () => {
 });
 
 describe("island cards", () => {
-  function tap(index) {
+  function tap(index, activityDeps) {
     const stage = document.createElement("div");
     const side = document.createElement("div");
-    renderIslandMap(stage, side, islandMapModel());
+    renderIslandMap(stage, side, islandMapModel(), activityDeps);
     stage.querySelectorAll("button.isl-pin")[index].click();
     return side;
   }
@@ -160,6 +175,36 @@ describe("island cards", () => {
     expect(side.querySelectorAll(".isl-act-actions button")).toHaveLength(CROPS.length);
   });
 
+  it("Gemini sells keepsakes, seed packets and postcards, recording a real local Wallet receipt", () => {
+    const store = memory();
+    const baseWallet = { balance: 20, receipts: [] };
+    const deps = {
+      store,
+      now: () => new Date(2026, 11, 19, 12),
+      companionId: "raven",
+      wallet: () => {
+        const bazaar = loadBazaar(store);
+        return bazaar ? walletWithBazaar(baseWallet, bazaar, "raven") : null;
+      },
+    };
+    const side = tap(2, deps);
+    expect(side.querySelector(".isl-activity").dataset.activity).toBe("bazaar");
+    expect(side.querySelector(".isl-act-title").textContent).toBe("Jojo's Bazaar");
+    expect(side.querySelectorAll(".isl-bazaar-product")).toHaveLength(2);
+    side.querySelectorAll(".isl-bazaar-tabs button")[1].click();
+    expect(side.querySelectorAll(".isl-bazaar-product")).toHaveLength(CROPS.length);
+    side.querySelectorAll(".isl-bazaar-tabs button")[0].click();
+    [...side.querySelectorAll(".isl-bazaar-buy")].find((button) => button.textContent.includes("12")).click();
+    const bazaar = loadBazaar(store);
+    expect(bazaar.purchases).toHaveLength(1);
+    expect(bazaar.purchases[0].productId).toBe("gemini-ladybug-coin");
+    expect(walletWithBazaar(baseWallet, bazaar, "raven").balance).toBe(8);
+    expect(side.querySelector(".isl-act-caption").textContent).toContain("receipt is in the Wallet");
+    expect(loadBazaar(store)).toEqual(JSON.parse(store.getItem(BAZAAR_KEY)));
+    const camp = tap(0, deps);
+    expect(camp.querySelector('[data-item="gemini-ladybug-coin"]')).not.toBeNull();
+  });
+
   it("Aries shows the Inventory, the volcano and the four camp activities; stoking adds its keepsakes", () => {
     localStorage.clear();
     const side = tap(0);
@@ -167,11 +212,13 @@ describe("island cards", () => {
     expect(side.querySelector(".isl-inventory .isl-act-title").textContent).toBe("Inventory");
     expect(side.querySelector("img.isl-volcano").getAttribute("src")).toBe("./" + VOLCANO_ART);
     expect([...side.querySelectorAll(".isl-camp-title")].map((n) => n.textContent)).toEqual(["Lava-glow campfire", "Marshmallows on the lava", "Ember crystal hunt", "Stargazing from the crater rim"]);
-    expect(side.querySelectorAll(".isl-inv-item")).toHaveLength(0);
+    expect(side.querySelectorAll(".isl-inv-item")).toHaveLength(CROPS.length);
     side.querySelector(".isl-fire button").click();
     expect(side.querySelector(".isl-fire").dataset.lit).toBe("true");
     expect(side.querySelector(".isl-fire .isl-act-caption").textContent).toMatch(/burns .+ tonight, for the Moon in /);
-    expect([...side.querySelectorAll(".isl-inv-item")].map((n) => n.dataset.item)).toEqual(["aries-backpack", "aries-chest"]);
+    expect([...side.querySelectorAll(".isl-inv-item")].map((n) => n.dataset.item)).toEqual([
+      "aries-backpack", "aries-chest", "seed-cabbage", "seed-carrot", "seed-pumpkin", "seed-tomato", "seed-wheat",
+    ]);
     expect(side.querySelector(".isl-crack .isl-act-caption").textContent).toContain("opens tomorrow");
     expect(side.querySelector(".isl-gaze .isl-act-caption").textContent).toMatch(/Moon in \w+ tonight\./);
     localStorage.clear();
@@ -199,7 +246,7 @@ describe("island cards", () => {
 
 describe("wording and assets", () => {
   it("keeps every line gentle, with no pressure words or emoji", () => {
-    const lines = [...ISLAND_ACTIVITY_COPY, ...CROPS.flatMap((c) => [c.name, ...Object.values(c.captions)])];
+    const lines = [...ISLAND_ACTIVITY_COPY, ...BAZAAR_PRODUCTS.flatMap((product) => [product.name, product.description]), ...CROPS.flatMap((c) => [c.name, ...Object.values(c.captions)])];
     for (const line of lines) {
       expect(line, line).not.toMatch(MAP_BANNED);
       expect(line, line).not.toMatch(/\p{Extended_Pictographic}/u);
@@ -207,7 +254,7 @@ describe("wording and assets", () => {
   });
 
   it("ships every model and icon the garden and camp use, each small", () => {
-    const files = [PLANTED_MODEL, SOIL_MODEL, BACKDROP_MODEL, MUSHROOM_MODEL, WELL_MODEL, COTTAGE_MODEL, COOKIE_MODEL, INSIDE_MODEL, CAKE_MODEL, CRYSTAL_MODEL, CRATER_SKY, CAMP_MODEL, VOLCANO_ART, ...CROPS.flatMap((c) => [c.produceIcon, c.witheredModel, ...c.stages])];
+    const files = [PLANTED_MODEL, SOIL_MODEL, BACKDROP_MODEL, MUSHROOM_MODEL, WELL_MODEL, COTTAGE_MODEL, COOKIE_MODEL, INSIDE_MODEL, CAKE_MODEL, CRYSTAL_MODEL, CRATER_SKY, CAMP_MODEL, VOLCANO_ART, ...CROPS.flatMap((c) => [c.produceIcon, c.witheredModel, ...c.stages]), ...BAZAAR_PRODUCTS.flatMap((product) => product.image ? [product.image] : [])];
     for (const file of files) {
       const full = path.resolve("public", file);
       expect(existsSync(full), file).toBe(true);

@@ -27,6 +27,7 @@ import { chooseMode, friendGlobePins, globeArcs, globePins, roomScene, type Fall
 import { friendNatal, visitLine, visitRoomScene } from "./visit";
 import { paintGallery } from "./gallery";
 import { renderIslandMap, type IslandMapModel } from "../islands/islandMap";
+import type { ActivityDeps } from "../islands/islandActivityUi";
 import "../islands/islandMap.css";
 
 /** Lazy chunk (no three.js). Decides 3D or flat, and owns the pin list. Never writes any save. */
@@ -53,7 +54,7 @@ export type HomeContext = {
   onPhone?: (id: string) => void;
   onHatch?: () => void;
   /** Phase 6.4: the island map, drawn when view is "islands". */
-  islands?: { model: IslandMapModel };
+  islands?: { model: IslandMapModel; activityDeps?: ActivityDeps };
 };
 
 type Disposer = { dispose(): void };
@@ -428,7 +429,7 @@ export function renderHome(stage: HTMLElement, side: HTMLElement, ctx: HomeConte
     return;
   }
   if (ctx.view === "islands") {
-    if (ctx.islands) renderIslandMap(stage, side, ctx.islands.model);
+    if (ctx.islands) renderIslandMap(stage, side, ctx.islands.model, ctx.islands.activityDeps);
     return;
   }
   if (ctx.view === "room") paintRoom(stage, side, ctx, picked.mode, note);

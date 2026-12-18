@@ -1,0 +1,76 @@
+import type { KeyValueStore } from "../storage";
+import type { Receipt } from "../phone/phoneLife";
+
+export const BAZAAR_KEY = "starborn.bazaar.v1";
+
+export type BazaarPurchase = {
+  id: string;
+  companionId: string;
+  productId: string;
+  date: string;
+  shards: number;
+};
+
+export type BazaarSave = { v: 1; purchases: BazaarPurchase[] };
+export type BazaarWallet = { balance: number; receipts: Receipt[] };
+
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+const ID = /^[\w-]{1,120}$/;
+
+export function emptyBazaar(): BazaarSave {
+  return { v: 1, purchases: [] };
+}
+
+function isPurchase(value: unknown): value is BazaarPurchase {
+  if (!value || typeof value !== "object") return false;
+  const purchase = value as Record<string, unknown>;
+  return typeof purchase.id === "string" && ID.test(purchase.id)
+    && typeof purchase.companionId === "string" && ID.test(purchase.companionId)
+    && typeof purchase.productId === "string" && ID.test(purchase.productId)
+    && typeof purchase.date === "string" && DAY.test(purchase.date)
+    && typeof purchase.shards === "number" && Number.isSafeInteger(purchase.shards) && purchase.shards > 0;
+}
+
+/** A corrupt ledger is not treated as an empty one, so a failed read cannot silently erase purchases. */
+export function loadBazaar(store: KeyValueStore | null): BazaarSave | null {
+  if (!store) return null;
+  try {
+    const saved = store.getItem(BAZAAR_KEY);
+    if (saved === null) return emptyBazaar();
+    const raw = JSON.parse(saved) as { v?: unknown; purchases?: unknown };
+    if (raw?.v !== 1 || !Array.isArray(raw.purchases) || !raw.purchases.every(isPurchase)) return null;
+    return { v: 1, purchases: raw.purchases };
+  } catch {
+    return null;
+  }
+}
+
+export function saveBazaar(store: KeyValueStore | null, save: BazaarSave): boolean {
+  if (!store) return false;
+  try {
+    store.setItem(BAZAAR_KEY, JSON.stringify(save));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function walletWithBazaar(wallet: BazaarWallet, save: BazaarSave, companionId: string): BazaarWallet {
+  const purchases = save.purchases.filter((purchase) => purchase.companionId === companionId);
+  const receipts: Receipt[] = [
+    ...wallet.receipts,
+    ...purchases.map((purchase): Receipt => ({
+      id: `bazaar|${purchase.id}`,
+      date: purchase.date,
+      item: purchase.productId,
+      shards: -purchase.shards,
+      reason: "Bought at Jojo's Bazaar.",
+    })),
+  ].map((receipt, index) => ({ receipt, index }))
+    .sort((a, b) => a.receipt.date.localeCompare(b.receipt.date) || a.index - b.index)
+    .map(({ receipt }) => receipt);
+  return {
+    balance: wallet.balance - purchases.reduce((sum, purchase) => sum + purchase.shards, 0),
+    receipts,
+  };
+}

@@ -12,7 +12,7 @@ import { ISLANDS } from "./islandConfig";
 import type { IslandId } from "./islandSave";
 import { MAP_ARIA, MAP_INTRO, MAP_TITLE, PIN_CLOSED_ARIA, PIN_OPEN_ARIA, STATE_CLOSED, STATE_OPEN, fillMap } from "./islandMapCopy";
 import { RELEASED_ISLANDS, isIslandReleased } from "./islandRelease";
-import { renderIslandActivity } from "./islandActivityUi";
+import { renderIslandActivity, type ActivityDeps } from "./islandActivityUi";
 import { activityFor, shoreFor } from "./shores";
 
 export type IslandPin = {
@@ -105,7 +105,7 @@ function boardArt(): HTMLImageElement {
 }
 
 /** Draws the map into the stage and its panel into the side. Returns nothing to dispose: it has no timers or listeners outside its own nodes. */
-export function renderIslandMap(stage: HTMLElement, side: HTMLElement, model: IslandMapModel): void {
+export function renderIslandMap(stage: HTMLElement, side: HTMLElement, model: IslandMapModel, activityDeps?: ActivityDeps): void {
   const map = el("div", "isl-map");
   map.setAttribute("role", "group");
   map.setAttribute("aria-label", MAP_ARIA);
@@ -128,7 +128,7 @@ export function renderIslandMap(stage: HTMLElement, side: HTMLElement, model: Is
     freeActivity = () => undefined;
     detail.replaceChildren(el("p", "isl-detail-name", pin.name), el("p", "isl-detail-state", pin.stateText));
     detail.dataset.island = pin.id;
-    if (pin.released) freeActivity = renderIslandActivity(detail, shoreFor(pin.index), activityFor(pin));
+    if (pin.released) freeActivity = renderIslandActivity(detail, shoreFor(pin.index), activityFor(pin), activityDeps);
   };
 
   for (const pin of model.pins) {

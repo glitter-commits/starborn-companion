@@ -141,10 +141,10 @@
     },
     {
       "name": "Jojo's Bazaar",
-      "postcard": "A preview postcard, dreamt rather than visited: lantern-lit timber stalls, seed packets and keepsakes waiting to be traded, and chatter drifting on the evening breeze. Jojo's Bazaar is not open yet — but oh, it is going to be lively when it is.",
+      "postcard": "Greetings from Jojo's Bazaar! Twin timber villages glow beneath their lanterns, bridges bustle with conversation, and Jojo has keepsakes, seed packets and postcards ready to trade.",
       "sign": "Gemini",
-      "souvenir": "A dreamt brass bazaar token, not yet minted — a promise of trades to come.",
-      "status": "NOT OPEN YET"
+      "souvenir": "A brass bazaar token stamped with two tiny village roofs.",
+      "status": "unlocked"
     },
     {
       "name": "Cherry Cove",

@@ -13,6 +13,8 @@ import { skyCalendarAt } from "../islands/skyCalendar";
 import { renderTonightsSky } from "../islands/tonightsSky";
 import "../islands/tonightsSky.css";
 import { islandMapModel } from "../islands/islandMap";
+import { phoneLife } from "../phone/phoneLife";
+import { loadBazaar, walletWithBazaar } from "../islands/bazaarStore";
 
 /** Same sentence as LOADING_3D. Kept here so the visit lines stay out of this bundle. */
 const ROOM_LOADING = "Setting up the room…";
@@ -125,7 +127,22 @@ export function mountRoom(deps: RoomDeps): { refresh(): void; view(): HomeView }
         pilotControls: pilotControlsHere(),
         pilotRoom: prefs.pilotRoom,
       },
-      ...(view === "islands" ? { islands: { model: islandMapModel() } } : {}),
+      ...(view === "islands" ? {
+        islands: {
+          model: islandMapModel(),
+          activityDeps: {
+            store,
+            now: deps.now,
+            companionId: companion.id,
+            wallet: () => {
+              const bazaar = loadBazaar(store);
+              if (!bazaar) return null;
+              const base = phoneLife(companion, deps.roster(), deps.lifeFor(companion), deps.now(), natal).wallet;
+              return walletWithBazaar(base, bazaar, companion.id);
+            },
+          },
+        },
+      } : {}),
       current: companion,
       roster: deps.roster(),
       friends: friendPins(),

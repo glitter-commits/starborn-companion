@@ -91,6 +91,7 @@ describe("phone life (3A)", () => {
         running += receipt.shards;
         expect(running).toBeGreaterThanOrEqual(0);
       }
+      expect(phone.wallet.receipts.every((receipt) => receipt.shards > 0)).toBe(true);
       expect(running).toBe(phone.wallet.balance);
       expect(phone.wallet.balance).toBeGreaterThanOrEqual(0);
     }

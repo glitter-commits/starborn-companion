@@ -10,9 +10,9 @@
  *   For example, to roll out the first two islands: export const RELEASED_ISLANDS: readonly number[] = [1, 2];
  * A released island's coin shows in full colour. Every other coin is dimmed. Nothing is named or tappable yet.
  *
- * 18/12/2026: Aries (Mount Basquiat, camping by the volcano) and Taurus (Prosperity Gardens, the garden) are rolled out.
+ * 19/12/2026: Gemini (Jojo's Bazaar, trading keepsakes, seeds and postcards) joins Aries and Taurus.
  */
-export const RELEASED_ISLANDS: readonly number[] = [1, 2];
+export const RELEASED_ISLANDS: readonly number[] = [1, 2, 3];
 
 /** True when the island with this zodiac index (0 Aries to 11 Pisces) is on the release list. */
 export function isIslandReleased(index: number, released: readonly number[] = RELEASED_ISLANDS): boolean {

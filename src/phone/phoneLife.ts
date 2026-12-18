@@ -24,9 +24,6 @@ import {
   PHOTO_CAPTIONS,
   PLANNED_SOLO,
   PLANNED_WITH,
-  RECEIPT_ITEMS,
-  RECEIPT_REASONS,
-  RECEIPT_SHARED,
   TOPIC_BY_ELEMENT,
   TOPIC_IDS,
   TOPICS,
@@ -161,18 +158,6 @@ export function phoneLife(companion: Companion, roster: readonly Companion[], li
     if (Math.floor(calmProgress) > Math.floor(calmBefore)) {
       receipts.push({ id: `${seed}|wallet|bonus`, date, item: EARN_MILESTONE, shards: 10, reason: NOTE_DONE });
       balance += 10;
-    }
-    if (pickIndex(`${seed}|wallet|buy`, 6) === 0) {
-      const cost = 3 + pickIndex(`${seed}|wallet|cost`, 6);
-      if (balance >= cost) {
-        const list = RECEIPT_ITEMS[element];
-        const shared = partners.length > 0 && pickIndex(`${seed}|wallet|share`, 3) === 0;
-        const reason = shared
-          ? fill(RECEIPT_SHARED, { name: partners[pickIndex(`${seed}|wallet|who`, partners.length)] ?? "" })
-          : RECEIPT_REASONS[pickIndex(`${seed}|wallet|why`, RECEIPT_REASONS.length)] ?? RECEIPT_REASONS[0];
-        receipts.push({ id: `${seed}|wallet|buy`, date, item: list[pickIndex(`${seed}|wallet|item`, list.length)] ?? list[0] ?? "", shards: -cost, reason });
-        balance -= cost;
-      }
     }
   }
 

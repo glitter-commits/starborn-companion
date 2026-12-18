@@ -9,13 +9,15 @@ import type { GardenSave } from "./garden";
 import { CROPS } from "./garden";
 import { islandFor } from "./islandConfig";
 import { keepsakeArtUrl } from "./keepsakeArt";
+import { availableSeedPackets, BAZAAR_PRODUCTS } from "./bazaar";
+import { emptyBazaar, type BazaarSave } from "./bazaarStore";
 
 export const INVENTORY_KEY = "starborn.inventory.v1";
 export const EMBER_CRYSTAL = { id: "ember-crystal", name: "Ember crystal" } as const;
 export const OBSIDIAN_SHARD = { id: "obsidian-shard", name: "Obsidian shard" } as const;
 
 export type InventorySave = { v: 1; keepsakes: string[] };
-export type InventoryKind = "keepsake" | "produce" | "find";
+export type InventoryKind = "keepsake" | "postcard" | "seed" | "produce" | "find";
 export type InventoryItem = { id: string; name: string; kind: InventoryKind; count: number; icon: string | null };
 
 /** Which island's keepsakes an activity gives the first time it is finished. */
@@ -41,7 +43,7 @@ function keepsakeName(id: string): string {
 }
 
 /** Everything in the Inventory, keepsakes first, then produce, then finds. Paths are relative to the site root. */
-export function inventoryItems(inv: InventorySave, garden: GardenSave, camp: CampSave): InventoryItem[] {
+export function inventoryItems(inv: InventorySave, garden: GardenSave, camp: CampSave, bazaar: BazaarSave | null = emptyBazaar()): InventoryItem[] {
   const items: InventoryItem[] = inv.keepsakes.map((id) => ({
     id,
     name: keepsakeName(id),
@@ -49,6 +51,21 @@ export function inventoryItems(inv: InventorySave, garden: GardenSave, camp: Cam
     count: 1,
     icon: keepsakeArtUrl(id, "art/keepsakes/"),
   }));
+  const purchased = new Set((bazaar?.purchases ?? []).map((purchase) => purchase.productId));
+  for (const product of BAZAAR_PRODUCTS) {
+    if (!purchased.has(product.id) || product.category === "seeds") continue;
+    items.push({
+      id: product.id,
+      name: product.name,
+      kind: product.category === "postcards" ? "postcard" : "keepsake",
+      count: 1,
+      icon: product.image,
+    });
+  }
+  for (const crop of CROPS) {
+    const count = bazaar ? availableSeedPackets(bazaar, garden, crop.id) : 0;
+    if (count > 0) items.push({ id: `seed-${crop.id}`, name: `${crop.name} seed packet`, kind: "seed", count, icon: crop.produceIcon });
+  }
   for (const crop of CROPS) {
     const count = garden.basket[crop.id] ?? 0;
     if (count > 0) items.push({ id: crop.id, name: crop.name, kind: "produce", count, icon: crop.produceIcon });

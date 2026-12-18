@@ -49,10 +49,9 @@
       "sign": "gemini",
       "element": "air",
       "coinAsset": "art/islands/coin-03.webp",
-      "status": "locked",
-      "statusLabel": "NOT OPEN YET",
+      "status": "unlocked",
       "feature": "trading-and-curios",
-      "description": "Lantern-lit timber market stalls for trading keepsakes, seed packets, and postcards."
+      "description": "Twin timber villages linked by lantern-lit bridges, with keepsakes, seed packets, and postcards to trade."
     },
     {
       "slot": 4,

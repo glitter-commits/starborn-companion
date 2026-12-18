@@ -18,8 +18,12 @@ export const PLOT_STATE = {
 } as const;
 export const PLANT_PROMPT = "Choose a seed for this plot.";
 export const PLANT_BUTTON = "Plant {crop}";
+export const PLANT_BUTTON_STOCK = "Plant {crop} ({count})";
+export const PLANT_BUTTON_NO_SEEDS = "{crop} - Visit Jojo's Bazaar";
+export const PLANT_SUCCESS = "{crop} is tucked into the soil.";
 export const WATER_BUTTON = "Water";
 export const WATERED_TODAY = "Watered today. It grows a little more tomorrow.";
+export const GARDEN_SAVE_FAILED = "The garden could not be saved on this device. No plot changed.";
 /** After a water: the plain line plus the gentle watering lines from starborn-live-content-pack.json, one per day. */
 export const WATERED_LINES: readonly string[] = [WATERED_TODAY, ...livePack.prosperityGardens.wateringLines];
 function dayHash(day: string): number {
@@ -67,7 +71,7 @@ export const CRACK_READY = "Last night's lava has cooled into a crack. Something
 export const CRACK_LATER = "Stoke the fire tonight and the lava cools into a crack by tomorrow.";
 export const CRACK_WAIT = "The lava is still cooling. The crack opens tomorrow.";
 export const CRACK_FOUND = "An ember crystal. It is in the Inventory.";
-export const CRACK_OBSIDIAN = "An ember crystal and an obsidian shard. Both are in the Inventory, and the shard can be traded once Jojo's Bazaar opens.";
+export const CRACK_OBSIDIAN = "An ember crystal and an obsidian shard. Both are in the Inventory; the shard is a rare camp find.";
 
 export const GAZE_TITLE = "Stargazing from the crater rim";
 export const GAZE_MOON = "{phase} in {sign} tonight.";
@@ -82,10 +86,32 @@ export const CAMP_POSTCARD = postcardFor("Mount Basquiat").postcard;
 export const CAMP_SOUVENIR = "Souvenir: " + postcardFor("Mount Basquiat").souvenir;
 
 export const INVENTORY_TITLE = "Inventory";
-export const INVENTORY_INTRO = "Keepsakes, garden produce and camp finds, kept together. Nothing in here ever runs out.";
-export const INVENTORY_EMPTY = "Empty for now. Stoke the campfire or harvest at Prosperity Gardens to add the first things.";
+export const INVENTORY_INTRO = "Keepsakes, postcards, seed packets, garden produce and camp finds, kept together.";
+export const INVENTORY_EMPTY = "Nothing collected yet. Find keepsakes at Jojo's Bazaar, or add produce and camp finds.";
 export const INVENTORY_COUNT = "{name}, {count}";
 export const KEEPSAKES_FOUND = "New in the Inventory: {items}.";
+
+export const BAZAAR_TITLE = "Jojo's Bazaar";
+export const BAZAAR_INTRO = "Two timber villages linked by lantern-lit bridges. Trade keepsakes, seed packets and postcards from the archipelago.";
+export const BAZAAR_BALANCE = "{balance} star-shards to spend.";
+export const BAZAAR_LEDGER_ERROR = "Saved Bazaar purchases are unavailable. No changes can be made.";
+export const BAZAAR_WALLET_ERROR = "Wallet details are unavailable. Purchases are paused.";
+export const BAZAAR_SAVE_FAILED = "The purchase could not be saved. No star-shards were spent.";
+export const BAZAAR_BUY = "Buy for {price} star-shards";
+export const BAZAAR_OWNED = "Collected";
+export const BAZAAR_NEED = "Need {amount} more star-shards.";
+export const BAZAAR_STOCK = "In your satchel: {count}";
+export const BAZAAR_PURCHASED = "{product} is yours. The receipt is in the Wallet.";
+export const BAZAAR_NOT_OWNED = "This item is already in your collection.";
+export const BAZAAR_NO_FUNDS = "There are not enough star-shards for this item.";
+export const BAZAAR_PURCHASE_INVALID = "This purchase could not be completed. No star-shards were spent.";
+export const BAZAAR_SEED_HELP = "One starter packet of every crop is ready for planting.";
+export const BAZAAR_CATEGORY_LABEL = "Bazaar sections";
+export const BAZAAR_COPY: readonly string[] = [
+  BAZAAR_TITLE, BAZAAR_INTRO, BAZAAR_BALANCE, BAZAAR_LEDGER_ERROR, BAZAAR_WALLET_ERROR, BAZAAR_SAVE_FAILED,
+  BAZAAR_BUY, BAZAAR_OWNED, BAZAAR_NEED, BAZAAR_STOCK, BAZAAR_PURCHASED, BAZAAR_NOT_OWNED, BAZAAR_NO_FUNDS,
+  BAZAAR_PURCHASE_INVALID, BAZAAR_SEED_HELP, BAZAAR_CATEGORY_LABEL,
+];
 
 export const PEEK_ALT_GARDEN = "3D view of the selected plot";
 export const PEEK_ALT_CAMP = "3D view of the camp";
@@ -119,9 +145,10 @@ export function fill(template: string, values: Record<string, string | number>):
 
 export const ISLAND_ACTIVITY_COPY: readonly string[] = [
   ZONE_LINE, GARDEN_TITLE, GARDEN_INTRO, PLOT_LABEL, PLOT_EMPTY, ...Object.values(PLOT_STATE), PLANT_PROMPT, PLANT_BUTTON,
-  WATER_BUTTON, ...WATERED_LINES, HARVEST_BUTTON, HARVESTED, BASKET_EMPTY, BASKET_LINE, CAMP_TITLE, CAMP_INTRO, VOLCANO_ALT, ...CAMP_COSY_LINES,
+  PLANT_BUTTON_STOCK, PLANT_BUTTON_NO_SEEDS, PLANT_SUCCESS, WATER_BUTTON, ...WATERED_LINES, GARDEN_SAVE_FAILED, HARVEST_BUTTON, HARVESTED, BASKET_EMPTY, BASKET_LINE, CAMP_TITLE, CAMP_INTRO, VOLCANO_ALT, ...CAMP_COSY_LINES,
   GARDEN_POSTCARD, GARDEN_SOUVENIR, CAMP_POSTCARD, CAMP_SOUVENIR,
   FIRE_TITLE, FIRE_STOKE, FIRE_LIT, FIRE_UNLIT, FIRE_FIRST, TOAST_TITLE, TOAST_START, TOAST_PULL, ...Object.values(TOAST_LINES), TOAST_TALLY,
   CRACK_TITLE, CRACK_OPEN, CRACK_READY, CRACK_LATER, CRACK_WAIT, CRACK_FOUND, CRACK_OBSIDIAN, GAZE_TITLE, GAZE_MOON, GAZE_RETRO, GAZE_NO_RETRO,
   PEEK_ALT_GARDEN, PEEK_ALT_CAMP, PEEK_ALT_BACKDROP, PEEK_ALT_CRYSTALS, SCENE_MEADOW, SCENE_WELL, SCENE_COTTAGE, SCENE_INSIDE, SCENE_LABEL, FROM_WELL, TEA_TITLE, TEA_INTRO, TEA_BUTTON, ...TEA_TREATS, EMPTY_BED, CREDIT_GARDEN, CREDIT_CAMP, INVENTORY_TITLE, INVENTORY_INTRO, INVENTORY_EMPTY, INVENTORY_COUNT, KEEPSAKES_FOUND,
+  ...BAZAAR_COPY,
 ];
