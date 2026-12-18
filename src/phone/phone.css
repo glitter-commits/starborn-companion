@@ -410,6 +410,13 @@
 #phoneDialog .phone-icon[data-icon="call"], .text-phone-device .phone-icon[data-icon="call"]{ background: linear-gradient(#f8dc8e, #c08f2a); color: #2a1a06; }
 #phoneDialog .phone-icon[data-icon="notes"], .text-phone-device .phone-icon[data-icon="notes"]{ background: linear-gradient(#fdf0bd, #d9b44a); color: #3a2a08; }
 #phoneDialog .phone-icon[data-icon="feed"], .text-phone-device .phone-icon[data-icon="feed"]{ background: linear-gradient(#9a7ce0, #4a2f98); }
+/* Round the artwork itself so the unread count can overlap the tile edge. */
+#phoneDialog .phone-icon:has(> .phone-badge), .text-phone-device .phone-icon:has(> .phone-badge) {
+  overflow: visible;
+}
+#phoneDialog .phone-icon:has(> .phone-badge) > .phone-icon-art, .text-phone-device .phone-icon:has(> .phone-badge) > .phone-icon-art {
+  border-radius: inherit;
+}
 #phoneDialog .phone-badge, .text-phone-device .phone-badge{
   position: absolute;
   top: -7px;
