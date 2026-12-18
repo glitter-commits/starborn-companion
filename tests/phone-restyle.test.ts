@@ -184,7 +184,7 @@ describe("4. Home: icons, dock and badges", () => {
     const grid = [...document.querySelectorAll(".phone-apps > li > *")];
     const dock = [...document.querySelectorAll(".phone-dock > li > *")];
     expect(grid.map((item) => item.dataset.app)).toEqual(["calendar", "photos", "wallet", "diary", "goal", "sky", "settings"]);
-    expect(dock.map((item) => item.dataset.app)).toEqual(["call", "notes", "feed", "lock"]);
+    expect(dock.map((item) => item.dataset.app)).toEqual(["call", "notes", "feed"]);
     for (const item of [...grid, ...dock]) {
       expect(item.tagName).toBe("BUTTON");
       expect(item.type).toBe("button");
@@ -208,7 +208,7 @@ describe("4. Home: icons, dock and badges", () => {
       expect(notes.querySelector(".phone-badge").textContent).toBe(String(open));
       expect(notes.getAttribute("aria-label")).toBe("Notes, " + open + " open");
     } else expect(notes.querySelector(".phone-badge")).toBeNull();
-    for (const id of ["calendar", "photos", "wallet", "diary", "goal", "sky", "settings", "call", "lock"]) expect(phone.app(id).querySelector(".phone-badge"), id).toBeNull();
+    for (const id of ["calendar", "photos", "wallet", "diary", "goal", "sky", "settings", "call"]) expect(phone.app(id).querySelector(".phone-badge"), id).toBeNull();
   });
 
   it("the StarFeed badge counts feed items since the phone was last opened", () => {
@@ -237,23 +237,33 @@ describe("4. Home: icons, dock and badges", () => {
     expect(phone.dialog.querySelector(".phone-home").compareDocumentPosition(wall) & Node.DOCUMENT_POSITION_FOLLOWING).toBe(0);
   });
 
-  it("Diary, Goal, Sky and Call close the dialog and call their deps; Lock goes back to the lock screen", () => {
-    for (const [id, dep, args] of [["diary", "openDiary", [null]], ["goal", "openGoal", []], ["sky", "openSky", []], ["call", "openCall", []]]) {
+  it("Diary, Goal and Sky open inside the phone with their page card; Back steps back; Call closes and calls its dep", () => {
+    for (const [id, card] of [["diary", "#diary"], ["goal", "#goalCard"], ["sky", "#homeCard"]]) {
       const phone = setup();
       phone.open();
       phone.wake();
-      expect(phone.dialog.open).toBe(true);
+      const home = document.querySelector(card).parentElement;
       phone.app(id).click();
-      expect(phone.dialog.open, id).toBe(false);
-      expect(phone.deps[dep], id).toHaveBeenCalledTimes(1);
-      expect(phone.deps[dep]).toHaveBeenCalledWith(...args);
+      expect(phone.dialog.open, id).toBe(true);
+      expect(phone.dialog.dataset.screen, id).toBe(id);
+      expect(document.querySelector("#phoneScreen " + card), id).not.toBeNull();
+      document.querySelector("#phoneHome").click();
+      expect(phone.dialog.dataset.screen, id).toBe("home");
+      expect(document.querySelector(card).parentElement, id).toBe(home);
     }
     const phone = setup();
     phone.open();
     phone.wake();
-    phone.app("lock").click();
-    expect(document.querySelector("#phoneGlide")).not.toBeNull();
-    expect(phone.dialog.open).toBe(true);
+    phone.app("call").click();
+    expect(phone.dialog.open).toBe(false);
+    expect(phone.deps.openCall).toHaveBeenCalledTimes(1);
+  });
+
+  it("has no Lock icon on the dock", () => {
+    const phone = setup();
+    phone.open();
+    phone.wake();
+    expect(document.querySelector('[data-app="lock"]')).toBeNull();
   });
 });
 
@@ -304,7 +314,7 @@ describe("7. No emoji and no maker words", () => {
     phone.wake();
     seen.push(document.querySelector("#phoneDialog").outerHTML);
     for (const id of ["calendar", "photos", "wallet", "settings", "notes", "feed"]) {
-      document.querySelector("#phoneBack").click();
+      document.querySelector("#phoneHome").click();
       phone.app(id).click();
       seen.push(document.querySelector("#phoneDialog").outerHTML);
     }
