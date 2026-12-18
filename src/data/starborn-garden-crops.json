@@ -17,7 +17,9 @@
     "backdrop": "models/garden/backdrop.glb",
     "well": "models/garden/well.glb",
     "cottage": "models/garden/cottage.glb",
-    "cookies": "models/garden/cookies.glb"
+    "cookies": "models/garden/cookies.glb",
+    "inside": "models/garden/inside.glb",
+    "cake": "models/garden/cake.glb"
   },
   "crops": [
     {

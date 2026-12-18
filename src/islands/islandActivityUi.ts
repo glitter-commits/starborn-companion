@@ -4,10 +4,10 @@
  * The 3D peek is a lazy chunk (modelPeek.ts), loaded only when WebGL is there. Without it the card works the same.
  */
 import type { KeyValueStore } from "../storage";
-import { CAMP_MODEL, CRYSTAL_MODEL, FLAME, FLAME_MATERIALS, TOAST_MS, VOLCANO_ART, campSky, crackReady, loadCamp, openCrack, recordToast, saveCamp, stoke, stokedTonight, toastResult } from "./camp";
+import { CAMP_MODEL, CRATER_SKY, CRYSTAL_MODEL, FLAME, FLAME_MATERIALS, TOAST_MS, VOLCANO_ART, campSky, crackReady, loadCamp, openCrack, recordToast, saveCamp, stoke, stokedTonight, toastResult } from "./camp";
 import { grantKeepsakes, inventoryItems, loadInventory, saveInventory } from "./inventory";
 import { islandFor } from "./islandConfig";
-import { BACKDROP_MODEL, COOKIE_MODEL, COTTAGE_MODEL, CROPS, WELL_MODEL, cropFor, dayKey, harvest, loadGarden, plant, plotView, saveGarden, water, type CropId, type GardenSave } from "./garden";
+import { BACKDROP_MODEL, CAKE_MODEL, COOKIE_MODEL, INSIDE_MODEL, COTTAGE_MODEL, CROPS, WELL_MODEL, cropFor, dayKey, harvest, loadGarden, plant, plotView, saveGarden, water, type CropId, type GardenSave } from "./garden";
 import * as C from "./islandActivityCopy";
 import type { ModelPeek } from "./modelPeek";
 import { ARCHIPELAGO_NAME, type IslandActivity, type Shore, zoneFor } from "./shores";
@@ -82,7 +82,7 @@ function renderGarden(root: HTMLElement, deps: ActivityDeps): () => void {
   let note = "";
   const backdrop = peekBox(C.PEEK_ALT_BACKDROP);
   // One 3D window for the garden's places (meadow, well, cottage), so a phone never runs more than two.
-  const scenes: [string, string][] = [[C.SCENE_MEADOW, BACKDROP_MODEL], [C.SCENE_WELL, WELL_MODEL], [C.SCENE_COTTAGE, COTTAGE_MODEL]];
+  const scenes: [string, string][] = [[C.SCENE_MEADOW, BACKDROP_MODEL], [C.SCENE_WELL, WELL_MODEL], [C.SCENE_COTTAGE, COTTAGE_MODEL], [C.SCENE_INSIDE, INSIDE_MODEL]];
   const tabs = el("div", "isl-scene-tabs");
   tabs.setAttribute("role", "group");
   tabs.setAttribute("aria-label", C.SCENE_LABEL);
@@ -101,8 +101,9 @@ function renderGarden(root: HTMLElement, deps: ActivityDeps): () => void {
   let treat = Math.floor(deps.now().getTime() / 86_400_000) % C.TEA_TREATS.length;
   tea.append(el("h5", "isl-camp-title", C.TEA_TITLE), teaLine, button(C.TEA_BUTTON, () => {
     teaLine.textContent = C.TEA_TREATS[treat]!;
+    // The last treat in the list is the cake; the rest are biscuits.
+    showScene(treat === C.TEA_TREATS.length - 1 ? CAKE_MODEL : COOKIE_MODEL);
     treat = (treat + 1) % C.TEA_TREATS.length;
-    showScene(COOKIE_MODEL);
   }));
   const peek = peekBox(C.PEEK_ALT_GARDEN);
   const plots = el("ol", "isl-plots");
@@ -245,6 +246,7 @@ function renderCamp(root: HTMLElement, deps: ActivityDeps): () => void {
   const toast = block(C.TOAST_TITLE, "isl-toast");
   const crack = block(C.CRACK_TITLE, "isl-crack");
   const gaze = block(C.GAZE_TITLE, "isl-gaze");
+  gaze.box.style.setProperty("--sky", `url("./${CRATER_SKY}")`);
   const crystals = peekBox(C.PEEK_ALT_CRYSTALS);
   crack.box.insertBefore(crystals.node, crack.line);
   root.append(el("p", "hint isl-credit", C.CREDIT_CAMP));

@@ -9,8 +9,8 @@ import { describe, expect, it } from "vitest";
 import { ISLANDS } from "../src/islands/islandConfig";
 import { RELEASED_ISLANDS } from "../src/islands/islandRelease";
 import { activityFor, shoreFor, validateShores, ZONES } from "../src/islands/shores";
-import { BACKDROP_MODEL, COOKIE_MODEL, COTTAGE_MODEL, WELL_MODEL, CROPS, DRY_DAYS, MUSHROOM_MODEL, PLANTED_MODEL, SOIL_MODEL, emptyGarden, harvest, loadGarden, plant, plotView, saveGarden, water, GARDEN_KEY } from "../src/islands/garden";
-import { CAMP_MODEL, CAMP_KEY, CRYSTAL_MODEL, VOLCANO_ART, campSky, crackReady, emptyCamp, loadCamp, openCrack, recordToast, stoke, toastResult } from "../src/islands/camp";
+import { BACKDROP_MODEL, CAKE_MODEL, INSIDE_MODEL, COOKIE_MODEL, COTTAGE_MODEL, WELL_MODEL, CROPS, DRY_DAYS, MUSHROOM_MODEL, PLANTED_MODEL, SOIL_MODEL, emptyGarden, harvest, loadGarden, plant, plotView, saveGarden, water, GARDEN_KEY } from "../src/islands/garden";
+import { CAMP_MODEL, CAMP_KEY, CRATER_SKY, CRYSTAL_MODEL, VOLCANO_ART, campSky, crackReady, emptyCamp, loadCamp, openCrack, recordToast, stoke, toastResult } from "../src/islands/camp";
 import { ISLAND_ACTIVITY_COPY } from "../src/islands/islandActivityCopy";
 import { emptyInventory, grantKeepsakes, inventoryItems, loadInventory, saveInventory, INVENTORY_KEY } from "../src/islands/inventory";
 import { islandMapModel, renderIslandMap } from "../src/islands/islandMap";
@@ -208,12 +208,12 @@ describe("wording and assets", () => {
   });
 
   it("ships every model and icon the garden and camp use, each small", () => {
-    const files = [PLANTED_MODEL, SOIL_MODEL, BACKDROP_MODEL, MUSHROOM_MODEL, WELL_MODEL, COTTAGE_MODEL, COOKIE_MODEL, CRYSTAL_MODEL, CAMP_MODEL, VOLCANO_ART, ...CROPS.flatMap((c) => [c.produceIcon, c.witheredModel, ...c.stages])];
+    const files = [PLANTED_MODEL, SOIL_MODEL, BACKDROP_MODEL, MUSHROOM_MODEL, WELL_MODEL, COTTAGE_MODEL, COOKIE_MODEL, INSIDE_MODEL, CAKE_MODEL, CRYSTAL_MODEL, CRATER_SKY, CAMP_MODEL, VOLCANO_ART, ...CROPS.flatMap((c) => [c.produceIcon, c.witheredModel, ...c.stages])];
     for (const file of files) {
       const full = path.resolve("public", file);
       expect(existsSync(full), file).toBe(true);
       // The meadow, cottage and well are whole scenes, so they get a larger cap than a single crop or prop.
-      expect(statSync(full).size, file).toBeLessThan([BACKDROP_MODEL, COTTAGE_MODEL, WELL_MODEL].includes(file) ? 650_000 : 250_000);
+      expect(statSync(full).size, file).toBeLessThan([BACKDROP_MODEL, COTTAGE_MODEL, WELL_MODEL, INSIDE_MODEL].includes(file) ? 650_000 : 250_000);
     }
   });
 });

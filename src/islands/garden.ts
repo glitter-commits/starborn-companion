@@ -20,7 +20,7 @@ export type Crop = {
   captions: { planted: string; growing: string; withered: string; harvestReady: string };
 };
 
-type CropsFile = { careRules: { guiltFreeCare: boolean; noCropDeathOrPenalty: boolean }; models: { planted: string; soilPlot: string; mushrooms: string; backdrop: string; well: string; cottage: string; cookies: string }; crops: Crop[] };
+type CropsFile = { careRules: { guiltFreeCare: boolean; noCropDeathOrPenalty: boolean }; models: { planted: string; soilPlot: string; mushrooms: string; backdrop: string; well: string; cottage: string; cookies: string; inside: string; cake: string }; crops: Crop[] };
 const FILE = cropsJson as CropsFile;
 
 export const CROPS: readonly Crop[] = FILE.crops;
@@ -33,6 +33,8 @@ export const MUSHROOM_MODEL = FILE.models.mushrooms;
 export const WELL_MODEL = FILE.models.well;
 export const COTTAGE_MODEL = FILE.models.cottage;
 export const COOKIE_MODEL = FILE.models.cookies;
+export const INSIDE_MODEL = FILE.models.inside;
+export const CAKE_MODEL = FILE.models.cake;
 export const CARE_RULES = FILE.careRules;
 
 export const GARDEN_KEY = "starborn.garden.v1";
