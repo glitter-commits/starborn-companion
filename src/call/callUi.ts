@@ -169,7 +169,13 @@ export function openCall(host: CallHost): void {
   let latest: CallReply | undefined;
   let playback = 0;
   let voiceHint = "";
-  screen.append(top, noticeHost, caption, replay, actions, transcriptBox);
+  const playbackRow = el("div", "call-playback");
+  const nextVoice = el("button", "button call-quiet", "Try another voice");
+  nextVoice.type = "button";
+  nextVoice.hidden = true;
+  nextVoice.addEventListener("click", () => playReply(true, true));
+  playbackRow.append(replay, nextVoice);
+  screen.append(top, noticeHost, caption, playbackRow, actions, transcriptBox);
   // The drawer open shows every line; closed, the big caption shows only the line being said now.
   const syncCaption = (): void => {
     caption.hidden = !log.hidden || caption.textContent === "";
@@ -264,7 +270,7 @@ export function openCall(host: CallHost): void {
     voiceButton.textContent = settings.voice ? "Voice on" : "Voice off";
     voiceButton.setAttribute("aria-pressed", String(settings.voice));
     end.hidden = phase === "notice";
-    replay.hidden = !latest || !live || !settings.voice || mic.listening || speaker === "thinking";
+    playbackRow.hidden = !latest || !live || !settings.voice || mic.listening || speaker === "thinking";
     hintLine.textContent = voiceHint || hint;
     paintState();
   }
@@ -335,7 +341,7 @@ export function openCall(host: CallHost): void {
     stopLine(env);
   }
 
-  function playReply(manual: boolean): void {
+  function playReply(manual: boolean, next = false): void {
     const reply = latest;
     if (!reply || phase !== "live") return;
     stopReply();
@@ -360,7 +366,12 @@ export function openCall(host: CallHost): void {
           : "Voice playback failed. Tap Hear again to retry.";
       },
     }, endPlayback, manual && support.speak ? null : voiceDeps);
-    if (device) stopDevice = playDeviceVoice(device, reply.spoken, voice.rate, voice.pitch, start, endPlayback, webPlayback);
+    if (device) stopDevice = playDeviceVoice(device, reply.spoken, voice.rate, event => {
+      if (token !== playback) return;
+      nextVoice.hidden = (event.count ?? 0) < 2;
+      nextVoice.textContent = "Next voice (" + ((event.index ?? 0) + 1) + "/" + event.count + ")";
+      start();
+    }, endPlayback, webPlayback, next);
     else webPlayback();
   }
 

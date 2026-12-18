@@ -19,6 +19,8 @@ public class StarVoicePlugin extends Plugin {
     private TextToSpeech engine;
     private PluginCall active;
     private boolean ready;
+    private final java.util.List<Voice> installed = new java.util.ArrayList<>();
+    private int selected;
     private int generation;
     private final Runnable timeout = () -> {
         if (!ready) shutdown();
@@ -46,17 +48,19 @@ public class StarVoicePlugin extends Plugin {
         if (generation != token) return;
         try {
             if (status == TextToSpeech.SUCCESS && engine.setLanguage(Locale.ENGLISH) >= 0) {
-                Voice voice = engine.getVoice();
-                if (voice == null || voice.isNetworkConnectionRequired()) {
-                    voice = null;
-                    for (Voice candidate : engine.getVoices()) {
-                        if (!candidate.isNetworkConnectionRequired() && "en".equals(candidate.getLocale().getLanguage())) {
-                            voice = candidate;
-                            break;
-                        }
+                installed.clear();
+                selected = 0;
+                Voice preferred = engine.getVoice();
+                if (score(preferred) >= 0) installed.add(preferred);
+                java.util.Set<Voice> voices = engine.getVoices();
+                if (voices != null) {
+                    for (Voice candidate : voices) {
+                        if (score(candidate) >= 0 && !candidate.equals(preferred)) installed.add(candidate);
                     }
                 }
-                if (voice != null && engine.setVoice(voice) == TextToSpeech.SUCCESS) {
+                installed.sort((left, right) -> Integer.compare(score(right), score(left)));
+                while (!installed.isEmpty() && engine.setVoice(installed.get(0)) != TextToSpeech.SUCCESS) installed.remove(0);
+                if (!installed.isEmpty()) {
                     engine.setOnUtteranceProgressListener(new UtteranceProgressListener() {
                         public void onStart(String id) {
                             main.post(() -> {
@@ -65,6 +69,8 @@ public class StarVoicePlugin extends Plugin {
                                 main.postDelayed(timeout, 60000);
                                 JSObject event = new JSObject();
                                 event.put("id", id);
+                                event.put("count", installed.size());
+                                event.put("index", selected);
                                 notifyListeners("started", event);
                             });
                         }
@@ -81,11 +87,26 @@ public class StarVoicePlugin extends Plugin {
         finish(false);
     }
 
+    // Rank installed English voices by quality. Break ties with the phone locale.
+    private int score(Voice voice) {
+        if (voice == null || voice.isNetworkConnectionRequired() ||
+                !"en".equals(voice.getLocale().getLanguage()) ||
+                (voice.getFeatures() != null && voice.getFeatures().contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED))) return -1;
+        String country = voice.getLocale().getCountry();
+        int preference = !country.isEmpty() && country.equals(Locale.getDefault().getCountry()) ? 2 :
+                ("AU".equals(country) ? 1 : 0);
+        return voice.getQuality() * 3 + preference;
+    }
+
     private boolean matches(String id) {
         return active != null && id.equals(active.getString("id"));
     }
 
     private void play() {
+        if (active.getBoolean("next", false) && installed.size() > 1) {
+            int next = (selected + 1) % installed.size();
+            if (engine.setVoice(installed.get(next)) == TextToSpeech.SUCCESS) selected = next;
+        }
         engine.setPitch(active.getFloat("pitch", 1f));
         engine.setSpeechRate(active.getFloat("rate", 1f));
         if (engine.speak(active.getString("text"), TextToSpeech.QUEUE_FLUSH, null,

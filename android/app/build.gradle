@@ -55,7 +55,7 @@ android {
         debug {
             // CI debug keys are temporary. Keep the StarNet trial separate from existing saves.
             if (starnetTrialBuild) {
-                applicationIdSuffix ".starnet"
+                applicationIdSuffix ".starnet.voice"
                 versionNameSuffix "-starnet"
             }
         }
