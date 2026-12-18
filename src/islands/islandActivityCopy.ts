@@ -23,19 +23,53 @@ export const HARVESTED = "Into the basket. The plot is ready for a new seed.";
 export const BASKET_EMPTY = "The basket is empty for now.";
 export const BASKET_LINE = "Basket: {items}";
 
-export const CAMP_TITLE = "Camp by the volcano";
-export const CAMP_INTRO = "An easy evening at the foot of the ridge. Tap the steps in any order. Camp starts fresh each night.";
-export const CAMP_COSY = "Camp is cosy tonight. Sweet dreams under the volcano's glow.";
+export const CAMP_TITLE = "Camp on the volcano";
+export const CAMP_INTRO = "A little camp on the warm black rock of Mount Basquiat. Come by any night: nothing here runs out or goes wrong.";
+export const VOLCANO_ALT = "Mount Basquiat, a smoking volcano with glowing lava streams";
+
+export const FIRE_TITLE = "Lava-glow campfire";
+export const FIRE_STOKE = "Stoke the fire";
+export const FIRE_LIT = "The fire burns {flame} tonight, for the Moon in {sign}.";
+export const FIRE_UNLIT = "Tonight's flame will burn {flame}, for the Moon in {sign}.";
+export const FIRE_FIRST = "New in the Inventory: {items}.";
+
+export const TOAST_TITLE = "Marshmallows on the lava";
+export const TOAST_START = "Toast a marshmallow";
+export const TOAST_PULL = "Pull it out";
+export const TOAST_LINES = {
+  pale: "Barely warm. Still a perfectly good marshmallow.",
+  golden: "Golden all over. Chef's kiss.",
+  charcoal: "Pure charcoal. It still tastes like a campfire story.",
+} as const;
+export const TOAST_TALLY = "Golden so far: {golden}. Charcoal for laughs: {charcoal}.";
+
+export const CRACK_TITLE = "Ember crystal hunt";
+export const CRACK_OPEN = "Open the lava crack";
+export const CRACK_READY = "Last night's lava has cooled into a crack. Something glints inside.";
+export const CRACK_LATER = "Stoke the fire tonight and the lava cools into a crack by tomorrow.";
+export const CRACK_WAIT = "The lava is still cooling. The crack opens tomorrow.";
+export const CRACK_FOUND = "An ember crystal. It is in the Inventory.";
+export const CRACK_OBSIDIAN = "An ember crystal and an obsidian shard. Both are in the Inventory, and the shard can be traded once Jojo's Bazaar opens.";
+
+export const GAZE_TITLE = "Stargazing from the crater rim";
+export const GAZE_MOON = "{phase} in {sign} tonight.";
+export const GAZE_RETRO = "In retrograde: {planets}.";
+export const GAZE_NO_RETRO = "No planets in retrograde tonight.";
 
 export const INVENTORY_TITLE = "Inventory";
 export const INVENTORY_INTRO = "Keepsakes, garden produce and camp finds, kept together. Nothing in here ever runs out.";
-export const INVENTORY_EMPTY = "Empty for now. A harvest at Prosperity Gardens or a cosy night at camp adds the first things.";
+export const INVENTORY_EMPTY = "Empty for now. Stoke the campfire or harvest at Prosperity Gardens to add the first things.";
 export const INVENTORY_COUNT = "{name}, {count}";
 export const KEEPSAKES_FOUND = "New in the Inventory: {items}.";
-export const CRYSTAL_FOUND = "An ember crystal glints by the fire. It is in the Inventory.";
 
 export const PEEK_ALT_GARDEN = "3D view of the selected plot";
 export const PEEK_ALT_CAMP = "3D view of the camp";
+export const PEEK_ALT_BACKDROP = "3D view of the garden meadow";
+export const PEEK_ALT_CRYSTALS = "3D view of the ember crystals";
+export const EMPTY_BED = "Little mushrooms keep the empty bed company until you plant.";
+/** CC BY 4.0 needs the artist named; the full list is in public/models/CREDITS.md. */
+export const CREDIT_GARDEN = "Meadow by nico_hartl, mushrooms by QumoDone (CC BY 4.0).";
+export const CREDIT_CAMP = "Crystals by sofyamakingart (CC BY 4.0).";
 
 export function fill(template: string, values: Record<string, string | number>): string {
   return template.replace(/\{(\w+)\}/g, (whole, key: string) => (key in values ? String(values[key]) : whole));
@@ -43,6 +77,8 @@ export function fill(template: string, values: Record<string, string | number>):
 
 export const ISLAND_ACTIVITY_COPY: readonly string[] = [
   ZONE_LINE, GARDEN_TITLE, GARDEN_INTRO, PLOT_LABEL, PLOT_EMPTY, ...Object.values(PLOT_STATE), PLANT_PROMPT, PLANT_BUTTON,
-  WATER_BUTTON, WATERED_TODAY, HARVEST_BUTTON, HARVESTED, BASKET_EMPTY, BASKET_LINE, CAMP_TITLE, CAMP_INTRO, CAMP_COSY,
-  PEEK_ALT_GARDEN, PEEK_ALT_CAMP, INVENTORY_TITLE, INVENTORY_INTRO, INVENTORY_EMPTY, INVENTORY_COUNT, KEEPSAKES_FOUND, CRYSTAL_FOUND,
+  WATER_BUTTON, WATERED_TODAY, HARVEST_BUTTON, HARVESTED, BASKET_EMPTY, BASKET_LINE, CAMP_TITLE, CAMP_INTRO, VOLCANO_ALT,
+  FIRE_TITLE, FIRE_STOKE, FIRE_LIT, FIRE_UNLIT, FIRE_FIRST, TOAST_TITLE, TOAST_START, TOAST_PULL, ...Object.values(TOAST_LINES), TOAST_TALLY,
+  CRACK_TITLE, CRACK_OPEN, CRACK_READY, CRACK_LATER, CRACK_WAIT, CRACK_FOUND, CRACK_OBSIDIAN, GAZE_TITLE, GAZE_MOON, GAZE_RETRO, GAZE_NO_RETRO,
+  PEEK_ALT_GARDEN, PEEK_ALT_CAMP, PEEK_ALT_BACKDROP, PEEK_ALT_CRYSTALS, EMPTY_BED, CREDIT_GARDEN, CREDIT_CAMP, INVENTORY_TITLE, INVENTORY_INTRO, INVENTORY_EMPTY, INVENTORY_COUNT, KEEPSAKES_FOUND,
 ];

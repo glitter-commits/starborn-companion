@@ -4,10 +4,10 @@
  * The 3D peek is a lazy chunk (modelPeek.ts), loaded only when WebGL is there. Without it the card works the same.
  */
 import type { KeyValueStore } from "../storage";
-import { CAMP_MODEL, CAMP_STEPS, campCosy, campTonight, doStep, loadCamp, saveCamp } from "./camp";
+import { CAMP_MODEL, CRYSTAL_MODEL, FLAME, FLAME_MATERIALS, TOAST_MS, VOLCANO_ART, campSky, crackReady, loadCamp, openCrack, recordToast, saveCamp, stoke, stokedTonight, toastResult } from "./camp";
 import { grantKeepsakes, inventoryItems, loadInventory, saveInventory } from "./inventory";
 import { islandFor } from "./islandConfig";
-import { CROPS, cropFor, dayKey, harvest, loadGarden, plant, plotView, saveGarden, water, type CropId, type GardenSave } from "./garden";
+import { BACKDROP_MODEL, CROPS, cropFor, dayKey, harvest, loadGarden, plant, plotView, saveGarden, water, type CropId, type GardenSave } from "./garden";
 import * as C from "./islandActivityCopy";
 import type { ModelPeek } from "./modelPeek";
 import { ARCHIPELAGO_NAME, type IslandActivity, type Shore, zoneFor } from "./shores";
@@ -52,7 +52,7 @@ function hasWebGL(): boolean {
 }
 
 /** A canvas that shows a model once the lazy 3D chunk loads. Hidden when WebGL is missing or the chunk fails. */
-function peekBox(alt: string): { node: HTMLElement; show(url: string): void; dispose(): void } {
+function peekBox(alt: string): { node: HTMLElement; show(url: string, tints?: Record<string, string>): void; dispose(): void } {
   const box = el("div", "isl-peek");
   box.hidden = true;
   if (!hasWebGL()) return { node: box, show: () => undefined, dispose: () => undefined };
@@ -65,9 +65,9 @@ function peekBox(alt: string): { node: HTMLElement; show(url: string): void; dis
   let peek: Promise<ModelPeek | null> | null = null;
   return {
     node: box,
-    show(url: string) {
+    show(url: string, tints?: Record<string, string>) {
       peek ??= import("./modelPeek").then((mod) => mod.createModelPeek(canvas, reduced)).catch(() => null);
-      void peek.then((p) => (p ? p.show("./" + url) : Promise.reject()).then(() => { box.hidden = false; }, () => { box.hidden = true; }));
+      void peek.then((p) => (p ? p.show("./" + url, tints) : Promise.reject()).then(() => { box.hidden = false; }, () => { box.hidden = true; }));
     },
     dispose() {
       void peek?.then((p) => p?.dispose());
@@ -80,13 +80,14 @@ function renderGarden(root: HTMLElement, deps: ActivityDeps): () => void {
   let save: GardenSave = loadGarden(store);
   let selected = 0;
   let note = "";
+  const backdrop = peekBox(C.PEEK_ALT_BACKDROP);
   const peek = peekBox(C.PEEK_ALT_GARDEN);
   const plots = el("ol", "isl-plots");
   const caption = el("p", "isl-act-caption");
   caption.setAttribute("aria-live", "polite");
   const actions = el("div", "isl-act-actions");
   const basket = el("p", "hint isl-basket");
-  root.append(el("h4", "isl-act-title", C.GARDEN_TITLE), el("p", "hint", C.GARDEN_INTRO), peek.node, plots, caption, actions, basket);
+  root.append(el("h4", "isl-act-title", C.GARDEN_TITLE), backdrop.node, el("p", "hint", C.GARDEN_INTRO), peek.node, plots, caption, actions, basket, el("p", "hint isl-credit", C.CREDIT_GARDEN));
 
   const commit = (next: GardenSave, line = ""): void => {
     save = next;
@@ -122,7 +123,7 @@ function renderGarden(root: HTMLElement, deps: ActivityDeps): () => void {
     peek.show(view.model);
     actions.replaceChildren();
     if (view.state === "empty") {
-      caption.textContent = note || C.PLANT_PROMPT;
+      caption.textContent = note || C.PLANT_PROMPT + " " + C.EMPTY_BED;
       for (const crop of CROPS) actions.append(button(C.fill(C.PLANT_BUTTON, { crop: crop.name }), () => commit(plant(save, selected, crop.id as CropId, dayKey(deps.now())))));
     } else {
       caption.textContent = view.caption;
@@ -137,7 +138,11 @@ function renderGarden(root: HTMLElement, deps: ActivityDeps): () => void {
     basket.textContent = items.length ? C.fill(C.BASKET_LINE, { items: items.join(", ") }) : C.BASKET_EMPTY;
   };
   draw();
-  return peek.dispose;
+  backdrop.show(BACKDROP_MODEL);
+  return () => {
+    backdrop.dispose();
+    peek.dispose();
+  };
 }
 
 /** Gives an island's keepsakes the first time; returns the line to show, or "" when they were already there. */
@@ -188,38 +193,139 @@ function renderCamp(root: HTMLElement, deps: ActivityDeps): () => void {
   const store = deps.store ?? memoryStore;
   const redrawInventory = renderInventory(root, store);
   let save = loadCamp(store);
+  const sky = campSky(deps.now());
+  const flame = FLAME[sky.element];
+  const art = el("img", "isl-volcano");
+  art.src = "./" + VOLCANO_ART;
+  art.alt = C.VOLCANO_ALT;
+  art.width = 621;
+  art.height = 640;
+  art.loading = "lazy";
+  art.decoding = "async";
   const peek = peekBox(C.PEEK_ALT_CAMP);
-  const steps = el("ul", "isl-steps");
-  const caption = el("p", "isl-act-caption");
-  caption.setAttribute("aria-live", "polite");
-  root.append(el("h4", "isl-act-title", C.CAMP_TITLE), el("p", "hint", C.CAMP_INTRO), peek.node, steps, caption);
-  peek.show(CAMP_MODEL);
+  root.append(el("h4", "isl-act-title", C.CAMP_TITLE), art, el("p", "hint", C.CAMP_INTRO), peek.node);
+  root.style.setProperty("--flame", flame.colour);
 
-  const draw = (last?: string, extra = ""): void => {
-    const today = dayKey(deps.now());
-    const done = campTonight(save, today);
-    steps.replaceChildren(...CAMP_STEPS.map((step) => {
-      const item = el("li");
-      const b = button(step.label, () => {
-        const today = dayKey(deps.now());
-        const wasCosy = campCosy(save, today);
-        save = doStep(save, step.id, today);
-        saveCamp(store, save);
-        let extra = "";
-        if (!wasCosy && campCosy(save, today)) extra = [C.CRYSTAL_FOUND, grantOnce(store, "aries")].filter(Boolean).join(" ");
-        redrawInventory();
-        draw(step.id, extra);
-      }, "isl-act-btn isl-step");
-      b.dataset.step = step.id;
-      b.setAttribute("aria-pressed", done.includes(step.id) ? "true" : "false");
-      item.append(b);
-      return item;
-    }));
-    if (campCosy(save, today)) caption.textContent = extra ? C.CAMP_COSY + " " + extra : C.CAMP_COSY;
-    else caption.textContent = CAMP_STEPS.find((step) => step.id === last)?.done ?? "";
+  const block = (title: string, className: string): { box: HTMLElement; line: HTMLElement; actions: HTMLElement } => {
+    const box = el("div", "isl-camp-block " + className);
+    const line = el("p", "isl-act-caption");
+    line.setAttribute("aria-live", "polite");
+    const actions = el("div", "isl-act-actions");
+    box.append(el("h5", "isl-camp-title", title), line, actions);
+    root.append(box);
+    return { box, line, actions };
   };
-  draw();
-  return peek.dispose;
+  const fire = block(C.FIRE_TITLE, "isl-fire");
+  const toast = block(C.TOAST_TITLE, "isl-toast");
+  const crack = block(C.CRACK_TITLE, "isl-crack");
+  const gaze = block(C.GAZE_TITLE, "isl-gaze");
+  const crystals = peekBox(C.PEEK_ALT_CRYSTALS);
+  crack.box.insertBefore(crystals.node, crack.line);
+  root.append(el("p", "hint isl-credit", C.CREDIT_CAMP));
+  const persist = (next: typeof save): void => {
+    save = next;
+    saveCamp(store, save);
+    redrawInventory();
+  };
+  const today = (): string => dayKey(deps.now());
+  const showModel = (): void => peek.show(CAMP_MODEL, stokedTonight(save, today()) ? Object.fromEntries(FLAME_MATERIALS.map((m) => [m, flame.colour])) : undefined);
+
+  // Lava-glow campfire.
+  const drawFire = (extra = ""): void => {
+    const lit = stokedTonight(save, today());
+    fire.box.dataset.lit = lit ? "true" : "false";
+    fire.line.textContent = C.fill(lit ? C.FIRE_LIT : C.FIRE_UNLIT, { flame: flame.name, sign: sky.moonSign }) + (extra ? " " + extra : "");
+    fire.actions.replaceChildren(...(lit ? [] : [button(C.FIRE_STOKE, () => {
+      persist(stoke(save, today()));
+      const found = grantOnce(store, "aries");
+      redrawInventory();
+      drawFire(found);
+      drawCrack();
+      showModel();
+    })]));
+  };
+
+  // Marshmallows on the lava: a meter fills while it toasts; pull it out in the golden window.
+  let started = 0;
+  let timer: ReturnType<typeof setInterval> | null = null;
+  const meter = el("div", "isl-toast-meter");
+  const fill = el("span", "isl-toast-fill");
+  meter.append(fill);
+  meter.setAttribute("role", "progressbar");
+  meter.setAttribute("aria-label", C.TOAST_TITLE);
+  meter.hidden = true;
+  toast.box.insertBefore(meter, toast.actions);
+  const tally = el("p", "hint isl-toast-tally");
+  toast.box.append(tally);
+  const progress = (): number => Math.min(1, (Date.now() - started) / TOAST_MS);
+  const stopTimer = (): void => {
+    if (timer) clearInterval(timer);
+    timer = null;
+  };
+  const drawTally = (): void => {
+    tally.textContent = save.golden || save.charcoal ? C.fill(C.TOAST_TALLY, { golden: save.golden, charcoal: save.charcoal }) : "";
+  };
+  const pull = (): void => {
+    const result = toastResult(progress());
+    stopTimer();
+    persist(recordToast(save, result));
+    meter.hidden = true;
+    toast.box.dataset.toast = result;
+    toast.line.textContent = C.TOAST_LINES[result];
+    toast.actions.replaceChildren(button(C.TOAST_START, start));
+    drawTally();
+  };
+  function start(): void {
+    started = Date.now();
+    meter.hidden = false;
+    delete toast.box.dataset.toast;
+    toast.line.textContent = "";
+    toast.actions.replaceChildren(button(C.TOAST_PULL, pull));
+    stopTimer();
+    timer = setInterval(() => {
+      const p = progress();
+      fill.style.width = Math.round(p * 100) + "%";
+      meter.setAttribute("aria-valuenow", String(Math.round(p * 100)));
+      if (!meter.isConnected || p >= 1) {
+        if (!meter.isConnected) stopTimer();
+        else pull();
+      }
+    }, 80);
+  }
+  toast.actions.append(button(C.TOAST_START, start));
+  drawTally();
+
+  // Ember crystal hunt.
+  function drawCrack(line = ""): void {
+    const ready = crackReady(save, today());
+    crack.box.dataset.ready = ready ? "true" : "false";
+    crack.line.textContent = line || (ready ? C.CRACK_READY : save.pendingCrack ? C.CRACK_WAIT : C.CRACK_LATER);
+    crack.actions.replaceChildren(...(ready ? [button(C.CRACK_OPEN, () => {
+      const result = openCrack(save, today());
+      persist(result.save);
+      drawCrack(result.obsidian ? C.CRACK_OBSIDIAN : C.CRACK_FOUND);
+    })] : []));
+  }
+
+  // Stargazing from the crater rim: the real sky tonight.
+  gaze.line.textContent = C.fill(C.GAZE_MOON, { phase: moonPhrase(sky.phase), sign: sky.moonSign }) + " " +
+    (sky.retrograde.length ? C.fill(C.GAZE_RETRO, { planets: sky.retrograde.join(", ") }) : C.GAZE_NO_RETRO);
+
+  drawFire();
+  drawCrack();
+  showModel();
+  crystals.show(CRYSTAL_MODEL);
+  return () => {
+    stopTimer();
+    crystals.dispose();
+    peek.dispose();
+  };
+}
+
+/** "Waxing Crescent" reads as "A waxing crescent Moon"; "Full Moon" as "A full Moon". */
+function moonPhrase(phase: string): string {
+  const words = phase.replace(/ Moon$/, "").toLowerCase();
+  return "A " + words + " Moon";
 }
 
 /**
