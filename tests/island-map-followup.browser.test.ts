@@ -146,16 +146,16 @@ describe("island release list in the browser", () => {
       filters: [...new Set([...document.querySelectorAll(".isl-pin[data-released='false'] .isl-coin")].map((img) => getComputedStyle(img).filter))],
       buttons: document.querySelectorAll("#homeStage button.isl-pin").length,
     }));
-    expect(info.released).toEqual(Array.from({ length: 12 }, (_, i) => (i < 2 ? "true" : "false")));
+    expect(info.released).toEqual(Array.from({ length: 12 }, (_, i) => (i < 3 ? "true" : "false")));
     expect(info.filters).toHaveLength(1);
     expect(info.filters[0]).toContain("grayscale(1)");
     expect(info.buttons).toBe(12);
     // A tap stays on the map and repeats the name. It does not write a save or leave the tab.
     const before = page.url();
-    await page.locator(".isl-pin").nth(2).click();
+    await page.locator(".isl-pin").nth(3).click();
     await page.waitForTimeout(200);
     expect(page.url()).toBe(before);
-    expect(await page.locator(".isl-detail-name").textContent()).toBe(ISLANDS[2].name);
+    expect(await page.locator(".isl-detail-name").textContent()).toBe(ISLANDS[3].name);
     expect(await page.locator(".isl-detail-state").textContent()).toBe("Not open yet");
     expect(await page.locator(".isl-pin").count()).toBe(12);
     expect(await page.locator("#islandsTab").getAttribute("aria-pressed")).toBe("true");
@@ -169,7 +169,7 @@ describe("island release list in the browser", () => {
     // Stand in for a release by marking one coin the way the renderer marks a released island.
     const filters = await page.evaluate(() => {
       const tiles = [...document.querySelectorAll(".isl-pin")];
-      const dim = getComputedStyle(tiles[2].querySelector("img")).filter;
+      const dim = getComputedStyle(tiles[3].querySelector("img")).filter;
       tiles[4].dataset.released = "true";
       const lit = getComputedStyle(tiles[4].querySelector("img")).filter;
       return { dim, lit };
@@ -205,7 +205,12 @@ describe("the Room", () => {
     const text = await page.locator("#homeSide").textContent();
     expect(text).not.toMatch(/is visiting|Back to the island map/);
     // No island name anywhere in the Room tab, in its text or its labels.
-    const html = await page.locator("#homeCard").innerHTML();
+    // The islands teaser button is the way out to the map, so it may name the open shores; the rest of the card may not.
+    const html = await page.evaluate(() => {
+      const card = document.querySelector("#homeCard").cloneNode(true);
+      card.querySelector("#islandsTeaser")?.remove();
+      return card.innerHTML;
+    });
     for (const island of ISLANDS) expect(html).not.toContain(island.name);
     expect(await page.locator(".isl-visit-line").count()).toBe(0);
     await context.close();

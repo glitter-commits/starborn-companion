@@ -1189,7 +1189,7 @@ img.charm-icon-painted { width: 48px; height: 48px; object-fit: contain; filter:
 .call-face { position: absolute; inset: 8%; transform-origin: 50% 85%; }
 .call-face img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .call-blink { opacity: 0; }
-.call-portrait[data-speaker="speaking"] { border-color: var(--gold); box-shadow: 0 0 16px #ffc76655; }
+.call-portrait[data-speaker="speaking"] { border-color: var(--gold); outline: 2px solid #ffc76655; outline-offset: 2px; }
 .call-portrait[data-speaker="thinking"] { border-color: #cba1ff; }
 .call-mouth { position: absolute; left: var(--mx); top: var(--my); width: 10%; height: 6%; transform: translate(-50%, -50%); border-radius: 20% 20% 60% 60%; background: radial-gradient(ellipse at 50% 115%, #f09392 38%, #481d30 45%); opacity: 0; }
 .call-face[data-sign="pisces"] { --mx: 69%; --my: 77%; }

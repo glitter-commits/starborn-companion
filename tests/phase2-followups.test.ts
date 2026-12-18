@@ -213,8 +213,8 @@ describe("follow-up 2: the daily text and the diary never share today's gossip l
     expect(differed).toBe(both);
   });
 
-  it("is the line the daily text bubble uses", () => {
-    expect(appSource).toContain('return life.textGossip ?? "";');
+  // The inline daily text bubble was removed with the phone mock (PR 100), so only the old diary-gossip source stays banned.
+  it("never feeds the diary's gossip line to a text bubble", () => {
     expect(appSource).not.toContain("return latest?.gossip ?? \"\";");
   });
 });
