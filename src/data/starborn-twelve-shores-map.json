@@ -1,0 +1,167 @@
+{
+  "version": "1.0.0",
+  "project": "Starborn Companion",
+  "phase": "Phase 6 - Twelve Shores Zodiac Island Map",
+  "locale": {
+    "language": "en-AU",
+    "dateFormat": "DD/MM/YYYY",
+    "timezone": "Australia/Perth"
+  },
+  "boardAsset": "art/islands/board.webp",
+  "shores": [
+    {
+      "slot": 1,
+      "id": "mount-basquiat",
+      "name": "Mount Basquiat",
+      "sign": "aries",
+      "element": "fire",
+      "coinAsset": "art/islands/coin-01.webp",
+      "status": "unlocked",
+      "feature": "inventory",
+      "archipelagoZone": "volcanic-ridge",
+      "description": "Smoking volcanic peak & forge ridge on the Elemental Archipelago. Houses the companion Inventory, Mars gear, and bold fire keepsakes.",
+      "linkedConfigs": [
+        "starborn-elemental-archipelago.json"
+      ]
+    },
+    {
+      "slot": 2,
+      "id": "prosperity-gardens",
+      "name": "Prosperity Gardens",
+      "sign": "taurus",
+      "element": "earth",
+      "coinAsset": "art/islands/coin-02.webp",
+      "status": "unlocked",
+      "feature": "garden",
+      "archipelagoZone": "meadow-cottage-clearing",
+      "description": "Sunlit circular fountain gardens & cottage clearing on Taurus Island. Hosts the Cozy Harvest garden plots, indoor plant propagation, and tea treats.",
+      "linkedConfigs": [
+        "starborn-taurus-island.json",
+        "starborn-garden-crops.json",
+        "starborn-indoor-plants.json",
+        "starborn-snacks-and-treats.json"
+      ]
+    },
+    {
+      "slot": 3,
+      "id": "jojos-bazaar",
+      "name": "Jojo's Bazaar",
+      "sign": "gemini",
+      "element": "air",
+      "coinAsset": "art/islands/coin-03.webp",
+      "status": "locked",
+      "statusLabel": "NOT OPEN YET",
+      "feature": "trading-and-curios",
+      "description": "Lantern-lit timber market stalls for trading keepsakes, seed packets, and postcards."
+    },
+    {
+      "slot": 4,
+      "id": "cherry-cove",
+      "name": "Cherry Cove",
+      "sign": "cancer",
+      "element": "water",
+      "coinAsset": "art/islands/coin-04.webp",
+      "status": "locked",
+      "statusLabel": "NOT OPEN YET",
+      "feature": "tidal-jetty",
+      "description": "Crescent moonlit harbour and wooden jetty for quiet tidal reflections and coastal preserves."
+    },
+    {
+      "slot": 5,
+      "id": "castle-freyjania",
+      "name": "Castle Freyjania",
+      "sign": "leo",
+      "element": "fire",
+      "coinAsset": "art/islands/coin-05.webp",
+      "status": "locked",
+      "statusLabel": "NOT OPEN YET",
+      "feature": "celestial-citadel",
+      "archipelagoZone": "celestial-citadel",
+      "description": "Spired observatory citadel overlooking the archipelago for solstice events and royal keepsakes."
+    },
+    {
+      "slot": 6,
+      "id": "karri-tall-timbers",
+      "name": "Karri Tall Timbers",
+      "sign": "virgo",
+      "element": "earth",
+      "coinAsset": "art/islands/coin-06.webp",
+      "status": "locked",
+      "statusLabel": "NOT OPEN YET",
+      "feature": "field-archive",
+      "description": "A quiet cabin nestled among towering WA karri trunks for pressed botanicals and field notes."
+    },
+    {
+      "slot": 7,
+      "id": "diemond-valley",
+      "name": "Diemond Valley",
+      "sign": "libra",
+      "element": "air",
+      "coinAsset": "art/islands/coin-07.webp",
+      "status": "locked",
+      "statusLabel": "NOT OPEN YET",
+      "feature": "crystal-terraces",
+      "description": "Faceted crystal terraces and winding ridge paths balanced in high mountain air."
+    },
+    {
+      "slot": 8,
+      "id": "blackwood-abyss",
+      "name": "Blackwood Abyss",
+      "sign": "scorpio",
+      "element": "water",
+      "coinAsset": "art/islands/coin-08.webp",
+      "status": "locked",
+      "statusLabel": "NOT OPEN YET",
+      "feature": "shadow-spire",
+      "description": "Obsidian spires and mist-shrouded crags holding cipher diaries and eclipse relics."
+    },
+    {
+      "slot": 9,
+      "id": "siennas-comet",
+      "name": "Sienna's Comet",
+      "sign": "sagittarius",
+      "element": "fire",
+      "coinAsset": "art/islands/coin-09.webp",
+      "status": "locked",
+      "statusLabel": "NOT OPEN YET",
+      "feature": "meteor-canyon",
+      "description": "A star-streaked canyon trail where shooting stars drop rare celestial fragments."
+    },
+    {
+      "slot": 10,
+      "id": "waratah-summit",
+      "name": "Waratah Summit",
+      "sign": "capricorn",
+      "element": "earth",
+      "coinAsset": "art/islands/coin-10.webp",
+      "status": "locked",
+      "statusLabel": "NOT OPEN YET",
+      "feature": "lookout-peak",
+      "description": "Jagged alpine peak and coastal watchtower lookout for long-range stargazing."
+    },
+    {
+      "slot": 11,
+      "id": "nova-atoll",
+      "name": "Nova Atoll",
+      "sign": "aquarius",
+      "element": "air",
+      "coinAsset": "art/islands/coin-11.webp",
+      "status": "locked",
+      "statusLabel": "NOT OPEN YET",
+      "feature": "sky-wave-ring",
+      "description": "A coral ring lagoon encircling a glowing celestial monolith and sky-wave beacon."
+    },
+    {
+      "slot": 12,
+      "id": "silverfin-lagoon",
+      "name": "Silverfin Lagoon",
+      "sign": "pisces",
+      "element": "water",
+      "coinAsset": "art/islands/coin-12.webp",
+      "status": "locked",
+      "statusLabel": "NOT OPEN YET",
+      "feature": "bioluminescent-reef",
+      "description": "Luminous underwater reefs, drifting jellyfish, and dreamtide tide-pools."
+    }
+  ]
+}

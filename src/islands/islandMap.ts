@@ -3,7 +3,8 @@
  * An island is open here only when its number is on that list. A released coin stays in full colour.
  * Every other coin is pewter. The older per-save rules (islandSave.ts) decide nothing here.
  * Each coin is a button with its canonical name and its open state. Tapping one repeats that under the map.
- * It does not open the island and it does not enter a room.
+ * Tapping an open coin also shows its shore description and its activity under the map (islandActivityUi.ts): the
+ * garden on Taurus and the camp by the volcano on Aries. It does not enter a room.
  * islandMapModel, islandCoinUrl and pinPosition are pure. renderIslandMap only builds DOM; it never reads or writes a save.
  * The art is plain img elements made when the map is drawn, so nothing is fetched until the Islands tab opens.
  */
@@ -11,6 +12,8 @@ import { ISLANDS } from "./islandConfig";
 import type { IslandId } from "./islandSave";
 import { MAP_ARIA, MAP_INTRO, MAP_TITLE, PIN_CLOSED_ARIA, PIN_OPEN_ARIA, STATE_CLOSED, STATE_OPEN, fillMap } from "./islandMapCopy";
 import { RELEASED_ISLANDS, isIslandReleased } from "./islandRelease";
+import { renderIslandActivity } from "./islandActivityUi";
+import { activityFor, shoreFor } from "./shores";
 
 export type IslandPin = {
   id: IslandId;
@@ -118,10 +121,14 @@ export function renderIslandMap(stage: HTMLElement, side: HTMLElement, model: Is
   detail.setAttribute("aria-live", "polite");
   panel.append(heading, el("p", "hint isl-intro", MAP_INTRO), detail);
 
+  let freeActivity = (): void => undefined;
   const select = (pin: IslandPin): void => {
     for (const [id, button] of buttons) button.setAttribute("aria-pressed", id === pin.id ? "true" : "false");
+    freeActivity();
+    freeActivity = () => undefined;
     detail.replaceChildren(el("p", "isl-detail-name", pin.name), el("p", "isl-detail-state", pin.stateText));
     detail.dataset.island = pin.id;
+    if (pin.released) freeActivity = renderIslandActivity(detail, shoreFor(pin.index), activityFor(pin));
   };
 
   for (const pin of model.pins) {

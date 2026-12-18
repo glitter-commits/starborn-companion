@@ -138,24 +138,24 @@ describe("island map coins", () => {
 });
 
 describe("island release list in the browser", () => {
-  it("with an empty list every coin is dimmed the same way, and a saved open island or choices change nothing", async () => {
+  it("only released coins are lit, the rest dimmed the same way, and a saved open island or choices change nothing", async () => {
     const { context, page } = await openMap(1280, { islands: { version: 1, opened: { aries: { by: "hatch", at: "2026-12-01T00:00:00.000Z" }, leo: { by: "goal", at: "2026-12-02T00:00:00.000Z" } }, goalsCounted: { a: 2 }, choices: 2 } });
     await page.waitForFunction(() => [...document.querySelectorAll(".isl-coin")].every((img) => img.complete && img.naturalWidth > 0));
     const info = await page.evaluate(() => ({
       released: [...document.querySelectorAll(".isl-pin")].map((tile) => tile.dataset.released),
-      filters: [...new Set([...document.querySelectorAll(".isl-coin")].map((img) => getComputedStyle(img).filter))],
+      filters: [...new Set([...document.querySelectorAll(".isl-pin[data-released='false'] .isl-coin")].map((img) => getComputedStyle(img).filter))],
       buttons: document.querySelectorAll("#homeStage button.isl-pin").length,
     }));
-    expect(info.released).toEqual(Array(12).fill("false"));
+    expect(info.released).toEqual(Array.from({ length: 12 }, (_, i) => (i < 2 ? "true" : "false")));
     expect(info.filters).toHaveLength(1);
     expect(info.filters[0]).toContain("grayscale(1)");
     expect(info.buttons).toBe(12);
     // A tap stays on the map and repeats the name. It does not write a save or leave the tab.
     const before = page.url();
-    await page.locator(".isl-pin").first().click();
+    await page.locator(".isl-pin").nth(2).click();
     await page.waitForTimeout(200);
     expect(page.url()).toBe(before);
-    expect(await page.locator(".isl-detail-name").textContent()).toBe(ISLANDS[0].name);
+    expect(await page.locator(".isl-detail-name").textContent()).toBe(ISLANDS[2].name);
     expect(await page.locator(".isl-detail-state").textContent()).toBe("Not open yet");
     expect(await page.locator(".isl-pin").count()).toBe(12);
     expect(await page.locator("#islandsTab").getAttribute("aria-pressed")).toBe("true");
@@ -169,7 +169,7 @@ describe("island release list in the browser", () => {
     // Stand in for a release by marking one coin the way the renderer marks a released island.
     const filters = await page.evaluate(() => {
       const tiles = [...document.querySelectorAll(".isl-pin")];
-      const dim = getComputedStyle(tiles[0].querySelector("img")).filter;
+      const dim = getComputedStyle(tiles[2].querySelector("img")).filter;
       tiles[4].dataset.released = "true";
       const lit = getComputedStyle(tiles[4].querySelector("img")).filter;
       return { dim, lit };

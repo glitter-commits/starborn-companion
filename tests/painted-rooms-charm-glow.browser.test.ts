@@ -29,6 +29,8 @@ async function flatRoom(avatarPrefs) {
   const context = await browser.newContext({ viewport: { width: 430, height: 932 } });
   await context.addInitScript((prefs) => localStorage.setItem("starborn.avatar.v1", JSON.stringify(prefs)), avatarPrefs);
   const page = await context.newPage();
+  // Pin the clock: whether the Starling is home or away depends on the date, and these tests need it home.
+  await page.clock.setFixedTime(new Date("2026-12-14T03:00:00.000Z"));
   const requests = [];
   const errors = [];
   page.on("request", (r) => requests.push(r.url()));
