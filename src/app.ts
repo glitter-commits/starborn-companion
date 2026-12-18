@@ -15,8 +15,8 @@ import { cityLabel, searchCities, type City } from "./places";
 import { goalCardTitle, goalChartRow, milestoneStates } from "./goals";
 import { islandLife, voiceBrief, type IslandLife } from "./island";
 import { mountCall } from "./call/callEntry";
-import { TOPICS, withPhoneLine } from "./phone/phoneCopy";
-import { mountPhone, wallpaperSvg } from "./phone/phoneUi";
+import { TOPICS } from "./phone/phoneCopy";
+import { mountPhone } from "./phone/phoneUi";
 import { mountRoom } from "./room/roomUi";
 import { deviceStore, emptyPrefs, loadAvatarPrefs, sourcesForStarling } from "./room/avatarStore";
 import { mountRosterStrip } from "./room/rosterStrip";
@@ -27,7 +27,7 @@ import { loadRoster, saveRoster, THEME_KEY, type Companion, type KeyValueStore }
 import { setFriendPins } from "./share/friendCache";
 import { CHART_VERSION } from "./share/chartCard";
 import { loadShareSave, needsMaintenance, SHARE_KEY } from "./share/shareStore";
-import { civilDateInput, noonInZone, parseCivilDate, shiftCivilDay, skyInstant, TIME_ZONES, zonedClock, zonedToUtc } from "./time";
+import { civilDateInput, noonInZone, parseCivilDate, shiftCivilDay, skyInstant, TIME_ZONES, zonedToUtc } from "./time";
 import { applyThemeMeta } from "./theme";
 import { sigilSvg, wheelSvg } from "./wheel";
 
@@ -358,11 +358,6 @@ function mount(): void {
     qs<HTMLElement>("#cBorn").textContent = `Born ${born} · ${companion.place.label}`;
     qs<HTMLElement>("#portrait").textContent = daily.portrait;
     qs<HTMLElement>("#sigil").innerHTML = sigilSvg(natal);
-    qs<HTMLElement>("#letterAvatar").textContent = SIGN_GLYPH[signIndex(natal.planets.Sun.lon)] ?? "";
-    const letterScreen = qs<HTMLElement>("#letterScreen");
-    letterScreen.querySelector(".phone-wallpaper")?.remove();
-    letterScreen.insertAdjacentHTML("afterbegin", wallpaperSvg(natal, "letter"));
-
     const big3 = qs<HTMLElement>("#big3");
     big3.replaceChildren();
     const cards: [string, number][] = [
@@ -522,18 +517,11 @@ function mount(): void {
     cheer.disabled = false;
     cheer.setAttribute("aria-pressed", cheered ? "true" : "false");
     qs<HTMLElement>("#cheerLabel").textContent = cheered ? "Cheered today" : "Cheer them on";
-    const message = qs<HTMLElement>("#message");
-    const extra = [life.memoryLine ? `Still thinking about ${life.memoryLine}.` : "", todayGossip(life)].filter((line) => line.length > 0);
-    message.textContent = [withPhoneLine(daily.message, phoneDay?.messageLine ?? null, daily.mercuryRetrograde), ...extra].join(" ");
     phone.refresh();
     room.refresh();
   }
 
-  function todayGossip(life: IslandLife): string {
-    return life.textGossip ?? "";
-  }
-
-  function paintSky(companion: Companion, natal: NatalChart): void {
+  function paintSky(companion: Companion, natal: NatalChart) {
     const daily = composeDaily(companion, natal, skyDay, lifeFor(companion).goal.goal);
     qs<HTMLInputElement>("#skyDate").value = civilDateInput(skyDay, companion.place.tz);
     showDateAU("#skyDate", "#skyDateAU");
@@ -544,17 +532,7 @@ function mount(): void {
     qs<HTMLElement>("#skyCivil").textContent = `${formatBirth(daily.brief.skyIso, companion.place.tz).replace(/,.*/, "")}, noon where they were born`;
     qs<HTMLElement>("#moodWhy").textContent = daily.moodReason;
     qs<HTMLElement>("#event").textContent = daily.eventSentence ?? "No sharp transit to the chart today.";
-    qs<HTMLElement>("#letterTitle").textContent = `A text from ${companion.name}`;
-    qs<HTMLElement>("#letterFrom").textContent = companion.name;
-    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
-    const clock = zonedClock(now(), zone);
-    qs<HTMLElement>("#letterTime").textContent = `${String(clock.hour).padStart(2, "0")}:${String(clock.minute).padStart(2, "0")}`;
-    qs<HTMLElement>("#letterStamp").textContent = "Noon";
-    qs<HTMLElement>("#retroNote").hidden = !daily.mercuryRetrograde;
-    qs<HTMLElement>("#message").textContent = daily.message;
-    const whyPrefix = "Why they reached out: ";
-    qs<HTMLElement>("#why").textContent = daily.why.startsWith(whyPrefix) ? daily.why.slice(whyPrefix.length) : daily.why;
-    qs<HTMLElement>("#character").textContent = daily.characterLine;
+    return daily;
   }
 
   function render(): void {
@@ -891,9 +869,11 @@ function mount(): void {
     const companion = current();
     if (!companion || !activeChart) return;
     skyDay = next;
-    paintSky(companion, activeChart);
+    const daily = paintSky(companion, activeChart);
     paintLife(companion, activeChart);
-    announce(`${qs<HTMLElement>("#mood").textContent ?? ""} ${qs<HTMLElement>("#moodNote").textContent ?? ""} ${qs<HTMLElement>("#why").textContent ?? ""}`.trim());
+    const whyPrefix = "Why they reached out: ";
+    const why = daily.why.startsWith(whyPrefix) ? daily.why.slice(whyPrefix.length) : daily.why;
+    announce(`${qs<HTMLElement>("#mood").textContent ?? ""} ${qs<HTMLElement>("#moodNote").textContent ?? ""} ${why}`.trim());
   }
 
   function paintStatus(): void {
@@ -935,15 +915,6 @@ function mount(): void {
     }
   });
   armStatusTimer();
-
-  // The note box loads its own chunk, the same way the bug report form does.
-  qs<HTMLFormElement>("#rantForm").addEventListener("submit", (event) => {
-    event.preventDefault();
-    void import("./rant").then((mod) => mod.submitRant());
-  });
-  qs<HTMLButtonElement>("#rantAgain").addEventListener("click", () => {
-    void import("./rant").then((mod) => mod.writeAnother());
-  });
 
   render();
 }

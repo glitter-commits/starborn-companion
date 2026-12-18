@@ -183,8 +183,6 @@
         </nav>
       </article>
 
-      <!-- Keep the sky and its text together on phones; desktop columns can balance the two panels independently. -->
-      <div class="today-stack">
       <article class="card sky">
         <h2 class="section-title">Today's sky</h2>
         <div class="daybar">
@@ -204,45 +202,6 @@
         <p id="moodWhy"></p>
         <p id="event" class="event"></p>
       </article>
-
-      <article class="letter text-phone">
-        <div class="text-phone-row">
-        <div class="text-phone-device" data-phone-theme="pink" data-screen="texts">
-          <div class="phone-frame">
-            <div class="phone-statusbar" aria-hidden="true">
-              <span class="phone-status-net"><svg viewBox="0 0 18 12" focusable="false"><rect x="0" y="8" width="3" height="4" rx="0.5"/><rect x="5" y="5.5" width="3" height="6.5" rx="0.5"/><rect x="10" y="3" width="3" height="9" rx="0.5"/><rect x="15" y="0" width="3" height="12" rx="0.5"/></svg>STARNET</span>
-              <span class="phone-status-mid"><span id="letterTime" class="phone-status-time">12:00</span></span>
-              <span class="phone-status-battery"><svg viewBox="0 0 26 12" focusable="false"><rect x="0.75" y="0.75" width="21.5" height="10.5" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="23" y="3.5" width="2.5" height="5" rx="1"/><rect x="2.75" y="2.75" width="14" height="6.5" rx="1"/></svg></span>
-            </div>
-            <div class="phone-bar">
-              <h2 id="letterTitle" class="phone-bar-label">A text</h2>
-            </div>
-            <div id="letterScreen" class="phone-screen">
-              <div class="text-phone-thread" tabindex="0" role="region" aria-labelledby="letterTitle">
-                <p id="retroNote" class="retro" hidden>Mercury retrograde</p>
-                <div class="phone-notice">
-                  <span class="phone-avatar" id="letterAvatar" data-shade="0" aria-hidden="true"></span>
-                  <div class="phone-notice-words">
-                    <p class="phone-notice-head" id="letterFrom"></p>
-                    <p id="message" class="phone-notice-body"></p>
-                  </div>
-                </div>
-                <p id="letterStamp" class="text-phone-stamp">Noon</p>
-              </div>
-            </div>
-            <div class="phone-home-bar" aria-hidden="true"><span class="button"></span></div>
-          </div>
-        </div>
-        <div class="text-phone-aside">
-          <div class="text-phone-why">
-            <p class="text-phone-kicker">Why they reached out:</p>
-            <p id="why" class="why"></p>
-          </div>
-          <p id="character" class="character"></p>
-        </div>
-        </div>
-      </article>
-      </div>
 
       <article class="card diary" id="diary">
         <h2 class="section-title" id="diarySummary" tabindex="-1">This week</h2>
@@ -287,25 +246,6 @@
           Let them go
         </button>
       </div>
-
-      <article class="card rant-card" id="rantCard" aria-labelledby="rantTitle">
-        <h2 class="section-title" id="rantTitle">Rant at Ruby</h2>
-        <p class="hint" id="rantSub">Is something cooked? Tell God! (me)</p>
-        <form id="rantForm" class="rant-form" novalidate>
-          <label class="visually-hidden" for="rantMessage">Message</label>
-          <textarea id="rantMessage" name="message" rows="4" maxlength="1000" placeholder="Write message here" required aria-describedby="rantSub rantStatus"></textarea>
-          <div class="rant-row">
-            <p id="rantStatus" class="hint rant-status" role="status" aria-live="polite"></p>
-            <button type="submit" class="icon-button rant-send" id="rantSend" aria-label="Send message">
-              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4 7l8 6 8-6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
-            </button>
-          </div>
-        </form>
-        <div id="rantSent" class="rant-sent" hidden>
-          <p id="rantThanks" tabindex="-1">Sent. Ruby has it.</p>
-          <button type="button" class="button" id="rantAgain">Write another</button>
-        </div>
-      </article>
 
       <!-- Option B: the one phone entry, a floating dock pill. It lives inside #companion so it
            only shows with a Starling; phoneUi fills in "<Name>'s Phone" and the new-count badge. -->
