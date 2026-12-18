@@ -12,6 +12,7 @@ import { activityFor, shoreFor, validateShores, ZONES } from "../src/islands/sho
 import { CROPS, DRY_DAYS, PLANTED_MODEL, SOIL_MODEL, emptyGarden, harvest, loadGarden, plant, plotView, saveGarden, water, GARDEN_KEY } from "../src/islands/garden";
 import { CAMP_MODEL, CAMP_STEPS, campCosy, campTonight, doStep, emptyCamp, loadCamp } from "../src/islands/camp";
 import { ISLAND_ACTIVITY_COPY } from "../src/islands/islandActivityCopy";
+import { emptyInventory, grantKeepsakes, inventoryItems, loadInventory, saveInventory, INVENTORY_KEY } from "../src/islands/inventory";
 import { islandMapModel, renderIslandMap } from "../src/islands/islandMap";
 
 const MAP_BANNED = /\block(ed|s)?\b|\bunlock|you haven't|you have not|missing out|miss out|\bonly\b|\bhurry\b|last chance|limited-time|\bbehind\b|\bmissed\b|\bmiss\b|\bwaiting\b|catch up|neglect|\bstuck\b|\bcan't\b|\bcannot\b|\bmust\b|\bdie(d|s)?\b|\bdead\b|\bpenalt/i;
@@ -89,6 +90,28 @@ describe("camp by the volcano", () => {
   });
 });
 
+describe("Aries inventory", () => {
+  it("collects keepsakes once, garden produce and ember crystals from cosy camp nights", () => {
+    let inv = grantKeepsakes(emptyInventory(), "aries");
+    expect(grantKeepsakes(inv, "aries")).toBe(inv);
+    inv = grantKeepsakes(inv, "taurus");
+    let camp = emptyCamp();
+    for (const day of ["2026-12-18", "2026-12-19"]) for (const step of CAMP_STEPS) camp = doStep(camp, step.id, day);
+    camp = doStep(camp, CAMP_STEPS[0].id, "2026-12-19"); // a repeat tap finds nothing more
+    expect(camp.crystals).toBe(2);
+    const garden = { ...emptyGarden(), basket: { carrot: 3 } };
+    const items = inventoryItems(inv, garden, camp);
+    expect(items.map((i) => i.id)).toEqual(["aries-backpack", "aries-chest", "taurus-anzac-biscuits", "taurus-greenhouse-seed-cabinet", "carrot", "ember-crystal"]);
+    expect(items.find((i) => i.id === "carrot").count).toBe(3);
+    for (const item of items) if (item.icon) expect(existsSync(path.resolve("public", item.icon)), item.icon).toBe(true);
+    const store = memory();
+    saveInventory(store, inv);
+    expect(loadInventory(store)).toEqual(inv);
+    store.setItem(INVENTORY_KEY, JSON.stringify({ v: 1, keepsakes: ["nope", "aries-chest"] }));
+    expect(loadInventory(store).keepsakes).toEqual(["aries-chest"]);
+  });
+});
+
 describe("island cards", () => {
   function tap(index) {
     const stage = document.createElement("div");
@@ -107,7 +130,20 @@ describe("island cards", () => {
     expect(side.querySelectorAll(".isl-act-actions button")).toHaveLength(CROPS.length);
   });
 
+  it("Aries shows the Inventory, and a cosy camp night adds its keepsakes and an ember crystal", () => {
+    localStorage.clear();
+    const side = tap(0);
+    expect(side.querySelector(".isl-inventory .isl-act-title").textContent).toBe("Inventory");
+    expect(side.querySelectorAll(".isl-inv-item")).toHaveLength(0);
+    for (const step of side.querySelectorAll(".isl-step")) step.click();
+    const ids = [...side.querySelectorAll(".isl-inv-item")].map((n) => n.dataset.item);
+    expect(ids).toEqual(["aries-backpack", "aries-chest", "ember-crystal"]);
+    expect(side.querySelector(".isl-act-caption").textContent).toContain("ember crystal");
+    localStorage.clear();
+  });
+
   it("Aries shows the camp steps, and tapping one marks it done", () => {
+    localStorage.clear();
     const side = tap(0);
     expect(side.querySelector(".isl-activity").dataset.activity).toBe("camp");
     const steps = side.querySelectorAll(".isl-step");

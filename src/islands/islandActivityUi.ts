@@ -5,6 +5,8 @@
  */
 import type { KeyValueStore } from "../storage";
 import { CAMP_MODEL, CAMP_STEPS, campCosy, campTonight, doStep, loadCamp, saveCamp } from "./camp";
+import { grantKeepsakes, inventoryItems, loadInventory, saveInventory } from "./inventory";
+import { islandFor } from "./islandConfig";
 import { CROPS, cropFor, dayKey, harvest, loadGarden, plant, plotView, saveGarden, water, type CropId, type GardenSave } from "./garden";
 import * as C from "./islandActivityCopy";
 import type { ModelPeek } from "./modelPeek";
@@ -124,7 +126,10 @@ function renderGarden(root: HTMLElement, deps: ActivityDeps): () => void {
       for (const crop of CROPS) actions.append(button(C.fill(C.PLANT_BUTTON, { crop: crop.name }), () => commit(plant(save, selected, crop.id as CropId, dayKey(deps.now())))));
     } else {
       caption.textContent = view.caption;
-      if (view.canHarvest) actions.append(button(C.HARVEST_BUTTON, () => commit(harvest(save, selected, dayKey(deps.now())), C.HARVESTED)));
+      if (view.canHarvest) actions.append(button(C.HARVEST_BUTTON, () => {
+        const found = grantOnce(store, "taurus");
+        commit(harvest(save, selected, dayKey(deps.now())), found ? C.HARVESTED + " " + found : C.HARVESTED);
+      }));
       else if (view.canWater) actions.append(button(C.WATER_BUTTON, () => commit(water(save, selected, dayKey(deps.now())))));
       else actions.append(el("p", "hint", C.WATERED_TODAY));
     }
@@ -135,8 +140,53 @@ function renderGarden(root: HTMLElement, deps: ActivityDeps): () => void {
   return peek.dispose;
 }
 
+/** Gives an island's keepsakes the first time; returns the line to show, or "" when they were already there. */
+function grantOnce(store: KeyValueStore, islandId: "aries" | "taurus"): string {
+  const before = loadInventory(store);
+  const after = grantKeepsakes(before, islandId);
+  if (after === before) return "";
+  saveInventory(store, after);
+  return C.fill(C.KEEPSAKES_FOUND, { items: islandFor(islandId).keepsakes.map((k) => k.name).join(" and ") });
+}
+
+/** The Inventory grid. Returns a redraw function, so the camp can refresh it after a find. */
+function renderInventory(root: HTMLElement, store: KeyValueStore): () => void {
+  const section = el("section", "isl-inventory");
+  const grid = el("ul", "isl-inv-grid");
+  const empty = el("p", "hint", C.INVENTORY_EMPTY);
+  section.append(el("h4", "isl-act-title", C.INVENTORY_TITLE), el("p", "hint", C.INVENTORY_INTRO), grid, empty);
+  root.append(section);
+  const draw = (): void => {
+    const items = inventoryItems(loadInventory(store), loadGarden(store), loadCamp(store));
+    empty.hidden = items.length > 0;
+    grid.hidden = items.length === 0;
+    grid.replaceChildren(...items.map((item) => {
+      const cell = el("li", "isl-inv-item");
+      cell.dataset.kind = item.kind;
+      cell.dataset.item = item.id;
+      cell.setAttribute("aria-label", item.count > 1 ? C.fill(C.INVENTORY_COUNT, { name: item.name, count: item.count }) : item.name);
+      if (item.icon) {
+        const img = el("img", "isl-inv-icon");
+        img.src = "./" + item.icon;
+        img.alt = "";
+        img.width = 56;
+        img.height = 56;
+        img.loading = "lazy";
+        img.decoding = "async";
+        cell.append(img);
+      } else cell.append(el("span", "isl-inv-icon isl-inv-gem"));
+      cell.append(el("span", "isl-inv-name", item.name));
+      if (item.count > 1) cell.append(el("span", "isl-inv-count", "×" + item.count));
+      return cell;
+    }));
+  };
+  draw();
+  return draw;
+}
+
 function renderCamp(root: HTMLElement, deps: ActivityDeps): () => void {
   const store = deps.store ?? memoryStore;
+  const redrawInventory = renderInventory(root, store);
   let save = loadCamp(store);
   const peek = peekBox(C.PEEK_ALT_CAMP);
   const steps = el("ul", "isl-steps");
@@ -145,22 +195,27 @@ function renderCamp(root: HTMLElement, deps: ActivityDeps): () => void {
   root.append(el("h4", "isl-act-title", C.CAMP_TITLE), el("p", "hint", C.CAMP_INTRO), peek.node, steps, caption);
   peek.show(CAMP_MODEL);
 
-  const draw = (last?: string): void => {
+  const draw = (last?: string, extra = ""): void => {
     const today = dayKey(deps.now());
     const done = campTonight(save, today);
     steps.replaceChildren(...CAMP_STEPS.map((step) => {
       const item = el("li");
       const b = button(step.label, () => {
-        save = doStep(save, step.id, dayKey(deps.now()));
+        const today = dayKey(deps.now());
+        const wasCosy = campCosy(save, today);
+        save = doStep(save, step.id, today);
         saveCamp(store, save);
-        draw(step.id);
+        let extra = "";
+        if (!wasCosy && campCosy(save, today)) extra = [C.CRYSTAL_FOUND, grantOnce(store, "aries")].filter(Boolean).join(" ");
+        redrawInventory();
+        draw(step.id, extra);
       }, "isl-act-btn isl-step");
       b.dataset.step = step.id;
       b.setAttribute("aria-pressed", done.includes(step.id) ? "true" : "false");
       item.append(b);
       return item;
     }));
-    if (campCosy(save, today)) caption.textContent = C.CAMP_COSY;
+    if (campCosy(save, today)) caption.textContent = extra ? C.CAMP_COSY + " " + extra : C.CAMP_COSY;
     else caption.textContent = CAMP_STEPS.find((step) => step.id === last)?.done ?? "";
   };
   draw();

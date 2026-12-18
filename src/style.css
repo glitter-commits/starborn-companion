@@ -1258,8 +1258,8 @@ img.charm-icon-painted { width: 48px; height: 48px; object-fit: contain; filter:
   /* Half the page is too narrow for the room and its side panel side by side: the panel goes under the room. */
   .home-body { grid-template-columns: minmax(0, 1fr); align-items: start; }
   .home-stage { aspect-ratio: 5 / 4; }
-  /* The room stays in view while the player scrolls the long Colours picker. Sticky needs no clipped ancestor; none of the parents clip. */
-  .home-stage { position: sticky; top: 16px; align-self: start; }
+  /* The side panel sits under the room here, so the room scrolls with the page. A sticky room slid over the
+     Islands banner and the Colours picker. */
 }
 
 /* Phase 3C: Live Voice Call. Reuses the phone frame (28px radius) and the existing variables. */

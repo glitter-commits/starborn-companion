@@ -1,0 +1,76 @@
+/**
+ * The Inventory on Mount Basquiat (Aries opens the Inventory, see ISLAND_UNLOCKS and the shores map).
+ * It gathers what the open islands give: keepsakes, produce from the Prosperity Gardens basket, and ember crystals
+ * found on cosy camp nights. Nothing is ever taken away. Pure logic plus a small save: no DOM, no network.
+ */
+import type { KeyValueStore } from "../storage";
+import type { CampSave } from "./camp";
+import type { GardenSave } from "./garden";
+import { CROPS } from "./garden";
+import { islandFor } from "./islandConfig";
+import { keepsakeArtUrl } from "./keepsakeArt";
+
+export const INVENTORY_KEY = "starborn.inventory.v1";
+export const EMBER_CRYSTAL = { id: "ember-crystal", name: "Ember crystal" } as const;
+
+export type InventorySave = { v: 1; keepsakes: string[] };
+export type InventoryKind = "keepsake" | "produce" | "find";
+export type InventoryItem = { id: string; name: string; kind: InventoryKind; count: number; icon: string | null };
+
+/** Which island's keepsakes an activity gives the first time it is finished. */
+export const KEEPSAKE_REWARDS = { harvest: "taurus", cosyCamp: "aries" } as const;
+
+export function emptyInventory(): InventorySave {
+  return { v: 1, keepsakes: [] };
+}
+
+/** Adds an island's two keepsakes, once. */
+export function grantKeepsakes(save: InventorySave, islandId: "aries" | "taurus"): InventorySave {
+  const ids = islandFor(islandId).keepsakes.map((k) => k.id);
+  if (ids.every((id) => save.keepsakes.includes(id))) return save;
+  return { v: 1, keepsakes: [...save.keepsakes, ...ids.filter((id) => !save.keepsakes.includes(id))] };
+}
+
+function keepsakeName(id: string): string {
+  for (const islandId of ["aries", "taurus"] as const) {
+    const found = islandFor(islandId).keepsakes.find((k) => k.id === id);
+    if (found) return found.name;
+  }
+  return id;
+}
+
+/** Everything in the Inventory, keepsakes first, then produce, then finds. Paths are relative to the site root. */
+export function inventoryItems(inv: InventorySave, garden: GardenSave, camp: CampSave): InventoryItem[] {
+  const items: InventoryItem[] = inv.keepsakes.map((id) => ({
+    id,
+    name: keepsakeName(id),
+    kind: "keepsake",
+    count: 1,
+    icon: keepsakeArtUrl(id, "art/keepsakes/"),
+  }));
+  for (const crop of CROPS) {
+    const count = garden.basket[crop.id] ?? 0;
+    if (count > 0) items.push({ id: crop.id, name: crop.name, kind: "produce", count, icon: crop.produceIcon });
+  }
+  if (camp.crystals && camp.crystals > 0) items.push({ ...EMBER_CRYSTAL, kind: "find", count: camp.crystals, icon: null });
+  return items;
+}
+
+export function loadInventory(store: KeyValueStore): InventorySave {
+  try {
+    const raw = JSON.parse(store.getItem(INVENTORY_KEY) ?? "null") as { v?: number; keepsakes?: unknown } | null;
+    if (!raw || raw.v !== 1 || !Array.isArray(raw.keepsakes)) return emptyInventory();
+    const known = new Set(["aries", "taurus"].flatMap((id) => islandFor(id as "aries").keepsakes.map((k) => k.id)));
+    return { v: 1, keepsakes: [...new Set(raw.keepsakes.filter((id): id is string => typeof id === "string" && known.has(id)))] };
+  } catch {
+    return emptyInventory();
+  }
+}
+
+export function saveInventory(store: KeyValueStore, save: InventorySave): void {
+  try {
+    store.setItem(INVENTORY_KEY, JSON.stringify(save));
+  } catch {
+    /* Storage full or blocked: the Inventory still shows for this visit. */
+  }
+}

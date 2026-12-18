@@ -2,7 +2,7 @@
  * Wording for the open islands' cards: the Prosperity Gardens plots (Taurus) and the camp by the volcano (Aries).
  * tests/island-activity.test.ts scans every line here, and the crop captions, for banned words. Gentle, no guilt, no rush.
  */
-export const ZONE_LINE = "Part of {zone}, in the {archipelago}.";
+export const ZONE_LINE = "Part of {zone}, in {archipelago}.";
 
 export const GARDEN_TITLE = "The garden plots";
 export const GARDEN_INTRO = "Plant a seed, water once a day and it grows a stage. A dry crop just looks thirsty. One water perks it straight back up.";
@@ -27,6 +27,13 @@ export const CAMP_TITLE = "Camp by the volcano";
 export const CAMP_INTRO = "An easy evening at the foot of the ridge. Tap the steps in any order. Camp starts fresh each night.";
 export const CAMP_COSY = "Camp is cosy tonight. Sweet dreams under the volcano's glow.";
 
+export const INVENTORY_TITLE = "Inventory";
+export const INVENTORY_INTRO = "Keepsakes, garden produce and camp finds, kept together. Nothing in here ever runs out.";
+export const INVENTORY_EMPTY = "Empty for now. A harvest at Prosperity Gardens or a cosy night at camp adds the first things.";
+export const INVENTORY_COUNT = "{name}, {count}";
+export const KEEPSAKES_FOUND = "New in the Inventory: {items}.";
+export const CRYSTAL_FOUND = "An ember crystal glints by the fire. It is in the Inventory.";
+
 export const PEEK_ALT_GARDEN = "3D view of the selected plot";
 export const PEEK_ALT_CAMP = "3D view of the camp";
 
@@ -37,5 +44,5 @@ export function fill(template: string, values: Record<string, string | number>):
 export const ISLAND_ACTIVITY_COPY: readonly string[] = [
   ZONE_LINE, GARDEN_TITLE, GARDEN_INTRO, PLOT_LABEL, PLOT_EMPTY, ...Object.values(PLOT_STATE), PLANT_PROMPT, PLANT_BUTTON,
   WATER_BUTTON, WATERED_TODAY, HARVEST_BUTTON, HARVESTED, BASKET_EMPTY, BASKET_LINE, CAMP_TITLE, CAMP_INTRO, CAMP_COSY,
-  PEEK_ALT_GARDEN, PEEK_ALT_CAMP,
+  PEEK_ALT_GARDEN, PEEK_ALT_CAMP, INVENTORY_TITLE, INVENTORY_INTRO, INVENTORY_EMPTY, INVENTORY_COUNT, KEEPSAKES_FOUND, CRYSTAL_FOUND,
 ];
