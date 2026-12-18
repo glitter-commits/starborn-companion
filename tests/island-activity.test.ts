@@ -10,7 +10,7 @@ import { ISLANDS } from "../src/islands/islandConfig";
 import { RELEASED_ISLANDS } from "../src/islands/islandRelease";
 import { activityFor, shoreFor, validateShores, ZONES } from "../src/islands/shores";
 import { CROPS, DRY_DAYS, PLANTED_MODEL, SOIL_MODEL, emptyGarden, harvest, loadGarden, plant, plotView, saveGarden, water, GARDEN_KEY } from "../src/islands/garden";
-import { CAMP_MODEL, CAMP_STEPS, campCosy, campTonight, doStep, emptyCamp, loadCamp } from "../src/islands/camp";
+import { CAMP_MODEL, CAMP_KEY, VOLCANO_ART, campSky, crackReady, emptyCamp, loadCamp, openCrack, recordToast, stoke, toastResult } from "../src/islands/camp";
 import { ISLAND_ACTIVITY_COPY } from "../src/islands/islandActivityCopy";
 import { emptyInventory, grantKeepsakes, inventoryItems, loadInventory, saveInventory, INVENTORY_KEY } from "../src/islands/inventory";
 import { islandMapModel, renderIslandMap } from "../src/islands/islandMap";
@@ -80,28 +80,58 @@ describe("garden care is guilt-free", () => {
   });
 });
 
-describe("camp by the volcano", () => {
-  it("ticks steps in any order, becomes cosy, and starts fresh the next night", () => {
-    let save = emptyCamp();
-    for (const step of [...CAMP_STEPS].reverse()) save = doStep(save, step.id, "2026-12-18");
-    expect(campCosy(save, "2026-12-18")).toBe(true);
-    expect(campTonight(save, "2026-12-19")).toEqual([]);
-    expect(loadCamp(memory())).toEqual(emptyCamp());
+describe("volcano camp", () => {
+  it("stokes once a night, and the lava cracks open the next day with a crystal, obsidian every third", () => {
+    let save = stoke(emptyCamp(), "2026-12-18");
+    expect(stoke(save, "2026-12-18")).toBe(save);
+    expect(crackReady(save, "2026-12-18")).toBe(false);
+    expect(crackReady(save, "2026-12-19")).toBe(true);
+    const days = ["2026-12-19", "2026-12-20", "2026-12-21"];
+    let shards = 0;
+    for (const day of days) {
+      const r = openCrack(save, day);
+      save = stoke(r.save, day);
+      if (r.obsidian) shards += 1;
+    }
+    expect(save.crystals).toBe(3);
+    expect(save.obsidian).toBe(1);
+    expect(shards).toBe(1);
+    expect(openCrack(save, "2026-12-21").save).toBe(save); // tonight's crack opens tomorrow
+  });
+
+  it("toasts pale, golden or charcoal, and counts golden and charcoal without any penalty", () => {
+    expect(toastResult(0.2)).toBe("pale");
+    expect(toastResult(0.7)).toBe("golden");
+    expect(toastResult(0.95)).toBe("charcoal");
+    let save = recordToast(recordToast(emptyCamp(), "golden"), "charcoal");
+    expect([save.golden, save.charcoal, save.crystals]).toEqual([1, 1, 0]);
+  });
+
+  it("reads tonight's real sky: Moon sign, element, phase and retrogrades", () => {
+    const sky = campSky(new Date(), (body) => (body === "Moon" ? 35 : 0), (body) => body === "Mercury");
+    expect(sky).toEqual({ moonSign: "Taurus", element: "earth", phase: "Waxing Crescent", retrograde: ["Mercury"] });
+    const real = campSky(new Date("2026-12-18T12:00:00Z"));
+    expect(real.moonSign.length).toBeGreaterThan(0);
+  });
+
+  it("keeps crystals from the first camp's saves, and a broken save loads empty", () => {
+    const store = memory();
+    store.setItem(CAMP_KEY, JSON.stringify({ v: 1, day: "2026-12-18", done: ["tent"], crystals: 2 }));
+    expect(loadCamp(store)).toEqual({ ...emptyCamp(), crystals: 2 });
+    store.setItem(CAMP_KEY, "{oops");
+    expect(loadCamp(store)).toEqual(emptyCamp());
   });
 });
 
 describe("Aries inventory", () => {
-  it("collects keepsakes once, garden produce and ember crystals from cosy camp nights", () => {
+  it("collects keepsakes once, garden produce, ember crystals and obsidian shards", () => {
     let inv = grantKeepsakes(emptyInventory(), "aries");
     expect(grantKeepsakes(inv, "aries")).toBe(inv);
     inv = grantKeepsakes(inv, "taurus");
-    let camp = emptyCamp();
-    for (const day of ["2026-12-18", "2026-12-19"]) for (const step of CAMP_STEPS) camp = doStep(camp, step.id, day);
-    camp = doStep(camp, CAMP_STEPS[0].id, "2026-12-19"); // a repeat tap finds nothing more
-    expect(camp.crystals).toBe(2);
+    const camp = { ...emptyCamp(), crystals: 2, obsidian: 1 };
     const garden = { ...emptyGarden(), basket: { carrot: 3 } };
     const items = inventoryItems(inv, garden, camp);
-    expect(items.map((i) => i.id)).toEqual(["aries-backpack", "aries-chest", "taurus-anzac-biscuits", "taurus-greenhouse-seed-cabinet", "carrot", "ember-crystal"]);
+    expect(items.map((i) => i.id)).toEqual(["aries-backpack", "aries-chest", "taurus-anzac-biscuits", "taurus-greenhouse-seed-cabinet", "carrot", "ember-crystal", "obsidian-shard"]);
     expect(items.find((i) => i.id === "carrot").count).toBe(3);
     for (const item of items) if (item.icon) expect(existsSync(path.resolve("public", item.icon)), item.icon).toBe(true);
     const store = memory();
@@ -130,33 +160,46 @@ describe("island cards", () => {
     expect(side.querySelectorAll(".isl-act-actions button")).toHaveLength(CROPS.length);
   });
 
-  it("Aries shows the Inventory, and a cosy camp night adds its keepsakes and an ember crystal", () => {
-    localStorage.clear();
-    const side = tap(0);
-    expect(side.querySelector(".isl-inventory .isl-act-title").textContent).toBe("Inventory");
-    expect(side.querySelectorAll(".isl-inv-item")).toHaveLength(0);
-    for (const step of side.querySelectorAll(".isl-step")) step.click();
-    const ids = [...side.querySelectorAll(".isl-inv-item")].map((n) => n.dataset.item);
-    expect(ids).toEqual(["aries-backpack", "aries-chest", "ember-crystal"]);
-    expect(side.querySelector(".isl-act-caption").textContent).toContain("ember crystal");
-    localStorage.clear();
-  });
-
-  it("Aries shows the camp steps, and tapping one marks it done", () => {
+  it("Aries shows the Inventory, the volcano and the four camp activities; stoking adds its keepsakes", () => {
     localStorage.clear();
     const side = tap(0);
     expect(side.querySelector(".isl-activity").dataset.activity).toBe("camp");
-    const steps = side.querySelectorAll(".isl-step");
-    expect(steps).toHaveLength(CAMP_STEPS.length);
-    steps[0].click();
-    expect(side.querySelector(".isl-step").getAttribute("aria-pressed")).toBe("true");
-    expect(side.querySelector(".isl-act-caption").textContent).toBe(CAMP_STEPS[0].done);
+    expect(side.querySelector(".isl-inventory .isl-act-title").textContent).toBe("Inventory");
+    expect(side.querySelector("img.isl-volcano").getAttribute("src")).toBe("./" + VOLCANO_ART);
+    expect([...side.querySelectorAll(".isl-camp-title")].map((n) => n.textContent)).toEqual(["Lava-glow campfire", "Marshmallows on the lava", "Ember crystal hunt", "Stargazing from the crater rim"]);
+    expect(side.querySelectorAll(".isl-inv-item")).toHaveLength(0);
+    side.querySelector(".isl-fire button").click();
+    expect(side.querySelector(".isl-fire").dataset.lit).toBe("true");
+    expect(side.querySelector(".isl-fire .isl-act-caption").textContent).toMatch(/burns .+ tonight, for the Moon in /);
+    expect([...side.querySelectorAll(".isl-inv-item")].map((n) => n.dataset.item)).toEqual(["aries-backpack", "aries-chest"]);
+    expect(side.querySelector(".isl-crack .isl-act-caption").textContent).toContain("opens tomorrow");
+    expect(side.querySelector(".isl-gaze .isl-act-caption").textContent).toMatch(/Moon in \w+ tonight\./);
+    localStorage.clear();
+  });
+
+  it("a crack from last night opens into an ember crystal in the Inventory", () => {
+    localStorage.setItem(CAMP_KEY, JSON.stringify({ ...emptyCamp(), stokedDay: "2026-01-01", pendingCrack: "2026-01-01" }));
+    const side = tap(0);
+    side.querySelector(".isl-crack button").click();
+    expect(side.querySelector(".isl-crack .isl-act-caption").textContent).toBe("An ember crystal. It is in the Inventory.");
+    expect([...side.querySelectorAll(".isl-inv-item")].map((n) => n.dataset.item)).toContain("ember-crystal");
+    localStorage.clear();
+  });
+
+  it("toasting starts a meter and pulling it out says how it came out", () => {
+    localStorage.clear();
+    const side = tap(0);
+    side.querySelector(".isl-toast button").click();
+    expect(side.querySelector(".isl-toast-meter").hidden).toBe(false);
+    side.querySelector(".isl-toast button").click();
+    expect(side.querySelector(".isl-toast").dataset.toast).toBe("pale");
+    localStorage.clear();
   });
 });
 
 describe("wording and assets", () => {
   it("keeps every line gentle, with no pressure words or emoji", () => {
-    const lines = [...ISLAND_ACTIVITY_COPY, ...CAMP_STEPS.flatMap((s) => [s.label, s.done]), ...CROPS.flatMap((c) => [c.name, ...Object.values(c.captions)])];
+    const lines = [...ISLAND_ACTIVITY_COPY, ...CROPS.flatMap((c) => [c.name, ...Object.values(c.captions)])];
     for (const line of lines) {
       expect(line, line).not.toMatch(MAP_BANNED);
       expect(line, line).not.toMatch(/\p{Extended_Pictographic}/u);
@@ -165,7 +208,7 @@ describe("wording and assets", () => {
   });
 
   it("ships every model and icon the garden and camp use, each small", () => {
-    const files = [PLANTED_MODEL, SOIL_MODEL, CAMP_MODEL, ...CROPS.flatMap((c) => [c.produceIcon, c.witheredModel, ...c.stages])];
+    const files = [PLANTED_MODEL, SOIL_MODEL, CAMP_MODEL, VOLCANO_ART, ...CROPS.flatMap((c) => [c.produceIcon, c.witheredModel, ...c.stages])];
     for (const file of files) {
       const full = path.resolve("public", file);
       expect(existsSync(full), file).toBe(true);
