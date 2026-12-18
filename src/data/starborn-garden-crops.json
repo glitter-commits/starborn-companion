@@ -12,7 +12,9 @@
   },
   "models": {
     "planted": "models/garden/planted.glb",
-    "soilPlot": "models/garden/soilplot.glb"
+    "soilPlot": "models/garden/soilplot.glb",
+    "mushrooms": "models/garden/mushrooms.glb",
+    "backdrop": "models/garden/backdrop.glb"
   },
   "crops": [
     {

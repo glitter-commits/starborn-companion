@@ -14,6 +14,7 @@ import type { KeyValueStore } from "../storage";
 import { lunarPhase } from "./skyCalendar";
 
 export const CAMP_MODEL = "models/camp/camp.glb";
+export const CRYSTAL_MODEL = "models/camp/crystals.glb";
 export const VOLCANO_ART = "art/islands/aries-volcano.webp";
 export const CAMP_KEY = "starborn.camp.v1";
 /** Every third ember crystal crack also holds an obsidian shard. */

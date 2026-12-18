@@ -4,10 +4,10 @@
  * The 3D peek is a lazy chunk (modelPeek.ts), loaded only when WebGL is there. Without it the card works the same.
  */
 import type { KeyValueStore } from "../storage";
-import { CAMP_MODEL, FLAME, FLAME_MATERIALS, TOAST_MS, VOLCANO_ART, campSky, crackReady, loadCamp, openCrack, recordToast, saveCamp, stoke, stokedTonight, toastResult } from "./camp";
+import { CAMP_MODEL, CRYSTAL_MODEL, FLAME, FLAME_MATERIALS, TOAST_MS, VOLCANO_ART, campSky, crackReady, loadCamp, openCrack, recordToast, saveCamp, stoke, stokedTonight, toastResult } from "./camp";
 import { grantKeepsakes, inventoryItems, loadInventory, saveInventory } from "./inventory";
 import { islandFor } from "./islandConfig";
-import { CROPS, cropFor, dayKey, harvest, loadGarden, plant, plotView, saveGarden, water, type CropId, type GardenSave } from "./garden";
+import { BACKDROP_MODEL, CROPS, cropFor, dayKey, harvest, loadGarden, plant, plotView, saveGarden, water, type CropId, type GardenSave } from "./garden";
 import * as C from "./islandActivityCopy";
 import type { ModelPeek } from "./modelPeek";
 import { ARCHIPELAGO_NAME, type IslandActivity, type Shore, zoneFor } from "./shores";
@@ -80,13 +80,14 @@ function renderGarden(root: HTMLElement, deps: ActivityDeps): () => void {
   let save: GardenSave = loadGarden(store);
   let selected = 0;
   let note = "";
+  const backdrop = peekBox(C.PEEK_ALT_BACKDROP);
   const peek = peekBox(C.PEEK_ALT_GARDEN);
   const plots = el("ol", "isl-plots");
   const caption = el("p", "isl-act-caption");
   caption.setAttribute("aria-live", "polite");
   const actions = el("div", "isl-act-actions");
   const basket = el("p", "hint isl-basket");
-  root.append(el("h4", "isl-act-title", C.GARDEN_TITLE), el("p", "hint", C.GARDEN_INTRO), peek.node, plots, caption, actions, basket);
+  root.append(el("h4", "isl-act-title", C.GARDEN_TITLE), backdrop.node, el("p", "hint", C.GARDEN_INTRO), peek.node, plots, caption, actions, basket, el("p", "hint isl-credit", C.CREDIT_GARDEN));
 
   const commit = (next: GardenSave, line = ""): void => {
     save = next;
@@ -122,7 +123,7 @@ function renderGarden(root: HTMLElement, deps: ActivityDeps): () => void {
     peek.show(view.model);
     actions.replaceChildren();
     if (view.state === "empty") {
-      caption.textContent = note || C.PLANT_PROMPT;
+      caption.textContent = note || C.PLANT_PROMPT + " " + C.EMPTY_BED;
       for (const crop of CROPS) actions.append(button(C.fill(C.PLANT_BUTTON, { crop: crop.name }), () => commit(plant(save, selected, crop.id as CropId, dayKey(deps.now())))));
     } else {
       caption.textContent = view.caption;
@@ -137,7 +138,11 @@ function renderGarden(root: HTMLElement, deps: ActivityDeps): () => void {
     basket.textContent = items.length ? C.fill(C.BASKET_LINE, { items: items.join(", ") }) : C.BASKET_EMPTY;
   };
   draw();
-  return peek.dispose;
+  backdrop.show(BACKDROP_MODEL);
+  return () => {
+    backdrop.dispose();
+    peek.dispose();
+  };
 }
 
 /** Gives an island's keepsakes the first time; returns the line to show, or "" when they were already there. */
@@ -214,6 +219,9 @@ function renderCamp(root: HTMLElement, deps: ActivityDeps): () => void {
   const toast = block(C.TOAST_TITLE, "isl-toast");
   const crack = block(C.CRACK_TITLE, "isl-crack");
   const gaze = block(C.GAZE_TITLE, "isl-gaze");
+  const crystals = peekBox(C.PEEK_ALT_CRYSTALS);
+  crack.box.insertBefore(crystals.node, crack.line);
+  root.append(el("p", "hint isl-credit", C.CREDIT_CAMP));
   const persist = (next: typeof save): void => {
     save = next;
     saveCamp(store, save);
@@ -306,8 +314,10 @@ function renderCamp(root: HTMLElement, deps: ActivityDeps): () => void {
   drawFire();
   drawCrack();
   showModel();
+  crystals.show(CRYSTAL_MODEL);
   return () => {
     stopTimer();
+    crystals.dispose();
     peek.dispose();
   };
 }

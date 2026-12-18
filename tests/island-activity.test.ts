@@ -9,8 +9,8 @@ import { describe, expect, it } from "vitest";
 import { ISLANDS } from "../src/islands/islandConfig";
 import { RELEASED_ISLANDS } from "../src/islands/islandRelease";
 import { activityFor, shoreFor, validateShores, ZONES } from "../src/islands/shores";
-import { CROPS, DRY_DAYS, PLANTED_MODEL, SOIL_MODEL, emptyGarden, harvest, loadGarden, plant, plotView, saveGarden, water, GARDEN_KEY } from "../src/islands/garden";
-import { CAMP_MODEL, CAMP_KEY, VOLCANO_ART, campSky, crackReady, emptyCamp, loadCamp, openCrack, recordToast, stoke, toastResult } from "../src/islands/camp";
+import { BACKDROP_MODEL, CROPS, DRY_DAYS, MUSHROOM_MODEL, PLANTED_MODEL, SOIL_MODEL, emptyGarden, harvest, loadGarden, plant, plotView, saveGarden, water, GARDEN_KEY } from "../src/islands/garden";
+import { CAMP_MODEL, CAMP_KEY, CRYSTAL_MODEL, VOLCANO_ART, campSky, crackReady, emptyCamp, loadCamp, openCrack, recordToast, stoke, toastResult } from "../src/islands/camp";
 import { ISLAND_ACTIVITY_COPY } from "../src/islands/islandActivityCopy";
 import { emptyInventory, grantKeepsakes, inventoryItems, loadInventory, saveInventory, INVENTORY_KEY } from "../src/islands/inventory";
 import { islandMapModel, renderIslandMap } from "../src/islands/islandMap";
@@ -50,7 +50,7 @@ describe("garden care is guilt-free", () => {
     expect(view.model).toBe("models/garden/carrot-stage05.glb");
     save = harvest(save, 0, "2026-12-22");
     expect(save.basket.carrot).toBe(1);
-    expect(plotView(save.plots[0], "2026-12-22").model).toBe(SOIL_MODEL);
+    expect(plotView(save.plots[0], "2026-12-22").model).toBe(MUSHROOM_MODEL);
   });
 
   it("a dry crop only looks withered, and one water revives it at the same stage", () => {
@@ -208,11 +208,12 @@ describe("wording and assets", () => {
   });
 
   it("ships every model and icon the garden and camp use, each small", () => {
-    const files = [PLANTED_MODEL, SOIL_MODEL, CAMP_MODEL, VOLCANO_ART, ...CROPS.flatMap((c) => [c.produceIcon, c.witheredModel, ...c.stages])];
+    const files = [PLANTED_MODEL, SOIL_MODEL, BACKDROP_MODEL, MUSHROOM_MODEL, CRYSTAL_MODEL, CAMP_MODEL, VOLCANO_ART, ...CROPS.flatMap((c) => [c.produceIcon, c.witheredModel, ...c.stages])];
     for (const file of files) {
       const full = path.resolve("public", file);
       expect(existsSync(full), file).toBe(true);
-      expect(statSync(full).size, file).toBeLessThan(250_000);
+      // The meadow backdrop is a whole scene, so it gets a larger cap than a single crop or prop.
+      expect(statSync(full).size, file).toBeLessThan(file === BACKDROP_MODEL ? 600_000 : 250_000);
     }
   });
 });
