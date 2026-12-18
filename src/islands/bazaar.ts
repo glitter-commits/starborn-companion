@@ -1,7 +1,8 @@
 import { islandFor } from "./islandConfig";
 import { keepsakeArtUrl } from "./keepsakeArt";
 import { CROPS, type CropId, type GardenSave } from "./garden";
-import type { BazaarSave } from "./bazaarStore";
+import type { BazaarSale, BazaarSave } from "./bazaarStore";
+import type { CampSave } from "./camp";
 
 export type BazaarCategory = "keepsakes" | "seeds" | "postcards";
 export type BazaarProduct = {
@@ -15,22 +16,31 @@ export type BazaarProduct = {
   repeatable: boolean;
 };
 
+/** Each Gemini keepsake's own line and price. A keepsake missing here falls back to the plain line. */
+const KEEPSAKE_DETAILS: Record<string, { price: number; description: string }> = {
+  "gemini-ladybug-coin": { price: 12, description: "Pressed in the east village. Traders flip it to settle a friendly argument, and it always lands spots up." },
+  "gemini-palm-tree-coin": { price: 16, description: "Minted in the west village, where the bridges meet the beach. Hold it to your ear and you will swear you hear the tide." },
+};
+
 const gemini = islandFor("gemini");
-const keepsakes: BazaarProduct[] = gemini.keepsakes.map((item, index) => ({
+const keepsakes: BazaarProduct[] = gemini.keepsakes.map((item) => ({
   id: item.id,
   name: item.name,
   category: "keepsakes",
-  price: index === 0 ? 12 : 14,
-  description: "A hand-finished keepsake from Jojo's twin villages.",
+  price: KEEPSAKE_DETAILS[item.id]?.price ?? 14,
+  description: KEEPSAKE_DETAILS[item.id]?.description ?? "A hand-finished keepsake from Jojo's twin villages.",
   image: keepsakeArtUrl(item.id, "art/keepsakes/"),
   repeatable: false,
 }));
+
+/** Seed packets cost more for the slower, showier crops. */
+const SEED_PRICES: Partial<Record<CropId, number>> = { cabbage: 2, carrot: 3, wheat: 3, tomato: 4, pumpkin: 5 };
 
 const seeds: BazaarProduct[] = CROPS.map((crop) => ({
   id: `seed-${crop.id}`,
   name: `${crop.name} seed packet`,
   category: "seeds",
-  price: 3,
+  price: SEED_PRICES[crop.id] ?? 3,
   description: `One packet for planting ${crop.name} in Prosperity Gardens.`,
   image: crop.produceIcon,
   cropId: crop.id,
@@ -38,8 +48,8 @@ const seeds: BazaarProduct[] = CROPS.map((crop) => ({
 }));
 
 const postcards: BazaarProduct[] = [
-  { id: "postcard-aries", name: "Mount Basquiat postcard", category: "postcards", price: 2, description: "A little card from the volcano shore.", image: "art/islands/coin-01.webp", repeatable: false },
-  { id: "postcard-taurus", name: "Prosperity Gardens postcard", category: "postcards", price: 2, description: "A little card from the garden shore.", image: "art/islands/coin-02.webp", repeatable: false },
+  { id: "postcard-aries", name: "Mount Basquiat postcard", category: "postcards", price: 3, description: "A little card from the volcano shore.", image: "art/islands/coin-01.webp", repeatable: false },
+  { id: "postcard-taurus", name: "Prosperity Gardens postcard", category: "postcards", price: 3, description: "A little card from the garden shore.", image: "art/islands/coin-02.webp", repeatable: false },
   { id: "postcard-gemini", name: "Jojo's Bazaar postcard", category: "postcards", price: 2, description: "A little card from the lantern-lit market.", image: "art/islands/coin-03.webp", repeatable: false },
 ];
 
@@ -85,8 +95,82 @@ export function purchaseProduct(
   return {
     ok: true,
     save: {
-      v: 1,
+      ...save,
       purchases: [...save.purchases, { id: purchaseId, companionId, productId, date, shards: product.price }],
     },
   };
+}
+
+/**
+ * Your stall at the Bazaar. Gemini's island unlocks trading: visiting Starlings buy what the other shores gave you,
+ * garden produce and camp finds, for star-shards. Each day one good is wanted and fetches a little more.
+ * Selling records a sale; the garden basket and the camp counts are never rewritten, so stock is what you have minus what you sold.
+ */
+export type StallGood = { id: string; name: string; price: number; icon: string | null };
+
+const PRODUCE_PRICES: Partial<Record<CropId, number>> = { cabbage: 2, carrot: 3, wheat: 3, tomato: 4, pumpkin: 6 };
+export const WANTED_BONUS = 2;
+
+export const STALL_GOODS: readonly StallGood[] = [
+  ...CROPS.map((crop) => ({ id: crop.id, name: crop.name, price: PRODUCE_PRICES[crop.id] ?? 3, icon: crop.produceIcon })),
+  { id: "ember-crystal", name: "Ember crystal", price: 5, icon: null },
+  { id: "obsidian-shard", name: "Obsidian shard", price: 9, icon: null },
+];
+
+/** The visitors who stop by the stall. One comes each day, and asks for the wanted good. */
+export const STALL_VISITORS: readonly string[] = [
+  "A Starling from the garden shore",
+  "A courier hopping between the twin villages",
+  "A lantern-maker from the west bridge",
+  "A stargazer back from Mount Basquiat",
+  "A chatty trader with a satchel full of shells",
+];
+
+function dayNumber(date: string): number {
+  return Math.floor(Date.UTC(+date.slice(0, 4), +date.slice(5, 7) - 1, +date.slice(8, 10)) / 86400000);
+}
+
+/** The good wanted today and who wants it. The same all day for everyone. */
+export function wantedToday(date: string): { good: StallGood; visitor: string } {
+  const n = Math.abs(dayNumber(date));
+  return { good: STALL_GOODS[n % STALL_GOODS.length], visitor: STALL_VISITORS[n % STALL_VISITORS.length] };
+}
+
+export function stallPrice(good: StallGood, date: string): number {
+  return good.price + (wantedToday(date).good.id === good.id ? WANTED_BONUS : 0);
+}
+
+function sales(save: BazaarSave): BazaarSale[] {
+  return save.sales ?? [];
+}
+
+export function soldCount(save: BazaarSave, goodId: string): number {
+  return sales(save).filter((sale) => sale.goodId === goodId).length;
+}
+
+/** How many of a good are on hand to sell. */
+export function stallStock(save: BazaarSave, garden: GardenSave, camp: Pick<CampSave, "crystals" | "obsidian">, goodId: string): number {
+  const have = goodId === "ember-crystal" ? camp.crystals
+    : goodId === "obsidian-shard" ? camp.obsidian
+      : garden.basket[goodId as CropId] ?? 0;
+  return Math.max(0, have - soldCount(save, goodId));
+}
+
+export type SaleResult = { ok: true; save: BazaarSave; shards: number } | { ok: false; reason: "missing" | "stock" | "invalid" };
+
+export function sellGood(
+  save: BazaarSave,
+  goodId: string,
+  companionId: string,
+  date: string,
+  garden: GardenSave,
+  camp: Pick<CampSave, "crystals" | "obsidian">,
+): SaleResult {
+  const good = STALL_GOODS.find((entry) => entry.id === goodId);
+  if (!good) return { ok: false, reason: "missing" };
+  if (!/^[\w-]{1,120}$/.test(companionId) || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return { ok: false, reason: "invalid" };
+  if (stallStock(save, garden, camp, goodId) < 1) return { ok: false, reason: "stock" };
+  const shards = stallPrice(good, date);
+  const sale: BazaarSale = { id: `sale-${sales(save).length + 1}`, companionId, goodId, date, shards };
+  return { ok: true, shards, save: { ...save, sales: [...sales(save), sale] } };
 }

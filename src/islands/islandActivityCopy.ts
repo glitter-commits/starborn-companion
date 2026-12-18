@@ -92,7 +92,7 @@ export const INVENTORY_COUNT = "{name}, {count}";
 export const KEEPSAKES_FOUND = "New in the Inventory: {items}.";
 
 export const BAZAAR_TITLE = "Jojo's Bazaar";
-export const BAZAAR_INTRO = "Two timber villages linked by lantern-lit bridges. Trade keepsakes, seed packets and postcards from the archipelago.";
+export const BAZAAR_INTRO = "Two timber villages linked by lantern-lit bridges. Buy keepsakes, seed packets and postcards, or open your own stall and sell what the other shores gave you.";
 export const BAZAAR_BALANCE = "{balance} star-shards to spend.";
 export const BAZAAR_LEDGER_ERROR = "Saved Bazaar purchases are unavailable. No changes can be made.";
 export const BAZAAR_WALLET_ERROR = "Wallet details are unavailable. Purchases are paused.";
@@ -107,10 +107,17 @@ export const BAZAAR_NO_FUNDS = "There are not enough star-shards for this item."
 export const BAZAAR_PURCHASE_INVALID = "This purchase could not be completed. No star-shards were spent.";
 export const BAZAAR_SEED_HELP = "One starter packet of every crop is ready for planting.";
 export const BAZAAR_CATEGORY_LABEL = "Bazaar sections";
+export const STALL_TAB = "Your stall";
+export const STALL_WANTED = "{visitor} is after {good} today, and will pay a little extra for it.";
+export const STALL_SELL = "Sell for {price} star-shards";
+export const STALL_SOLD = "{good} sold for {price} star-shards. The receipt is in the Wallet.";
+export const STALL_NONE_LEFT = "None left to sell. Harvest the garden or open a lava crack for more.";
+export const STALL_SAVE_FAILED = "The sale could not be saved. Nothing left your Inventory.";
 export const BAZAAR_COPY: readonly string[] = [
   BAZAAR_TITLE, BAZAAR_INTRO, BAZAAR_BALANCE, BAZAAR_LEDGER_ERROR, BAZAAR_WALLET_ERROR, BAZAAR_SAVE_FAILED,
   BAZAAR_BUY, BAZAAR_OWNED, BAZAAR_NEED, BAZAAR_STOCK, BAZAAR_PURCHASED, BAZAAR_NOT_OWNED, BAZAAR_NO_FUNDS,
   BAZAAR_PURCHASE_INVALID, BAZAAR_SEED_HELP, BAZAAR_CATEGORY_LABEL,
+  STALL_TAB, STALL_WANTED, STALL_SELL, STALL_SOLD, STALL_NONE_LEFT, STALL_SAVE_FAILED,
 ];
 
 export const PEEK_ALT_GARDEN = "3D view of the selected plot";
