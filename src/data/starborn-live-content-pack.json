@@ -7,7 +7,7 @@
     "crops": [
       {
         "description": "A round, sea-green cabbage that catches the morning dew like it is collecting tiny moons. Grows happily in the cottage beds, salt breeze and all.",
-        "harvestLine": "Harvested with a satisfying crunch. Chaos reckons it is destined for a slaw eaten barefoot on the verandah.",
+        "harvestLine": "Harvested with a satisfying crunch. It is destined for a slaw eaten barefoot on the verandah.",
         "name": "Dewdrop Cabbage",
         "wateringLine": "One tap and the leaves perk straight up, dew and all. No sulking, no drama — just a happy little cabbage again."
       },
@@ -31,7 +31,7 @@
       },
       {
         "description": "Pale gold wheat with seed heads that shimmer under a clear night sky. On still evenings the whole row whispers like the tide coming in.",
-        "harvestLine": "Gathered into a golden sheaf for the cottage. Chaos has already claimed the first loaf, obviously.",
+        "harvestLine": "Gathered into a golden sheaf for the cottage. Someone has already claimed the first loaf, obviously.",
         "name": "Starlight Wheat",
         "wateringLine": "A gentle shower and the stalks stand tall again in one go. It bends, it waits, it bounces back — no fuss."
       }
@@ -72,7 +72,7 @@
       {
         "description": "A vanilla cupcake with deep-blue icing and a dusting of edible stars. Tastes like a birthday held under a very clear sky.",
         "name": "Starlight Cupcake",
-        "shareLine": "Chaos splits it down the middle, stars and all. Fair shares, no negotiations."
+        "shareLine": "Split down the middle, stars and all. Fair shares, no negotiations."
       },
       {
         "description": "Soft, pillowy rings under a shiny sugar glaze, still faintly warm. The kind that disappear faster than anyone admits to.",
@@ -87,7 +87,7 @@
       {
         "description": "A tall stack of golden pancakes with melting butter sliding down the sides. Breakfast, but make it a small celebration.",
         "name": "Golden Pancake Stack",
-        "shareLine": "Two forks, one stack, zero manners. Chaos calls it a team-building exercise."
+        "shareLine": "Two forks, one stack, zero manners. Call it a team-building exercise."
       },
       {
         "description": "A tall, frosty frappe crowned with a soft cloud of foam. Made for warm evenings when the breeze cannot quite be bothered.",
@@ -107,7 +107,7 @@
       {
         "description": "Golden, flaky layers that shatter politely everywhere. Best eaten outside, where the crumbs can be the birds' problem.",
         "name": "Flaky Butter Croissant",
-        "shareLine": "Torn in half while still warm, butter and all. Chaos insists the bigger half is a matter of fate."
+        "shareLine": "Torn in half while still warm, butter and all. The bigger half, everyone agrees, is a matter of fate."
       },
       {
         "description": "A neat sushi roll finished with a pinch of sea salt, like a little nod to the coast it was eaten beside. Fresh, tidy, gone in minutes.",
@@ -121,7 +121,7 @@
       "Watering done in one cheerful splash. The cabbage is glowing, the wheat is whispering, all is well.",
       "A gentle drink for the beds, and the whole garden sighs in a good way. Recovery is always one tap away.",
       "No plant here keeps score. Thirsty just means ready for a drink, and one tap sorts it completely.",
-      "Chaos waters in a slow lap of the beds, humming. Everything lifts, brightens, and carries on — easy as that."
+      "A slow lap of the beds with the watering can, humming. Everything lifts, brightens, and carries on — easy as that."
     ]
   },
   "islands": [
@@ -134,7 +134,7 @@
     },
     {
       "name": "Prosperity Gardens",
-      "postcard": "Greetings from Prosperity Gardens! The timber cottage is cosy, the garden beds are thriving, and the stars are out for tonight's sesh. Chaos has already put the kettle on, so come and sit a while.",
+      "postcard": "Greetings from Prosperity Gardens! The timber cottage is cosy, the garden beds are thriving, and the stars are out for tonight's sesh. The kettle is already on, so come and sit a while.",
       "sign": "Taurus",
       "souvenir": "A packet of Starlight Wheat seeds tied with twine, ready for a sunny windowsill.",
       "status": "unlocked"
@@ -659,12 +659,12 @@
   },
   "welcomeHatch": {
     "kicker": "The hatchery, by lamplight",
-    "lede": "Name them, pick a place, and pick the moment. Even Chaos gets a proper chart, cast from the real planets, and nothing spoils while the kettle boils.",
+    "lede": "Name them, pick a place, and pick the moment. Every Starling gets a proper chart, cast from the real planets, and nothing spoils while the kettle boils.",
     "title": "Hatch a Starling under the real sky"
   },
   "shareTaglines": [
     "Hatched under the real sky, raised by the tide.",
-    "Chaos, charted kindly.",
+    "Every chart, charted kindly.",
     "A Starling for every sky, a sesh for every shore.",
     "Real planets, cosy rooms, gentle goals.",
     "Born at a minute that mattered, living at a pace that suits.",
@@ -672,12 +672,12 @@
   ],
   "mountBasquiatCamp": {
     "campfireLines": [
-      "The campfire crackles below the ridge, sparks drifting up to argue with the stars. Chaos has claimed the best log, obviously.",
+      "The campfire crackles below the ridge, sparks drifting up to argue with the stars. Someone has claimed the best log, obviously.",
       "A cosy evening sesh by the fire: mugs in hand, blanket shared, and someone pointing at constellations with total confidence and partial accuracy.",
       "Salt air, woodsmoke, and the volcano glowing softly overhead. Nobody fancies being anywhere else.",
       "The fire pops, the kettle sings, and the sky over the volcano puts on its usual ridiculous show. Front-row seats, every night.",
       "Marshmallows were discussed. Marshmallows were located. The evening is officially a success.",
-      "Embers glowing, the peak glowing back, stars multiplying overhead. Chaos declares it a perfect night and, for once, nobody argues."
+      "Embers glowing, the peak glowing back, stars multiplying overhead. Everyone declares it a perfect night and, for once, nobody argues."
     ]
   }
 }
