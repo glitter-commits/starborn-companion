@@ -70,7 +70,7 @@ describe("the room shows without a click", () => {
 });
 
 describe("the islands stay closed", () => {
-  it("opens the map from the banner and leaves every island unreleased", async () => {
+  it("opens the map from the banner with only the rolled-out islands open", async () => {
     page();
     let islandWrites = 0;
     const setItem = Storage.prototype.setItem;
@@ -92,20 +92,20 @@ describe("the islands stay closed", () => {
     await vi.waitFor(() => expect(stage.dataset.view).toBe("islands"));
     const pins = [...stage.querySelectorAll<HTMLButtonElement>(".isl-pin")];
     expect(pins).toHaveLength(12);
-    expect(pins.map((pin) => pin.dataset.released)).toEqual(Array(12).fill("false"));
+    expect(pins.map((pin) => pin.dataset.released)).toEqual(ISLANDS.map((_, i) => (i < 2 ? "true" : "false")));
     expect(pins.map((pin) => pin.querySelector(".isl-name")?.textContent)).toEqual(ISLANDS.map((island) => island.name));
-    expect(RELEASED_ISLANDS).toEqual([]);
+    expect(RELEASED_ISLANDS).toEqual([1, 2]);
     expect(islandWrites).toBe(0);
     expect(room.view()).toBe("islands");
     expect(document.querySelector("#islandsTeaser")?.getAttribute("aria-pressed")).toBe("true");
     Storage.prototype.setItem = setItem;
   });
 
-  it("keeps the release list empty and the banner wording free of pressure", () => {
+  it("keeps the release list to Aries and Taurus and the banner wording free of pressure", () => {
     const html = read("index.html");
     const ui = read("src/room/roomUi.ts");
     const release = read("src/islands/islandRelease.ts");
-    expect(release).toContain("export const RELEASED_ISLANDS: readonly number[] = [];");
+    expect(release).toContain("export const RELEASED_ISLANDS: readonly number[] = [1, 2];");
     expect(ui).toContain('teaser?.addEventListener("click", () => open("islands"))');
     expect(ui).not.toMatch(/RELEASED_ISLANDS|wearable|islandSave/);
     const teaser = html.slice(html.indexOf('id="islandsTeaser"'), html.indexOf('class="home-hub"'));

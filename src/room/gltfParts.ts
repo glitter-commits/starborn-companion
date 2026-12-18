@@ -1,9 +1,10 @@
 import { Mesh, Texture, type Group, type Material, type Object3D } from "three";
 import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 
 /**
- * Draco .glb loading for the lazy 3D chunk (scene3d.ts). Today that is only the Shared Sky crescent centrepiece.
+ * Draco and meshopt (gltfpack) .glb loading for the lazy 3D chunks: the Shared Sky crescent (scene3d.ts) and the island peeks (islands/modelPeek.ts).
  * The decoder is served from this site (public/draco), so nothing comes from a CDN and it works offline.
  */
 export const DRACO_PATH = "./draco/";
@@ -17,6 +18,7 @@ function loaderOnce(): GLTFLoader {
   draco.setDecoderPath(DRACO_PATH);
   gltfLoader = new GLTFLoader();
   gltfLoader.setDRACOLoader(draco);
+  gltfLoader.setMeshoptDecoder(MeshoptDecoder);
   return gltfLoader;
 }
 

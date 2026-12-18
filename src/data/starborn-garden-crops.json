@@ -1,0 +1,124 @@
+{
+  "version": "1.0.0",
+  "locale": {
+    "language": "en-AU",
+    "dateFormat": "DD/MM/YYYY",
+    "timezone": "Australia/Perth"
+  },
+  "careRules": {
+    "guiltFreeCare": true,
+    "noCropDeathOrPenalty": true,
+    "witheredBehavior": "If unwatered for several days, the crop displays its _Withered mesh as a gentle visual nudge. One tap with the watering can revives it straight back to its current growth stage without losing progress."
+  },
+  "models": {
+    "planted": "models/garden/planted.glb",
+    "soilPlot": "models/garden/soilplot.glb"
+  },
+  "crops": [
+    {
+      "id": "cabbage",
+      "name": "Dewdrop Cabbage",
+      "elementAffinity": "water",
+      "zodiacNotes": "Thrives under Cancer, Scorpio, and Pisces placements.",
+      "produceIcon": "art/icons/produce/cabbage.webp",
+      "witheredModel": "models/garden/cabbage-withered.glb",
+      "stages": [
+        "models/garden/cabbage-stage01.glb",
+        "models/garden/cabbage-stage02.glb",
+        "models/garden/cabbage-stage03.glb",
+        "models/garden/cabbage-stage04.glb",
+        "models/garden/cabbage-stage05.glb"
+      ],
+      "captions": {
+        "planted": "A tidy row of Dewdrop Cabbage seeds tucked into Prosperity Gardens' rich soil.",
+        "growing": "Broad sea-green leaves curl inward, catching the morning mist on Prosperity Gardens.",
+        "withered": "The outer leaves are looking a bit thirsty—one splash from the watering can perks it right back up.",
+        "harvestReady": "Crisp, heavy, and dew-kissed—ready to harvest for a cosy evening soup."
+      }
+    },
+    {
+      "id": "carrot",
+      "name": "Copper-Root Carrot",
+      "elementAffinity": "earth",
+      "zodiacNotes": "Native favourite on Prosperity Gardens; loved by Taurus, Virgo, and Capricorn companions.",
+      "produceIcon": "art/icons/produce/carrot.webp",
+      "witheredModel": "models/garden/carrot-withered.glb",
+      "stages": [
+        "models/garden/carrot-stage01.glb",
+        "models/garden/carrot-stage02.glb",
+        "models/garden/carrot-stage03.glb",
+        "models/garden/carrot-stage04.glb",
+        "models/garden/carrot-stage05.glb"
+      ],
+      "captions": {
+        "planted": "Fine Copper-Root Carrot seeds pressed gently into the sunny Prosperity Gardens plot.",
+        "growing": "Feathery green tops are springing up while the roots sweeten underground.",
+        "withered": "The feathery tops are drooping in the afternoon sun—a quick water will have them standing tall again.",
+        "harvestReady": "Bright orange shoulders peeking above the soil—ready to pull and share."
+      }
+    },
+    {
+      "id": "pumpkin",
+      "name": "Lantern Pumpkin",
+      "elementAffinity": "fire",
+      "zodiacNotes": "Thrives under Aries, Leo, and Sagittarius placements.",
+      "produceIcon": "art/icons/produce/pumpkin.webp",
+      "witheredModel": "models/garden/pumpkin-withered.glb",
+      "stages": [
+        "models/garden/pumpkin-stage01.glb",
+        "models/garden/pumpkin-stage02.glb",
+        "models/garden/pumpkin-stage03.glb",
+        "models/garden/pumpkin-stage04.glb",
+        "models/garden/pumpkin-stage05.glb"
+      ],
+      "captions": {
+        "planted": "Plump Lantern Pumpkin seeds warming in the corner bed on Prosperity Gardens.",
+        "growing": "Curly vines sprawl past the wooden plot edge as golden blossoms open.",
+        "withered": "The wide pumpkin leaves look parched—give them a cool drink and they'll bounce right back.",
+        "harvestReady": "Round, ribbed, and glowing warm amber—ready to haul over to the cottage porch."
+      }
+    },
+    {
+      "id": "tomato",
+      "name": "Sun-Vine Tomato",
+      "elementAffinity": "fire",
+      "zodiacNotes": "A warm-weather favourite for Leo, Aries, and Gemini companions.",
+      "produceIcon": "art/icons/produce/tomato.webp",
+      "witheredModel": "models/garden/tomato-withered.glb",
+      "stages": [
+        "models/garden/tomato-stage01.glb",
+        "models/garden/tomato-stage02.glb",
+        "models/garden/tomato-stage03.glb",
+        "models/garden/tomato-stage04.glb",
+        "models/garden/tomato-stage05.glb"
+      ],
+      "captions": {
+        "planted": "Tiny Sun-Vine Tomato seedlings staked neatly beside the Prosperity Gardens fence.",
+        "growing": "Fragrant green trusses are heavy with ripening fruit in the afternoon light.",
+        "withered": "The vines are leaning a little dry—one tap with the watering can restores their bounce.",
+        "harvestReady": "Glossy crimson clusters ready for fresh toast or a warm kitchen pot."
+      }
+    },
+    {
+      "id": "wheat",
+      "name": "Starlight Wheat",
+      "elementAffinity": "air",
+      "zodiacNotes": "Sways in the coastal breeze; favoured by Gemini, Libra, and Aquarius companions.",
+      "produceIcon": "art/icons/produce/wheat.webp",
+      "witheredModel": "models/garden/wheat-withered.glb",
+      "stages": [
+        "models/garden/wheat-stage01.glb",
+        "models/garden/wheat-stage02.glb",
+        "models/garden/wheat-stage03.glb",
+        "models/garden/wheat-stage04.glb",
+        "models/garden/wheat-stage05.glb"
+      ],
+      "captions": {
+        "planted": "A golden scatter of Starlight Wheat sown across the breezy Prosperity Gardens ridge.",
+        "growing": "Slender stalks ripple like waves whenever the sea wind crosses Prosperity Gardens.",
+        "withered": "The stalks are drooping slightly from dry weather—one watering brings back their golden shimmer.",
+        "harvestReady": "Heavy golden sheaves ready to bundle for biscuits and warm bread."
+      }
+    }
+  ]
+}

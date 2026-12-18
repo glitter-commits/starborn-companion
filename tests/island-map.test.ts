@@ -14,6 +14,10 @@ import { roomScene } from "../src/room/roomData";
 import { castChart } from "../src/chart";
 
 const read = (file) => readFileSync(path.resolve(file), "utf8");
+const OPEN = new Set(RELEASED_ISLANDS.map((n) => n - 1));
+const stateOf = (index) => (OPEN.has(index) ? "Open" : "Not open yet");
+const labelOf = (index) => ISLANDS[index].name + (OPEN.has(index) ? ", open" : ", not open yet");
+
 const MAP_BANNED = /\block(ed|s)?\b|\bunlock|you haven't|you have not|missing out|miss out|\bonly\b|\bhurry\b|last chance|limited-time|\bbehind\b|\bmissed\b|\bmiss\b|\bwaiting\b|catch up|neglect|\bstuck\b|\bcan't\b|\bcannot\b|\bmust\b/i;
 const BANNED = /miss you|missed you|\bsad\b|come back|don't leave|do not leave|\bstreak\b|\bdecay\b|abandoned|\blonely\b|\bugly\b|\bfat\b|\bskinny\b|\bstupid\b|\bhate\b|\bworthless\b|\bpathetic\b|you were gone|while you were away/i;
 const EMOJI = /\p{Extended_Pictographic}|\uFE0F/u;
@@ -34,13 +38,13 @@ function allRenderedText() {
 }
 
 describe("island map model", () => {
-  it("shows all twelve islands in zodiac order, every one unnamed with a neutral description", () => {
+  it("shows all twelve islands in zodiac order, the released ones open and the rest not open yet", () => {
     const model = islandMapModel();
     expect(model.pins.map((pin) => pin.id)).toEqual(ISLANDS.map((island) => island.id));
     model.pins.forEach((pin, index) => {
       expect(pin.name).toBe(ISLANDS[index].name);
-      expect(pin.label).toBe(pin.name + ", not open yet");
-      expect(pin.stateText).toBe("Not open yet");
+      expect(pin.label).toBe(labelOf(index));
+      expect(pin.stateText).toBe(stateOf(index));
       expect(Object.keys(pin).sort()).toEqual(["id", "index", "label", "name", "released", "stateText"]);
     });
   });
@@ -70,9 +74,9 @@ describe("island map model", () => {
 describe("island release list", () => {
   const releasedOf = (root) => [...root.querySelectorAll(".isl-pin")].map((tile) => tile.dataset.released);
 
-  it("starts empty, and nothing is rolled out until it is added to the list", () => {
-    expect(RELEASED_ISLANDS).toEqual([]);
-    for (let index = 0; index < 12; index += 1) expect(isIslandReleased(index)).toBe(false);
+  it("rolls out Aries and Taurus (18/12/2026), and nothing else until it is added to the list", () => {
+    expect(RELEASED_ISLANDS).toEqual([1, 2]);
+    for (let index = 0; index < 12; index += 1) expect(isIslandReleased(index)).toBe(index < 2);
     expect(isIslandReleased(0, [1])).toBe(true);
     expect(isIslandReleased(1, [1])).toBe(false);
   });
@@ -166,7 +170,7 @@ describe("island map drawing", () => {
     tiles.forEach((tile, index) => {
       const coin = tile.querySelector("img.isl-coin");
       expect(tile.tagName).toBe("BUTTON");
-      expect(tile.getAttribute("aria-label")).toBe(ISLANDS[index].name + ", not open yet");
+      expect(tile.getAttribute("aria-label")).toBe(labelOf(index));
       expect(tile.querySelector(".isl-name").textContent).toBe(ISLANDS[index].name);
       expect(coin.getAttribute("alt")).toBe("");
       expect(coin.getAttribute("src")).toBe(islandCoinUrl(index));
@@ -181,10 +185,11 @@ describe("island map drawing", () => {
 
   it("a tap repeats the island's name and state, and does not offer a visit or a goal choice", () => {
     const { stage, side } = draw();
-    const button = stage.querySelector("button.isl-pin");
+    const button = stage.querySelectorAll("button.isl-pin")[2];
     button.click();
     expect(button.getAttribute("aria-pressed")).toBe("true");
-    expect(side.querySelector(".isl-detail-name").textContent).toBe(ISLANDS[0].name);
+    expect(side.querySelector(".isl-detail-name").textContent).toBe(ISLANDS[2].name);
+    expect(side.querySelector(".isl-activity")).toBeNull();
     expect(side.querySelector(".isl-detail-state").textContent).toBe("Not open yet");
     expect(side.querySelectorAll(".isl-choose, .isl-choice-line, a")).toHaveLength(0);
     expect(side.textContent).not.toMatch(/visiting|Back to the island map|Sun, Moon|finished goal/);
