@@ -14,7 +14,7 @@ import { canStartMic, choiceAfter, initialMic, micReduce, MIC_DENIED, MIC_NOTICE
 import { browserSpeechEnv, createRecognizer, listenFailure, speechSupport, type ListenFailure, type Recognizer, type SpeechEnv } from "./callSpeech";
 import { browserVoiceDeps, speakLine, stopLine, type VoiceDeps } from "./callVoice";
 import { voiceForElement } from "./voiceMap";
-import type { CallEntry, CallSettings } from "./callStore";
+import { RESUME_TOPICS, type ResumeTopic, type CallEntry, type CallSettings } from "./callStore";
 import { summarizeCall } from "./callSummary";
 
 /**
@@ -30,6 +30,7 @@ export type CallHost = {
   now: () => Date;
   settings: CallSettings;
   nextOpening?: () => number;
+  previousTopic?: ResumeTopic;
   setSettings: (patch: Partial<CallSettings>) => void;
   record: (entry: CallEntry) => void;
   announce: (text: string) => void;
@@ -101,6 +102,7 @@ export function openCall(host: CallHost): void {
   let phase: Phase = mic.stage === "notice" ? "notice" : "ringing";
   let speaker: Speaker = "ringing";
   let userTurns = 0;
+  let topic: ResumeTopic | undefined;
   let startedAt = 0;
   let startedIso = "";
   let timerId = 0;
@@ -302,12 +304,16 @@ export function openCall(host: CallHost): void {
   function say(raw: CallReply): void {
     showTyping(false);
     const reply = hasSwearing(raw.text) ? { ...raw, text: maskSwearing(raw.text), spoken: maskSwearing(raw.spoken), line: null } : raw;
+    if (Object.hasOwn(RESUME_TOPICS, reply.intent)) topic = reply.intent as ResumeTopic;
+    const previous = host.previousTopic;
+    const resume = !userTurns && previous && Object.hasOwn(RESUME_TOPICS, previous) ? RESUME_TOPICS[previous] : null;
     const choices = engine.prompt === "rough" ? ["Let’s talk", "Tell me a story"]
       : engine.prompt === "highlight" ? ["Yes please", "No thanks"]
       : engine.prompt === "tired" ? ["The sky", "Goodnight"]
       : engine.prompt || reply.intent === "goodbye" ? []
       : ["sky", "dayStory", "goal", "gossip", "about", "whatDoing", "howAreYou"].includes(reply.intent)
-        ? ["Tell me more", "How was your day?"] : [quickReplies(engine.topics, userTurns)[0] ?? "How are you?", "I had a rough day"];
+        ? ["Tell me more", reply.intent === "dayStory" ? "How are you?" : "How was your day?"]
+        : [resume ?? quickReplies(engine.topics, userTurns)[0] ?? "How are you?", "I had a rough day"];
     actions.replaceChildren();
     for (const label of choices) {
       const button = el("button", "button", label);
@@ -318,7 +324,7 @@ export function openCall(host: CallHost): void {
     addLine("them", reply.text);
     latest = reply;
     playReply(false);
-    if (!settings.voice) typed.focus({ preventScroll: true });
+    if (!settings.voice && !window.matchMedia?.("(pointer: coarse)").matches) typed.focus({ preventScroll: true });
   }
 
   function stopReply(): void {
@@ -476,7 +482,7 @@ export function openCall(host: CallHost): void {
     timerId = window.setInterval(paintState, 1000);
     paintControls();
     say(openingLine(ctx, engine, host.nextOpening?.() ?? 0));
-    typed.focus({ preventScroll: true });
+    if (!window.matchMedia?.("(pointer: coarse)").matches) typed.focus({ preventScroll: true });
   }
 
   function finish(): void {
@@ -499,6 +505,7 @@ export function openCall(host: CallHost): void {
         endedAt: endedIso,
         summary: summarizeCall(engine.topics, `${companion.id}|${date}|${startedIso}`),
         turns: userTurns,
+        ...(topic ? { topic } : {}),
       });
     }
     if (typeof dialog.close === "function" && dialog.open) dialog.close();

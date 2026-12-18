@@ -53,6 +53,7 @@ export function mountCall(deps: CallDeps): CallHandle {
         snapshot,
         now: deps.now,
         settings: save.settings,
+        previousTopic: save.calls[companion.id]?.at(-1)?.topic,
         nextOpening: () => {
           const current = save.openings?.[companion.id] ?? 0;
           save.openings = { ...save.openings, [companion.id]: (current + 1) % 12 };

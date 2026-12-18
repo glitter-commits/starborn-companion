@@ -44,7 +44,7 @@ it("offers live choices and filters both typing and mic results before logging",
         else line.onend();
       },
     };
-    openCall({ companion, snapshot: {brief, natal, interest: null}, now: () => now,
+    openCall({ companion, previousTopic: "sky", snapshot: {brief, natal, interest: null}, now: () => now,
       settings: {mic: "mic", voice: true}, setSettings: vi.fn(), record, announce: vi.fn(), returnFocus: null,
       env: {SpeechRecognition: Recognition, speechSynthesis, SpeechSynthesisUtterance: Utterance} as unknown as NonNullable<Parameters<typeof openCall>[0]["env"]> });
     await vi.advanceTimersByTimeAsync(1600);
@@ -52,6 +52,7 @@ it("offers live choices and filters both typing and mic results before logging",
     expect(log.hidden).toBe(true);
     const tap = (label: string) => Array.from(document.querySelectorAll("button")).find(b => b.textContent === label)!.click();
     const before = log.childElementCount;
+    expect(document.querySelector(".call-choices")!.textContent).toContain("Back to the sky");
     expect(document.getElementById("callHint")!.textContent).toContain("Hear again");
     tap("Hear again");
     expect(spoken).toHaveLength(2);
@@ -87,6 +88,7 @@ it("offers live choices and filters both typing and mic results before logging",
     expect(log.textContent).not.toMatch(/fuck|sh!t/);
     document.getElementById("callClose")!.click();
     expect(JSON.stringify(record.mock.calls)).not.toMatch(/fuck|sh!t/);
+    expect(record.mock.calls[0]?.[0].topic).toBe("dayStory");
   } finally {
     vi.useRealTimers();
     document.body.replaceChildren();
