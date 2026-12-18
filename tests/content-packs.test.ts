@@ -33,8 +33,8 @@ describe("handover content packs", () => {
     expect(packDailyLine({ moonSignToday: "Leo", mercuryRetrograde: false, aspects: [] }, 0)!.id).toBe("moon_leo");
     for (const sign of ["Aries", "Gemini", "Cancer", "Leo", "Virgo", "Libra", "Scorpio", "Sagittarius", "Pisces"]) {
       const mood = DAILY_PACK.dailyMoods.find((m) => m.id === `moon_${sign.toLowerCase()}`)!;
-      expect(mood.texts).toHaveLength(2);
-      expect(mood.whyReachedOut).toHaveLength(2);
+      expect(mood.texts.length).toBeGreaterThanOrEqual(2);
+      expect(mood.whyReachedOut).toHaveLength(mood.texts.length);
       expect(packDailyLine({ moonSignToday: sign, mercuryRetrograde: false, aspects: [] }, 1)!.text).toBe(mood.texts[1]);
     }
   });
