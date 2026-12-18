@@ -28,7 +28,7 @@ export type PlayHandle = { stop(): void };
 export type VoiceDeps = {
   fetch(url: string, init: { method: string; headers: Record<string, string>; body: string; signal: AbortSignal }): Promise<VoiceResponseLike>;
   /** Starts playing audio. Calls onEnd when it finishes, onFail if it cannot play. Never both. */
-  play(blob: unknown, handlers: { onEnd(): void; onFail(): void }): PlayHandle;
+  play(blob: unknown, handlers: { onEnd(): void; onFail(): void; onStart?(): void }): PlayHandle;
   now(): number;
   timeoutMs?: number;
 };
@@ -52,6 +52,7 @@ export function browserVoiceDeps(scope: typeof globalThis = globalThis): VoiceDe
         else handlers.onFail();
       };
       audio.onended = () => end("end");
+      audio.onplaying = () => { if (!over) handlers.onStart?.(); };
       audio.onerror = () => end("fail");
       try {
         const started = audio.play();
@@ -143,7 +144,7 @@ export function speakLine(env: SpeechEnv, text: string, options: LineOptions, on
   const key = `${options.voice}|${speed}|${JSON.stringify(recipe)}`;
   const play = (blob: unknown): void => {
     if (cancelled || finished) return;
-    playing = deps.play(blob, { onEnd: finish, onFail: fallBack });
+    playing = deps.play(blob, { onEnd: finish, onFail: fallBack, onStart: options.onStart });
   };
 
   const cached = lineCache.get(key);

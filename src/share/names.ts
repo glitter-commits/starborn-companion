@@ -43,7 +43,7 @@ const LOOKALIKES: Record<string, string> = {
   "8": "b", "9": "g",
 };
 
-function foldLookalikes(text: string): string {
+export function foldLookalikes(text: string): string {
   return text
     .toLowerCase()
     .normalize("NFKD")

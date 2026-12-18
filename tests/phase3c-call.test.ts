@@ -41,6 +41,33 @@ function briefFor(companion: Companion, when: Date, status: string, roster: Comp
 }
 
 const WHEN = new Date("2026-12-12T07:00:00.000Z");
+it("varies twelve consecutive pickups and remembers the next slot without a transcript", () => {
+  const store = memoryStore();
+  for (const status of ["At home.", "Asleep under the heavy blanket"]) {
+    const ctx = ctxFor(status);
+    const lines = Array.from({ length: 12 }, (_, i) => openingLine(ctx, newCallState(), i).text);
+    expect(new Set(lines).size).toBe(12);
+  }
+  saveCall(store, { ...emptyCallSave(), openings: { nyx: 4, sol: 1 } });
+  const saved = loadCall(store);
+  expect(saved.openings).toEqual({ nyx: 4, sol: 1 });
+  expect(forgetCalls(saved, "nyx").openings).toEqual({ sol: 1 });
+});
+it("reacts to feelings and follows the chosen thread without echoing filtered words", () => {
+  const ctx = ctxFor("At home.");
+  const state = newCallState();
+  const say = (s: string) => respond(ctx, state, s);
+  expect(say("I'm feeling sad today").text).toContain("story");
+  expect(say("f.u.c.k off").text).toContain("friendly");
+  expect(say("Tell me a story").intent).toBe("dayStory");
+  expect(say("Tell me more").intent).toBe("dayStory");
+  expect(say("I'm tired").text).toContain("sky");
+  expect(say("The sky").intent).toBe("sky");
+  expect(say("go on").intent).toBe("sky");
+  expect(say("I had a great day").text).toContain("best bit");
+  expect(say("My friends visited").text).toContain("highlight");
+  expect(say("Yes please").intent).toBe("dayStory");
+});
 function ctxFor(status: string, over: Partial<ReturnType<typeof briefFor>["brief"]> = {}, roster: Companion[] = [nyx, sol], interest: string | null = null) {
   const { natal, brief } = briefFor(nyx, WHEN, status, roster);
   return buildCallContext({ id: nyx.id, date: "2026-12-12", brief: { ...brief, ...over }, mercuryLongitude: natal.planets.Mercury.lon, interest });

@@ -4,16 +4,17 @@ import { awayPhraseOfLine, presenceOfLine, type Presence } from "../status";
 import { fillGossip, GOSSIP } from "../synastry";
 import {
   AMBIENT, AMBIENT_ANY, AWAY_WHAT, ambientSentence, ASLEEP_ASIDE, COMPLETED_GOAL, EVENT_LINE, GOSSIP_INTROS, INTEREST_LINE, isLocalOnly, MAX_SEGS, NO_DIARY, NO_FRIEND, NUDGES, OPENING_ASLEEP, OPENING_AWAY, OPENING_HOME,
-  POOLS, segFor, SKY_EVENT_TAIL, SKY_FORWARD, SKY_RETRO, SLEEPY_WHAT, type LineSpec, type PooledIntent, type Seg,
+  PICK_UP, POOLS, segFor, SKY_EVENT_TAIL, SKY_FORWARD, SKY_RETRO, SLEEPY_WHAT, type LineSpec, type PooledIntent, type Seg,
 } from "./lineParts";
 import { dress, dressParts, greeting, mercuryVoice, REDO, retrogradeQuirk, signOff, type MercuryVoice } from "./mercurySpeech";
 
 /**
  * R1 scripted reply engine (decision D7). No model, no server, no key. It answers from the
  * `VoiceBrief` plus Mercury's speech pattern, and it is deterministic: the same companion, date and
- * conversation always get the same replies. Nothing here asks the player to come back, nothing counts
- * calls, and nothing is a reward.
+ * conversation and rotation position always get the same replies.
  */
+
+import { blockedCallLanguage } from "./callLanguage";
 
 export type Intent =
   | "hello"
@@ -67,6 +68,8 @@ export type CallState = {
   topics: string[];
   /** Last intent, so a repeated question gets a different angle. */
   last: Intent | null;
+  rotation?: number;
+  prompt?: "rough" | "good" | "tired" | "highlight" | "listen";
 };
 
 /** line rebuilds exactly what is spoken from template ids, for the voice route; null means the browser voice speaks it. */
@@ -189,7 +192,7 @@ function takeFrom<T extends string>(pool: readonly T[], key: string, ctx: CallCo
   const count = state.used[key] ?? 0;
   state.used[key] = count + 1;
   const start = pickIndex(`${ctx.id}|${ctx.date}|call|${key}`, pool.length);
-  return pool[(start + count) % pool.length] as T;
+  return pool[(start + count + (state.rotation ?? 0)) % pool.length] as T;
 }
 
 // ---- Building one reply ------------------------------------------------------------------------
@@ -253,9 +256,19 @@ function bodyFor(intent: PooledIntent | "gossip", ctx: CallContext, state: CallS
   return piece(takeFrom(POOLS[intent], intent, ctx, state), ctx);
 }
 
-/** The line the companion says when the call connects. Mercury's greeting, then where they are. */
-export function openingLine(ctx: CallContext, state: CallState): CallReply {
-  const hello = piece(greeting(ctx.voice, `${ctx.id}|${ctx.date}`), ctx);
+/** Alternate short pickups with Mercury greetings, keeping the rotation across midnight. */
+export function openingLine(ctx: CallContext, state: CallState, position = 0): CallReply {
+  state.rotation = position;
+  const index = Math.floor(position / 2);
+  if (position % 2) {
+    const pool = ctx.asleep ? PICK_UP.asleep : ctx.presence === "away" ? PICK_UP.away : PICK_UP.home;
+    const line = pool[(pickIndex(ctx.id, pool.length) + index) % pool.length]!;
+    return finish("hello", piece(line, ctx), ctx, state, false);
+  }
+  const hellos = ctx.voice.profile.hellos;
+  const first = hellos.indexOf(greeting(ctx.voice, ctx.id));
+  const hello = piece(hellos[(first + index) % hellos.length]!, ctx);
+  if (index % 2) return finish("hello", hello, ctx, state, false);
   let where: Frag;
   if (ctx.asleep) where = piece(takeFrom(OPENING_ASLEEP, "open|asleep", ctx, state), ctx);
   else if (ctx.presence === "away") where = joinFrags(piece(takeFrom(OPENING_AWAY, "open|away", ctx, state), ctx), ambientFrag(ambientFor(ctx, state) ?? ""));
@@ -295,7 +308,46 @@ function finish(intent: Intent, body: Frag, ctx: CallContext, state: CallState, 
 /** One reply to what the player typed or said. Mutates `state` (turn count, pools used, topics touched). */
 export function respond(ctx: CallContext, state: CallState, raw: string): CallReply {
   const said = cleanUserText(raw);
-  const intent = classifyIntent(said);
+  const local = (text: string): CallReply => {
+    state.turn++;
+    state.last = "smalltalk";
+    return { intent: "smalltalk", text, spoken: text, line: null, quirk: false };
+  };
+  if (blockedCallLanguage(said)) return local("Let’s keep it friendly. Can you say that another way?");
+  const lower = said.toLowerCase().replace(/’/g, "'")
+    .replace(/\bi(?:'m|m| am) feeling\b/g, "i feel")
+    .replace(/\bim\b/g, "i'm");
+  const prompt = state.prompt;
+  state.prompt = undefined;
+  let intent = classifyIntent(lower);
+  if (intent !== "goodbye") {
+    if (/\b(?:i(?:'m| am| feel| felt) (?:really |so )?(?:sad|upset|anxious|stressed|lonely|angry|not ok(?:ay)?|not happy)|(?:rough|bad|hard|awful) day|not a good day)\b/.test(lower)) {
+      state.prompt = "rough";
+      return local("That sounds hard. Want to talk it through, or shall I distract you with a story?");
+    }
+    if (/\bi(?:'m| am| feel) (?:really |so )?(?:tired|exhausted|sleepy)\b/.test(lower)) {
+      state.prompt = "tired";
+      return local("We can take it slow. Want to hear about the sky, or say goodnight?");
+    }
+    if (/\b(?:i(?:'m| am| feel) (?:really |so )?(?:happy|excited)|(?:great|amazing|good) day)\b/.test(lower)) {
+      state.prompt = "good";
+      return local("Oh, I like the sound of that! What was the best bit?");
+    }
+    if (prompt === "rough" && /\b(?:story|distract|distraction)\b/.test(lower)) intent = "dayStory";
+    else if (prompt === "rough" && /\b(?:talk|listen|vent)\b/.test(lower)) {
+      state.prompt = "listen";
+      return local("I’m listening. What part of today was the hardest?");
+    } else if (prompt === "listen" && (intent === "smalltalk" || intent === "dayStory")) {
+      state.prompt = "rough";
+      return local("Thanks for telling me. We can keep talking or switch to a story.");
+    } else if (prompt === "good" && ["smalltalk", "dayStory", "gossip"].includes(intent)) {
+      state.prompt = "highlight";
+      return local("That sounds worth celebrating. Want to hear my highlight too?");
+    } else if (prompt === "highlight" && /^(?:yes|yeah|sure|please|yep)\b/.test(lower)) intent = "dayStory";
+    else if (prompt === "highlight" && /\b(?:no|nah|nope)\b/.test(lower)) return local("All yours. What else is on your mind?");
+    else if (state.last && /^(?:tell me more|more|go on|what else|and then|another one)[.!? ]*$/.test(lower) &&
+      ["sky", "dayStory", "goal", "gossip", "about", "whatDoing", "howAreYou"].includes(state.last)) intent = state.last;
+  }
   const topic = INTENT_TOPIC[intent];
   if (topic && !state.topics.includes(topic)) state.topics.push(topic);
   if (intent === "goodbye") {
@@ -316,7 +368,7 @@ export function respond(ctx: CallContext, state: CallState, raw: string): CallRe
 export function allCallLines(ctx: CallContext): string[] {
   const out: string[] = [];
   const dummy: Record<string, string> = { diary: "I walked the reef.", nudge: NUDGES[0], done: "mapped the reef", Away: "Out on the reef", core: lowerFirst(ctx.brief.core) };
-  const pools: readonly (readonly string[])[] = [...Object.values(POOLS), NO_FRIEND, NO_DIARY, OPENING_HOME, OPENING_AWAY, OPENING_ASLEEP, ASLEEP_ASIDE, AMBIENT_ANY, NUDGES, GOSSIP_INTROS, SLEEPY_WHAT, AWAY_WHAT];
+  const pools: readonly (readonly string[])[] = [...Object.values(POOLS), ...Object.values(PICK_UP), NO_FRIEND, NO_DIARY, OPENING_HOME, OPENING_AWAY, OPENING_ASLEEP, ASLEEP_ASIDE, AMBIENT_ANY, NUDGES, GOSSIP_INTROS, SLEEPY_WHAT, AWAY_WHAT];
   for (const pool of pools) for (const template of pool) out.push(fill(template, ctx, dummy));
   for (const pool of Object.values(AMBIENT)) out.push(...pool);
   out.push(SKY_EVENT_TAIL, INTEREST_LINE.replace("{interest}", "lighthouse songs"));
