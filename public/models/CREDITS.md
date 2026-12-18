@@ -8,3 +8,15 @@ Changes: all three were optimised for the web (meshes simplified, textures resiz
 | garden/backdrop.glb | Stylized Nature Diorama | nico_hartl | https://sketchfab.com/3d-models/stylized-nature-diorama-db0dcc8c16a74f17a2908b5be08beb6f |
 | garden/mushrooms.glb | Stylized mushrooms | QumoDone | https://sketchfab.com/3d-models/stylized-mushrooms-9d22e02ce2a548959b1c4c4c1d546842 |
 | camp/crystals.glb | Crystal Pack | sofyamakingart | https://sketchfab.com/3d-models/crystal-pack-1222dea1be174937a6d56640878deecf |
+| garden/well.glb | Medieval Stone Well - Game Prop | Pigcraft | https://sketchfab.com/s8819296 |
+| garden/cottage.glb | Stylized Medieval House Scene by Jungle Jim | Jungle Jim | https://sketchfab.com/jungle_jim |
+
+The well was heavily simplified, and the cottage scene had its ground plane and sky sphere removed.
+
+## Sketchfab Standard licence
+
+| File | Title | Artist | Source |
+| --- | --- | --- | --- |
+| garden/cookies.glb | Cookie pack (one plate kept) | Bagel | https://sketchfab.com/Green_Katydid |
+
+The Standard licence needs no credit, but the model may only be used inside the app, never shared as a file on its own.

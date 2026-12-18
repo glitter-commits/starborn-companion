@@ -64,11 +64,26 @@ export const KEEPSAKES_FOUND = "New in the Inventory: {items}.";
 
 export const PEEK_ALT_GARDEN = "3D view of the selected plot";
 export const PEEK_ALT_CAMP = "3D view of the camp";
-export const PEEK_ALT_BACKDROP = "3D view of the garden meadow";
+export const PEEK_ALT_BACKDROP = "3D view of the garden: the meadow, the stone well or the cottage";
 export const PEEK_ALT_CRYSTALS = "3D view of the ember crystals";
+export const SCENE_MEADOW = "Meadow";
+export const SCENE_WELL = "Stone well";
+export const SCENE_COTTAGE = "Cottage";
+export const SCENE_LABEL = "What to look at";
+export const FROM_WELL = "Drawn fresh from the stone well.";
+export const TEA_TITLE = "Tea at the cottage";
+export const TEA_INTRO = "Pop into the cottage for a cuppa between waterings.";
+export const TEA_BUTTON = "Have a tea treat";
+export const TEA_TREATS: readonly string[] = [
+  "A ginger biscuit and a cup of chamomile.",
+  "Shortbread with a pot of peppermint tea.",
+  "A choc-chip cookie, still warm, with Earl Grey.",
+  "A jam drop and a mug of rooibos.",
+  "An oat biscuit dunked in milky tea.",
+];
 export const EMPTY_BED = "Little mushrooms keep the empty bed company until you plant.";
 /** CC BY 4.0 needs the artist named; the full list is in public/models/CREDITS.md. */
-export const CREDIT_GARDEN = "Meadow by nico_hartl, mushrooms by QumoDone (CC BY 4.0).";
+export const CREDIT_GARDEN = "Meadow by nico_hartl, mushrooms by QumoDone, well by Pigcraft, cottage by Jungle Jim (CC BY 4.0). Biscuits by Bagel.";
 export const CREDIT_CAMP = "Crystals by sofyamakingart (CC BY 4.0).";
 
 export function fill(template: string, values: Record<string, string | number>): string {
@@ -80,5 +95,5 @@ export const ISLAND_ACTIVITY_COPY: readonly string[] = [
   WATER_BUTTON, WATERED_TODAY, HARVEST_BUTTON, HARVESTED, BASKET_EMPTY, BASKET_LINE, CAMP_TITLE, CAMP_INTRO, VOLCANO_ALT,
   FIRE_TITLE, FIRE_STOKE, FIRE_LIT, FIRE_UNLIT, FIRE_FIRST, TOAST_TITLE, TOAST_START, TOAST_PULL, ...Object.values(TOAST_LINES), TOAST_TALLY,
   CRACK_TITLE, CRACK_OPEN, CRACK_READY, CRACK_LATER, CRACK_WAIT, CRACK_FOUND, CRACK_OBSIDIAN, GAZE_TITLE, GAZE_MOON, GAZE_RETRO, GAZE_NO_RETRO,
-  PEEK_ALT_GARDEN, PEEK_ALT_CAMP, PEEK_ALT_BACKDROP, PEEK_ALT_CRYSTALS, EMPTY_BED, CREDIT_GARDEN, CREDIT_CAMP, INVENTORY_TITLE, INVENTORY_INTRO, INVENTORY_EMPTY, INVENTORY_COUNT, KEEPSAKES_FOUND,
+  PEEK_ALT_GARDEN, PEEK_ALT_CAMP, PEEK_ALT_BACKDROP, PEEK_ALT_CRYSTALS, SCENE_MEADOW, SCENE_WELL, SCENE_COTTAGE, SCENE_LABEL, FROM_WELL, TEA_TITLE, TEA_INTRO, TEA_BUTTON, ...TEA_TREATS, EMPTY_BED, CREDIT_GARDEN, CREDIT_CAMP, INVENTORY_TITLE, INVENTORY_INTRO, INVENTORY_EMPTY, INVENTORY_COUNT, KEEPSAKES_FOUND,
 ];

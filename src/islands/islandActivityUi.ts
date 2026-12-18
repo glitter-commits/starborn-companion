@@ -7,7 +7,7 @@ import type { KeyValueStore } from "../storage";
 import { CAMP_MODEL, CRYSTAL_MODEL, FLAME, FLAME_MATERIALS, TOAST_MS, VOLCANO_ART, campSky, crackReady, loadCamp, openCrack, recordToast, saveCamp, stoke, stokedTonight, toastResult } from "./camp";
 import { grantKeepsakes, inventoryItems, loadInventory, saveInventory } from "./inventory";
 import { islandFor } from "./islandConfig";
-import { BACKDROP_MODEL, CROPS, cropFor, dayKey, harvest, loadGarden, plant, plotView, saveGarden, water, type CropId, type GardenSave } from "./garden";
+import { BACKDROP_MODEL, COOKIE_MODEL, COTTAGE_MODEL, CROPS, WELL_MODEL, cropFor, dayKey, harvest, loadGarden, plant, plotView, saveGarden, water, type CropId, type GardenSave } from "./garden";
 import * as C from "./islandActivityCopy";
 import type { ModelPeek } from "./modelPeek";
 import { ARCHIPELAGO_NAME, type IslandActivity, type Shore, zoneFor } from "./shores";
@@ -81,13 +81,36 @@ function renderGarden(root: HTMLElement, deps: ActivityDeps): () => void {
   let selected = 0;
   let note = "";
   const backdrop = peekBox(C.PEEK_ALT_BACKDROP);
+  // One 3D window for the garden's places (meadow, well, cottage), so a phone never runs more than two.
+  const scenes: [string, string][] = [[C.SCENE_MEADOW, BACKDROP_MODEL], [C.SCENE_WELL, WELL_MODEL], [C.SCENE_COTTAGE, COTTAGE_MODEL]];
+  const tabs = el("div", "isl-scene-tabs");
+  tabs.setAttribute("role", "group");
+  tabs.setAttribute("aria-label", C.SCENE_LABEL);
+  const showScene = (model: string): void => {
+    for (const tab of tabs.children) tab.setAttribute("aria-pressed", (tab as HTMLElement).dataset.model === model ? "true" : "false");
+    backdrop.show(model);
+  };
+  for (const [label, model] of scenes) {
+    const tab = button(label, () => showScene(model), "isl-scene-tab");
+    tab.dataset.model = model;
+    tabs.append(tab);
+  }
+  const tea = el("div", "isl-camp-block isl-tea");
+  const teaLine = el("p", "isl-act-caption", C.TEA_INTRO);
+  teaLine.setAttribute("aria-live", "polite");
+  let treat = Math.floor(deps.now().getTime() / 86_400_000) % C.TEA_TREATS.length;
+  tea.append(el("h5", "isl-camp-title", C.TEA_TITLE), teaLine, button(C.TEA_BUTTON, () => {
+    teaLine.textContent = C.TEA_TREATS[treat]!;
+    treat = (treat + 1) % C.TEA_TREATS.length;
+    showScene(COOKIE_MODEL);
+  }));
   const peek = peekBox(C.PEEK_ALT_GARDEN);
   const plots = el("ol", "isl-plots");
   const caption = el("p", "isl-act-caption");
   caption.setAttribute("aria-live", "polite");
   const actions = el("div", "isl-act-actions");
   const basket = el("p", "hint isl-basket");
-  root.append(el("h4", "isl-act-title", C.GARDEN_TITLE), backdrop.node, el("p", "hint", C.GARDEN_INTRO), peek.node, plots, caption, actions, basket, el("p", "hint isl-credit", C.CREDIT_GARDEN));
+  root.append(el("h4", "isl-act-title", C.GARDEN_TITLE), backdrop.node, tabs, el("p", "hint", C.GARDEN_INTRO), peek.node, plots, caption, actions, basket, tea, el("p", "hint isl-credit", C.CREDIT_GARDEN));
 
   const commit = (next: GardenSave, line = ""): void => {
     save = next;
@@ -126,19 +149,22 @@ function renderGarden(root: HTMLElement, deps: ActivityDeps): () => void {
       caption.textContent = note || C.PLANT_PROMPT + " " + C.EMPTY_BED;
       for (const crop of CROPS) actions.append(button(C.fill(C.PLANT_BUTTON, { crop: crop.name }), () => commit(plant(save, selected, crop.id as CropId, dayKey(deps.now())))));
     } else {
-      caption.textContent = view.caption;
+      caption.textContent = note ? view.caption + " " + note : view.caption;
       if (view.canHarvest) actions.append(button(C.HARVEST_BUTTON, () => {
         const found = grantOnce(store, "taurus");
         commit(harvest(save, selected, dayKey(deps.now())), found ? C.HARVESTED + " " + found : C.HARVESTED);
       }));
-      else if (view.canWater) actions.append(button(C.WATER_BUTTON, () => commit(water(save, selected, dayKey(deps.now())))));
+      else if (view.canWater) actions.append(button(C.WATER_BUTTON, () => {
+        showScene(WELL_MODEL);
+        commit(water(save, selected, dayKey(deps.now())), C.FROM_WELL);
+      }));
       else actions.append(el("p", "hint", C.WATERED_TODAY));
     }
     const items = Object.entries(save.basket).map(([id, n]) => `${n} ${cropFor(id)?.name ?? id}`);
     basket.textContent = items.length ? C.fill(C.BASKET_LINE, { items: items.join(", ") }) : C.BASKET_EMPTY;
   };
   draw();
-  backdrop.show(BACKDROP_MODEL);
+  showScene(BACKDROP_MODEL);
   return () => {
     backdrop.dispose();
     peek.dispose();
