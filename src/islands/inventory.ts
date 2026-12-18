@@ -1,7 +1,7 @@
 /**
  * The Inventory on Mount Basquiat (Aries opens the Inventory, see ISLAND_UNLOCKS and the shores map).
  * It gathers what the open islands give: keepsakes, produce from the Prosperity Gardens basket, and ember crystals
- * and obsidian shards from the volcano camp's lava cracks. Nothing is ever taken away. Pure logic plus a small save: no DOM, no network.
+ * and obsidian shards from the volcano camp's lava cracks. Only what you sell at your Bazaar stall leaves it. Pure logic plus a small save: no DOM, no network.
  */
 import type { KeyValueStore } from "../storage";
 import type { CampSave } from "./camp";
@@ -9,7 +9,7 @@ import type { GardenSave } from "./garden";
 import { CROPS } from "./garden";
 import { islandFor } from "./islandConfig";
 import { keepsakeArtUrl } from "./keepsakeArt";
-import { availableSeedPackets, BAZAAR_PRODUCTS } from "./bazaar";
+import { availableSeedPackets, BAZAAR_PRODUCTS, stallStock } from "./bazaar";
 import { emptyBazaar, type BazaarSave } from "./bazaarStore";
 
 export const INVENTORY_KEY = "starborn.inventory.v1";
@@ -67,11 +67,13 @@ export function inventoryItems(inv: InventorySave, garden: GardenSave, camp: Cam
     if (count > 0) items.push({ id: `seed-${crop.id}`, name: `${crop.name} seed packet`, kind: "seed", count, icon: crop.produceIcon });
   }
   for (const crop of CROPS) {
-    const count = garden.basket[crop.id] ?? 0;
+    const count = bazaar ? stallStock(bazaar, garden, camp, crop.id) : garden.basket[crop.id] ?? 0;
     if (count > 0) items.push({ id: crop.id, name: crop.name, kind: "produce", count, icon: crop.produceIcon });
   }
-  if (camp.crystals > 0) items.push({ ...EMBER_CRYSTAL, kind: "find", count: camp.crystals, icon: null });
-  if (camp.obsidian > 0) items.push({ ...OBSIDIAN_SHARD, kind: "find", count: camp.obsidian, icon: null });
+  const crystals = bazaar ? stallStock(bazaar, garden, camp, EMBER_CRYSTAL.id) : camp.crystals;
+  const obsidian = bazaar ? stallStock(bazaar, garden, camp, OBSIDIAN_SHARD.id) : camp.obsidian;
+  if (crystals > 0) items.push({ ...EMBER_CRYSTAL, kind: "find", count: crystals, icon: null });
+  if (obsidian > 0) items.push({ ...OBSIDIAN_SHARD, kind: "find", count: obsidian, icon: null });
   return items;
 }
 

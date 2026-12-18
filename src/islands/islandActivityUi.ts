@@ -9,7 +9,7 @@ import { grantKeepsakes, inventoryItems, loadInventory, saveInventory } from "./
 import { islandFor } from "./islandConfig";
 import { BACKDROP_MODEL, CAKE_MODEL, COOKIE_MODEL, INSIDE_MODEL, COTTAGE_MODEL, CROPS, WELL_MODEL, cropFor, dayKey, harvest, loadGarden, plant, plotView, saveGarden, water, type CropId, type GardenSave } from "./garden";
 import * as C from "./islandActivityCopy";
-import { BAZAAR_CATEGORIES, BAZAAR_PRODUCTS, availableSeedPackets, isProductOwned, purchaseProduct, type BazaarCategory, type BazaarProduct } from "./bazaar";
+import { BAZAAR_CATEGORIES, BAZAAR_PRODUCTS, STALL_GOODS, availableSeedPackets, isProductOwned, purchaseProduct, sellGood, stallPrice, stallStock, wantedToday, type BazaarCategory, type BazaarProduct, type StallGood } from "./bazaar";
 import { loadBazaar, saveBazaar, type BazaarWallet } from "./bazaarStore";
 import type { ModelPeek } from "./modelPeek";
 import { ARCHIPELAGO_NAME, type IslandActivity, type Shore, zoneFor } from "./shores";
@@ -281,8 +281,67 @@ function renderBazaar(root: HTMLElement, deps: ActivityDeps): () => void {
   note.setAttribute("aria-live", "polite");
   root.append(title, intro, balance, tabs, products, note, el("p", "hint isl-bazaar-seed-help", C.BAZAAR_SEED_HELP));
 
-  let category: BazaarCategory = "keepsakes";
+  let category: BazaarCategory | "stall" = "keepsakes";
   let message = "";
+
+  const sell = (good: StallGood): void => {
+    const saved = loadBazaar(deps.store);
+    if (!saved) {
+      message = C.BAZAAR_LEDGER_ERROR;
+      draw();
+      return;
+    }
+    if (!deps.companionId) {
+      message = C.BAZAAR_WALLET_ERROR;
+      draw();
+      return;
+    }
+    const store = deps.store ?? memoryStore;
+    const result = sellGood(saved, good.id, deps.companionId, dayKey(deps.now()), loadGarden(store), loadCamp(store));
+    if (!result.ok) {
+      message = result.reason === "stock" ? C.STALL_NONE_LEFT : C.BAZAAR_PURCHASE_INVALID;
+      draw();
+      return;
+    }
+    if (!saveBazaar(deps.store, result.save)) {
+      message = C.STALL_SAVE_FAILED;
+      draw();
+      return;
+    }
+    message = C.fill(C.STALL_SOLD, { good: good.name, price: result.shards });
+    draw();
+  };
+
+  const drawStall = (saved: ReturnType<typeof loadBazaar>): HTMLElement[] => {
+    const store = deps.store ?? memoryStore;
+    const today = dayKey(deps.now());
+    const wanted = wantedToday(today);
+    const garden = loadGarden(store);
+    const camp = loadCamp(store);
+    const head = el("li", "isl-bazaar-product isl-stall-wanted");
+    head.append(el("p", "hint", C.fill(C.STALL_WANTED, { visitor: wanted.visitor, good: wanted.good.name })));
+    const rows = STALL_GOODS.map((good) => {
+      const item = el("li", "isl-bazaar-product");
+      item.dataset.category = "stall";
+      const image = el("img", "isl-bazaar-image");
+      image.src = "./" + (good.icon ?? "art/islands/coin-01.webp");
+      image.alt = "";
+      image.width = 56;
+      image.height = 56;
+      image.loading = "lazy";
+      image.decoding = "async";
+      const stock = saved ? stallStock(saved, garden, camp, good.id) : 0;
+      const price = stallPrice(good, today);
+      const copy = el("div", "isl-bazaar-copy");
+      copy.append(el("h5", "isl-bazaar-name", good.name), el("p", "hint isl-bazaar-stock", C.fill(C.BAZAAR_STOCK, { count: stock })));
+      const action = button(C.fill(C.STALL_SELL, { price }), () => sell(good));
+      action.disabled = !saved || !deps.companionId || stock < 1;
+      action.classList.add("isl-bazaar-buy");
+      item.append(image, copy, action);
+      return item;
+    });
+    return [head, ...rows];
+  };
 
   const buy = (product: BazaarProduct): void => {
     const saved = loadBazaar(deps.store);
@@ -325,6 +384,10 @@ function renderBazaar(root: HTMLElement, deps: ActivityDeps): () => void {
       const button = tab as HTMLButtonElement;
       button.setAttribute("aria-pressed", button.dataset.category === category ? "true" : "false");
     }
+    if (category === "stall") {
+      products.replaceChildren(...drawStall(saved));
+      return;
+    }
     products.replaceChildren(...BAZAAR_PRODUCTS.filter((product) => product.category === category).map((product) => {
       const item = el("li", "isl-bazaar-product");
       item.dataset.category = product.category;
@@ -364,6 +427,14 @@ function renderBazaar(root: HTMLElement, deps: ActivityDeps): () => void {
     tab.setAttribute("aria-pressed", "false");
     tabs.append(tab);
   }
+  const stallTab = button(C.STALL_TAB, () => {
+    category = "stall";
+    message = "";
+    draw();
+  }, "isl-act-btn");
+  stallTab.dataset.category = "stall";
+  stallTab.setAttribute("aria-pressed", "false");
+  tabs.append(stallTab);
   draw();
   return () => undefined;
 }
