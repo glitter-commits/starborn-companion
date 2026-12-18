@@ -24,10 +24,10 @@ describe("Tonight's sky wording", () => {
     const line = tonightsSky(sky(255, 300));
     expect(line.label).toBe("Tonight's sky");
     expect(line.moon).toBe("Waxing Crescent Moon.");
-    expect(line.season).toBe("It's Sagittarius season on Sienna's Comet.");
+    expect(line.season).toBe("It's Sagittarius season.");
     expect(line.note).toBeNull();
     expect(line.event).toBeNull();
-    expect(line.summary).toBe("Tonight's sky. Waxing Crescent Moon. It's Sagittarius season on Sienna's Comet.");
+    expect(line.summary).toBe("Tonight's sky. Waxing Crescent Moon. It's Sagittarius season.");
   });
 
   it("adds a warm note on a New Moon night", () => {
@@ -35,7 +35,7 @@ describe("Tonight's sky wording", () => {
     expect(line.event).toBe("new");
     expect(line.moon).toBe("New Moon.");
     expect(line.note).toBe("A dark, quiet sky, good for starting something small.");
-    expect(line.summary).toBe("Tonight's sky. New Moon. It's Sagittarius season on Sienna's Comet. A dark, quiet sky, good for starting something small.");
+    expect(line.summary).toBe("Tonight's sky. New Moon. It's Sagittarius season. A dark, quiet sky, good for starting something small.");
   });
 
   it("adds a warm note on a Full Moon night", () => {
@@ -58,7 +58,9 @@ describe("Tonight's sky wording", () => {
   it("looks up the season island for all twelve signs", () => {
     ISLANDS.forEach((island, index) => {
       const line = tonightsSky(sky(index * 30 + 12, 100));
-      expect(line.season).toBe(`It's ${signLabel(island.id)} season on ${island.name}.`);
+      expect(line.season).toBe(`It's ${signLabel(island.id)} season.`);
+      // The islands are undiscovered, so the line never names one.
+      expect(line.summary).not.toContain(island.name);
     });
   });
 
@@ -66,7 +68,7 @@ describe("Tonight's sky wording", () => {
     const real = skyCalendarAt(AT);
     expect(real.season.island.id).toBe("sagittarius");
     expect(real.moon.waxing).toBe(true);
-    expect(tonightsSky(real).season).toBe("It's Sagittarius season on Sienna's Comet.");
+    expect(tonightsSky(real).season).toBe("It's Sagittarius season.");
   });
 
   it("is warm and plain: no emoji, no guilt wording, no pressure, no personal names", () => {
@@ -173,7 +175,7 @@ describe("Tonight's sky in Sky & Room (DOM)", () => {
     expect(host.getAttribute("aria-label")).toBe("Tonight's sky");
     expect(host.querySelector(".ts-label").textContent).toBe("Tonight's sky");
     expect(host.querySelector(".ts-moon").textContent).toBe("Waxing Crescent Moon.");
-    expect(host.querySelector(".ts-season").textContent).toBe("It's Sagittarius season on Sienna's Comet.");
+    expect(host.querySelector(".ts-season").textContent).toBe("It's Sagittarius season.");
     expect(host.querySelector(".ts-note")).toBeNull();
     expect(host.dataset.event).toBeUndefined();
     const svg = host.querySelector("svg.ts-moon-art");

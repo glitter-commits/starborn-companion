@@ -1,5 +1,6 @@
 import { execSync } from "node:child_process";
-import { resolve } from "node:path";
+import { existsSync, readdirSync, rmSync, statSync } from "node:fs";
+import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
 
@@ -17,6 +18,39 @@ const dropUnusedDracoCopies = {
   },
 };
 
+/**
+ * Release guardrails. Vite copies all of public/ into dist/, so these source files would otherwise ship to the site and,
+ * through `npx cap sync`, into the APK. They stay in the repository and are only left out of the built output:
+ * - public/admin/ (the Cloudflare Access admin page). Set STARBORN_INCLUDE_ADMIN=1 for a build that keeps it.
+ * - the PNG pyjama tiles, which have WebP copies beside them.
+ * - nested archives and cordova.js stubs, should any reach public/.
+ * scripts/check-bundle.mjs then fails the build if any of them, a world.json sample or a LaRobotica name is still there.
+ */
+const includeAdmin = process.env.STARBORN_INCLUDE_ADMIN === "1";
+const keepOutOfBuilds = {
+  name: "keep-out-of-builds",
+  apply: "build" as const,
+  closeBundle() {
+    const outDir = resolve(rootDir, "dist");
+    if (!existsSync(outDir)) return;
+    if (!includeAdmin) rmSync(join(outDir, "admin"), { recursive: true, force: true });
+    const walk = (dir: string): void => {
+      for (const name of readdirSync(dir)) {
+        const full = join(dir, name);
+        if (statSync(full).isDirectory()) {
+          walk(full);
+          continue;
+        }
+        const archive = /\.(zip|apk|aab|jar|7z|rar|tar|gz|tgz)$/i.test(name);
+        const cordova = name.toLowerCase() === "cordova.js";
+        const pjPng = /[\\/]art[\\/]companions[\\/]pj-tiles$/.test(dir) && name.endsWith(".png") && existsSync(join(dir, name.replace(/\.png$/, ".webp")));
+        if (archive || cordova || pjPng) rmSync(full, { force: true });
+      }
+    };
+    walk(outDir);
+  },
+};
+
 /** The commit this build came from: Cloudflare Pages sets CF_PAGES_COMMIT_SHA, a local build asks git. Shown in bug reports only. */
 function appCommit(): string {
   const fromPages = process.env.CF_PAGES_COMMIT_SHA;
@@ -31,7 +65,7 @@ function appCommit(): string {
 export default defineConfig({
   define: { __APP_COMMIT__: JSON.stringify(appCommit()) },
   base: "./",
-  plugins: [dropUnusedDracoCopies],
+  plugins: [dropUnusedDracoCopies, keepOutOfBuilds],
   build: {
     rollupOptions: {
       input: {

@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-AU">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Privacy · Starborn Companion</title>
   <meta name="description" content="What Starborn Companion keeps on your device, what it shares when you choose to, and how delete, block, remove and leave work.">
   <meta name="color-scheme" content="only dark">
@@ -12,7 +12,11 @@
   <link rel="icon" href="./icons/app-icon-192.png" type="image/png" sizes="192x192">
   <link rel="apple-touch-icon" href="./icons/app-icon-180.png">
   <link rel="manifest" href="./manifest.webmanifest">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Starborn">
+  <script src="./sw-register.js" defer></script>
   <script src="./theme-init.js"></script>
   <style>
     :root { color-scheme: only dark; --bg: #150c1f; --panel: #211330; --panel-soft: #2c1b40; --line: #5b3d75; --ink: #f8effa; --dim: #baa3c9; --gold: #ecc472; --field: #2c1b40; }
@@ -22,7 +26,13 @@
       :root:not([data-theme]) { color-scheme: only light; --bg: #f3effa; --panel: #ffffff; --panel-soft: #f8f5fc; --line: #cfc3e6; --ink: #1e1836; --dim: #655b85; --gold: #9a6f1d; --field: #f8f5fc; }
     }
     * { box-sizing: border-box; }
-    body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.6 Inter, "Segoe UI", system-ui, sans-serif; }
+    body {
+      margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.6 Inter, "Segoe UI", system-ui, sans-serif;
+      padding-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+      padding-right: var(--safe-area-inset-right, env(safe-area-inset-right, 0px));
+      padding-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+      padding-left: var(--safe-area-inset-left, env(safe-area-inset-left, 0px));
+    }
     main { max-width: 720px; margin: 0 auto; padding: 32px 20px 64px; }
     h1, h2 { font-family: Cinzel, Georgia, serif; line-height: 1.2; }
     h1 { font-size: 30px; margin: 0 0 8px; }
@@ -59,7 +69,7 @@
     </ul>
 
     <h2>Voices on calls</h2>
-    <p id="voices">When voice is on during a call, the words your companion is about to say are sent through the Starborn Companion server to a text to speech service, which sends back the audio. Nothing you say or type is sent. If the voice service can't be reached, your browser's own voice says the line instead. Turn Voice off on the call screen to send nothing.</p>
+    <p id="voices">When voice is on during a call, the Starling's own lines are sent to xAI to make the audio. The app sends the Starborn Companion server a short description of the line, the server rebuilds the line itself and passes only that to xAI, and the audio comes back to you. A line can include a Starling's name (yours or a neighbour's on this device) and signs, because it says them out loud. Nothing you say or type is sent, and no birth date, birth time or birth place is part of it. If the voice service can't be reached, or its daily or monthly limit has been used up, your browser's own voice says the line instead. Turn Voice off on the call screen to send nothing.</p>
 
     <h2>Bug reports</h2>
     <p id="bugs">The Report a bug button at the bottom of the page sends what you type in the form, plus basic device info: the app version, the screen you were on, your browser, your screen size and whether you use the light or dark theme. Nothing is sent unless you press Send report. No birth details, names or diary text are added, so please leave them out of your words too. The Starborn team reads the reports to fix problems, and reports are deleted after 12 months.</p>

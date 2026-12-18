@@ -2,7 +2,112 @@
 
 What has landed in Starborn Companion, newest first. Each note follows this repository. Dates are the days the work joined `main`. The same record is on the site at `changelog.html`.
 
+## 18 December 2026
+
+### Android release polish
+
+Android app.
+
+- Every date shown in the app now uses the Australian format, and date pickers show a DD/MM/YYYY read-out beside them.
+- Inside the Android app the offline cache is switched off, and any older copy it kept is cleared, so the app always loads the current files.
+- The room tiles now use smaller WebP copies that look the same. The PNG originals stay in the repository.
+- The Android splash screen is rebuilt from the Starborn icon, without the hard black box.
+- The release build is smaller, and it can be signed for release. The admin page is left out of the app bundle.
+
+From pull requests #79 and #80.
+
+## 17 December 2026
+
+### An installable Android app and a home-screen app
+
+Android app and website.
+
+- Starborn Companion can be installed on an Android phone as an app, in portrait, with the existing hat art as its icon and splash.
+- The website can also be added to a phone's home screen, where it opens on its own like an app.
+- The hatchery, art and behaviour are the same as the website.
+
+From pull request #78.
+
+### The week, the daily text, the goal and Coming soon, restyled
+
+Companion page.
+
+- On a wide screen the week sits under Sky & Room. Newest days come first, and a long week scrolls inside its card.
+- The daily text is shown as a peek at the Starling's own phone, with "Why they reached out:" beside it.
+- The goal's steps are drawn as a star trail. The current step is highlighted and finished steps are gold.
+- The six Coming soon sneak peeks are sticker notes in cream, peach, mint and lilac.
+
+From pull request #77.
+
+### The week is always open
+
+Companion page.
+
+- The Starling's week is a normal card that is always open, with no disclosure arrow.
+- On a wide screen, Rant at Ruby fills the space beside the goal and the hatch buttons.
+
+From pull request #76.
+
+### The natal chart in the profile column, and a confirm step before letting a Starling go
+
+Companion page.
+
+- On a wide screen the natal chart sits in the left column under From the chart, scaled so the whole wheel shows.
+- Hatch another is a gold button, and Let them go is an ember button.
+- Letting a Starling go now opens a dialog first. The Starling is only cleared from this browser after the confirm button is pressed.
+
+From pull request #75.
+
 ## 15 December 2026
+
+### Call voices only say a Starling's own lines
+
+Calls.
+
+- During a call, Starborn Companion sends a short description of the line. The server rebuilds the Starling's words and sends only those to xAI for the audio.
+- A diary read-out, and any line that names a birth place, stays on this device. The browser's own voice says it.
+- There is a daily and a monthly limit on how much the voice can say. When that limit is used up, or the voice cannot be reached, the browser's own voice says the line, so a call never goes quiet.
+- The privacy page now names xAI and says only the Starling's lines are sent there.
+
+From pull request #74.
+
+### The room is already open, and the islands glow
+
+Companion page.
+
+- A Starling's room shows on their page as soon as it opens.
+- The islands have a Coming soon banner on that page and on the hatchery. The map is still closed.
+- The hatchery and Starling page buttons share one height, one shape, and the same hover, focus and pressed states. Hatch stays the gold primary.
+
+From pull request #73.
+
+### The natal chart sits below the Starling and their room
+
+Companion page. From pull request #72.
+
+- On every screen width the Starling's profile and Sky & Room stay at the top. The natal chart comes after both of them.
+- On a wide screen the chart spans the page under those two cards, and Today's sky with their text sits under the chart.
+
+### Island names on the coin map
+
+Islands and phone.
+
+- Each coin on Starborn Companion's island map now shows its name, and whether that island is open. A coin that is not open yet stays pewter. Starlings' charts do not open an island.
+- On a Starling's phone, the gold orbit no longer covers the words in Today.
+
+### Painted icons for Wallet, Settings, Call and Notes
+
+Phone.
+
+- Wallet, Settings, Call and Notes on the Starling phone now use painted icons, the same treatment as the other painted phone icons.
+
+### The island map has new painted artwork
+
+Islands. From pull request #69.
+
+- The island map has new painted artwork: twelve painted coins on a slate board with a compass and a chain, set in a ring on wide screens and a tidy grid on phones.
+- The islands are still to be charted, so the coins carry no names and there is nothing to tap yet.
+- Starlings no longer visit an island from the map, so the Room always shows their own home. Tonight's sky no longer names an island either.
 
 ### A Report a bug button
 
@@ -169,7 +274,7 @@ Colours. Pull request #38.
 Coming Soon. Pull request #37.
 
 - The companions now have their official species name, **Starlings**. The hatchery invites you to hatch a Starborn Starling.
-- A **Coming Soon / In Development** section sits below the hatchery and the companion cards, in the Velvet Plum & Gold and Moonlit Pearl colours. It lists six ideas taking shape: mini-games with your Starling, exploring planets, room decorating and a cozy shop, a wardrobe and earnable outfits, visiting friends' rooms, and daily transit quests and keepsakes.
+- A **Coming Soon / In Development** section sits below the hatchery and the companion cards, in the Velvet Plum & Gold and Moonlit Pearl colours. It lists six ideas taking shape: mini-games with your Starling, exploring planets, room decorating and a cosy shop, a wardrobe and earnable outfits, visiting friends' rooms, and daily transit quests and keepsakes.
 - None of those six is in the app yet.
 
 ### Their phone looks like a phone

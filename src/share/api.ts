@@ -1,7 +1,9 @@
 /**
- * Client for the live Phase 4A API (/api/v1). Same-origin, JSON only. No request is made unless a
+ * Client for the live Phase 4A API (/api/v1). JSON only. No request is made unless a
  * player has turned sharing on, joined a circle, or used a recovery code.
+ * On the website the path is same-origin. The installed app prefixes the live site.
  */
+import { apiUrl } from "../apiBase";
 import type { ChartPositions } from "./chartCard";
 import type { CardBody } from "./shareCard";
 
@@ -34,7 +36,7 @@ export type CircleView = {
 };
 
 export class ShareApi {
-  constructor(private readonly fetchImpl: FetchLike, private readonly base = "/api/v1") {}
+  constructor(private readonly fetchImpl: FetchLike, private readonly base = apiUrl("/api/v1")) {}
 
   private async request<T>(method: string, path: string, auth?: Auth, body?: unknown): Promise<T> {
     const headers: Record<string, string> = {};

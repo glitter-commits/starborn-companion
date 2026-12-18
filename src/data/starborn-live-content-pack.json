@@ -1,0 +1,681 @@
+{
+  "version": "1.0.0",
+  "project": "Starborn Companion",
+  "locale": "en-AU",
+  "note": "Fresh live-surface content 17/12/2026. Gardens/islands/variantB/call/phone/welcome/share held here until their surfaces wire them; aspect moods, retrograde and gossip are wired in starborn-daily-texts-and-gossip-pack.json.",
+  "prosperityGardens": {
+    "campfireLines": [
+      "The campfire crackles down by the water, sparks drifting up to argue with the stars. Chaos has claimed the best log, obviously.",
+      "A cosy evening sesh by the fire: mugs in hand, blanket shared, and someone pointing at constellations with total confidence and partial accuracy.",
+      "Salt air, woodsmoke, and the tide doing its slow hush nearby. Nobody is in a hurry to be anywhere else.",
+      "The fire pops, the kettle sings, and the sky over the coast puts on its usual ridiculous show. Front-row seats, every night.",
+      "Marshmallows were discussed. Marshmallows were located. The evening is officially a success.",
+      "Embers glowing, waves lapping, stars multiplying overhead. Chaos declares it a perfect night and, for once, nobody argues."
+    ],
+    "crops": [
+      {
+        "description": "A round, sea-green cabbage that catches the morning dew like it is collecting tiny moons. Grows happily in the cottage beds, salt breeze and all.",
+        "harvestLine": "Harvested with a satisfying crunch. Chaos reckons it is destined for a slaw eaten barefoot on the verandah.",
+        "name": "Dewdrop Cabbage",
+        "wateringLine": "One tap and the leaves perk straight up, dew and all. No sulking, no drama — just a happy little cabbage again."
+      },
+      {
+        "description": "Sweet, coppery-orange roots that glow faintly at dusk, like the last light over the water. The tops do a very pleased little wave in the breeze.",
+        "harvestLine": "Pulled from the warm soil with a pop. Still a bit sandy, still perfect — rinse, snap, share.",
+        "name": "Copper-Root Carrot",
+        "wateringLine": "A quick splash and the fronds lift in one go. Forgot for a few days? It waited patiently, no guilt trip attached."
+      },
+      {
+        "description": "A plump amber pumpkin with ribs that catch the evening light, so the whole bed looks softly lit from within. Very smug about it, too.",
+        "harvestLine": "Cut free and carried in with both arms. Soup, scones, or a doorstep lantern — it is up for all of it.",
+        "name": "Lantern Pumpkin",
+        "wateringLine": "One generous drink and the vines stretch out again, lanterns brightening. It never holds a grudge about a missed day."
+      },
+      {
+        "description": "Sun-warmed tomatoes on a climbing vine that leans towards the light like it is eavesdropping on summer. Smells like a proper Perth backyard in December.",
+        "harvestLine": "Picked warm from the vine. Best eaten standing in the garden, juice on your chin, no regrets.",
+        "name": "Sun-Vine Tomato",
+        "wateringLine": "One tap, leaves unfurl, tiny suns back on. A dry spell just means it was having a little rest, nothing more."
+      },
+      {
+        "description": "Pale gold wheat with seed heads that shimmer under a clear night sky. On still evenings the whole row whispers like the tide coming in.",
+        "harvestLine": "Gathered into a golden sheaf for the cottage. Chaos has already claimed the first loaf, obviously.",
+        "name": "Starlight Wheat",
+        "wateringLine": "A gentle shower and the stalks stand tall again in one go. It bends, it waits, it bounces back — no fuss."
+      }
+    ],
+    "indoorPlants": [
+      {
+        "description": "A trailing cactus with flat, scalloped stems and blooms that open like small stars on the windowsill. Thrives on neglect and admiration in equal measure.",
+        "name": "Starlight Zygocactus",
+        "nudgeLine": "Looking a touch thirsty? One tap of water and it is right as rain — it was only ever asking nicely."
+      },
+      {
+        "description": "Velvety leaves and cheerful blooms that chase the sun across the sill. Smells faintly of warm afternoons and someone else's lovely garden.",
+        "name": "Sunlit Geranium",
+        "nudgeLine": "A little droopy today, nothing a single splash will not fix. It perks up before you have even put the cup down."
+      },
+      {
+        "description": "Soft petals in dusk colours that open as the light fades over the coast. The observatory's quietest, prettiest clock.",
+        "name": "Twilight Primrose",
+        "nudgeLine": "Just a gentle nudge from the primrose: one tap, a little drink, and those twilight petals are glowing again."
+      },
+      {
+        "description": "Broad leaves splashed with cream, like sea foam frozen mid-splash. Sits in the corner looking expensive and saying nothing.",
+        "name": "Spotted Dumbcane",
+        "nudgeLine": "Leaves a bit limp? No harm done — one watering and it stands tall again, spots and dignity restored."
+      },
+      {
+        "description": "A round, plump cactus in a terracotta pot, pale spines catching the moonlight. Small, unbothered, and entirely at peace with the universe.",
+        "name": "Moonlit Cushion Cactus",
+        "nudgeLine": "It barely ever asks, but a tiny drink now would be lovely. One tap and it settles back into its moonlit snooze."
+      },
+      {
+        "description": "Long striped ribbons that ripple whenever the sea breeze finds the window. Half plant, half weather report.",
+        "name": "Breeze Ribbon Plant",
+        "nudgeLine": "Ribbons looking flat? A quick one-tap watering and they are dancing again — no damage, no lecture, just bounce."
+      }
+    ],
+    "treats": [
+      {
+        "description": "A vanilla cupcake with deep-blue icing and a dusting of edible stars. Tastes like a birthday held under a very clear sky.",
+        "name": "Starlight Cupcake",
+        "shareLine": "Chaos splits it down the middle, stars and all. Fair shares, no negotiations."
+      },
+      {
+        "description": "Soft, pillowy rings under a shiny sugar glaze, still faintly warm. The kind that disappear faster than anyone admits to.",
+        "name": "Glazed Ring Donuts",
+        "shareLine": "One each, then a very serious discussion about the last one. It gets split. It always gets split."
+      },
+      {
+        "description": "Dark chocolates shaped like little hearts, with a velvety centre that melts before you can be dignified about it.",
+        "name": "Velvet Heart Chocolates",
+        "shareLine": "Shared slowly, one heart at a time, while the kettle boils for tea."
+      },
+      {
+        "description": "A tall stack of golden pancakes with melting butter sliding down the sides. Breakfast, but make it a small celebration.",
+        "name": "Golden Pancake Stack",
+        "shareLine": "Two forks, one stack, zero manners. Chaos calls it a team-building exercise."
+      },
+      {
+        "description": "A tall, frosty frappe crowned with a soft cloud of foam. Made for warm evenings when the breeze cannot quite be bothered.",
+        "name": "Iced Cloud Frappe",
+        "shareLine": "Two straws, one glass, and a race nobody officially agreed to. The cloud top is shared first, as is tradition."
+      },
+      {
+        "description": "A small, strong espresso brewed on the stovetop while the stars do their thing overhead. For stargazers and delightful night owls.",
+        "name": "Midnight Stovetop Espresso",
+        "shareLine": "Poured into two tiny cups for a midnight sesh on the verandah, telescope optional, company essential."
+      },
+      {
+        "description": "A cold, crisp green apple with a proper snap. Simple, bright, and exactly right after a wander down to the water.",
+        "name": "Crisp Green Apple",
+        "shareLine": "Sliced into wedges and passed around. The last wedge goes to whoever spotted the first star."
+      },
+      {
+        "description": "Golden, flaky layers that shatter politely everywhere. Best eaten outside, where the crumbs can be the birds' problem.",
+        "name": "Flaky Butter Croissant",
+        "shareLine": "Torn in half while still warm, butter and all. Chaos insists the bigger half is a matter of fate."
+      },
+      {
+        "description": "A neat sushi roll finished with a pinch of sea salt, like a little nod to the coast it was eaten beside. Fresh, tidy, gone in minutes.",
+        "name": "Sea-Salt Sushi Roll",
+        "shareLine": "Shared piece by piece on the jetty, legs dangling, watching the light change on the water."
+      }
+    ],
+    "wateringLines": [
+      "One tap and everything perks up. That is the whole system — no streaks, no scolding, just plants being pleased to see you.",
+      "Missed a few days? The garden waited happily. A single watering and it is like you never left.",
+      "Watering done in one cheerful splash. The cabbage is glowing, the wheat is whispering, all is well.",
+      "A gentle drink for the beds, and the whole garden sighs in a good way. Recovery is always one tap away.",
+      "No plant here keeps score. Thirsty just means ready for a drink, and one tap sorts it completely.",
+      "Chaos waters in a slow lap of the beds, humming. Everything lifts, brightens, and carries on — easy as that."
+    ]
+  },
+  "islands": [
+    {
+      "name": "Mount Basquiat",
+      "postcard": "Greetings from Mount Basquiat! The volcanic ridge is smoking gently, the magma streams are showing off, and the stone colonnade ruins look very pleased with themselves. Your keepsakes and fire-forged gear are all tucked safely in the hub here, ready whenever you are.",
+      "sign": "Aries",
+      "souvenir": "A small basalt token, warm to the touch, stamped with a tiny flame.",
+      "status": "unlocked"
+    },
+    {
+      "name": "Prosperity Gardens",
+      "postcard": "Greetings from Prosperity Gardens! The timber cottage is cosy, the garden beds are thriving, and the campfire by the water is ready for tonight's sesh under the stars. Chaos has already put the kettle on — come and sit a while.",
+      "sign": "Taurus",
+      "souvenir": "A packet of Starlight Wheat seeds tied with twine, ready for a sunny windowsill.",
+      "status": "unlocked"
+    },
+    {
+      "name": "Jojo's Bazaar",
+      "postcard": "A preview postcard, dreamt rather than visited: lantern-lit timber stalls, seed packets and keepsakes waiting to be traded, and chatter drifting on the evening breeze. Jojo's Bazaar is not open yet — but oh, it is going to be lively when it is.",
+      "sign": "Gemini",
+      "souvenir": "A dreamt brass bazaar token, not yet minted — a promise of trades to come.",
+      "status": "NOT OPEN YET"
+    },
+    {
+      "name": "Cherry Cove",
+      "postcard": "A preview postcard, dreamt rather than visited: a crescent harbour holding the moonlight, a wooden jetty reaching into calm water, and the tide quietly rearranging its reflections. Cherry Cove is not open yet — some places are worth daydreaming about first.",
+      "sign": "Cancer",
+      "souvenir": "A dreamt smooth harbour pebble, not yet collected — saved for a first visit.",
+      "status": "NOT OPEN YET"
+    },
+    {
+      "name": "Castle Freyjania",
+      "postcard": "A preview postcard, dreamt rather than visited: a spired observatory citadel above the archipelago, catching the last of the sun like it was built for applause. Castle Freyjania is not open yet — the solstice celebrations are still being polished.",
+      "sign": "Leo",
+      "souvenir": "A dreamt gilded observatory pin, not yet struck — fit for a future grand entrance.",
+      "status": "NOT OPEN YET"
+    },
+    {
+      "name": "Karri Tall Timbers",
+      "postcard": "A preview postcard, dreamt rather than visited: a quiet cabin among towering WA karri trunks, ferns at ankle height and pressed botanicals waiting between the pages of a field book. Karri Tall Timbers is not open yet — the forest is keeping its own gentle schedule.",
+      "sign": "Virgo",
+      "souvenir": "A dreamt pressed karri leaf in a paper sleeve, not yet gathered — patience, botanist.",
+      "status": "NOT OPEN YET"
+    },
+    {
+      "name": "Diemond Valley",
+      "postcard": "A preview postcard, dreamt rather than visited: faceted crystal terraces stepping down the valley, ridge paths winding between them, and light splitting into rainbows at every turn. Diemond Valley is not open yet — yes, that spelling, and yes, it is intentional.",
+      "sign": "Libra",
+      "souvenir": "A dreamt faceted crystal chip, not yet cut — balance takes time.",
+      "status": "NOT OPEN YET"
+    },
+    {
+      "name": "Blackwood Abyss",
+      "postcard": "A preview postcard, dreamt rather than visited: obsidian spires, deep still water, and cipher diaries waiting in the dark for someone patient enough to decode them. Blackwood Abyss is not open yet — its secrets are in no rush, and neither should you be.",
+      "sign": "Scorpio",
+      "souvenir": "A dreamt obsidian cipher disc, not yet carved — some souvenirs keep their mystery.",
+      "status": "NOT OPEN YET"
+    },
+    {
+      "name": "Sienna's Comet",
+      "postcard": "A preview postcard, dreamt rather than visited: a star-streaked meteor canyon, celestial fragments glinting in the dust, and a sky that looks like it is always mid-celebration. Sienna's Comet is not open yet — the next shower is worth waiting for.",
+      "sign": "Sagittarius",
+      "souvenir": "A dreamt celestial fragment in a corked vial, not yet fallen — keep looking up.",
+      "status": "NOT OPEN YET"
+    },
+    {
+      "name": "Waratah Summit",
+      "postcard": "A preview postcard, dreamt rather than visited: a jagged peak, a wooden watchtower lookout, and stargazing so clear it feels slightly unfair to everywhere else. Waratah Summit is not open yet — the climb will be there when you are ready, no hurry at all.",
+      "sign": "Capricorn",
+      "souvenir": "A dreamt summit watchtower badge, not yet earned — one steady step at a time.",
+      "status": "NOT OPEN YET"
+    },
+    {
+      "name": "Nova Atoll",
+      "postcard": "A preview postcard, dreamt rather than visited: a coral ring lagoon, a celestial monolith humming with sky-waves, and a beacon blinking messages nobody has quite translated yet. Nova Atoll is not open yet — the signal is coming through, just faintly.",
+      "sign": "Aquarius",
+      "souvenir": "A dreamt sky-wave beacon charm, not yet tuned — static, for now, and possibility.",
+      "status": "NOT OPEN YET"
+    },
+    {
+      "name": "Silverfin Lagoon",
+      "postcard": "A preview postcard, dreamt rather than visited: bioluminescent reefs glowing under still water, dreamtide tide-pools holding whole galaxies, and silver fins flickering just out of reach. Silverfin Lagoon is not open yet — for now it lives where all the best lagoons start, in a daydream.",
+      "sign": "Pisces",
+      "souvenir": "A dreamt vial of lagoon glow-water, not yet bottled — it only shines in dreams, for now.",
+      "status": "NOT OPEN YET"
+    }
+  ],
+  "variantB": {
+    "core": [
+      "Wants a clear path, a brave start, and someone to cheer at the bend",
+      "Builds a cosy life slowly and shares the best of it",
+      "Collects stories, questions, and the line everyone repeats",
+      "Makes a harbour of home and remembers who needs soup",
+      "Shines brightest when the whole table gets a turn",
+      "Notices the loose thread and mends it before supper",
+      "Seeks the fair, lovely middle where everyone can breathe",
+      "Trusts slowly, loves deeply, and keeps confidences properly",
+      "Needs a wide sky, a true story, and room to roam",
+      "Plants for next winter and still saves a seat for joy",
+      "Imagines a kinder system and starts with the street",
+      "Feels the undercurrent and answers with music"
+    ],
+    "day": [
+      "bright, brave, and first out the gate",
+      "slow, warm, and well fed",
+      "chatty, curious, and full of side tracks",
+      "tender, homeward, and kettle-led",
+      "sunny, generous, and ready for company",
+      "tidy, thoughtful, and quietly useful",
+      "graceful, fair, and fond of the good light",
+      "quiet, intent, and deep in thought",
+      "breezy, frank, and path-hungry",
+      "steady, dry, and getting things sorted",
+      "original, bright, and thinking sideways",
+      "dreamy, gentle, and tide-led"
+    ],
+    "decor": [
+      "A red door, a signal lamp, and a chair facing the path",
+      "Wool blankets, a bread tin, and plants on every sill",
+      "Two desks, open notebooks, and a radio mid-conversation",
+      "Family photos, a soup tureen, and curtains that soften the light",
+      "A sunny window seat, gold trim, and room for an audience",
+      "Seed trays in rows, labelled jars, and a bench that works",
+      "Fresh flowers, matched cups, and light arranged just so",
+      "Dark timber, one candle, and a drawer for private things",
+      "Charts on the wall, boots by the door, and a pack ready to go",
+      "A sturdy table, a ticking clock, and winter stores in order",
+      "A telescope by the window and a lamp built from spare parts",
+      "Tide glass in jars, gauzy curtains, and music by the bed"
+    ],
+    "goal": [
+      "light the headland beacon before the winter gales",
+      "plant a garden the salt wind learns to respect",
+      "record every cove story before the details wander off",
+      "keep the harbour kitchen open for stormy nights",
+      "stage a lantern parade the whole shore remembers",
+      "restore the tide charts and label every rock pool",
+      "bring both ends of the cove to one long table",
+      "learn what the old well keeps beneath its stones",
+      "walk the Twelve Shores path and name each lookout",
+      "rebuild the pier steps to last fifty winters",
+      "wire a sky-signal every cove can read",
+      "collect the lullabies the tide hums at dusk"
+    ],
+    "moods": [
+      "Quick to flare, quicker to laugh, and done by lunch",
+      "Content with warm bread, soft light, and no fuss",
+      "Bright and restless, with a new thought every hour",
+      "Tender, tide-led, and comforted by familiar corners",
+      "Radiant when appreciated, theatrical when overlooked",
+      "Calmer once the bench is clear and the list is short",
+      "Settled by beauty, fairness, and a kind tone",
+      "Still on the surface, busy as deep water underneath",
+      "Restless for the path, cheerful once moving",
+      "Reserved at first, then dry, loyal, and quietly funny",
+      "Thoughtful from a distance, warm in unexpected bursts",
+      "Soft around the edges and full of other people's weather"
+    ],
+    "moon": [
+      "spark, settle, and spark brighter",
+      "soften once there is toast and a warm chair",
+      "hop from worry to wonder in one breath",
+      "keep every kind word folded in a pocket",
+      "glow when the room makes space for them",
+      "untangle themselves one small list at a time",
+      "look for the fairest shape of the day",
+      "run deep and surface with the true bit",
+      "need a horizon before they can sit still",
+      "arrive slowly, then stay steady as stone",
+      "watch from a kind distance, then join in sideways",
+      "drift in with the tide and colour everything soft"
+    ],
+    "rising": [
+      "bright-eyed, boots on, already halfway there",
+      "calm, well-fed, and settled in their own time",
+      "chatty, curious, and carrying three questions",
+      "gentle at the gate, with the kettle already on",
+      "sunny, grand, and generous with the spotlight",
+      "tidy, dry-witted, and quietly on top of things",
+      "graceful, even-handed, and dressed for the good light",
+      "quiet, intent, and reading the room like weather",
+      "breezy, frank, and smelling faintly of salt air",
+      "steady, dry, and warmer than first impressions suggest",
+      "original, friendly, and slightly out of step on purpose",
+      "dreamy, kind-eyed, and tuned to the tide"
+    ],
+    "sun": [
+      "lights the signal lamp, then races the gulls to breakfast",
+      "puts the kettle on and lets the room come to them",
+      "starts two chats, finishes one, and pockets the best line",
+      "keeps soup warm for whoever the tide brings in",
+      "takes the sunny step and makes room beside them",
+      "labels the seed jars and quietly fixes the gate",
+      "balances the supper table and the conversation on it",
+      "says little, notices everything, and keeps the good secret safe",
+      "follows the cliff path to see where the story goes",
+      "mends the step today so winter has less to say",
+      "builds a kite from a chart and invites the cove to test it",
+      "leaves a lamp glowing for dreams finding their way home"
+    ],
+    "texting": [
+      "Three words, an exclamation mark, and a plan already moving",
+      "Replies after lunch, with a photo of something delicious",
+      "A voice note, a correction, and a better question",
+      "Asks if you got home safe, then sends the cosy bit",
+      "Dramatic opener, generous compliment, curtain call",
+      "Clear dot points and the useful link at the end",
+      "Warm, balanced, and somehow ends with a compliment for everyone",
+      "Brief on the surface, loaded underneath",
+      "A photo from the path and a story with no preamble",
+      "Short, dry, and funnier on the second read",
+      "A theory, a diagram, and a question nobody asked",
+      "Soft fragments, a song link, and the feeling first"
+    ],
+    "vibe": [
+      "Bold boots, bright grin, first through the gate",
+      "Soft jumper, good snacks, unshakeable calm",
+      "Quick eyes, quicker questions, pockets full of notes",
+      "Warm lamp energy with a watchful side",
+      "Golden, generous, and dressed like the occasion matters",
+      "Neat cuffs, sharp eye, calm hands",
+      "Polished, pleasant, and quietly persuasive",
+      "Low voice, steady gaze, no wasted words",
+      "Sun on their face and a map in their pocket",
+      "Good coat, dry humour, solid as the pier",
+      "Odd socks, bright ideas, open door",
+      "Sea-glass colours and a faraway smile"
+    ]
+  },
+  "callSignoffs": {
+    "Aquarius": [
+      "Bye! I'll test that theory on the tide.",
+      "Fascinating chat. Go be gloriously odd somewhere.",
+      "Goodbye, friend. The future sends its regards.",
+      "That gave my brain a new window. Thank you.",
+      "Off you go. Tell the sky I asked after it.",
+      "Ring when the kite misbehaves. I have ideas."
+    ],
+    "Aries": [
+      "Right, that's us. Go well, and take the sunny path.",
+      "Bye for now. Kettle, boots, brave face, in that order.",
+      "Good sesh. Ring again when the gulls have news.",
+      "Off you pop. I'll keep the signal lamp lit.",
+      "That's the lot. Go make the day behave.",
+      "Bye! Mind the step, it's showing off today."
+    ],
+    "Cancer": [
+      "Bye, love. Text when you're home and warm.",
+      "Go gently. Soup's on if the day turns.",
+      "That was a good one. I'll keep your chair by the lamp.",
+      "Goodbye for now. Eat well and rest properly.",
+      "Off you go. The door knows your knock.",
+      "Ring anytime the tide feels big. We'll make tea."
+    ],
+    "Capricorn": [
+      "Right. Goodbye. Time well spent, quietly.",
+      "Thank you for ringing. Small jobs first, then rest.",
+      "Bye for now. I've put the kettle where it belongs.",
+      "That was sound. Go steady and eat properly.",
+      "Off you go. Winter gets its turn later.",
+      "Ring when the steps are mended. Or before, for company."
+    ],
+    "Gemini": [
+      "Bye! Wait, tell the path I said hello. Bye!",
+      "That's three thoughts and a half. Ring for the rest.",
+      "Okay, going, gone, nearly. Bye!",
+      "Lovely chat. I'll lose the thread and find a better one.",
+      "Bye for now. Ask me the other question next time.",
+      "Off I flutter. Mind you write that bit down."
+    ],
+    "Leo": [
+      "Magnificent chat. Take the sunny side home.",
+      "Bye, darling. The lamps will talk about this one.",
+      "And scene. You were splendid, as arranged.",
+      "Goodbye for now. Go be appreciated somewhere.",
+      "That deserved applause and possibly cake.",
+      "Off you shine. Mind the gulls, they envy easily."
+    ],
+    "Libra": [
+      "Goodbye, dear. That sat beautifully.",
+      "What a balanced chat. Same time whenever suits.",
+      "Bye for now. Take the prettier path home.",
+      "That felt fair on both sides. Lovely.",
+      "Off you go, gracefully as ever.",
+      "Ring when you want a second opinion with flowers."
+    ],
+    "Pisces": [
+      "Goodbye... go gently, I'll hum the tide in.",
+      "That was soft as sea mist. Keep a bit of it.",
+      "Bye for now. Dreams know the way home.",
+      "Lovely chat. I'll leave a lamp in the window.",
+      "Off you drift. Mind the puddles, they hold sky.",
+      "Ring when the moon looks close enough to touch."
+    ],
+    "Sagittarius": [
+      "Right, I'm off up the path. Bye for now!",
+      "Great wander of a chat. Go find a view.",
+      "Goodbye! Pack snacks and take the long way.",
+      "That was a proper yarn. Ring from the next lookout.",
+      "Off we go, then. Horizon first, worries later.",
+      "Bye, traveller. Mind the salt wind, it's chatty."
+    ],
+    "Scorpio": [
+      "Goodbye. That stays between us and the tide.",
+      "Honest chat. Go well, and keep your counsel warm.",
+      "Bye for now. I'll remember the true part.",
+      "That was real. Thank you for trusting the quiet.",
+      "Off you go. The lamp stays low here.",
+      "Ring when you're ready to say the next true thing."
+    ],
+    "Taurus": [
+      "Go gently. There's toast here with your name on it.",
+      "Bye, love. Put your feet up when you get in.",
+      "That was cosy. Take the slow way home.",
+      "Goodbye for now. Warm hands, full belly, clear head.",
+      "Off you go. The garden and I will keep.",
+      "Ring when the bread's out. Or before. Either's fine."
+    ],
+    "Virgo": [
+      "Goodbye. I've noted the useful bits in order.",
+      "That was tidy. Drink water and stretch your shoulders.",
+      "Bye for now. The list is shorter than it was.",
+      "Thank you for ringing. Everything is filed under cosy.",
+      "Off you go. Mind the loose step, third from the top.",
+      "We'll finish the small jobs next time, calmly."
+    ]
+  },
+  "callTails": {
+    "Aquarius": [
+      "Strange, but it holds together.",
+      "Tell me if that's too sideways.",
+      "I'm still turning that over.",
+      "The telescope agrees, probably.",
+      "Odd, and useful.",
+      "Imagine if we tried it kindly."
+    ],
+    "Aries": [
+      "Simple. Done. Next.",
+      "That's the short, true version.",
+      "Go on, your turn.",
+      "No detours needed.",
+      "Bright and settled, I reckon.",
+      "There. Sorted before lunch."
+    ],
+    "Cancer": [
+      "Are you comfy with that?",
+      "I hope that lands softly.",
+      "Tell me if it feels off.",
+      "Home first, then decisions.",
+      "That deserves a warm drink.",
+      "I'm here for the next bit too."
+    ],
+    "Capricorn": [
+      "That's the size of it.",
+      "Steady work, done kindly.",
+      "Dry, but true.",
+      "It'll hold.",
+      "One job at a time.",
+      "Practical, and enough."
+    ],
+    "Gemini": [
+      "Which is a whole other story.",
+      "Funny, isn't it?",
+      "Anyway, your move.",
+      "I have a follow-up question already.",
+      "That reminds me, naturally.",
+      "Tell me your version."
+    ],
+    "Leo": [
+      "Rather good, wasn't it?",
+      "You may take a small bow.",
+      "Tell them I said it beautifully.",
+      "Golden, truly.",
+      "The room agrees with me.",
+      "Encore when you're ready."
+    ],
+    "Libra": [
+      "What does your side say?",
+      "Fair, I think, and kind.",
+      "Does that sit right?",
+      "Beauty helps, honestly.",
+      "Both things can be true.",
+      "Let's keep it gentle."
+    ],
+    "Pisces": [
+      "Something like that, softly.",
+      "It makes sense in my heart.",
+      "Dreamy, but true enough.",
+      "The tide says yes.",
+      "Let it float a while.",
+      "I feel that one."
+    ],
+    "Sagittarius": [
+      "Best part of the trip, that.",
+      "Onward, with snacks.",
+      "The horizon agrees.",
+      "Honestly, what a story.",
+      "Big sky, simple answer.",
+      "Let's see where it leads."
+    ],
+    "Scorpio": [
+      "I mean that exactly.",
+      "Think on it overnight.",
+      "Kept quiet, properly.",
+      "The quiet part matters.",
+      "You already know, I think.",
+      "No need to dress it up."
+    ],
+    "Taurus": [
+      "Slowly does it, and does it well.",
+      "It'll keep till after lunch.",
+      "No fuss needed.",
+      "That's plenty for one day.",
+      "Warm and steady wins.",
+      "Let it settle first."
+    ],
+    "Virgo": [
+      "Precisely that.",
+      "I can draw you the diagram.",
+      "Small steps, properly done.",
+      "That's the accurate bit.",
+      "Check the label, then decide.",
+      "Neat enough to trust."
+    ]
+  },
+  "phone": {
+    "noteThoughts": [
+      "Scribbled by lamplight: {line}",
+      "For tomorrow-me, gently: {line}",
+      "Pinned to the fridge door: {line}",
+      "Half a page, whole feeling: {line}",
+      "After the harbour lap: {line}",
+      "Keep with the tide charts: {line}",
+      "A thought worth a second cuppa: {line}"
+    ],
+    "photoCaptions": {
+      "horizon": [
+        "First light over the cove, Moon in {sign}.",
+        "The harbour holding its breath under a {sign} Moon."
+      ],
+      "night-sky": [
+        "Stars over the roof, {sign} keeping watch."
+      ],
+      "pair": [
+        "Tea, charts, and {name} in the good light.",
+        "A harbour lap with {name}, snacks accounted for."
+      ],
+      "still-life": [
+        "Goal bits, tea bits, all in a row.",
+        "The bench after a good sesh of making."
+      ]
+    },
+    "plannedSolo": [
+      "Sunrise at the observatory steps",
+      "Verandah sesh with the good biscuits",
+      "Karri shade picnic",
+      "Tide glass hunt after lunch",
+      "Bakehouse bun run",
+      "Lantern mending on the bench",
+      "Slow lap of the harbour"
+    ],
+    "plannedWith": [
+      "Tea and charts with {name}",
+      "Harbour lap with {name}",
+      "Swap seedlings with {name}",
+      "Lantern hour with {name}",
+      "Bun run with {name}",
+      "Star notes with {name}",
+      "Verandah sesh with {name}"
+    ],
+    "receiptItems": {
+      "air": [
+        "a pencil that writes in the damp",
+        "a postcard of the observatory"
+      ],
+      "earth": [
+        "a packet of pumpkin seeds",
+        "a jar of the good honey"
+      ],
+      "fire": [
+        "a tin of beeswax for the lantern",
+        "a red wool scarf for cliff walks"
+      ],
+      "water": [
+        "a blue enamel mug for the jetty"
+      ]
+    },
+    "receiptPairs": [
+      {
+        "element": "fire",
+        "item": "a tin of beeswax for the lantern",
+        "reason": "The lantern deserved a polish."
+      },
+      {
+        "element": "fire",
+        "item": "a red wool scarf for cliff walks",
+        "reason": "The cliff wind had opinions."
+      },
+      {
+        "element": "earth",
+        "item": "a packet of pumpkin seeds",
+        "reason": "Next season starts with a small packet."
+      },
+      {
+        "element": "earth",
+        "item": "a jar of the good honey",
+        "reason": "Tea tastes better with a story in it."
+      },
+      {
+        "element": "air",
+        "item": "a pencil that writes in the damp",
+        "reason": "Good ideas arrive in damp weather."
+      },
+      {
+        "element": "air",
+        "item": "a postcard of the observatory",
+        "reason": "Some views are worth posting."
+      },
+      {
+        "element": "water",
+        "item": "a blue enamel mug for the jetty",
+        "reason": "Soup by the water needs a proper mug."
+      }
+    ],
+    "receiptReasons": [
+      "The lantern deserved a polish.",
+      "The cliff wind had opinions.",
+      "Next season starts with a small packet.",
+      "Tea tastes better with a story in it.",
+      "Good ideas arrive in damp weather.",
+      "Some views are worth posting.",
+      "Soup by the water needs a proper mug."
+    ]
+  },
+  "welcomeHatch": {
+    "kicker": "The hatchery, by lamplight",
+    "lede": "Name them, pick a place, and pick the moment. Even Chaos gets a proper chart, cast from the real planets, and nothing spoils while the kettle boils.",
+    "title": "Hatch a Starling under the real sky"
+  },
+  "shareTaglines": [
+    "Hatched under the real sky, raised by the tide.",
+    "Chaos, charted kindly.",
+    "A Starling for every sky, a sesh for every shore.",
+    "Real planets, cosy rooms, gentle goals.",
+    "Born at a minute that mattered, living at a pace that suits.",
+    "Perth light, island nights, and a chart with your name on it."
+  ]
+}

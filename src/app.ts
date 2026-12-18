@@ -1,10 +1,12 @@
 import { castChart, type NatalChart } from "./chart";
 import { now } from "./clock";
 import {
+  APP_LOCALE,
   cleanName,
   describeChart,
   formatBirth,
   formatCoords,
+  inputDateAU,
   signOf,
   SIGN_GLYPH,
   signIndex,
@@ -14,7 +16,7 @@ import { goalCardTitle, goalChartRow, milestoneStates } from "./goals";
 import { islandLife, voiceBrief, type IslandLife } from "./island";
 import { mountCall } from "./call/callEntry";
 import { TOPICS, withPhoneLine } from "./phone/phoneCopy";
-import { mountPhone } from "./phone/phoneUi";
+import { mountPhone, wallpaperSvg } from "./phone/phoneUi";
 import { mountRoom } from "./room/roomUi";
 import { deviceStore, emptyPrefs, loadAvatarPrefs, sourcesForStarling } from "./room/avatarStore";
 import { mountRosterStrip } from "./room/rosterStrip";
@@ -25,7 +27,7 @@ import { loadRoster, saveRoster, THEME_KEY, type Companion, type KeyValueStore }
 import { setFriendPins } from "./share/friendCache";
 import { CHART_VERSION } from "./share/chartCard";
 import { loadShareSave, needsMaintenance, SHARE_KEY } from "./share/shareStore";
-import { civilDateInput, noonInZone, parseCivilDate, shiftCivilDay, skyInstant, TIME_ZONES, zonedToUtc } from "./time";
+import { civilDateInput, noonInZone, parseCivilDate, shiftCivilDay, skyInstant, TIME_ZONES, zonedClock, zonedToUtc } from "./time";
 import { applyThemeMeta } from "./theme";
 import { sigilSvg, wheelSvg } from "./wheel";
 
@@ -43,10 +45,18 @@ function browserZone(): string {
   return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
 }
 
+/** Native date inputs draw in the device's own locale (a US phone shows 12/15/2026), so each one carries a DD/MM/YYYY readout. */
+function showDateAU(inputSelector: string, readoutSelector: string): void {
+  const input = document.querySelector<HTMLInputElement>(inputSelector);
+  const readout = document.querySelector<HTMLElement>(readoutSelector);
+  if (!input || !readout) return;
+  readout.textContent = inputDateAU(input.value);
+}
+
 function headingDate(value: string): string {
   const parsed = parseCivilDate(value);
   if (!parsed) return value;
-  return new Intl.DateTimeFormat("en-GB", {
+  return new Intl.DateTimeFormat(APP_LOCALE, {
     day: "numeric",
     month: "short",
     year: "numeric",
@@ -120,11 +130,11 @@ function mount(): void {
       qs<HTMLInputElement>("#skyDate").focus();
     },
     openDiary: (date) => {
-      const diary = qs<HTMLDetailsElement>("#diary");
-      diary.open = true;
+      const diary = qs<HTMLElement>("#diary");
       const target = date ? diary.querySelector<HTMLElement>(`[data-date="${date}"]`) : null;
-      (target ?? qs<HTMLElement>("#diarySummary")).scrollIntoView({ block: "start" });
-      qs<HTMLElement>("#diarySummary").focus();
+      const heading = qs<HTMLElement>("#diarySummary");
+      (target ?? heading).scrollIntoView({ block: "start" });
+      heading.focus();
     },
     openGoal: () => {
       const title = qs<HTMLElement>("#goalTitle");
@@ -348,6 +358,10 @@ function mount(): void {
     qs<HTMLElement>("#cBorn").textContent = `Born ${born} · ${companion.place.label}`;
     qs<HTMLElement>("#portrait").textContent = daily.portrait;
     qs<HTMLElement>("#sigil").innerHTML = sigilSvg(natal);
+    qs<HTMLElement>("#letterAvatar").textContent = SIGN_GLYPH[signIndex(natal.planets.Sun.lon)] ?? "";
+    const letterScreen = qs<HTMLElement>("#letterScreen");
+    letterScreen.querySelector(".phone-wallpaper")?.remove();
+    letterScreen.insertAdjacentHTML("afterbegin", wallpaperSvg(natal, "letter"));
 
     const big3 = qs<HTMLElement>("#big3");
     big3.replaceChildren();
@@ -427,7 +441,7 @@ function mount(): void {
     fold.textContent = life.folded ?? "";
     const phoneDay = phone.lifeFor(companion);
     const entries = qs<HTMLElement>("#diaryEntries");
-    entries.replaceChildren();
+    const blocks: { date: string; node: HTMLElement }[] = [];
     for (const entry of life.entries) {
       const block = document.createElement("article");
       block.className = "diary-entry";
@@ -456,7 +470,7 @@ function mount(): void {
         note.textContent = feedNote.text;
         block.append(note);
       }
-      entries.append(block);
+      blocks.push({ date: entry.date, node: block });
     }
     // A call on a day with no written entry still gets its line, for the last seven days only.
     const written = new Set(life.entries.map((entry) => entry.date));
@@ -471,20 +485,29 @@ function mount(): void {
       const line = document.createElement("p");
       line.textContent = note.text;
       block.append(title, line);
-      entries.append(block);
+      blocks.push({ date: note.date, node: block });
     }
+    blocks.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+    entries.replaceChildren(...blocks.map((item) => item.node));
     qs<HTMLElement>("#goalTitle").textContent = goalCardTitle(life.goal);
     const list = qs<HTMLElement>("#milestones");
     list.replaceChildren();
     const states = milestoneStates(life.goal);
+    const star = `<svg class="milestone-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2.2 14.7 8.6 21.6 9.2 16.4 13.6 18 20.4 12 16.8 6 20.4 7.6 13.6 2.4 9.2 9.3 8.6Z"/></svg>`;
     life.goal.milestones.forEach((label, index) => {
       const item = document.createElement("li");
       const state = states[index] ?? "ahead";
       item.dataset.state = state;
       if (state === "now") item.setAttribute("aria-current", "step");
-      item.textContent = label;
+      const labelNode = document.createElement("span");
+      labelNode.className = "milestone-label";
+      labelNode.textContent = label;
+      item.innerHTML = star;
+      item.append(labelNode);
       list.append(item);
     });
+    const shownStep = Math.min(4, Math.max(1, life.goal.step + 1));
+    qs<HTMLElement>("#goalProgress").textContent = `Step ${shownStep} of 4`;
     const celebration = qs<HTMLElement>("#celebration");
     if (life.goal.completedGoal) {
       celebration.hidden = false;
@@ -496,8 +519,9 @@ function mount(): void {
     const cheer = qs<HTMLButtonElement>("#cheer");
     const today = civilDateInput(now(), companion.place.tz);
     const cheered = companion.cheeredDates.includes(today);
-    cheer.disabled = cheered;
-    cheer.textContent = cheered ? "Cheered today" : "Cheer them on";
+    cheer.disabled = false;
+    cheer.setAttribute("aria-pressed", cheered ? "true" : "false");
+    qs<HTMLElement>("#cheerLabel").textContent = cheered ? "Cheered today" : "Cheer them on";
     const message = qs<HTMLElement>("#message");
     const extra = [life.memoryLine ? `Still thinking about ${life.memoryLine}.` : "", todayGossip(life)].filter((line) => line.length > 0);
     message.textContent = [withPhoneLine(daily.message, phoneDay?.messageLine ?? null, daily.mercuryRetrograde), ...extra].join(" ");
@@ -512,6 +536,7 @@ function mount(): void {
   function paintSky(companion: Companion, natal: NatalChart): void {
     const daily = composeDaily(companion, natal, skyDay, lifeFor(companion).goal.goal);
     qs<HTMLInputElement>("#skyDate").value = civilDateInput(skyDay, companion.place.tz);
+    showDateAU("#skyDate", "#skyDateAU");
     qs<HTMLElement>("#mood").textContent = daily.mood;
     const moodNote = qs<HTMLElement>("#moodNote");
     moodNote.hidden = daily.moodNote.length === 0;
@@ -520,9 +545,15 @@ function mount(): void {
     qs<HTMLElement>("#moodWhy").textContent = daily.moodReason;
     qs<HTMLElement>("#event").textContent = daily.eventSentence ?? "No sharp transit to the chart today.";
     qs<HTMLElement>("#letterTitle").textContent = `A text from ${companion.name}`;
+    qs<HTMLElement>("#letterFrom").textContent = companion.name;
+    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+    const clock = zonedClock(now(), zone);
+    qs<HTMLElement>("#letterTime").textContent = `${String(clock.hour).padStart(2, "0")}:${String(clock.minute).padStart(2, "0")}`;
+    qs<HTMLElement>("#letterStamp").textContent = "Noon";
     qs<HTMLElement>("#retroNote").hidden = !daily.mercuryRetrograde;
     qs<HTMLElement>("#message").textContent = daily.message;
-    qs<HTMLElement>("#why").textContent = daily.why;
+    const whyPrefix = "Why they reached out: ";
+    qs<HTMLElement>("#why").textContent = daily.why.startsWith(whyPrefix) ? daily.why.slice(whyPrefix.length) : daily.why;
     qs<HTMLElement>("#character").textContent = daily.characterLine;
   }
 
@@ -550,7 +581,6 @@ function mount(): void {
     activeChart = natal;
     hatch.hidden = true;
     companionSection.hidden = false;
-    qs<HTMLElement>("#confirm").hidden = true;
     paintChart(companion, natal);
   }
 
@@ -604,6 +634,9 @@ function mount(): void {
 
   const clock = now();
   dateInput.value = civilDateInput(clock, browserZone());
+  showDateAU("#fDate", "#fDateAU");
+  dateInput.addEventListener("input", () => showDateAU("#fDate", "#fDateAU"));
+  dateInput.addEventListener("change", () => showDateAU("#fDate", "#fDateAU"));
   timeInput.value = `${String(clock.getHours()).padStart(2, "0")}:${String(clock.getMinutes()).padStart(2, "0")}`;
   fillTimeZones(tzSelect);
   applyTheme(themeName(), false);
@@ -732,26 +765,89 @@ function mount(): void {
     void import("./share/friendsUi").then((mod) => mod.maintainShares(friendsDeps)).catch(() => undefined);
   }
 
-  qs<HTMLButtonElement>("#letGo").addEventListener("click", () => {
+  const letGoDialog = qs<HTMLDialogElement>("#letGoDialog");
+  const letGoCancel = qs<HTMLButtonElement>("#letGoCancel");
+  const letGoConfirm = qs<HTMLButtonElement>("#letGoConfirm");
+  let letGoConfirmed = false;
+
+  function letGoCopy(name: string, shared: boolean): string {
+    const farewell = `${name} will be gone for good. This clears them from this browser.`;
+    return shared ? `${farewell} Their shared card goes too.` : farewell;
+  }
+
+  function letGoFocusable(): HTMLElement[] {
+    return [...letGoDialog.querySelectorAll<HTMLElement>("button, [href], input, select, textarea")].filter((el) => !el.hidden && !el.hasAttribute("disabled"));
+  }
+
+  function openLetGo(): void {
     const companion = current();
-    if (!companion) return;
-    qs<HTMLElement>("#confirmText").textContent = `Let ${companion.name} go? This only removes them from this browser.`;
-    qs<HTMLElement>("#confirm").hidden = false;
-    qs<HTMLButtonElement>("#confirmNo").focus();
+    if (!companion || letGoDialog.open) return;
+    qs<HTMLElement>("#letGoText").textContent = letGoCopy(companion.name, Boolean(loadShareSave(store).cards[companion.id]));
+    letGoConfirmed = false;
+    if (typeof letGoDialog.showModal === "function") letGoDialog.showModal();
+    else letGoDialog.setAttribute("open", "");
+    letGoCancel.focus();
+  }
+
+  function closeLetGo(): void {
+    if (!letGoDialog.open && !letGoDialog.hasAttribute("open")) return;
+    if (typeof letGoDialog.close === "function") letGoDialog.close();
+    else letGoDialog.removeAttribute("open");
+  }
+
+  qs<HTMLButtonElement>("#letGo").addEventListener("click", openLetGo);
+  letGoCancel.addEventListener("click", () => closeLetGo());
+  // A click on the dimmed page (the dialog box around the panel) cancels. The panel's own clicks do not.
+  letGoDialog.addEventListener("click", (event) => {
+    if (event.target === letGoDialog) closeLetGo();
   });
-  qs<HTMLButtonElement>("#confirmNo").addEventListener("click", () => {
-    qs<HTMLElement>("#confirm").hidden = true;
-    qs<HTMLButtonElement>("#letGo").focus();
+  letGoDialog.addEventListener("cancel", (event) => {
+    event.preventDefault();
+    closeLetGo();
   });
-  qs<HTMLButtonElement>("#confirmYes").addEventListener("click", () => {
+  letGoDialog.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      closeLetGo();
+      return;
+    }
+    if (event.key !== "Tab") return;
+    const items = letGoFocusable();
+    const first = items[0];
+    const last = items[items.length - 1];
+    if (!first || !last) {
+      event.preventDefault();
+      return;
+    }
+    const active = document.activeElement;
+    if (event.shiftKey) {
+      if (active === first || !letGoDialog.contains(active)) {
+        event.preventDefault();
+        last.focus();
+      }
+    } else if (active === last || !letGoDialog.contains(active)) {
+      event.preventDefault();
+      first.focus();
+    }
+  });
+  letGoDialog.addEventListener("close", () => {
+    if (letGoConfirmed) return;
+    if (!companionSection.hidden) qs<HTMLButtonElement>("#letGo").focus();
+  });
+  letGoConfirm.addEventListener("click", () => {
     const leaving = current();
+    if (!leaving) {
+      closeLetGo();
+      return;
+    }
+    letGoConfirmed = true;
+    closeLetGo();
     roster = {
       list: roster.list.filter((companion) => companion.id !== roster.currentId),
       currentId: null,
     };
     roster.currentId = roster.list[roster.list.length - 1]?.id ?? null;
     persist();
-    qs<HTMLElement>("#confirm").hidden = true;
     if (!roster.currentId) {
       view = "hatch";
       render();
@@ -761,14 +857,13 @@ function mount(): void {
       skyDay = skyInstant(now(), staying?.place.tz ?? browserZone());
       view = "companion";
       render();
+      qs<HTMLElement>("#cName").focus();
     }
-    if (leaving) {
-      // A shared companion's card is deleted from the server too (queued if offline).
-      if (loadShareSave(store).cards[leaving.id]) void import("./share/friendsUi").then((mod) => mod.letGoShared(friendsDeps, leaving.id)).catch(() => undefined);
-      phone.forget(leaving.id);
-      call.forget(leaving.id);
-      announce(`${leaving.name} has left this browser.`);
-    }
+    // A shared companion's card is deleted from the server too (queued if offline).
+    if (loadShareSave(store).cards[leaving.id]) void import("./share/friendsUi").then((mod) => mod.letGoShared(friendsDeps, leaving.id)).catch(() => undefined);
+    phone.forget(leaving.id);
+    call.forget(leaving.id);
+    announce(`${leaving.name} has left this browser.`);
   });
 
   qs<HTMLButtonElement>("#prevDay").addEventListener("click", () => {
@@ -789,6 +884,7 @@ function mount(): void {
     const picked = parseCivilDate(input.value);
     if (picked && companion) changeSky(noonInZone(picked.year, picked.month, picked.day, companion.place.tz));
     else if (companion) input.value = civilDateInput(skyDay, companion.place.tz);
+    showDateAU("#skyDate", "#skyDateAU");
   });
 
   function changeSky(next: Date): void {
@@ -811,6 +907,10 @@ function mount(): void {
     const companion = current();
     if (!companion) return;
     const today = civilDateInput(now(), companion.place.tz);
+    const cheer = qs<HTMLButtonElement>("#cheer");
+    cheer.classList.remove("cheer-pop");
+    void cheer.offsetWidth;
+    cheer.classList.add("cheer-pop");
     if (companion.cheeredDates.includes(today)) return;
     companion.cheeredDates = [...companion.cheeredDates, today];
     persist();
@@ -835,6 +935,15 @@ function mount(): void {
     }
   });
   armStatusTimer();
+
+  // The note box loads its own chunk, the same way the bug report form does.
+  qs<HTMLFormElement>("#rantForm").addEventListener("submit", (event) => {
+    event.preventDefault();
+    void import("./rant").then((mod) => mod.submitRant());
+  });
+  qs<HTMLButtonElement>("#rantAgain").addEventListener("click", () => {
+    void import("./rant").then((mod) => mod.writeAnother());
+  });
 
   render();
 }

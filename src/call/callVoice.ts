@@ -1,4 +1,6 @@
+import { apiUrl } from "../apiBase";
 import { spokenText, speak, stopSpeaking, type SpeakOptions, type SpeechEnv } from "./callSpeech";
+import type { LineSpec } from "./lineParts";
 import { VOICE_MAX_CHARS, VOICE_SPEED_MAX, VOICE_SPEED_MIN, type VoiceId } from "./voiceMap";
 
 /**
@@ -74,7 +76,8 @@ export function browserVoiceDeps(scope: typeof globalThis = globalThis): VoiceDe
   };
 }
 
-export type LineOptions = SpeakOptions & { voice: VoiceId };
+/** line is the engine recipe for the words (template ids and parameters). The server rebuilds the line from it; no text is sent. */
+export type LineOptions = SpeakOptions & { voice: VoiceId; line: LineSpec | null };
 
 let restUntil = 0;
 let current: { cancel(): void } | null = null;
@@ -105,7 +108,8 @@ export function speakLine(env: SpeechEnv, text: string, options: LineOptions, on
     onEnd();
     return false;
   }
-  if (!deps || line.length > VOICE_MAX_CHARS || serverVoiceResting(deps.now())) return speak(env, text, options, onEnd);
+  const recipe = options.line;
+  if (!deps || !recipe || line.length > VOICE_MAX_CHARS || serverVoiceResting(deps.now())) return speak(env, text, options, onEnd);
 
   current?.cancel();
   let finished = false;
@@ -136,7 +140,7 @@ export function speakLine(env: SpeechEnv, text: string, options: LineOptions, on
   };
 
   const speed = clampSpeed(options.rate);
-  const key = `${options.voice}|${speed}|${line}`;
+  const key = `${options.voice}|${speed}|${JSON.stringify(recipe)}`;
   const play = (blob: unknown): void => {
     if (cancelled || finished) return;
     playing = deps.play(blob, { onEnd: finish, onFail: fallBack });
@@ -149,10 +153,10 @@ export function speakLine(env: SpeechEnv, text: string, options: LineOptions, on
   }
   const timer = setTimeout(() => controller.abort(), deps.timeoutMs ?? VOICE_TIMEOUT_MS);
   deps
-    .fetch(VOICE_ROUTE, {
+    .fetch(apiUrl(VOICE_ROUTE), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text: line, voice: options.voice, speed }),
+      body: JSON.stringify({ voice: options.voice, speed, line: recipe }),
       signal: controller.signal,
     })
     .then(async (response) => {

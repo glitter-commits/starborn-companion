@@ -1,5 +1,5 @@
 import { castChart, BODIES, type NatalChart } from "../chart";
-import { elementOf, signOf } from "../format";
+import { APP_LOCALE, elementOf, signOf } from "../format";
 import type { IslandLife } from "../island";
 import { dayBand, rosterStatusFor } from "../status";
 import type { Companion, KeyValueStore } from "../storage";
@@ -57,22 +57,18 @@ const DOCK: readonly { icon: IconId; label: string }[] = [
 ];
 
 /** Glyphs drawn for this project (32 x 32, stroked in currentColor). No maker artwork and no emoji. */
-const GLYPHS: Record<Exclude<IconId, "calendar">, string> = {
+const GLYPHS: Partial<Record<Exclude<IconId, "calendar">, string>> = {
   photos: '<rect x="5" y="8" width="22" height="17" rx="2"/><circle cx="21" cy="13" r="2.5"/><path d="M5 22l6-6 5 5 3-3 8 7"/>',
-  wallet: '<rect x="5" y="9" width="22" height="16" rx="3"/><path d="M5 13h22"/><rect x="19" y="16" width="8" height="5" rx="1.5"/>',
   diary: '<path d="M9 5h14a2 2 0 0 1 2 2v20H11a2 2 0 0 1-2-2z"/><path d="M9 23a2 2 0 0 1 2-2h14"/><path d="M13 10h8M13 14h6"/>',
   goal: '<path d="M9 27V5"/><path d="M9 6h14l-4 5 4 5H9"/>',
   sky: '<path d="M19 6a10 10 0 1 0 7 15A8 8 0 0 1 19 6z"/><path d="M24 6l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1z"/>',
-  settings: '<circle cx="16" cy="16" r="4"/><path d="M16 5v4M16 23v4M5 16h4M23 16h4M8.2 8.2l2.9 2.9M20.9 20.9l2.9 2.9M8.2 23.8l2.9-2.9M20.9 11.1l2.9-2.9"/>',
-  call: '<path d="M10 6l4 5-2.5 2.5a12 12 0 0 0 7 7L21 18l5 4-2 3.5c-.8 1-2 1.3-3.2.9A20 20 0 0 1 6.6 13.2c-.4-1.2 0-2.4.9-3.2z"/>',
-  notes: '<rect x="8" y="5" width="16" height="22" rx="2"/><path d="M12 11h8M12 15h8M12 19h5"/>',
   feed: '<path d="M16 5l3.2 6.6 7.3 1-5.3 5.1 1.3 7.2L16 21.5l-6.5 3.4 1.3-7.2L5.5 12.6l7.3-1z"/>',
   lock: '<rect x="8" y="14" width="16" height="12" rx="2"/><path d="M11 14v-3a5 5 0 0 1 10 0v3"/><circle cx="16" cy="20" r="1.5"/>',
 };
 
 /**
- * Painted phone icons from the new icon set (128px WebP, about 2x the 60px tile). Wallet, Settings, Call and Notes
- * keep their drawn glyphs. The tile is aria-hidden and the button carries the app name as its label.
+ * Painted phone icons from the new icon set (128px WebP, about 2x the 60px tile).
+ * The tile is aria-hidden and the button carries the app name as its label.
  */
 const PAINTED_ICONS: Partial<Record<IconId, string>> = {
   lock: "key",
@@ -82,6 +78,10 @@ const PAINTED_ICONS: Partial<Record<IconId, string>> = {
   feed: "s-swirl",
   goal: "star-orb",
   diary: "chick",
+  wallet: "wallet",
+  settings: "settings",
+  call: "call",
+  notes: "notes",
 };
 
 function paintedIcon(name: string): HTMLImageElement {
@@ -117,20 +117,24 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, t
   return node;
 }
 
-function glyphSvg(id: Exclude<IconId, "calendar">): string {
-  return `<svg viewBox="0 0 32 32" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${GLYPHS[id]}</svg>`;
+function glyphSvg(id: Exclude<IconId, "calendar">): string | null {
+  const shape = GLYPHS[id];
+  if (!shape) return null;
+  return `<svg viewBox="0 0 32 32" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${shape}</svg>`;
 }
 
 /** A small fixed star field for the wallpaper (same every time, so the screen never flickers). */
 const STARS = [[40, 60], [92, 140], [330, 90], [300, 210], [60, 420], [350, 470], [150, 560], [260, 620], [30, 250], [365, 330], [210, 40], [120, 300]] as const;
 
 function shortDate(date: string): string {
-  return new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(`${date}T12:00:00Z`));
+  return new Intl.DateTimeFormat(APP_LOCALE, { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(`${date}T12:00:00Z`));
 }
 
 /** Wallpaper: the sigil idea, a glow tinted by the Sun's element with the planets placed by longitude. */
-export function wallpaperSvg(natal: NatalChart): string {
+export function wallpaperSvg(natal: NatalChart, prefix = "phone"): string {
   const glow = ELEMENT_VAR[elementOf(natal.planets.Sun.lon)];
+  const baseId = `${prefix}Base`;
+  const glowId = `${prefix}Glow`;
   const dots = BODIES.map((body) => {
     const angle = ((natal.planets[body].lon - natal.ascendant + 180) * Math.PI) / 180;
     const x = 195 + Math.cos(angle) * 150;
@@ -138,9 +142,9 @@ export function wallpaperSvg(natal: NatalChart): string {
     return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3" fill="var(--gold)"/>`;
   }).join("");
   return `<svg class="phone-wallpaper" viewBox="0 0 390 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
-    <defs><radialGradient id="phoneBase" cx="50%" cy="38%" r="75%"><stop offset="0" stop-color="var(--ph-glow)"/><stop offset="0.45" stop-color="var(--ph-glow-2)"/><stop offset="1" stop-color="var(--ph-bg)"/></radialGradient><radialGradient id="phoneGlow" cx="50%" cy="43%" r="60%"><stop offset="0" stop-color="${glow}" stop-opacity="0.18"/><stop offset="1" stop-color="${glow}" stop-opacity="0"/></radialGradient></defs>
-    <rect width="390" height="700" fill="url(#phoneBase)"/>
-    <rect width="390" height="700" fill="url(#phoneGlow)"/>
+    <defs><radialGradient id="${baseId}" cx="50%" cy="38%" r="75%"><stop offset="0" stop-color="var(--ph-glow)"/><stop offset="0.45" stop-color="var(--ph-glow-2)"/><stop offset="1" stop-color="var(--ph-bg)"/></radialGradient><radialGradient id="${glowId}" cx="50%" cy="43%" r="60%"><stop offset="0" stop-color="${glow}" stop-opacity="0.18"/><stop offset="1" stop-color="${glow}" stop-opacity="0"/></radialGradient></defs>
+    <rect width="390" height="700" fill="url(#${baseId})"/>
+    <rect width="390" height="700" fill="url(#${glowId})"/>
     ${STARS.map(([x, y], index) => `<circle cx="${x}" cy="${y}" r="${index % 3 === 0 ? 1.4 : 0.9}" fill="#ffffff" fill-opacity="0.7"/>`).join("")}
     <circle cx="195" cy="300" r="150" fill="none" stroke="var(--gold)" stroke-opacity="0.45"/>
     <circle cx="195" cy="300" r="120" fill="none" stroke="var(--gold)" stroke-opacity="0.3" stroke-dasharray="2 5"/>
@@ -182,6 +186,7 @@ function authorShade(author: string): number {
 export function mountPhone(deps: PhoneDeps): PhoneHandle {
   const button = document.querySelector<HTMLButtonElement>("#phoneBtn");
   const badge = document.querySelector<HTMLElement>("#phoneNew");
+  const dockLabel = document.querySelector<HTMLElement>("#phoneDockLabel");
   const dialog = document.querySelector<HTMLDialogElement>("#phoneDialog");
   const screenHost = document.querySelector<HTMLElement>("#phoneScreen");
   const title = document.querySelector<HTMLElement>("#phoneTitle");
@@ -201,6 +206,8 @@ export function mountPhone(deps: PhoneDeps): PhoneHandle {
   let openedBefore: string | null = null;
   let clockTimer = 0;
   if (dialog) dialog.dataset.phoneTheme = theme;
+  const textPhone = document.querySelector<HTMLElement>(".text-phone-device");
+  if (textPhone) textPhone.dataset.phoneTheme = theme;
 
   function persist(): void {
     if (!savePhone(deps.store, save)) deps.announce("This browser did not keep that. It will stay until you close the tab.");
@@ -209,6 +216,8 @@ export function mountPhone(deps: PhoneDeps): PhoneHandle {
   function setTheme(next: PhoneTheme): void {
     theme = next;
     if (dialog) dialog.dataset.phoneTheme = next;
+    const textPhone = document.querySelector<HTMLElement>(".text-phone-device");
+    if (textPhone) textPhone.dataset.phoneTheme = next;
     deps.announce(`Phone theme: ${PHONE_THEME_LABEL[next]}`);
     if (!savePhoneTheme(deps.store, next)) deps.announce("This browser did not keep that. It will stay until you close the tab.");
   }
@@ -249,7 +258,7 @@ export function mountPhone(deps: PhoneDeps): PhoneHandle {
   function clockText(): { time: string; date: string } {
     const zone = browserZone();
     const clock = zonedClock(deps.now(), zone);
-    const date = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: zone }).format(deps.now());
+    const date = new Intl.DateTimeFormat(APP_LOCALE, { weekday: "long", day: "numeric", month: "long", timeZone: zone }).format(deps.now());
     return { time: `${String(clock.hour).padStart(2, "0")}:${String(clock.minute).padStart(2, "0")}`, date };
   }
 
@@ -261,7 +270,10 @@ export function mountPhone(deps: PhoneDeps): PhoneHandle {
     if (painted) {
       icon.dataset.painted = "true";
       icon.append(paintedIcon(painted));
-    } else icon.innerHTML = glyphSvg(SOURCE_ICON[source].icon);
+    } else {
+      const shape = glyphSvg(SOURCE_ICON[source].icon);
+      if (shape) icon.innerHTML = shape;
+    }
     return icon;
   }
 
@@ -349,7 +361,7 @@ export function mountPhone(deps: PhoneDeps): PhoneHandle {
     host.append(inner);
   }
 
-  /** One glossy icon button. Seven apps use painted icons from the new icon set; the rest keep their drawn glyphs. */
+  /** One glossy icon button. Home and dock apps use painted icons from the icon set. */
   function iconButton(icon: IconId, label: string, today: string, badgeCount: number, badgeWord: string): HTMLButtonElement {
     const open = el("button", "phone-app");
     open.type = "button";
@@ -366,12 +378,15 @@ export function mountPhone(deps: PhoneDeps): PhoneHandle {
         const day = new Date(`${today}T12:00:00Z`);
         const plate = el("span", "phone-icon-date");
         plate.append(
-          el("span", "phone-icon-weekday", new Intl.DateTimeFormat("en-GB", { weekday: "short", timeZone: "UTC" }).format(day)),
+          el("span", "phone-icon-weekday", new Intl.DateTimeFormat(APP_LOCALE, { weekday: "short", timeZone: "UTC" }).format(day)),
           el("span", "phone-icon-day", String(day.getUTCDate())),
         );
         tile.append(plate);
       }
-    } else if (icon !== "calendar") tile.innerHTML = glyphSvg(icon);
+    } else if (icon !== "calendar") {
+      const shape = glyphSvg(icon);
+      if (shape) tile.innerHTML = shape;
+    }
     if (badgeCount > 0) {
       const dot = el("span", "phone-badge", String(badgeCount));
       dot.setAttribute("aria-hidden", "true");
@@ -474,7 +489,7 @@ export function mountPhone(deps: PhoneDeps): PhoneHandle {
     const daysIn = new Date(Date.UTC(year, month, 0)).getUTCDate();
     const marked = new Map<string, number>();
     for (const item of life.calendar) marked.set(item.date, (marked.get(item.date) ?? 0) + 1);
-    const caption = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric", timeZone: "UTC" }).format(first);
+    const caption = new Intl.DateTimeFormat(APP_LOCALE, { month: "long", year: "numeric", timeZone: "UTC" }).format(first);
     const wrap = el("div", "phone-cal");
     const table = el("table", "phone-month");
     table.append(el("caption", "phone-cal-month", caption));
@@ -633,7 +648,10 @@ export function mountPhone(deps: PhoneDeps): PhoneHandle {
     screenHost.replaceChildren();
     screenHost.dataset.screen = screen;
     if (dialog) dialog.dataset.screen = screen;
-    if (statusTime) statusTime.textContent = clockText().time;
+    const clockNow = clockText().time;
+    if (statusTime) statusTime.textContent = clockNow;
+    const letterTime = document.querySelector<HTMLElement>("#letterTime");
+    if (letterTime) letterTime.textContent = clockNow;
     if (!life) {
       screenHost.append(el("p", "", "The phone did not open this time."));
       return;
@@ -672,6 +690,8 @@ export function mountPhone(deps: PhoneDeps): PhoneHandle {
     clockTimer = window.setInterval(() => {
       const { time } = clockText();
       if (statusTime) statusTime.textContent = time;
+      const letterTime = document.querySelector<HTMLElement>("#letterTime");
+      if (letterTime) letterTime.textContent = time;
       if (screen !== "lock") return;
       const node = document.querySelector<HTMLElement>("#phoneClock");
       if (node) {
@@ -710,7 +730,16 @@ export function mountPhone(deps: PhoneDeps): PhoneHandle {
     const life = lifeOf(companion);
     const previous = save.openedAt[companion.id] ?? null;
     const { fresh } = newSince(life?.notifications ?? [], previous, companion.place.tz);
-    if (badge) badge.hidden = previous === null || fresh.length === 0;
+    // Option B dock pill: "<Name>'s Phone", with the same new-since-last-open count the old
+    // "· new" marker used (hidden on the first open and at zero).
+    const dockName = `${companion.name}'s Phone`;
+    if (dockLabel) dockLabel.textContent = dockName;
+    const newCount = previous === null ? 0 : fresh.length;
+    if (badge) {
+      badge.hidden = newCount === 0;
+      badge.textContent = String(newCount);
+    }
+    button.setAttribute("aria-label", newCount > 0 ? `${dockName}, ${newCount} new` : dockName);
     if (!dialog?.hasAttribute("open")) return;
     // Repainting replaces the screen, so put focus back where goTo() left it (the "glide to wake" button on the lock screen).
     const hadFocus = Boolean(screenHost && document.activeElement && screenHost.contains(document.activeElement));

@@ -1,0 +1,162 @@
+/* Button states and the islands glow. Kept out of style.css, which stays free of hover rules and shadows. */
+
+.button, .icon-button {
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+
+.button:hover, .icon-button:hover {
+  background: color-mix(in srgb, var(--gold) 14%, transparent);
+  border-color: var(--gold);
+}
+
+.button:active, .icon-button:active {
+  background: color-mix(in srgb, var(--gold) 28%, transparent);
+}
+
+.button.primary:hover {
+  background: color-mix(in srgb, var(--gold) 88%, white);
+  color: var(--on-gold);
+}
+
+.button.primary:active {
+  background: color-mix(in srgb, var(--gold) 80%, black);
+  color: var(--on-gold);
+}
+
+.home-tabs .button[aria-pressed="true"]:hover,
+.home-tabs .button[aria-pressed="true"]:active {
+  background: var(--pill-bg);
+  color: var(--gold);
+  border-color: var(--gold);
+}
+
+.button:disabled:hover, .icon-button:disabled:hover,
+.button:disabled:active, .icon-button:disabled:active {
+  background: transparent;
+}
+
+.button.primary:disabled, .button.primary:disabled:hover, .button.primary:disabled:active {
+  background: var(--gold);
+  color: var(--on-gold);
+}
+
+.button.share-danger:hover, .button.share-danger:active {
+  background: color-mix(in srgb, var(--danger) 16%, transparent);
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+.button.star-button {
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
+}
+
+.button.star-button-hatch:hover {
+  background:
+    radial-gradient(circle at 28% 18%, color-mix(in srgb, white 55%, var(--gold)), transparent 46%),
+    linear-gradient(180deg, color-mix(in srgb, var(--gold) 78%, white), color-mix(in srgb, var(--gold) 92%, white));
+  color: var(--on-gold);
+  border-color: color-mix(in srgb, var(--gold) 70%, white);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--gold) 45%, transparent), 0 0 18px color-mix(in srgb, var(--gold) 55%, transparent);
+}
+
+.button.star-button-hatch:active {
+  background: color-mix(in srgb, var(--gold) 82%, black);
+  color: var(--on-gold);
+  box-shadow: none;
+}
+
+.button.star-button-release:hover {
+  background:
+    radial-gradient(circle at 18% 0%, color-mix(in srgb, var(--ember) 48%, transparent), transparent 58%),
+    color-mix(in srgb, var(--ember) 14%, var(--panel));
+  color: var(--ember);
+  border-color: var(--ember);
+  box-shadow: 0 0 16px color-mix(in srgb, var(--ember) 42%, transparent);
+}
+
+.button.star-button-release:active {
+  background: color-mix(in srgb, var(--ember) 24%, var(--panel));
+  color: var(--ember);
+  box-shadow: none;
+}
+
+.button.letgo-confirm:hover {
+  background: color-mix(in srgb, var(--ember) 84%, white);
+  color: var(--on-ember);
+  border-color: var(--ember);
+  box-shadow: 0 0 16px color-mix(in srgb, var(--ember) 45%, transparent);
+}
+
+.button.letgo-confirm:active {
+  background: color-mix(in srgb, var(--ember) 82%, black);
+  color: var(--on-ember);
+  box-shadow: none;
+}
+
+.rant-send:hover {
+  background: color-mix(in srgb, var(--gold) 16%, transparent);
+  color: var(--gold);
+  border-color: var(--gold);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--gold) 45%, transparent);
+}
+
+.rant-send:active {
+  background: color-mix(in srgb, var(--gold) 28%, transparent);
+  box-shadow: none;
+}
+
+.islands-teaser {
+  animation: islands-glow 5.6s ease-in-out infinite;
+}
+
+.islands-teaser::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 32%, color-mix(in srgb, var(--gold) 22%, transparent) 50%, transparent 68%);
+  transform: translateX(-70%);
+  animation: islands-sheen 7.5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.islands-teaser-sky { animation: islands-drift 8s ease-in-out infinite; }
+
+.islands-teaser:hover {
+  border-color: var(--gold);
+}
+
+.coming-soon-card {
+  transition: transform 180ms ease;
+}
+.coming-soon-card:hover {
+  transform: rotate(0deg) translateY(-4px);
+}
+
+@keyframes islands-glow {
+  50% { border-color: var(--gold); background-color: color-mix(in srgb, var(--gold) 8%, transparent); }
+}
+
+@keyframes islands-sheen {
+  55%, 100% { transform: translateX(70%); }
+}
+
+@keyframes islands-drift {
+  50% { transform: translateY(-3px); }
+}
+
+.cheer-button:hover {
+  border-color: var(--gold);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--gold) 40%, transparent);
+}
+.cheer-button[aria-pressed="true"]:hover {
+  background: color-mix(in srgb, var(--gold) 26%, var(--panel));
+  color: var(--gold);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button, .icon-button, .button.star-button, .cheer-button { transition: none; }
+  .cheer-button.cheer-pop .cheer-spark { animation: none; }
+  .coming-soon-card { transition: none; }
+  .coming-soon-card:hover { transform: none; }
+  .islands-teaser, .islands-teaser::after, .islands-teaser-sky { animation: none; }
+}

@@ -115,7 +115,7 @@
   }
   function when(iso) {
     var d = new Date(iso);
-    return isNaN(d.getTime()) ? String(iso || "") : d.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+    return isNaN(d.getTime()) ? String(iso || "") : d.toLocaleString("en-AU", { dateStyle: "short", timeStyle: "short" });
   }
 
   /* A bug report from the player's "Report a bug" form: what they typed (text only) and basic device info. */

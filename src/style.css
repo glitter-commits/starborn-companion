@@ -20,6 +20,8 @@
   --water: #8ec0e0;
   --danger: #e58a8a;
   --friend-pin: #8ec0e0;
+  --sticker-paper: #f8effa;
+  --sticker-ink: #1a1408;
   /* Hatchery egg orb and sigil: twilight amethyst fading into the plum night. */
   --egg-core: #6b3a8f;
   --egg-edge: #150c1f;
@@ -69,7 +71,12 @@ body {
     var(--bg);
   color: var(--ink);
   font: 16px/1.55 Inter, "Noto Sans Symbols", "Segoe UI Symbol", "DejaVu Sans", sans-serif;
-  padding-bottom: env(safe-area-inset-bottom);
+  /* Notch and home indicator. Zero when the device has none, including a desktop browser.
+     The installed app also sets --safe-area-inset-* when it draws under the system bars. */
+  padding-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+  padding-right: var(--safe-area-inset-right, env(safe-area-inset-right, 0px));
+  padding-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+  padding-left: var(--safe-area-inset-left, env(safe-area-inset-left, 0px));
 }
 
 h1, h2, h3 {
@@ -209,6 +216,16 @@ a.brand {
   background: transparent;
   color: var(--gold);
   font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+}
+
+.button, .icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-align: center;
 }
 
 .roster-button { padding: 0 14px; white-space: nowrap; }
@@ -216,6 +233,7 @@ a.brand {
 .button.primary {
   background: var(--gold);
   color: var(--on-gold);
+  border-color: var(--gold);
 }
 
 /* The active pill: a plum (dark) or pearl (light) fill with a gold border and gold text. */
@@ -228,6 +246,18 @@ a.brand {
 .button { padding: 0 18px; }
 
 .icon-button { min-width: 44px; padding: 0 12px; }
+
+.button:disabled, .icon-button:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.phone-entry .button,
+.home-hub .button,
+.home-tabs .button[data-home-view] {
+  flex: 1 1 auto;
+  min-width: min(100%, 9.25rem);
+}
 
 button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a.brand:focus-visible, .site-links a:focus-visible, .site-footer a:focus-visible {
   outline: 2px solid var(--ember);
@@ -259,6 +289,9 @@ h1 { font-size: clamp(32px, 7vw, 48px); color: var(--gold); }
 textarea { min-height: 96px; resize: vertical; font-family: inherit; line-height: 1.45; }
 
 .field { display: grid; gap: 6px; font-size: 14px; font-weight: 600; }
+/* The DD/MM/YYYY (en-AU) readout under each native date input, which draws in the device's locale. */
+.date-au { font-size: 12px; font-weight: 400; color: var(--dim); font-variant-numeric: tabular-nums; }
+.date-au:empty { display: none; }
 
 input, select, textarea {
   width: 100%;
@@ -353,6 +386,8 @@ input, select, textarea {
 @keyframes twinkle { from { opacity: 0.35; } to { opacity: 1; } }
 
 .layout { display: grid; gap: 16px; }
+/* Below 900px the stack adds nothing: Today's sky and the text stay plain items of the page grid, after the room and before the natal chart. */
+.today-stack { display: contents; }
 
 .card, .letter {
   border: 1px solid var(--line);
@@ -465,18 +500,30 @@ input, select, textarea {
 
 .diary { margin: 0; }
 
-.diary summary {
-  cursor: pointer;
-  font-family: Cinzel, Georgia, serif;
-  font-size: 20px;
-  color: var(--gold);
-}
+.rant-card { display: grid; gap: 8px; align-content: start; }
+.rant-form { display: grid; gap: 10px; }
+.rant-form textarea { min-height: 120px; resize: vertical; }
+.rant-row { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
+.rant-status { flex: 1 1 auto; min-height: 1.4em; }
+.rant-status[data-state="error"] { color: var(--ember); font-weight: 600; }
+.rant-send { width: 44px; height: 44px; border-radius: 50%; padding: 0; color: var(--gold); }
+.rant-send svg { width: 22px; height: 22px; display: block; }
+.rant-sent { display: grid; gap: 10px; align-content: start; }
+.rant-sent p:focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }
 
-.diary summary:focus-visible {
+.diary .section-title:focus-visible {
   outline: 2px solid var(--ember);
   outline-offset: 2px;
 }
 
+.diary { display: flex; flex-direction: column; min-height: 0; }
+.diary-entries {
+  order: 1;
+  max-height: min(28rem, 70vh);
+  overflow-y: auto;
+  min-height: 0;
+}
+#diaryFold { order: 2; }
 .diary-entry {
   margin-top: 14px;
   padding-top: 12px;
@@ -490,16 +537,50 @@ input, select, textarea {
   color: var(--dim);
 }
 
-.milestone-list {
-  margin: 12px 0 0;
-  padding-left: 1.2em;
+.goal-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 12px; }
+.goal-progress { margin: 0; color: var(--gold); font-weight: 600; font-size: 14px; }
+.milestone-trail {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0 0 0 4px;
   display: grid;
-  gap: 6px;
+  gap: 0;
 }
-
-.milestone-list li[data-state="done"] { color: var(--dim); }
-
-.milestone-list li[data-state="now"] { font-weight: 600; }
+.milestone-trail li {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+  position: relative;
+  padding: 0 0 14px;
+}
+.milestone-trail li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: 13px;
+  top: 22px;
+  bottom: 0;
+  width: 2px;
+  background: color-mix(in srgb, var(--gold) 45%, var(--line));
+}
+.milestone-mark { width: 22px; height: 22px; color: var(--line); margin-top: 1px; }
+.milestone-trail li[data-state="done"] .milestone-mark { color: var(--gold); }
+.milestone-trail li[data-state="done"] .milestone-label { color: var(--dim); }
+.milestone-trail li[data-state="now"] .milestone-mark { color: var(--ember); }
+.milestone-trail li[data-state="now"] .milestone-label { font-weight: 600; }
+.milestone-trail li[data-state="ahead"] .milestone-mark { color: color-mix(in srgb, var(--gold) 35%, var(--line)); }
+.cheer-button { gap: 8px; }
+.cheer-spark { width: 16px; height: 16px; flex: none; display: block; }
+.cheer-button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--gold) 18%, var(--panel));
+  color: var(--gold);
+  border-color: var(--gold);
+}
+.cheer-button.cheer-pop .cheer-spark { animation: cheer-pop 0.45s ease; }
+@keyframes cheer-pop {
+  40% { transform: scale(1.35) rotate(16deg); }
+  100% { transform: none; }
+}
 
 .celebration {
   margin-top: 12px;
@@ -524,26 +605,123 @@ input, select, textarea {
   font-weight: 700;
 }
 
-.bubble {
-  justify-self: start;
-  max-width: 40em;
-  background: var(--gold);
-  color: var(--on-gold);
-  border-radius: 16px 16px 16px 4px;
-  padding: 12px 14px;
-  font-weight: 500;
+.letter.text-phone {
+  container-type: inline-size;
+  background: transparent;
+  border: 0;
+  padding: 0;
 }
-
-.confirm {
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 12px;
+.text-phone-row {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  width: 100%;
+}
+.text-phone-aside {
   display: grid;
-  gap: 10px;
-  background: var(--panel);
+  justify-items: center;
+  gap: 1.75rem;
+  max-width: 16rem;
+  text-align: center;
+}
+.text-phone-why { display: grid; justify-items: center; gap: 0.35rem; }
+.text-phone-kicker,
+.letter.text-phone .why {
+  margin: 0;
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 1.35rem;
+  line-height: 1.25;
+  font-style: normal;
+}
+.text-phone-kicker {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+}
+.letter.text-phone .character {
+  margin: 0;
+  width: auto;
+  color: color-mix(in srgb, var(--ink) 88%, transparent);
+  font-weight: 400;
+  font-style: italic;
+  font-size: 1.2rem;
+  line-height: 1.35;
+}
+@container (min-width: 520px) {
+  .text-phone-row { flex-direction: row; align-items: center; justify-content: center; gap: 20px; }
+  .text-phone-aside { order: -1; flex: 1 1 0; min-width: 0; }
+  .text-phone-device { flex: 0 0 auto; }
 }
 
-.wheel svg { width: 100%; height: auto; display: block; }
+/* Hatch another and Let them go: a pair, still the app's gold and ember, set apart from the plain outline buttons. */
+.star-button { gap: 8px; }
+.star-button-icon { width: 16px; height: 16px; flex: none; display: block; }
+.star-button-hatch {
+  border-color: color-mix(in srgb, var(--gold) 72%, white);
+  background:
+    radial-gradient(circle at 28% 18%, color-mix(in srgb, white 42%, var(--gold)), transparent 46%),
+    linear-gradient(180deg, color-mix(in srgb, var(--gold) 88%, white), var(--gold));
+  color: var(--on-gold);
+}
+.star-button-release {
+  border-color: var(--ember);
+  background:
+    radial-gradient(circle at 18% 0%, color-mix(in srgb, var(--ember) 34%, transparent), transparent 58%),
+    var(--panel);
+  color: var(--ember);
+}
+
+/* Let them go: a modal farewell. The dialog box covers the viewport so a click
+   outside the panel hits the dialog itself; the dim layer is the backdrop. */
+.letgo-dialog {
+  margin: 0;
+  border: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  background: transparent;
+  color: var(--ink);
+}
+.letgo-dialog[open] {
+  display: grid;
+  place-items: center;
+  padding:
+    var(--safe-area-inset-top, env(safe-area-inset-top, 0px))
+    var(--safe-area-inset-right, env(safe-area-inset-right, 0px))
+    var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))
+    var(--safe-area-inset-left, env(safe-area-inset-left, 0px));
+}
+.letgo-dialog::backdrop { background: color-mix(in srgb, var(--bg) 82%, transparent); }
+.letgo-panel {
+  width: min(28rem, calc(100vw - 32px));
+  display: grid;
+  gap: 12px;
+  padding: 22px 20px 18px;
+  border: 1px solid color-mix(in srgb, var(--gold) 62%, var(--line));
+  border-radius: 16px;
+  background:
+    radial-gradient(ellipse 80% 70% at 0% 0%, color-mix(in srgb, var(--gold) 22%, transparent), transparent 62%),
+    radial-gradient(ellipse 55% 45% at 100% 100%, color-mix(in srgb, var(--ember) 16%, transparent), transparent 58%),
+    var(--panel);
+}
+.letgo-stars { display: flex; gap: 6px; margin: 0; color: var(--gold); }
+.letgo-stars svg { width: 14px; height: 14px; display: block; }
+.letgo-stars svg:nth-child(2) { width: 18px; height: 18px; }
+.letgo-panel h2 { color: var(--gold); font-size: 26px; }
+.letgo-text { margin: 0; }
+.letgo-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+.letgo-confirm {
+  background: var(--ember);
+  color: var(--on-ember);
+  border-color: var(--ember);
+}
+
+.wheel { min-width: 0; }
+.wheel svg { width: 100%; max-width: 100%; height: auto; display: block; }
 
 .positions { margin-top: 10px; }
 
@@ -567,16 +745,8 @@ input, select, textarea {
 }
 
 @media (min-width: 900px) {
+  /* Where each card sits from 900px is set by grid-template-areas further down, next to the Sky & Room rules. */
   .layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
-  .who { grid-column: 1; grid-row: 1; }
-  .traits-card { grid-column: 1; grid-row: 2; }
-  .wheel-card { grid-column: 2; grid-row: 1 / span 2; }
-  .sky { grid-column: 1; grid-row: 3; }
-  .letter { grid-column: 2; grid-row: 3; }
-  .diary { grid-column: 1 / -1; grid-row: 4; }
-  #goalCard { grid-column: 1 / -1; grid-row: 5; }
-  .actions { grid-column: 1 / -1; grid-row: 6; }
-  .confirm { grid-column: 1 / -1; grid-row: 7; }
 }
 
 @media (max-width: 420px) {
@@ -593,11 +763,63 @@ input, select, textarea {
 }
 
 @media (forced-colors: active) {
-  button, input, select, .card, .letter { border: 1px solid ButtonText; }
+  button, input, select, .card, .letter, .letgo-panel { border: 1px solid ButtonText; }
+  .star-button-hatch, .letgo-confirm { background: ButtonFace; color: ButtonText; }
+  .letgo-dialog::backdrop { background: Canvas; }
 }
 
 /* Phase 3A: their phone. The frame is the only 28px radius in the app (D2). */
 .phone-entry { margin-top: 14px; }
+
+/* Option B dock: one gold-rimmed floating pill, clear of the home indicator. No shadow (D2). */
+.phone-dock-pill {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(14px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  max-width: calc(100vw - 24px);
+  padding: 8px 18px;
+  border: 2px solid var(--gold);
+  border-radius: 999px;
+  background: var(--pill-bg);
+  color: var(--gold);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+}
+
+.phone-dock-icon { width: 30px; height: 30px; flex: none; }
+.phone-dock-icon-body { fill: currentColor; }
+.phone-dock-icon-screen { fill: var(--pill-bg); }
+.phone-dock-icon-star { fill: currentColor; }
+.phone-dock-icon-speaker, .phone-dock-icon-home { fill: var(--pill-bg); }
+
+.phone-dock-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.phone-dock-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--ember);
+  color: var(--on-ember);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* Keep the footer reachable clear of the floating pill while a Starling is showing. */
+body:has(#companion:not([hidden])) .site-footer {
+  padding-bottom: calc(88px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
+}
 
 .phone {
   padding: 8px;
@@ -613,7 +835,17 @@ input, select, textarea {
 
 .phone::backdrop { background: color-mix(in srgb, var(--bg) 82%, transparent); }
 
-.phone[open] { display: block; position: fixed; inset: 0; z-index: 5; }
+.phone[open] {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  padding:
+    max(8px, var(--safe-area-inset-top, env(safe-area-inset-top, 0px)))
+    max(8px, var(--safe-area-inset-right, env(safe-area-inset-right, 0px)))
+    max(8px, var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)))
+    max(8px, var(--safe-area-inset-left, env(safe-area-inset-left, 0px)));
+}
 
 .phone-frame {
   height: 100%;
@@ -654,6 +886,7 @@ input, select, textarea {
 .phone-wallpaper {
   position: absolute;
   inset: 0;
+  z-index: 0;
   width: 100%;
   height: 100%;
   pointer-events: none;
@@ -994,14 +1227,36 @@ img.charm-icon-painted { width: 48px; height: 48px; object-fit: contain; filter:
 .phone-latest-thumb svg { width: 100%; height: auto; display: block; border-radius: 8px; }
 
 @media (min-width: 900px) {
-  .home-card { grid-column: 1 / -1; grid-row: 3; }
-  .sky { grid-row: 4; }
-  .letter { grid-row: 4; }
-  .diary { grid-row: 5; }
-  #goalCard { grid-row: 6; }
-  .actions { grid-row: 7; }
-  .confirm { grid-row: 8; }
-  .home-body { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: start; }
+  .home-card { grid-area: home; align-self: start; }
+  /* Profile, From the chart, and the natal chart stack in the left column. Sky & Room
+     fills the right column beside those three. The week sits under the room, beside
+     today's sky and the text, and scrolls inside itself when the days pile up.
+     The goal and the hatch buttons stay on the left, with Rant at Ruby beside them.
+     Phones keep page order. */
+  .layout {
+    grid-template-areas:
+      "who home"
+      "traits home"
+      "wheel home"
+      "today diary"
+      "goal rant"
+      "actions rant";
+    grid-template-rows: auto auto minmax(auto, 1fr) auto auto auto;
+  }
+  .who { grid-area: who; }
+  .traits-card { grid-area: traits; }
+  .wheel-card {
+    grid-area: wheel;
+    align-self: start;
+    min-width: 0;
+  }
+  .today-stack { grid-area: today; display: grid; gap: 16px; align-content: start; }
+  .diary { grid-area: diary; align-self: start; }
+  #goalCard { grid-area: goal; }
+  .actions { grid-area: actions; align-self: end; }
+  .rant-card { grid-area: rant; align-self: stretch; }
+  /* Half the page is too narrow for the room and its side panel side by side: the panel goes under the room. */
+  .home-body { grid-template-columns: minmax(0, 1fr); align-items: start; }
   .home-stage { aspect-ratio: 5 / 4; }
   /* The room stays in view while the player scrolls the long Colours picker. Sticky needs no clipped ancestor; none of the parents clip. */
   .home-stage { position: sticky; top: 16px; align-self: start; }
@@ -1208,77 +1463,209 @@ img.pr-held[hidden] { display: none; }
 .home-legend-dot-other { background: var(--gold); border-color: var(--gold); }
 .home-legend-dot-friend { background: var(--friend-pin); border-color: var(--friend-pin); }
 
-/* Coming Soon / In Development: a quiet look ahead, below the hatchery and the companion cards. */
-.coming-soon {
-  margin-top: 48px;
-  padding: 32px 0 8px;
-  border-top: 1px solid var(--line);
-  display: grid;
-  gap: 22px;
+/* The islands, still closed: a glowing card on the Starling page and a larger one on the hatchery. */
+.islands-teaser {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  margin: 0;
+  padding: 14px 16px;
+  overflow: hidden;
+  border-radius: 16px;
+  border: 1px solid color-mix(in srgb, var(--gold) 58%, var(--line));
+  background:
+    radial-gradient(ellipse 70% 140% at 0% 50%, color-mix(in srgb, var(--gold) 24%, transparent), transparent 62%),
+    radial-gradient(ellipse 46% 90% at 100% 0%, color-mix(in srgb, var(--ember) 16%, transparent), transparent 58%),
+    linear-gradient(155deg, var(--panel-soft), var(--panel));
+  color: var(--ink);
+  font: inherit;
+  font-weight: 400;
+  text-align: left;
+  cursor: pointer;
 }
 
-.coming-soon-head { display: grid; gap: 4px; max-width: 68ch; }
-.coming-soon-head .kicker { margin: 0; }
+.islands-teaser-sky, .islands-teaser-copy { position: relative; z-index: 1; }
+
+.islands-teaser-sky {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 32% 32%, color-mix(in srgb, var(--gold) 88%, white) 0 7px, transparent 8px),
+    radial-gradient(circle at 70% 66%, color-mix(in srgb, var(--ember) 80%, transparent) 0 2.5px, transparent 3.5px),
+    radial-gradient(circle at 22% 74%, var(--gold) 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--gold) 16%, var(--panel)), color-mix(in srgb, var(--bg) 62%, var(--ink)));
+}
+
+.islands-teaser-copy { display: grid; gap: 2px; min-width: 0; }
+
+.islands-teaser-kicker {
+  margin: 0;
+  font-family: Cinzel, Georgia, serif;
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ember);
+}
+
+.islands-teaser-title {
+  margin: 0;
+  font-family: Cinzel, Georgia, serif;
+  font-size: clamp(22px, 4vw, 28px);
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--gold);
+}
+
+.islands-teaser-line {
+  margin: 2px 0 0;
+  color: var(--dim);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.islands-teaser-action {
+  margin-top: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.islands-teaser:focus-visible {
+  outline: 2px solid var(--ember);
+  outline-offset: 3px;
+}
+
+.islands-teaser[aria-pressed="true"] {
+  border-color: var(--gold);
+  background:
+    radial-gradient(ellipse 70% 140% at 0% 50%, color-mix(in srgb, var(--gold) 32%, transparent), transparent 62%),
+    linear-gradient(155deg, var(--panel-soft), var(--panel));
+}
+
+.islands-hero {
+  padding: 22px 20px;
+  cursor: default;
+}
+
+.islands-hero .islands-teaser-sky { width: 72px; height: 72px; }
+.islands-hero .islands-teaser-title { font-size: clamp(28px, 6vw, 40px); }
+
+#companion:not([hidden]) ~ #comingSoon .islands-hero { display: none; }
+
+/* Coming Soon / In Development: a sneak-peek zone, sticker cards on the dark page. */
+.coming-soon {
+  margin-top: 48px;
+  padding: 28px 8px 12px;
+  border-top: 1px dashed color-mix(in srgb, var(--gold) 55%, var(--line));
+  display: grid;
+  gap: 22px;
+  background:
+    radial-gradient(ellipse 40% 30% at 8% 0%, color-mix(in srgb, var(--gold) 16%, transparent), transparent 70%),
+    radial-gradient(ellipse 36% 28% at 100% 12%, color-mix(in srgb, var(--ember) 14%, transparent), transparent 72%),
+    linear-gradient(180deg, color-mix(in srgb, var(--panel) 55%, transparent), transparent 42%);
+}
+
+.coming-soon-head { display: grid; gap: 6px; max-width: 68ch; }
+.coming-soon-head .kicker {
+  margin: 0;
+  justify-self: start;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 82%, var(--gold));
+  color: var(--on-gold);
+  font-family: Inter, "Segoe UI", sans-serif;
+  letter-spacing: 0.04em;
+  text-transform: none;
+}
 
 .coming-soon-title {
   margin: 0;
-  font-size: clamp(24px, 4.5vw, 34px);
-  color: var(--gold);
+  font-family: Inter, "Segoe UI", sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  font-size: clamp(26px, 4.5vw, 36px);
+  line-height: 1.05;
+  color: color-mix(in srgb, var(--ink) 78%, var(--gold));
 }
 
 .coming-soon-grid {
   list-style: none;
   margin: 0;
-  padding: 0;
+  padding: 8px 4px 0;
   display: grid;
-  gap: 16px;
+  gap: 18px;
   grid-template-columns: minmax(0, 1fr);
 }
 
 .coming-soon-card {
+  /* Paper stickers keep their palette when the surrounding page changes theme. */
+  --ink: var(--sticker-paper);
+  --on-gold: var(--sticker-ink);
   position: relative;
   display: grid;
   gap: 8px;
   align-content: start;
-  padding: 22px 20px 20px;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  background: linear-gradient(160deg, var(--panel) 0%, var(--panel-soft) 100%);
   min-width: 0;
+  padding: 18px 18px 16px;
+  border: 2px solid color-mix(in srgb, var(--on-gold) 18%, var(--line));
+  border-radius: 26px;
+  color: var(--on-gold);
+  background: color-mix(in srgb, var(--ink) 86%, var(--panel-soft));
 }
+.coming-soon-card:nth-child(6n + 1) { background: color-mix(in srgb, var(--ink) 78%, var(--gold)); transform: rotate(-1.1deg); }
+.coming-soon-card:nth-child(6n + 2) { background: color-mix(in srgb, var(--ink) 72%, var(--ember)); transform: rotate(1deg); }
+.coming-soon-card:nth-child(6n + 3) { background: color-mix(in srgb, var(--ink) 74%, var(--earth)); transform: rotate(-0.6deg); }
+.coming-soon-card:nth-child(6n + 4) { background: color-mix(in srgb, var(--ink) 76%, var(--air)); transform: rotate(0.8deg); }
+.coming-soon-card:nth-child(6n + 5) { background: color-mix(in srgb, var(--ink) 74%, var(--water)); transform: rotate(-0.9deg); }
+.coming-soon-card:nth-child(6n + 6) { background: color-mix(in srgb, var(--ink) 80%, var(--gold)); transform: rotate(0.7deg); }
 
-.coming-soon-card::before {
-  content: "";
-  position: absolute;
-  inset: 0 20px auto;
-  height: 2px;
-  border-radius: 0 0 2px 2px;
-  background: linear-gradient(90deg, var(--gold), transparent);
-  opacity: 0.7;
+.coming-soon-icon {
+  width: 42px;
+  height: 42px;
+  display: block;
+  color: color-mix(in srgb, var(--on-gold) 78%, var(--gold));
 }
 
 .coming-soon-index {
+  position: absolute;
+  top: 12px;
+  right: 12px;
   margin: 0;
-  font-family: Cinzel, Georgia, serif;
-  font-size: 13px;
-  letter-spacing: 0.18em;
-  color: var(--gold);
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--gold) 72%, var(--ink));
+  color: var(--on-gold);
+  font-family: Inter, "Segoe UI", sans-serif;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  transform: rotate(8deg);
 }
 
 .coming-soon-card h3 {
   margin: 0;
-  font-family: Cinzel, Georgia, serif;
+  padding-right: 36px;
+  font-family: Inter, "Segoe UI", sans-serif;
+  font-weight: 800;
   font-size: 18px;
-  line-height: 1.3;
-  color: var(--ink);
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: var(--on-gold);
 }
 
 .coming-soon-card p:not(.coming-soon-index) {
   margin: 0;
-  color: var(--dim);
+  color: color-mix(in srgb, var(--on-gold) 82%, var(--dim));
 }
 
-.coming-soon-note { margin: 0; }
+.coming-soon-note { margin: 0; color: var(--dim); }
 .coming-soon-note a { color: var(--gold); }
 
 @media (min-width: 640px) {

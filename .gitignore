@@ -4,3 +4,16 @@ dist
 *.log
 .DS_Store
 .dev.vars
+android/local.properties
+android/.gradle/
+android/build/
+android/app/build/
+android/captures/
+*.apk
+.idea/
+
+# Android release signing: never commit a keystore or its passwords
+*.jks
+*.keystore
+keystore.properties
+android/app/release/

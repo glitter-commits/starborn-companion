@@ -6,17 +6,29 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "build": "tsc --noEmit && vite build && node scripts/check-bundle.mjs dist",
+    "build:admin": "tsc --noEmit && STARBORN_INCLUDE_ADMIN=1 vite build && node scripts/check-bundle.mjs dist --allow-admin",
     "preview": "vite preview --host 127.0.0.1",
-    "test": "vitest run"
+    "test": "vitest run",
+    "build:mobile": "tsc --noEmit && vite build --mode mobile && node scripts/check-bundle.mjs dist --mobile",
+    "check:bundle": "node scripts/check-bundle.mjs dist",
+    "cap:sync": "npx cap sync android && node scripts/omit-empty-cordova.mjs android/app/src/main/assets/public && node scripts/check-bundle.mjs android/app/src/main/assets/public --mobile",
+    "android:sync": "npm run build:mobile && npm run cap:sync",
+    "android:apk": "npm run android:sync && cd android && ./gradlew assembleDebug",
+    "android:release": "npm run android:sync && cd android && ./gradlew bundleRelease assembleRelease"
   },
   "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/app": "^9.0.2",
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/status-bar": "^9.0.2",
     "@fontsource/cinzel": "^5.3.1",
     "@fontsource/inter": "^5.3.1",
     "astronomy-engine": "2.1.19",
     "three": "0.187.0"
   },
   "devDependencies": {
+    "@capacitor/cli": "^9.2.0",
     "@types/three": "^0.187.0",
     "happy-dom": "^21.0.4",
     "playwright-core": "^1.66.0",

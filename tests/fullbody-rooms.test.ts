@@ -50,7 +50,7 @@ describe("bespoke layered Venus rooms", () => {
   });
 
   it("removed the legacy shared-wall rooms, separate heads and 3D pilot models", () => {
-    const all = files(path.resolve("public")).map((f) => path.relative(path.resolve("public"), f));
+    const all = files(path.resolve("public")).map((f) => path.relative(path.resolve("public"), f).split(path.sep).join("/"));
     expect(all.filter((f) => f.startsWith("art/pilot/") || f.startsWith("models/pilot/"))).toEqual([]);
     expect(all.filter((f) => /\.(glb|gltf)$/i.test(f))).toEqual(["models/crescent-moon-draco.glb"]);
     expect(existsSync(path.resolve("src/room/companion3d.ts"))).toBe(false);
@@ -79,7 +79,7 @@ describe("wearable Starlings replace the full-body sprites", () => {
 
   it("fetches only one Sun outfit + collar and one Moon head, and the PJ body + SUN pyjama tile only when asleep", () => {
     // Leo Sun (4), Scorpio Moon (7).
-    expect(wearableUrls(7, "asleep", 4)).toEqual(["./art/items/pj-body/body-asleep.webp", "./art/items/heads/head-scorpio-asleep.webp", "./art/items/pj-body/body-asleep-mask.webp", "./art/companions/pj-tiles/leo.png"]);
+    expect(wearableUrls(7, "asleep", 4)).toEqual(["./art/items/pj-body/body-asleep.webp", "./art/items/heads/head-scorpio-asleep.webp", "./art/items/pj-body/body-asleep-mask.webp", "./art/companions/pj-tiles/leo.webp"]);
     expect(wearableUrls(7, "standing", 4)).toEqual(["./art/items/outfits/outfit-leo-standing.webp", "./art/items/heads/head-scorpio.webp", "./art/items/collars/collar-front-leo.webp"]);
     expect(wearableUrls(7, "busy", 1)).toEqual(["./art/items/outfits/outfit-taurus-busy.webp", "./art/items/heads/head-scorpio.webp", "./art/items/collars/collar-front-taurus-busy.webp"]);
   });

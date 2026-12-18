@@ -1,0 +1,116 @@
+name: Android APK
+
+on:
+  pull_request:
+  push:
+    tags:
+      - "app-v*"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Node.js 24
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Java 21
+        uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      # v3 of this action asks sdkmanager for the removed "tools" package and exits 1.
+      # v4 skips that package and installs the platform this project compiles against.
+      - name: Android SDK
+        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+        with:
+          packages: platform-tools platforms;android-37.0 build-tools;36.0.0
+
+      - name: Point compileSdk 37 at the installed platform
+        run: |
+          sdk="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          if [ ! -e "${sdk}/platforms/android-37" ] && [ -d "${sdk}/platforms/android-37.0" ]; then
+            ln -s android-37.0 "${sdk}/platforms/android-37"
+          fi
+
+      - name: Install
+        run: npm ci
+
+      - name: Build the site for the app (no admin page)
+        run: npm run build:mobile
+
+      - name: Copy the site into the Android project and check the bundle
+        run: npm run cap:sync
+
+      - name: Check the APK web bundle (no admin, zips, cordova.js or world samples)
+        run: node scripts/check-bundle.mjs android/app/src/main/assets/public
+
+      - name: Build the debug APK
+        working-directory: android
+        run: ./gradlew assembleDebug --no-daemon
+
+      # Release build: R8 minify + resource shrinking, signed with the release keystore when the four
+      # STARBORN_* repository secrets are set (docs/android-signing-ci.md). Without them it is skipped, not faked.
+      - name: Build the signed release APK and bundle
+        env:
+          STARBORN_KEYSTORE_BASE64: ${{ secrets.STARBORN_KEYSTORE_BASE64 }}
+          STARBORN_KEYSTORE_PASSWORD: ${{ secrets.STARBORN_KEYSTORE_PASSWORD }}
+          STARBORN_KEY_ALIAS: ${{ secrets.STARBORN_KEY_ALIAS }}
+          STARBORN_KEY_PASSWORD: ${{ secrets.STARBORN_KEY_PASSWORD }}
+        run: |
+          if [ -z "$STARBORN_KEYSTORE_BASE64" ]; then
+            echo "No release keystore secrets set; skipping the release build."
+            exit 0
+          fi
+          export STARBORN_KEYSTORE_FILE="$RUNNER_TEMP/starborn-release.jks"
+          printf '%s' "$STARBORN_KEYSTORE_BASE64" | base64 -d > "$STARBORN_KEYSTORE_FILE"
+          cd android && ./gradlew assembleRelease bundleRelease --no-daemon
+          rm -f "$STARBORN_KEYSTORE_FILE"
+
+      - name: Upload the release build
+        if: hashFiles('android/app/build/outputs/apk/release/app-release.apk') != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: starborn-companion-release
+          path: |
+            android/app/build/outputs/apk/release/app-release.apk
+            android/app/build/outputs/bundle/release/app-release.aab
+
+      - name: Name the download
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk starborn-companion.apk
+
+      - name: Upload the APK
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: starborn-companion-apk
+          path: starborn-companion.apk
+          if-no-files-found: error
+
+      - name: Publish the GitHub Release
+        if: startsWith(github.ref, 'refs/tags/app-v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" starborn-companion.apk \
+            --title "Starborn Companion ${GITHUB_REF_NAME}" \
+            --notes "$(cat <<'EOF'
+          Installable Android build of Starborn Companion.
+
+          On the phone, download starborn-companion.apk. If Android asks, allow install from unknown sources for the app that opens the file, then install it.
+
+          This APK is debug-signed for sideloading.
+          EOF
+          )"

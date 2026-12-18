@@ -27,8 +27,9 @@ async function hatch(page) {
   const character = await page.locator("#character").innerText();
   const positions = await page.locator("#positions").innerText();
   if (!mood.trim()) throw new Error("Mood was empty");
-  if (!why.startsWith("Why they wrote:")) throw new Error(why);
-  if (!character.includes("character")) throw new Error(character);
+  if (!why.trim()) throw new Error("Daily text reason was empty");
+  if ((await page.locator(".text-phone-kicker").innerText()) !== "Why they reached out:") throw new Error("Daily text heading missing");
+  if (!character.includes("walks the island either way. The story doesn't wait.")) throw new Error(character);
   if (!positions.includes("Rising")) throw new Error(positions);
   if ((await page.locator("#wheel svg").count()) !== 1) throw new Error("Chart wheel missing");
   const body = await page.locator("body").innerText();
@@ -136,11 +137,11 @@ const names = await page.locator("#roster button").allInnerTexts();
 if (!names.includes("Nyx") || !names.includes("Io")) throw new Error(names.join(","));
 await page.locator("#roster button", { hasText: "Nyx" }).click();
 await page.waitForFunction(() => document.querySelector("#cName")?.textContent === "Nyx");
-await page.getByRole("button", { name: "Let them go" }).click();
-await page.getByRole("button", { name: "Keep them" }).click();
+await page.locator("#letGo").click();
+await page.getByRole("button", { name: "Cancel" }).click();
 await page.waitForFunction(() => document.querySelector("#cName")?.textContent === "Nyx");
-await page.getByRole("button", { name: "Let them go" }).click();
-await page.locator("#confirmYes").click();
+await page.locator("#letGo").click();
+await page.locator("#letGoConfirm").click();
 await page.waitForFunction(() => document.querySelector("#cName")?.textContent === "Io");
 await phase2(browser);
 await browser.close();
@@ -183,9 +184,6 @@ async function shootLife(browser, theme, shot, scene, prepare) {
   await page.reload({ waitUntil: "load" });
   await page.evaluate((value) => localStorage.setItem("starborn.theme", value), theme);
   await prepare(page);
-  await page.locator("#diary").evaluate((node) => {
-    node.open = true;
-  });
   await page.locator("#devClock").evaluate((node) => {
     node.hidden = true;
   });

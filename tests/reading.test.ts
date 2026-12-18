@@ -75,10 +75,10 @@ describe("daily text", () => {
     expect(retro.message).not.toBe(presentMessage("untouched", false));
     expect(direct.mercuryRetrograde).toBe(false);
     expect(direct.message).not.toContain("walking backwards");
-    expect(retro.why.startsWith("Why they wrote:")).toBe(true);
-    expect(direct.why.startsWith("Why they wrote:")).toBe(true);
-    expect(retro.characterLine).toContain("character");
-    expect(direct.characterLine).toContain("either way");
+    expect(retro.why.startsWith("Why they reached out:")).toBe(true);
+    expect(direct.why.startsWith("Why they reached out:")).toBe(true);
+    expect(retro.characterLine).toBe(`${companion.name} walks the island either way. The story doesn't wait.`);
+    expect(direct.characterLine).toBe(retro.characterLine);
     expect(retro.brief.goal.length).toBeGreaterThan(0);
     expect(retro.mood.length).toBeGreaterThan(0);
     for (const text of [retro.message, retro.why, retro.mood, retro.characterLine, retro.moodReason, direct.message]) {

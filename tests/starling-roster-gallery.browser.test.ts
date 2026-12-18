@@ -114,7 +114,7 @@ describe("Your Starlings strip and Gallery tab (browser)", () => {
 
   it("Gallery sits between Room and Shared Sky and draws a framed card per Starling with charm, Big Three and status", async () => {
     const { context, page, errors } = await open();
-    expect(await page.locator(".home-tabs [data-home-view]").allTextContents()).toEqual(["Room", "Gallery", "Shared Sky"]);
+    expect(await page.locator(".home-tabs [data-home-view]").allTextContents()).toEqual(["Room", "Gallery", "Shared Sky", "Islands"]);
     await gallery(page);
     expect(await page.locator("#galleryTab").getAttribute("aria-pressed")).toBe("true");
     expect(await page.locator(".gal-card").count()).toBe(4);

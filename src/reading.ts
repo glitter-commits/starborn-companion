@@ -1,5 +1,5 @@
 import { findAspect, type AspectName } from "./aspects";
-import type { SkyFacts } from "./brief";
+import { PACK_ASPECT_TRIGGERS, packDailyLine, packSeed, type PackAspect, type SkyFacts } from "./brief";
 import { BODIES, isRetrograde, tropicalLongitude, type BodyName, type NatalChart } from "./chart";
 import {
   REACTION,
@@ -141,8 +141,19 @@ function eventSentence(hit: SkyAspect): string {
   return `${hit.planet} is ${hit.aspect} their ${label}, ${TEXTURE[hit.aspect]}. It ${PLANET_ACT[hit.planet]} ${POINT_TOPIC[hit.point]}.`;
 }
 
+/** Every sky event sentence the app can write, for the voice route's list of allowed words. */
+export function allEventSentences(): string[] {
+  const out: string[] = [];
+  for (const planet of Object.keys(PLANET_ACT) as BodyName[]) {
+    for (const aspect of Object.keys(TEXTURE) as AspectName[]) {
+      for (const point of NATAL_POINTS) out.push(eventSentence({ planet, aspect, point } as SkyAspect));
+    }
+  }
+  return out;
+}
+
 export function characterLine(name: string): string {
-  return `${name} is a character in this story. They live on the island either way.`;
+  return `${name} walks the island either way. The story doesn't wait.`;
 }
 
 /**
@@ -171,10 +182,20 @@ export function composeDaily(companion: Companion, natal: NatalChart, when: Date
   const plain = `${helloFor(natal.planets.Mercury.lon)}Moon's in ${moonSign}, so today feels ${phrase}. ${hit ? REACTION[hit.planet] : "Nothing sharp in the sky, so the ordinary work continues."} Still working to ${goal}.`;
   const mercuryRetrograde = isRetrograde("Mercury", atNoon);
   const why = hit
-    ? `Why they wrote: ${hit.planet} is ${hit.aspect} their natal ${POINT_LABEL[hit.point]}.`
-    : `Why they wrote: the Moon is in ${moonSign}, and that was reason enough.`;
+    ? `Why they reached out: ${hit.planet} is ${hit.aspect} their natal ${POINT_LABEL[hit.point]}.`
+    : `Why they reached out: the Moon is in ${moonSign}, and that was reason enough.`;
   const event = hit ? eventSentence(hit) : null;
   const voice = characterLine(companion.name);
+  const natalLon: Record<string, number> = Object.fromEntries(
+    (Object.keys(natal.planets) as (keyof typeof natal.planets)[]).map((body) => [`natal_${String(body).toLowerCase()}`, natal.planets[body].lon]),
+  );
+  const packAspects: PackAspect[] = PACK_ASPECT_TRIGGERS.filter((trigger) => {
+    const body = (Object.keys(sky) as (keyof typeof sky)[]).find((name) => String(name).toLowerCase() === trigger.planet);
+    const target = natalLon[trigger.target];
+    if (body === undefined || target === undefined) return false;
+    return findAspect(sky[body], target, 6)?.name === trigger.aspect;
+  });
+  const packDaily = packDailyLine({ moonSignToday: moonSign, mercuryRetrograde, aspects: packAspects }, packSeed(`${companion.id}:${atNoon.toISOString().slice(0, 10)}`));
   const brief: SkyFacts = {
     name: companion.name,
     bornIso: companion.born,
@@ -196,6 +217,8 @@ export function composeDaily(companion: Companion, natal: NatalChart, when: Date
     eventSentence: event,
     why,
     characterLine: voice,
+    marsSign: signOf(natal.planets.Mars.lon).toLowerCase(),
+    packDaily,
   };
   return {
     brief,

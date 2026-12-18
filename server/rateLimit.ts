@@ -12,10 +12,10 @@
 import { newToken, sha256Hex } from "./crypto";
 import type { D1Database, Env, RateLimitBinding } from "./env";
 
-export type Bucket = "strict" | "write" | "read" | "voice" | "report";
+export type Bucket = "strict" | "write" | "read" | "voice" | "report" | "rant";
 
 /** Requests per 60-second window per IP. */
-export const RATE_LIMITS: Record<Bucket, number> = { strict: 10, write: 30, read: 60, voice: 20, report: 5 };
+export const RATE_LIMITS: Record<Bucket, number> = { strict: 10, write: 30, read: 60, voice: 20, report: 5, rant: 5 };
 export const WINDOW_SECONDS = 60;
 
 export function utcDay(now: Date): string {
@@ -48,7 +48,7 @@ export async function hashedClientKey(ip: string, salt: string, pepper: string):
 }
 
 function bindingFor(env: Env, bucket: Bucket): RateLimitBinding | undefined {
-  if (bucket === "voice" || bucket === "report") return undefined;
+  if (bucket === "voice" || bucket === "report" || bucket === "rant") return undefined;
   if (bucket === "strict") return env.RATE_LIMIT_STRICT;
   if (bucket === "write") return env.RATE_LIMIT_WRITE;
   return env.RATE_LIMIT_READ;

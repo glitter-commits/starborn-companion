@@ -2,7 +2,7 @@
  * @vitest-environment happy-dom
  */
 // @ts-nocheck
-// New icon set: seven phone apps show painted icons; Wallet, Settings, Call and Notes keep their drawn glyphs.
+// Painted phone icons: every home-screen and dock app, including Wallet, Settings, Call and Notes.
 import { existsSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -19,8 +19,12 @@ const MAPPING = {
   feed: "s-swirl",
   goal: "star-orb",
   diary: "chick",
+  wallet: "wallet",
+  settings: "settings",
+  call: "call",
+  notes: "notes",
 };
-const DRAWN = ["wallet", "settings", "call", "notes"];
+const RETIRED_SHAPES = ["M5 13h22", "M16 5v4M16 23v4", "M10 6l4 5", "M12 11h8M12 15h8M12 19h5"];
 
 const now = new Date("2026-03-20T04:00:00.000Z");
 const nyx = {
@@ -58,7 +62,7 @@ beforeEach(() => {
 });
 
 describe("painted phone icons", () => {
-  it("shows the approved painted icon on Lock, Photos, Sky, Calendar, StarFeed, Goal and Diary", () => {
+  it("shows a painted icon on every home-screen and dock app", () => {
     setup();
     for (const [app, art] of Object.entries(MAPPING)) {
       const tile = document.querySelector(`#phoneScreen .phone-icon[data-icon="${app}"]`);
@@ -76,13 +80,19 @@ describe("painted phone icons", () => {
     }
   });
 
-  it("keeps the drawn glyphs on Wallet, Settings, Call and Notes", () => {
+  it("no longer draws the flat Wallet, Settings, Call and Notes shapes", () => {
     setup();
-    for (const app of DRAWN) {
-      const tile = document.querySelector(`#phoneScreen .phone-icon[data-icon="${app}"]`);
-      expect(tile.querySelector("svg"), app).not.toBeNull();
-      expect(tile.querySelector("img"), app).toBeNull();
-      expect(tile.dataset.painted, app).toBeUndefined();
+    const ui = readFileSync(path.resolve("src/phone/phoneUi.ts"), "utf8");
+    for (const shape of RETIRED_SHAPES) expect(ui, shape).not.toContain(shape);
+    document.querySelector('[data-app="lock"]').click();
+    const gossip = document.querySelector('.phone-bubble-icon[data-source="gossip"]');
+    if (gossip) {
+      expect(gossip.dataset.painted).toBe("true");
+      expect(gossip.querySelector("img.phone-icon-art")?.getAttribute("src")).toBe("./icons/phone/call-128.webp");
+      expect(gossip.querySelector("svg")).toBeNull();
+    }
+    for (const tile of document.querySelectorAll("#phoneScreen .phone-icon, #phoneScreen .phone-bubble-icon")) {
+      expect(tile.querySelector("svg"), tile.getAttribute("data-icon") || tile.getAttribute("data-source")).toBeNull();
     }
   });
 
@@ -91,7 +101,7 @@ describe("painted phone icons", () => {
     const labels = [...document.querySelectorAll("#phoneScreen .phone-app")].map((b) => `${b.dataset.app}:${b.querySelector(".phone-icon-label").textContent}`);
     expect(labels).toEqual(["calendar:Calendar", "photos:Photos", "wallet:Wallet", "diary:Diary", "goal:Goal", "sky:Sky", "settings:Settings", "call:Call", "notes:Notes", "feed:StarFeed", "lock:Lock"]);
     const css = readFileSync(path.resolve("src/phone/phone.css"), "utf8");
-    expect(css).toMatch(/#phoneDialog \.phone-icon \{[^}]*width: 60px;[^}]*height: 60px;/);
+    expect(css).toMatch(/#phoneDialog \.phone-icon, \.text-phone-device \.phone-icon\{[^}]*width: 60px;[^}]*height: 60px;/);
   });
 
   it("shows today's weekday and day over the painted Calendar icon, and on no other tile", () => {
@@ -113,7 +123,7 @@ describe("painted phone icons", () => {
   it("gives the Calendar date a soft dark plate with light text, readable over the art in both themes", () => {
     const css = readFileSync(path.resolve("src/phone/phone.css"), "utf8");
     expect(css).toMatch(/#phoneDialog \.phone-icon-date \{[^}]*background: rgba\(8, 2, 16, 0\.66\);/);
-    expect(css).toMatch(/#phoneDialog \.phone-icon-date \.phone-icon-day \{[^}]*color: #ffffff;/);
+    expect(css).toMatch(/#phoneDialog \.phone-icon-date \.phone-icon-day[^{]*\{[^}]*color: #ffffff;/);
     expect(css).not.toMatch(/data-theme="light"\][^{]*\.phone-icon-date/);
   });
 

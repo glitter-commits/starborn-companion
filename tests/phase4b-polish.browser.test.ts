@@ -177,7 +177,7 @@ describe("Phase 4B polish (browser)", () => {
     await page.goto(BASE, { waitUntil: "load" });
     await hatch(page, "Nyx", "Perth", "1999-04-20", "07:30");
     const openGlobe = async () => {
-      await page.locator("#homeShow").click();
+      await page.locator("#homeStage[data-view='room']").waitFor({ timeout: 20000 });
       await page.locator("#globeTab").click();
       await page.waitForFunction(() => !document.querySelector(".home-loading"), null, { timeout: 20000 });
       await page.waitForTimeout(800);

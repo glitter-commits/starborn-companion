@@ -11,6 +11,7 @@ import type { D1Database, Env } from "./env";
 import { allowRequest, pepperConfigured, type Bucket } from "./rateLimit";
 import { handleAdmin } from "./admin";
 import { BUG_BODY_MAX_BYTES, BugReportFull, storeBugReport, validateBugReport } from "./bugReport";
+import { RANT_BODY_MAX_BYTES, RantFull, storeRant, validateRant } from "./rant";
 import { deleteCardsWithHandover, planCreatorHandover } from "./handover";
 import { onlyFields, validateCard } from "./validate";
 import { synthesiseLine, validateVoiceRequest, voiceConfigured, VoiceError } from "./voice";
@@ -21,6 +22,13 @@ export const MAX_DELETE_ALL_CARDS = 50;
 export const MAX_CIRCLE_SIZE = 12;
 export const PRODUCTION_ORIGIN = "https://starborn-companion.pages.dev";
 const PREVIEW_ORIGIN = /^https:\/\/[a-z0-9-]+\.starborn-companion\.pages\.dev$/;
+/**
+ * The installed app (Capacitor) is a different origin from the live site.
+ * Android serves it at https://localhost (capacitor.config.json: androidScheme + hostname).
+ * capacitor://localhost is the iOS shell scheme, allowed so a later iOS shell can call the same API.
+ * A port, or plain http://localhost, stays refused unless ALLOWED_ORIGINS names it.
+ */
+const APP_SHELL_ORIGINS = new Set(["https://localhost", "capacitor://localhost"]);
 
 type CardRow = {
   id: string;
@@ -64,13 +72,35 @@ const fail = (status: number, code: string): never => {
   throw new HttpError(status, code);
 };
 
+/** True for the Capacitor shell and nothing else. The website does not need CORS. */
+export function isAppShellOrigin(origin: string | null): origin is string {
+  return origin !== null && APP_SHELL_ORIGINS.has(origin);
+}
+
 /** A missing Origin is allowed (same-origin GETs, curl, health checks). A present one must match. */
 export function originAllowed(origin: string | null, env: Env): boolean {
   if (origin === null) return true;
   if (origin === PRODUCTION_ORIGIN) return true;
+  if (isAppShellOrigin(origin)) return true;
   if (env.ALLOW_PREVIEW_ORIGINS !== "false" && PREVIEW_ORIGIN.test(origin)) return true;
   const extra = (env.ALLOWED_ORIGINS ?? "").split(",").map((value) => value.trim()).filter(Boolean);
   return extra.includes(origin);
+}
+
+const SHELL_CORS_HEADERS = "Content-Type, Authorization, X-Card-Id";
+const SHELL_CORS_METHODS = "GET, POST, PUT, DELETE, OPTIONS";
+
+/** Adds CORS for the installed app only. Website responses are left as they are. */
+function withAppShellCors(request: Request, response: Response): Response {
+  const origin = request.headers.get("Origin");
+  if (!isAppShellOrigin(origin)) return response;
+  const headers = new Headers(response.headers);
+  headers.set("Access-Control-Allow-Origin", origin);
+  headers.set("Vary", "Origin");
+  headers.set("Access-Control-Allow-Headers", SHELL_CORS_HEADERS);
+  headers.set("Access-Control-Allow-Methods", SHELL_CORS_METHODS);
+  headers.set("Access-Control-Max-Age", "86400");
+  return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
 }
 
 async function readJson(request: Request, maxBytes: number): Promise<unknown> {
@@ -157,6 +187,7 @@ function bucketFor(method: string, segments: string[]): Bucket {
   if (method === "GET") return "read";
   if (method === "POST" && segments.length === 1 && segments[0] === "voice") return "voice";
   if (method === "POST" && segments.length === 1 && segments[0] === "bug-report") return "report";
+  if (method === "POST" && segments.length === 1 && segments[0] === "rant") return "rant";
   const path = segments.join("/");
   if (method === "POST" && (path === "cards" || path === "circles" || path === "circles/join" || /^circles\/[^/]+\/rotate-code$/.test(path))) return "strict";
   return "write";
@@ -375,6 +406,19 @@ async function deleteCircle(db: D1Database, request: Request, circleId: string):
   return noContent();
 }
 
+/** "Rant at Ruby": the message only. Browsers only. No name, no email, no IP stored. */
+async function createRant(db: D1Database, request: Request, now: Date): Promise<Response> {
+  if (request.headers.get("Origin") === null) return fail(403, "origin_not_allowed");
+  const parsed = validateRant(await readJson(request, RANT_BODY_MAX_BYTES));
+  if (!parsed.ok) return fail(400, parsed.error);
+  try {
+    return json(201, { id: await storeRant(db, parsed.value, now) });
+  } catch (error) {
+    if (error instanceof RantFull) return fail(503, "rants_full");
+    throw error;
+  }
+}
+
 /** "Report a bug": what the player typed plus a short allow-list of device facts. Browsers only. */
 async function createBugReport(db: D1Database, request: Request, now: Date): Promise<Response> {
   if (request.headers.get("Origin") === null) return fail(403, "origin_not_allowed");
@@ -393,6 +437,7 @@ async function route(db: D1Database, request: Request, segments: string[], now: 
   const [a, b, c, d] = segments;
   const n = segments.length;
   if (a === "bug-report" && n === 1 && method === "POST") return createBugReport(db, request, now);
+  if (a === "rant" && n === 1 && method === "POST") return createRant(db, request, now);
   if (a === "cards") {
     if (n === 1 && method === "POST") return createCard(db, request, now);
     if (n === 2 && b === "delete-all" && method === "POST") return deleteAll(db, request, now);
@@ -413,42 +458,48 @@ async function route(db: D1Database, request: Request, segments: string[], now: 
 
 /** Entry point for functions/api/v1/[[path]].ts. */
 export async function handleApi(request: Request, env: Env, now: Date = new Date()): Promise<Response> {
+  const finish = (response: Response): Response => withAppShellCors(request, response);
   try {
     // Admin routes (ADMIN-AND-GALLERY-SPEC.md section 3): before the player Origin check and the rate limiter.
     // Protected by Cloudflare Access, checked again in handleAdmin, which also requires same-origin for non-GET.
+    // The installed app does not get CORS on admin.
     const adminPath = new URL(request.url).pathname;
     if (adminPath === "/api/v1/admin" || adminPath.startsWith("/api/v1/admin/")) {
       return await handleAdmin(request, env, adminPath.slice("/api/v1/admin".length).split("/").filter(Boolean), now);
     }
-    if (!originAllowed(request.headers.get("Origin"), env)) return fail(403, "origin_not_allowed");
+    if (request.method.toUpperCase() === "OPTIONS") {
+      if (!isAppShellOrigin(request.headers.get("Origin"))) return finish(json(403, { error: "origin_not_allowed" }));
+      return finish(new Response(null, { status: 204, headers: { "Cache-Control": "no-store" } }));
+    }
+    if (!originAllowed(request.headers.get("Origin"), env)) return finish(fail(403, "origin_not_allowed"));
     const isVoice = new URL(request.url).pathname === "/api/v1/voice";
     if (isVoice) {
       // Paid text to speech: browsers only (a real Origin), POST only, and only when the Pages secret is set.
-      if (request.method.toUpperCase() !== "POST") return fail(404, "not_found");
-      if (request.headers.get("Origin") === null) return fail(403, "origin_not_allowed");
-      if (!voiceConfigured(env)) return fail(503, "voice_unavailable");
+      if (request.method.toUpperCase() !== "POST") return finish(fail(404, "not_found"));
+      if (request.headers.get("Origin") === null) return finish(fail(403, "origin_not_allowed"));
+      if (!voiceConfigured(env)) return finish(fail(503, "voice_unavailable"));
     }
     const db = env.DB;
-    if (!db) return fail(503, "unavailable");
+    if (!db) return finish(fail(503, "unavailable"));
     if (!pepperConfigured(env)) {
       console.error("Starborn API refused to run: RATE_LIMIT_PEPPER is missing or empty. Set it with: npx wrangler pages secret put RATE_LIMIT_PEPPER");
-      return fail(503, "rate_limit_pepper_missing");
+      return finish(fail(503, "rate_limit_pepper_missing"));
     }
     const url = new URL(request.url);
     const prefix = "/api/v1/";
-    if (!url.pathname.startsWith(prefix)) return fail(404, "not_found");
+    if (!url.pathname.startsWith(prefix)) return finish(fail(404, "not_found"));
     const segments = url.pathname.slice(prefix.length).split("/").filter(Boolean);
     const ip = request.headers.get("CF-Connecting-IP") ?? "unknown";
-    if (!(await allowRequest(env, db, ip, bucketFor(request.method.toUpperCase(), segments), now))) return fail(429, "rate_limited");
+    if (!(await allowRequest(env, db, ip, bucketFor(request.method.toUpperCase(), segments), now))) return finish(fail(429, "rate_limited"));
     if (isVoice) {
       const parsed = validateVoiceRequest(await readJson(request, MAX_BODY_BYTES));
-      if (!parsed.ok) return fail(400, parsed.error);
-      return await synthesiseLine(parsed.value, env);
+      if (!parsed.ok) return finish(fail(400, parsed.error));
+      return finish(await synthesiseLine(parsed.value, env, { db, now }));
     }
-    return await route(db, request, segments, now);
+    return finish(await route(db, request, segments, now));
   } catch (error) {
-    if (error instanceof VoiceError) return json(error.status, { error: error.code });
-    if (error instanceof HttpError) return json(error.status, { error: error.code });
-    return json(500, { error: "server_error" });
+    if (error instanceof VoiceError) return finish(json(error.status, { error: error.code }));
+    if (error instanceof HttpError) return finish(json(error.status, { error: error.code }));
+    return finish(json(500, { error: "server_error" }));
   }
 }
