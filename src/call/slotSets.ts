@@ -27,7 +27,7 @@ export function closedSlots(): Record<string, ReadonlySet<string>> {
     goal: new Set(goals),
     done: new Set(goals),
     stepLabel: new Set(allMilestoneLines()),
-    core: new Set(MIDPOINTS.map((longitude) => lowerFirst(coreLine(longitude)))),
+    core: new Set([0, 1].flatMap((variant) => MIDPOINTS.map((longitude) => lowerFirst(coreLine(longitude, variant))))),
     mood: new Set(MIDPOINTS.map((longitude) => sentenceCase(dayPhrase(longitude)).toLowerCase())),
     Status: new Set(statuses),
     status: new Set(statuses.map(lowerFirst)),

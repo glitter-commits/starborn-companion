@@ -111,7 +111,21 @@ function renderGarden(root: HTMLElement, deps: ActivityDeps): () => void {
   caption.setAttribute("aria-live", "polite");
   const actions = el("div", "isl-act-actions");
   const basket = el("p", "hint isl-basket");
-  root.append(el("h4", "isl-act-title", C.GARDEN_TITLE), backdrop.node, tabs, el("p", "hint", C.GARDEN_INTRO), peek.node, plots, caption, actions, basket, tea, el("p", "hint isl-credit", C.CREDIT_GARDEN));
+  root.append(
+    el("h4", "isl-act-title", C.GARDEN_TITLE),
+    el("p", "hint isl-postcard", C.GARDEN_POSTCARD),
+    backdrop.node,
+    tabs,
+    el("p", "hint", C.GARDEN_INTRO),
+    el("p", "hint isl-souvenir", C.GARDEN_SOUVENIR),
+    peek.node,
+    plots,
+    caption,
+    actions,
+    basket,
+    tea,
+    el("p", "hint isl-credit", C.CREDIT_GARDEN),
+  );
 
   const commit = (next: GardenSave, line = ""): void => {
     save = next;
@@ -157,9 +171,9 @@ function renderGarden(root: HTMLElement, deps: ActivityDeps): () => void {
       }));
       else if (view.canWater) actions.append(button(C.WATER_BUTTON, () => {
         showScene(WELL_MODEL);
-        commit(water(save, selected, dayKey(deps.now())), C.FROM_WELL);
+        commit(water(save, selected, dayKey(deps.now())), C.FROM_WELL + " " + C.wateredLine(dayKey(deps.now())));
       }));
-      else actions.append(el("p", "hint", C.WATERED_TODAY));
+      else actions.append(el("p", "hint", C.wateredLine(dayKey(deps.now()))));
     }
     const items = Object.entries(save.basket).map(([id, n]) => `${n} ${cropFor(id)?.name ?? id}`);
     basket.textContent = items.length ? C.fill(C.BASKET_LINE, { items: items.join(", ") }) : C.BASKET_EMPTY;
@@ -230,7 +244,14 @@ function renderCamp(root: HTMLElement, deps: ActivityDeps): () => void {
   art.loading = "lazy";
   art.decoding = "async";
   const peek = peekBox(C.PEEK_ALT_CAMP);
-  root.append(el("h4", "isl-act-title", C.CAMP_TITLE), art, el("p", "hint", C.CAMP_INTRO), peek.node);
+  root.append(
+    el("h4", "isl-act-title", C.CAMP_TITLE),
+    el("p", "hint isl-postcard", C.CAMP_POSTCARD),
+    art,
+    el("p", "hint", C.CAMP_INTRO),
+    el("p", "hint isl-souvenir", C.CAMP_SOUVENIR),
+    peek.node,
+  );
   root.style.setProperty("--flame", flame.colour);
 
   const block = (title: string, className: string): { box: HTMLElement; line: HTMLElement; actions: HTMLElement } => {
@@ -262,7 +283,8 @@ function renderCamp(root: HTMLElement, deps: ActivityDeps): () => void {
   const drawFire = (extra = ""): void => {
     const lit = stokedTonight(save, today());
     fire.box.dataset.lit = lit ? "true" : "false";
-    fire.line.textContent = C.fill(lit ? C.FIRE_LIT : C.FIRE_UNLIT, { flame: flame.name, sign: sky.moonSign }) + (extra ? " " + extra : "");
+    fire.line.textContent = C.fill(lit ? C.FIRE_LIT : C.FIRE_UNLIT, { flame: flame.name, sign: sky.moonSign }) +
+      " " + C.campCosyLine(today()) + (extra ? " " + extra : "");
     fire.actions.replaceChildren(...(lit ? [] : [button(C.FIRE_STOKE, () => {
       persist(stoke(save, today()));
       const found = grantOnce(store, "aries");

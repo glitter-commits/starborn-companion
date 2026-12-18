@@ -1,5 +1,8 @@
 import type { ElementName } from "../format";
 import { scramble } from "../reading";
+import livePack from "../data/starborn-live-content-pack.json";
+
+const PACK_PHONE = livePack.phone;
 
 /**
  * The dock pill that opens the phone reads "<Name>'s Phone" once a Starling is showing
@@ -142,7 +145,8 @@ export const NOTE_THOUGHTS = [
   "Remember how it felt: {line}",
   "For the diary, maybe: {line}",
   "Thinking about this still: {line}",
-] as const;
+  ...PACK_PHONE.noteThoughts,
+] as readonly string[];
 
 export const NOTE_REMINDERS: Record<ElementName, readonly string[]> = {
   fire: ["Check the lamp oil before dusk.", "Find the good matches.", "Run the path before the cove wakes.", "Light the window lamp early.", "Ask the lamp-maker about the big wick.", "Bring the lantern in if it rains.", "Warm the kettle for whoever visits."],
@@ -154,16 +158,16 @@ export const NOTE_REMINDERS: Record<ElementName, readonly string[]> = {
 export const NOTE_TODO = "Next on the goal: {step}.";
 export const NOTE_DONE = "Ticked off a milestone on the goal.";
 
-export const PLANNED_SOLO = ["Market day", "Bakehouse oven day", "Shell swap at the steps", "Library steps reading", "Lantern hour at the pier", "Long walk to the point", "Tide pool morning"] as const;
-export const PLANNED_WITH = ["Visit {name}", "Soup with {name}", "Walk the reef with {name}", "Swap candles with {name}", "Market day with {name}", "Stargazing with {name}", "Help {name} with the garden"] as const;
+export const PLANNED_SOLO = ["Market day", "Bakehouse oven day", "Shell swap at the steps", "Library steps reading", "Lantern hour at the pier", "Long walk to the point", "Tide pool morning", ...PACK_PHONE.plannedSolo] as readonly string[];
+export const PLANNED_WITH = ["Visit {name}", "Soup with {name}", "Walk the reef with {name}", "Swap candles with {name}", "Market day with {name}", "Stargazing with {name}", "Help {name} with the garden", ...PACK_PHONE.plannedWith] as readonly string[];
 
 export const RECEIPT_ITEMS: Record<ElementName, readonly string[]> = {
-  fire: ["a box of good matches", "a brass lamp hook", "lamp oil that smells of oranges", "a red scarf for the path", "a lantern with a bent handle"],
-  earth: ["a sack of the nice flour", "seed packets, too many", "a clay pot with a thumbprint", "the good salt", "a wooden spoon with a story"],
-  air: ["a notebook with a gull on it", "a second-hand map", "kite string", "a fountain pen that mostly works", "a postcard of the far reef"],
-  water: ["three jars of tide glass", "a shell from the swap table", "a raincoat the colour of the sea", "a bowl of soup by the water", "a ferry ticket, just to ride"],
+  fire: ["a box of good matches", "a brass lamp hook", "lamp oil that smells of oranges", "a red scarf for the path", "a lantern with a bent handle", ...PACK_PHONE.receiptItems.fire],
+  earth: ["a sack of the nice flour", "seed packets, too many", "a clay pot with a thumbprint", "the good salt", "a wooden spoon with a story", ...PACK_PHONE.receiptItems.earth],
+  air: ["a notebook with a gull on it", "a second-hand map", "kite string", "a fountain pen that mostly works", "a postcard of the far reef", ...PACK_PHONE.receiptItems.air],
+  water: ["three jars of tide glass", "a shell from the swap table", "a raincoat the colour of the sea", "a bowl of soup by the water", "a ferry ticket, just to ride", ...PACK_PHONE.receiptItems.water],
 };
-export const RECEIPT_REASONS = ["It felt like the right day for it.", "It was on the way home.", "It matched the sky.", "It will be useful, probably.", "It made the walk home better.", "Nobody else was going to buy it.", "It was small and good."] as const;
+export const RECEIPT_REASONS = ["It felt like the right day for it.", "It was on the way home.", "It matched the sky.", "It will be useful, probably.", "It made the walk home better.", "Nobody else was going to buy it.", "It was small and good.", ...PACK_PHONE.receiptReasons] as readonly string[];
 export const RECEIPT_SHARED = "Split the soup money with {name}.";
 export const EARN_LINE = "A day's work on the goal";
 export const EARN_MILESTONE = "Milestone bonus";

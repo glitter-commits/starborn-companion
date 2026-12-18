@@ -2,6 +2,8 @@
  * Wording for the open islands' cards: the Prosperity Gardens plots (Taurus) and the camp by the volcano (Aries).
  * tests/island-activity.test.ts scans every line here, and the crop captions, for banned words. Gentle, no guilt, no rush.
  */
+import livePack from "../data/starborn-live-content-pack.json";
+
 export const ZONE_LINE = "Part of {zone}, in {archipelago}.";
 
 export const GARDEN_TITLE = "The garden plots";
@@ -18,14 +20,30 @@ export const PLANT_PROMPT = "Choose a seed for this plot.";
 export const PLANT_BUTTON = "Plant {crop}";
 export const WATER_BUTTON = "Water";
 export const WATERED_TODAY = "Watered today. It grows a little more tomorrow.";
+/** After a water: the plain line plus the gentle watering lines from starborn-live-content-pack.json, one per day. */
+export const WATERED_LINES: readonly string[] = [WATERED_TODAY, ...livePack.prosperityGardens.wateringLines];
+function dayHash(day: string): number {
+  let hash = 0;
+  for (let i = 0; i < day.length; i += 1) hash = (hash * 31 + day.charCodeAt(i)) >>> 0;
+  return hash;
+}
+export function wateredLine(day: string): string {
+  return WATERED_LINES[dayHash(day) % WATERED_LINES.length] ?? WATERED_TODAY;
+}
 export const HARVEST_BUTTON = "Harvest";
 export const HARVESTED = "Into the basket. The plot is ready for a new seed.";
 export const BASKET_EMPTY = "The basket is empty for now.";
 export const BASKET_LINE = "Basket: {items}";
 
-export const CAMP_TITLE = "Camp on the volcano";
+export const CAMP_TITLE = "Camp by the volcano";
 export const CAMP_INTRO = "A little camp on the warm black rock of Mount Basquiat. Come by any night: nothing here runs out or goes wrong.";
 export const VOLCANO_ALT = "Mount Basquiat, a smoking volcano with glowing lava streams";
+export const CAMP_COSY = "Camp is cosy tonight. Sweet dreams under the volcano's glow.";
+/** A finished camp night: the plain line plus the campfire lines from starborn-live-content-pack.json, one per night. */
+export const CAMP_COSY_LINES: readonly string[] = [CAMP_COSY, ...livePack.mountBasquiatCamp.campfireLines];
+export function campCosyLine(day: string): string {
+  return CAMP_COSY_LINES[dayHash(day) % CAMP_COSY_LINES.length] ?? CAMP_COSY;
+}
 
 export const FIRE_TITLE = "Lava-glow campfire";
 export const FIRE_STOKE = "Stoke the fire";
@@ -55,6 +73,13 @@ export const GAZE_TITLE = "Stargazing from the crater rim";
 export const GAZE_MOON = "{phase} in {sign} tonight.";
 export const GAZE_RETRO = "In retrograde: {planets}.";
 export const GAZE_NO_RETRO = "No planets in retrograde tonight.";
+
+/** Arrival postcards and souvenirs for the two open islands (starborn-live-content-pack.json). */
+const postcardFor = (name: string) => livePack.islands.find((island) => island.name === name)!;
+export const GARDEN_POSTCARD = postcardFor("Prosperity Gardens").postcard;
+export const GARDEN_SOUVENIR = "Souvenir: " + postcardFor("Prosperity Gardens").souvenir;
+export const CAMP_POSTCARD = postcardFor("Mount Basquiat").postcard;
+export const CAMP_SOUVENIR = "Souvenir: " + postcardFor("Mount Basquiat").souvenir;
 
 export const INVENTORY_TITLE = "Inventory";
 export const INVENTORY_INTRO = "Keepsakes, garden produce and camp finds, kept together. Nothing in here ever runs out.";
@@ -94,7 +119,8 @@ export function fill(template: string, values: Record<string, string | number>):
 
 export const ISLAND_ACTIVITY_COPY: readonly string[] = [
   ZONE_LINE, GARDEN_TITLE, GARDEN_INTRO, PLOT_LABEL, PLOT_EMPTY, ...Object.values(PLOT_STATE), PLANT_PROMPT, PLANT_BUTTON,
-  WATER_BUTTON, WATERED_TODAY, HARVEST_BUTTON, HARVESTED, BASKET_EMPTY, BASKET_LINE, CAMP_TITLE, CAMP_INTRO, VOLCANO_ALT,
+  WATER_BUTTON, ...WATERED_LINES, HARVEST_BUTTON, HARVESTED, BASKET_EMPTY, BASKET_LINE, CAMP_TITLE, CAMP_INTRO, VOLCANO_ALT, ...CAMP_COSY_LINES,
+  GARDEN_POSTCARD, GARDEN_SOUVENIR, CAMP_POSTCARD, CAMP_SOUVENIR,
   FIRE_TITLE, FIRE_STOKE, FIRE_LIT, FIRE_UNLIT, FIRE_FIRST, TOAST_TITLE, TOAST_START, TOAST_PULL, ...Object.values(TOAST_LINES), TOAST_TALLY,
   CRACK_TITLE, CRACK_OPEN, CRACK_READY, CRACK_LATER, CRACK_WAIT, CRACK_FOUND, CRACK_OBSIDIAN, GAZE_TITLE, GAZE_MOON, GAZE_RETRO, GAZE_NO_RETRO,
   PEEK_ALT_GARDEN, PEEK_ALT_CAMP, PEEK_ALT_BACKDROP, PEEK_ALT_CRYSTALS, SCENE_MEADOW, SCENE_WELL, SCENE_COTTAGE, SCENE_INSIDE, SCENE_LABEL, FROM_WELL, TEA_TITLE, TEA_INTRO, TEA_BUTTON, ...TEA_TREATS, EMPTY_BED, CREDIT_GARDEN, CREDIT_CAMP, INVENTORY_TITLE, INVENTORY_INTRO, INVENTORY_EMPTY, INVENTORY_COUNT, KEEPSAKES_FOUND,

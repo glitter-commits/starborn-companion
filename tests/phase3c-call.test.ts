@@ -59,13 +59,15 @@ describe("Phase 3C: Mercury speech patterns", () => {
     const hellos = new Set(Object.values(SIGN_VOICES).flatMap((voice) => voice.hellos));
     const bye = new Set(Object.values(SIGN_VOICES).flatMap((voice) => voice.signoffs));
     expect(hellos.size).toBe(36);
-    expect(bye.size).toBe(36);
+    // 36 originals plus 72 from starborn-live-content-pack.json (6 per sign).
+    expect(bye.size).toBe(108);
     const leads = new Set(Object.values(SIGN_VOICES).flatMap((voice) => voice.leads));
     expect(leads.size).toBeGreaterThanOrEqual(30);
     for (const sign of SIGNS) {
       const voice = SIGN_VOICES[sign];
       expect(voice.hellos).toHaveLength(3);
-      expect(voice.signoffs).toHaveLength(3);
+      expect(voice.signoffs).toHaveLength(9);
+      expect(voice.tails).toHaveLength(9);
     }
   });
 
