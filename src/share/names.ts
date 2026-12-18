@@ -24,7 +24,7 @@ export function codePointLength(text: string): number {
 }
 
 // Short words are matched as whole words only, so "Cassie" or "Scunthorpe" pass.
-const WHOLE_WORDS = [
+export const WHOLE_WORDS: readonly string[] = [
   "ass", "arse", "anal", "anus", "cum", "fag", "fags", "jap", "kike", "nig", "piss",
   "porn", "sex", "spic", "tit", "tits", "twat", "wank", "wop", "chink", "coon", "dyke", "gook", "hoe", "slut",
   "spaz", "tard", "bitch", "boob", "boobs", "cock", "crap", "damn", "dick", "dildo", "jizz", "knob",
@@ -32,7 +32,7 @@ const WHOLE_WORDS = [
   "bugger", "bastard", "wanker", "tosser", "skank", "thot", "kys",
 ];
 // Longer words are matched anywhere in the squashed name, so "xXfuckXx" is caught.
-const ANYWHERE = [
+export const ANYWHERE: readonly string[] = [
   "fuck", "fuk", "fvck", "fck", "cunt", "nigger", "nigga", "faggot", "retard", "bitch", "whore", "porn",
   "penis", "vagina", "rapist", "molest", "pedo", "paedo", "nazi", "hitler", "kkk", "wanker", "motherf",
   "asshole", "arsehole", "dickhead", "bullshit", "tranny", "killyourself", "suicide", "cocksuck", "blowjob",
@@ -43,7 +43,7 @@ const LOOKALIKES: Record<string, string> = {
   "8": "b", "9": "g",
 };
 
-function foldLookalikes(text: string): string {
+export function foldLookalikes(text: string): string {
   return text
     .toLowerCase()
     .normalize("NFKD")
