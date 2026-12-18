@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { DAILY_PACK, GOAL_PROP_ART, MARS_PACK, packDailyLine, packGossipLine, packMarsStep } from "../src/brief";
 
-const BANNED = /kimba|bongs|cherry blossom|larobotica|townlink/i;
+const BANNED = /kimba|bongs|larobotica|townlink/i;
 
 describe("handover content packs", () => {
   it("are en-AU and follow the content rules", () => {

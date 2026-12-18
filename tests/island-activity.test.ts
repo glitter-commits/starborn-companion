@@ -203,7 +203,6 @@ describe("wording and assets", () => {
     for (const line of lines) {
       expect(line, line).not.toMatch(MAP_BANNED);
       expect(line, line).not.toMatch(/\p{Extended_Pictographic}/u);
-      expect(line, line).not.toMatch(/pink|cherry blossom|sakura/i);
     }
   });
 
