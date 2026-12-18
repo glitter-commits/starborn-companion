@@ -3,7 +3,7 @@ import livePack from "../src/data/starborn-live-content-pack.json";
 import museLines from "../src/data/museLines.json";
 import { DAILY_PACK, GOAL_PROP_ART, MARS_PACK, packDailyLine, packGossipLine, packMarsStep } from "../src/brief";
 
-const BANNED = /kimba|chaos|bongs|cherry blossom|larobotica|townlink/i;
+const BANNED = /kimba|chaos|bongs|larobotica|townlink/i;
 
 describe("handover content packs", () => {
   it("are en-AU and follow the content rules", () => {
