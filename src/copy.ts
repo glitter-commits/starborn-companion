@@ -1,5 +1,6 @@
 import { elementOf, signIndex, type ElementName } from "./format";
 import type { BodyName } from "./chart";
+import livePack from "./data/starborn-live-content-pack.json";
 
 type SignTable = readonly [string, string, string, string, string, string, string, string, string, string, string, string];
 
@@ -153,8 +154,21 @@ const DAY = [
   "dreaming with the windows open",
 ] as const satisfies SignTable;
 
-function line(table: SignTable, longitude: number): string {
-  return table[signIndex(longitude)] ?? table[0];
+/** Variant B of each sign table (starborn-live-content-pack.json), so two Starlings of one sign read differently. */
+export const VARIANT_B = livePack.variantB as unknown as Record<string, SignTable>;
+
+/** variant 0 is the original table, 1 is variant B. Any other value falls back to the original. */
+function line(table: SignTable, longitude: number, variant = 0, key = ""): string {
+  const alt = variant === 1 ? VARIANT_B[key] : undefined;
+  const index = signIndex(longitude);
+  return alt?.[index] ?? table[index] ?? table[0];
+}
+
+/** A stable 0 or 1 for a name, so each Starling keeps the same wording variant every day. */
+export function variantFor(name: string): number {
+  let hash = 0;
+  for (let i = 0; i < name.length; i += 1) hash = (hash * 31 + name.charCodeAt(i)) >>> 0;
+  return hash % 2;
 }
 
 export const COPY_TABLES: Record<string, SignTable> = {
@@ -187,36 +201,36 @@ export const REACTION: Record<BodyName, string> = {
   Saturn: "A heavy, useful kind of day.",
 };
 
-export function portrait(name: string, sunLon: number, moonLon: number, risingLon: number): string {
-  return `${name} ${line(SUN_CLAUSE, sunLon)}. Feelings ${line(MOON_CLAUSE, moonLon)}. Up close, they come across ${line(RISING_CLAUSE, risingLon)}.`;
+export function portrait(name: string, sunLon: number, moonLon: number, risingLon: number, variant = 0): string {
+  return `${name} ${line(SUN_CLAUSE, sunLon, variant, "sun")}. Feelings ${line(MOON_CLAUSE, moonLon, variant, "moon")}. Up close, they come across ${line(RISING_CLAUSE, risingLon, variant, "rising")}.`;
 }
 
-export function coreLine(longitude: number): string {
-  return line(CORE, longitude);
+export function coreLine(longitude: number, variant = 0): string {
+  return line(CORE, longitude, variant, "core");
 }
 
-export function moodLine(longitude: number): string {
-  return line(MOODS, longitude);
+export function moodLine(longitude: number, variant = 0): string {
+  return line(MOODS, longitude, variant, "moods");
 }
 
-export function vibeLine(longitude: number): string {
-  return line(VIBE, longitude);
+export function vibeLine(longitude: number, variant = 0): string {
+  return line(VIBE, longitude, variant, "vibe");
 }
 
-export function textingLine(longitude: number): string {
-  return line(TEXTING, longitude);
+export function textingLine(longitude: number, variant = 0): string {
+  return line(TEXTING, longitude, variant, "texting");
 }
 
-export function decorLine(longitude: number): string {
-  return line(DECOR, longitude);
+export function decorLine(longitude: number, variant = 0): string {
+  return line(DECOR, longitude, variant, "decor");
 }
 
-export function goalLine(longitude: number): string {
-  return line(GOAL, longitude);
+export function goalLine(longitude: number, variant = 0): string {
+  return line(GOAL, longitude, variant, "goal");
 }
 
-export function dayPhrase(longitude: number): string {
-  return line(DAY, longitude);
+export function dayPhrase(longitude: number, variant = 0): string {
+  return line(DAY, longitude, variant, "day");
 }
 
 export function helloFor(mercuryLongitude: number): string {

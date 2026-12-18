@@ -1,6 +1,7 @@
 import { elementOf, signIndex, SIGNS, type ElementName, type SignName } from "../format";
 import { scramble } from "../reading";
 import { pickIndex } from "../seed";
+import livePack from "../data/starborn-live-content-pack.json";
 
 /**
  * Mercury runs the voice (Kimi's locked rule, 12 Dec 2026): natal Mercury's sign and element decide
@@ -18,11 +19,11 @@ export type SignVoice = {
   rate: number;
   pitch: number;
   hellos: readonly [string, string, string];
-  signoffs: readonly [string, string, string];
+  signoffs: readonly string[];
   /** Small openers dropped in front of some replies. */
   leads: readonly [string, string, string];
   /** Small closers added to some replies. */
-  tails: readonly [string, string, string];
+  tails: readonly string[];
 };
 
 const BASE: Record<ElementName, { rate: number; pitch: number; cadence: Cadence }> = {
@@ -38,7 +39,7 @@ export const RATE_MAX = 1.15;
 export const PITCH_MIN = 0.9;
 export const PITCH_MAX = 1.1;
 
-export const SIGN_VOICES: Record<SignName, SignVoice> = {
+const BASE_VOICES: Record<SignName, SignVoice> = {
   Aries: {
     vibe: "Quick and bold, short sentences",
     rate: 0.03,
@@ -148,6 +149,21 @@ export const SIGN_VOICES: Record<SignName, SignVoice> = {
     tails: ["Does that make sense? It does in my head.", "Something like that, anyway.", "I could be dreaming it, but it feels true."],
   },
 };
+
+/** Extra sign-offs and closers per sign from starborn-live-content-pack.json, so calls stop repeating every time. */
+const PACK_SIGNOFFS = livePack.callSignoffs as Record<SignName, readonly string[]>;
+const PACK_TAILS = livePack.callTails as Record<SignName, readonly string[]>;
+
+export const SIGN_VOICES: Record<SignName, SignVoice> = Object.fromEntries(
+  (Object.keys(BASE_VOICES) as SignName[]).map((sign) => [
+    sign,
+    {
+      ...BASE_VOICES[sign],
+      signoffs: [...BASE_VOICES[sign].signoffs, ...(PACK_SIGNOFFS[sign] ?? [])],
+      tails: [...BASE_VOICES[sign].tails, ...(PACK_TAILS[sign] ?? [])],
+    },
+  ]),
+) as unknown as Record<SignName, SignVoice>;
 
 export type MercuryVoice = {
   sign: SignName;

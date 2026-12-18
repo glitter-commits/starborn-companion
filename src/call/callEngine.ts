@@ -4,7 +4,7 @@ import { pickIndex } from "../seed";
 import { awayPhraseOfLine, presenceOfLine, type Presence } from "../status";
 import { fillGossip, GOSSIP } from "../synastry";
 import {
-  AMBIENT, AMBIENT_ANY, AWAY_WHAT, ambientSentence, ASLEEP_ASIDE, COMPLETED_GOAL, EVENT_LINE, GOSSIP_INTROS, INTEREST_LINE, isLocalOnly, MAX_SEGS, NO_DIARY, NO_FRIEND, NUDGES, OPENING_ASLEEP, OPENING_AWAY, OPENING_HOME,
+  AMBIENT, AMBIENT_ANY, AWAY_WHAT, ambientSentence, ASLEEP_ASIDE, COMPLETED_GOAL, EVENT_LINE, GOSSIP_INTROS, INTEREST_LINE, isLocalOnly, LANGUAGE_BYE, LANGUAGE_FIRM, MAX_SEGS, NO_DIARY, NO_FRIEND, NUDGES, OPENING_ASLEEP, OPENING_AWAY, OPENING_HOME,
   PICK_UP, POOLS, segFor, SKY_EVENT_TAIL, SKY_FORWARD, SKY_RETRO, SLEEPY_WHAT, type LineSpec, type PooledIntent, type Seg,
 } from "./lineParts";
 import { dress, dressParts, greeting, mercuryVoice, REDO, retrogradeQuirk, signOff, type MercuryVoice } from "./mercurySpeech";
@@ -74,15 +74,20 @@ export type CallState = {
   last: Intent | null;
   rotation?: number;
   prompt?: "rough" | "good" | "tired" | "highlight" | "listen";
+  /** Swears this call: the first gets a gentle nudge, the second a firm one, the third ends the call. */
+  swears: number;
 };
 
 /** line rebuilds exactly what is spoken from template ids, for the voice route; null means the browser voice speaks it. */
-export type CallReply = { intent: Intent; text: string; spoken: string; quirk: boolean; line: LineSpec | null };
+export type CallReply = { intent: Intent; text: string; spoken: string; quirk: boolean; line: LineSpec | null; /** The Starling hangs up after this line. */ hangUp?: boolean };
+
+/** Swears in one call before the Starling hangs up. */
+export const SWEAR_STRIKES = 3;
 
 export const MAX_USER_CHARS = 280;
 
 export function newCallState(): CallState {
-  return { turn: 0, used: {}, topics: [], last: null };
+  return { turn: 0, used: {}, topics: [], last: null, swears: 0 };
 }
 
 export function buildCallContext(input: { id: string; date: string; brief: VoiceBrief; mercuryLongitude: number; interest?: string | null }): CallContext {
@@ -317,15 +322,12 @@ export function respond(ctx: CallContext, state: CallState, raw: string): CallRe
     state.last = "smalltalk";
     return { intent: "smalltalk", text, spoken: text, line: null, quirk: false };
   };
-  if (hasSwearing(said) || blockedCallLanguage(said)) {
-    return finish("language", bodyFor("language", ctx, state), ctx, state, false);
-  }
   const lower = said.toLowerCase().replace(/’/g, "'")
     .replace(/\bi(?:'m|m| am) feeling\b/g, "i feel")
     .replace(/\bim\b/g, "i'm");
   const prompt = state.prompt;
   state.prompt = undefined;
-  let intent = classifyIntent(lower);
+  let intent: Intent = hasSwearing(said) || blockedCallLanguage(said) ? "language" : classifyIntent(lower);
   if (intent !== "goodbye") {
     if (/\b(?:i(?:'m| am| feel| felt) (?:really |so )?(?:sad|upset|anxious|stressed|lonely|angry|not ok(?:ay)?|not happy)|(?:rough|bad|hard|awful) day|not a good day)\b/.test(lower)) {
       state.prompt = "rough";
@@ -356,6 +358,13 @@ export function respond(ctx: CallContext, state: CallState, raw: string): CallRe
   }
   const topic = INTENT_TOPIC[intent];
   if (topic && !state.topics.includes(topic)) state.topics.push(topic);
+  if (intent === "language") {
+    state.swears += 1;
+    state.last = intent;
+    const pool = state.swears >= SWEAR_STRIKES ? LANGUAGE_BYE : state.swears === 2 ? LANGUAGE_FIRM : POOLS.language;
+    const reply = finish("language", piece(takeFrom(pool, `language|${Math.min(state.swears, SWEAR_STRIKES)}`, ctx, state), ctx), ctx, state, false);
+    return state.swears >= SWEAR_STRIKES ? { ...reply, hangUp: true } : reply;
+  }
   if (intent === "goodbye") {
     state.last = intent;
     return finish("goodbye", piece(signOff(ctx.voice, `${ctx.id}|${ctx.date}|${state.turn}`), ctx), ctx, state, false);
@@ -374,7 +383,7 @@ export function respond(ctx: CallContext, state: CallState, raw: string): CallRe
 export function allCallLines(ctx: CallContext): string[] {
   const out: string[] = [];
   const dummy: Record<string, string> = { diary: "I walked the reef.", nudge: NUDGES[0], done: "mapped the reef", Away: "Out on the reef", core: lowerFirst(ctx.brief.core) };
-  const pools: readonly (readonly string[])[] = [...Object.values(POOLS), ...Object.values(PICK_UP), NO_FRIEND, NO_DIARY, OPENING_HOME, OPENING_AWAY, OPENING_ASLEEP, ASLEEP_ASIDE, AMBIENT_ANY, NUDGES, GOSSIP_INTROS, SLEEPY_WHAT, AWAY_WHAT];
+  const pools: readonly (readonly string[])[] = [...Object.values(POOLS), ...Object.values(PICK_UP), LANGUAGE_FIRM, LANGUAGE_BYE, NO_FRIEND, NO_DIARY, OPENING_HOME, OPENING_AWAY, OPENING_ASLEEP, ASLEEP_ASIDE, AMBIENT_ANY, NUDGES, GOSSIP_INTROS, SLEEPY_WHAT, AWAY_WHAT];
   for (const pool of pools) for (const template of pool) out.push(fill(template, ctx, dummy));
   for (const pool of Object.values(AMBIENT)) out.push(...pool);
   out.push(SKY_EVENT_TAIL, INTEREST_LINE.replace("{interest}", "lighthouse songs"));

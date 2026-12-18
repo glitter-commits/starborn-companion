@@ -218,7 +218,10 @@ export function openCall(host: CallHost): void {
   const end = el("button", "button primary call-end", "End call");
   end.type = "button";
   end.id = "callEnd";
-  row.append(talk, micSwitch, voiceButton, end);
+  const again = el("button", "button call-quiet", "Hear again");
+  again.type = "button";
+  again.id = "callAgain";
+  row.append(talk, micSwitch, voiceButton, again, end);
   const hintLine = el("p", "hint call-hint");
   hintLine.id = "callHint";
   hintLine.setAttribute("role", "status");
@@ -254,7 +257,7 @@ export function openCall(host: CallHost): void {
   }
 
   function paintControls(): void {
-    const live = phase === "live";
+    const live = phase === "live" && !hangingUp;
     actions.hidden = !live || mic.listening || speaker === "thinking" || !actions.childElementCount;
     form.hidden = phase === "notice";
     transcriptBox.hidden = phase === "notice";
@@ -267,6 +270,8 @@ export function openCall(host: CallHost): void {
     micSwitch.hidden = phase === "notice" || !mic.canListen;
     micSwitch.textContent = mic.stage === "mic" ? "Type only" : "Use the mic";
     voiceButton.hidden = !(device || support.speak || voiceDeps) || phase === "notice";
+    again.hidden = voiceButton.hidden || !settings.voice || lastReply === null;
+    again.disabled = !live || speaker === "speaking" || speaker === "thinking";
     voiceButton.textContent = settings.voice ? "Voice on" : "Voice off";
     voiceButton.setAttribute("aria-pressed", String(settings.voice));
     end.hidden = phase === "notice";
@@ -307,6 +312,10 @@ export function openCall(host: CallHost): void {
     }
   }
 
+  let lastReply: CallReply | null = null;
+  let hangUpId = 0;
+  let hangingUp = false;
+
   function say(raw: CallReply): void {
     showTyping(false);
     const reply = hasSwearing(raw.text) ? { ...raw, text: maskSwearing(raw.text), spoken: maskSwearing(raw.spoken), line: null } : raw;
@@ -329,8 +338,15 @@ export function openCall(host: CallHost): void {
     }
     addLine("them", reply.text);
     latest = reply;
+    lastReply = reply;
     playReply(false);
     if (!settings.voice && !window.matchMedia?.("(pointer: coarse)").matches) typed.focus({ preventScroll: true });
+    if (reply.hangUp) {
+      // Three swears: the Starling has said goodbye, so the line goes quiet and the call ends.
+      hangingUp = true;
+      paintControls();
+      hangUpId = window.setTimeout(finish, reducedMotion() ? 1200 : 3200);
+    }
   }
 
   function stopReply(): void {
@@ -343,7 +359,7 @@ export function openCall(host: CallHost): void {
 
   function playReply(manual: boolean, next = false): void {
     const reply = latest;
-    if (!reply || phase !== "live") return;
+    if (!reply || phase !== "live" || hangingUp) return;
     stopReply();
     if (!settings.voice) return setSpeaker("idle");
     const token = playback;
@@ -500,6 +516,7 @@ export function openCall(host: CallHost): void {
     if (finished) return;
     finished = true;
     window.clearTimeout(ringId);
+    window.clearTimeout(hangUpId);
     window.clearTimeout(thinkId);
     window.clearInterval(timerId);
     stopReply();
@@ -550,6 +567,9 @@ export function openCall(host: CallHost): void {
       if (speaker === "speaking" || (speaker === "thinking" && latest)) setSpeaker("idle");
     } else if (latest && !mic.listening && speaker !== "thinking") playReply(true);
     paintControls();
+  });
+  again.addEventListener("click", () => {
+    if (latest && phase === "live") playReply(true);
   });
   end.addEventListener("click", finish);
   closeButton.onclick = finish;
