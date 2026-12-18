@@ -39,7 +39,7 @@ function page(): void {
     <button type="button" id="homeFlat" hidden>Flat view</button>
     <div id="homeStage"></div>
     <div id="homeSide"></div>
-    <button type="button" id="islandsTeaser" aria-pressed="false" aria-label="The islands, coming soon">The islands</button>
+    <button type="button" id="islandsTeaser" aria-pressed="false" aria-label="The islands, two shores open">The islands</button>
   `;
 }
 
@@ -119,8 +119,8 @@ describe("the islands stay closed", () => {
       expect(text).not.toMatch(/\bunlock|\block(ed)?\b/i);
     }
     expect(teaser).toContain("The islands");
-    expect(teaser).toContain("Coming soon");
-    expect(teaser).toContain("None of them are open yet.");
+    expect(teaser).toContain("Now open");
+    expect(teaser).toContain("Two shores are open");
     expect(hero).toContain("The islands");
     for (const island of ISLANDS) {
       expect(teaser).not.toContain(island.name);
