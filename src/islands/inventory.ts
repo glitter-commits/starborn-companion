@@ -1,7 +1,7 @@
 /**
  * The Inventory on Mount Basquiat (Aries opens the Inventory, see ISLAND_UNLOCKS and the shores map).
  * It gathers what the open islands give: keepsakes, produce from the Prosperity Gardens basket, and ember crystals
- * found on cosy camp nights. Nothing is ever taken away. Pure logic plus a small save: no DOM, no network.
+ * and obsidian shards from the volcano camp's lava cracks. Nothing is ever taken away. Pure logic plus a small save: no DOM, no network.
  */
 import type { KeyValueStore } from "../storage";
 import type { CampSave } from "./camp";
@@ -12,13 +12,14 @@ import { keepsakeArtUrl } from "./keepsakeArt";
 
 export const INVENTORY_KEY = "starborn.inventory.v1";
 export const EMBER_CRYSTAL = { id: "ember-crystal", name: "Ember crystal" } as const;
+export const OBSIDIAN_SHARD = { id: "obsidian-shard", name: "Obsidian shard" } as const;
 
 export type InventorySave = { v: 1; keepsakes: string[] };
 export type InventoryKind = "keepsake" | "produce" | "find";
 export type InventoryItem = { id: string; name: string; kind: InventoryKind; count: number; icon: string | null };
 
 /** Which island's keepsakes an activity gives the first time it is finished. */
-export const KEEPSAKE_REWARDS = { harvest: "taurus", cosyCamp: "aries" } as const;
+export const KEEPSAKE_REWARDS = { harvest: "taurus", firstStoke: "aries" } as const;
 
 export function emptyInventory(): InventorySave {
   return { v: 1, keepsakes: [] };
@@ -52,7 +53,8 @@ export function inventoryItems(inv: InventorySave, garden: GardenSave, camp: Cam
     const count = garden.basket[crop.id] ?? 0;
     if (count > 0) items.push({ id: crop.id, name: crop.name, kind: "produce", count, icon: crop.produceIcon });
   }
-  if (camp.crystals && camp.crystals > 0) items.push({ ...EMBER_CRYSTAL, kind: "find", count: camp.crystals, icon: null });
+  if (camp.crystals > 0) items.push({ ...EMBER_CRYSTAL, kind: "find", count: camp.crystals, icon: null });
+  if (camp.obsidian > 0) items.push({ ...OBSIDIAN_SHARD, kind: "find", count: camp.obsidian, icon: null });
   return items;
 }
 

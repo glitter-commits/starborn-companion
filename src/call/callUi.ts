@@ -186,7 +186,10 @@ export function openCall(host: CallHost): void {
   const end = el("button", "button primary call-end", "End call");
   end.type = "button";
   end.id = "callEnd";
-  row.append(talk, micSwitch, voiceButton, end);
+  const again = el("button", "button call-quiet", "Hear again");
+  again.type = "button";
+  again.id = "callAgain";
+  row.append(talk, micSwitch, voiceButton, again, end);
   const hintLine = el("p", "hint call-hint");
   hintLine.id = "callHint";
   hintLine.setAttribute("role", "status");
@@ -222,7 +225,7 @@ export function openCall(host: CallHost): void {
   }
 
   function paintControls(): void {
-    const live = phase === "live";
+    const live = phase === "live" && !hangingUp;
     form.hidden = phase === "notice";
     chips.hidden = !live;
     for (const chip of chips.querySelectorAll("button")) chip.disabled = speaker === "thinking";
@@ -236,6 +239,8 @@ export function openCall(host: CallHost): void {
     micSwitch.hidden = phase === "notice" || !mic.canListen;
     micSwitch.textContent = mic.stage === "mic" ? "Type only" : "Use the mic";
     voiceButton.hidden = !(support.speak || voiceDeps) || phase === "notice";
+    again.hidden = voiceButton.hidden || !settings.voice || lastReply === null;
+    again.disabled = !live || speaker === "speaking" || speaker === "thinking";
     voiceButton.textContent = settings.voice ? "Voice on" : "Voice off";
     voiceButton.setAttribute("aria-pressed", String(settings.voice));
     end.hidden = phase === "notice";
@@ -285,18 +290,36 @@ export function openCall(host: CallHost): void {
     }
   }
 
+  let lastReply: CallReply | null = null;
+  let hangUpId = 0;
+  let hangingUp = false;
+
+  /** Speaks a line. If the voice is on but nothing could play, says so instead of failing silently. */
+  function voiceLine(reply: CallReply): void {
+    const voice = ctx.voice;
+    const talking = speakLine(env, reply.spoken, { rate: voice.rate, pitch: voice.pitch, muted: !settings.voice, voice: voiceForElement(voice.element), line: reply.line }, () => {
+      if (phase === "live" && speaker === "speaking") setSpeaker("idle");
+    }, voiceDeps);
+    if (settings.voice && !talking) hint = "The voice couldn't play on this device. The words are in the chat.";
+    else if (hint.startsWith("The voice couldn't")) hint = "";
+    setSpeaker(talking ? "speaking" : "idle");
+    if (!talking) typed.focus({ preventScroll: true });
+  }
+
   function say(raw: CallReply): void {
     // Output side of the swear filter: names and diary lines come from outside the script.
     const reply = hasSwearing(raw.text) ? { ...raw, text: maskSwearing(raw.text), spoken: maskSwearing(raw.spoken), line: null } : raw;
     showTyping(false);
     addLine("them", reply.text);
     paintChips();
-    const voice = ctx.voice;
-    const talking = speakLine(env, reply.spoken, { rate: voice.rate, pitch: voice.pitch, muted: !settings.voice, voice: voiceForElement(voice.element), line: reply.line }, () => {
-      if (phase === "live" && speaker === "speaking") setSpeaker("idle");
-    }, voiceDeps);
-    setSpeaker(talking ? "speaking" : "idle");
-    if (!talking) typed.focus({ preventScroll: true });
+    lastReply = reply;
+    voiceLine(reply);
+    if (reply.hangUp) {
+      // Three swears: the Starling has said goodbye, so the line goes quiet and the call ends.
+      hangingUp = true;
+      paintControls();
+      hangUpId = window.setTimeout(finish, reducedMotion() ? 1200 : 3200);
+    }
   }
 
   // ---- mic consent ----
@@ -413,6 +436,7 @@ export function openCall(host: CallHost): void {
     if (finished) return;
     finished = true;
     window.clearTimeout(ringId);
+    window.clearTimeout(hangUpId);
     window.clearTimeout(thinkId);
     window.clearInterval(timerId);
     stopLine(env);
@@ -458,7 +482,11 @@ export function openCall(host: CallHost): void {
     settings = { ...settings, voice: !settings.voice };
     host.setSettings({ voice: settings.voice });
     if (!settings.voice) stopLine(env);
+    else if (lastReply && phase === "live" && speaker === "idle") voiceLine(lastReply);
     paintControls();
+  });
+  again.addEventListener("click", () => {
+    if (lastReply && phase === "live") voiceLine(lastReply);
   });
   end.addEventListener("click", finish);
   closeButton.onclick = finish;

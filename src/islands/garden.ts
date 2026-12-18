@@ -20,12 +20,21 @@ export type Crop = {
   captions: { planted: string; growing: string; withered: string; harvestReady: string };
 };
 
-type CropsFile = { careRules: { guiltFreeCare: boolean; noCropDeathOrPenalty: boolean }; models: { planted: string; soilPlot: string }; crops: Crop[] };
+type CropsFile = { careRules: { guiltFreeCare: boolean; noCropDeathOrPenalty: boolean }; models: { planted: string; soilPlot: string; mushrooms: string; backdrop: string; well: string; cottage: string; cookies: string; inside: string; cake: string }; crops: Crop[] };
 const FILE = cropsJson as CropsFile;
 
 export const CROPS: readonly Crop[] = FILE.crops;
 export const PLANTED_MODEL = FILE.models.planted;
 export const SOIL_MODEL = FILE.models.soilPlot;
+/** The meadow behind the plots, and the mushroom patch that sits in an empty bed. */
+export const BACKDROP_MODEL = FILE.models.backdrop;
+export const MUSHROOM_MODEL = FILE.models.mushrooms;
+/** The stone well the watering can fills from, the cottage, and a plate of tea treats. */
+export const WELL_MODEL = FILE.models.well;
+export const COTTAGE_MODEL = FILE.models.cottage;
+export const COOKIE_MODEL = FILE.models.cookies;
+export const INSIDE_MODEL = FILE.models.inside;
+export const CAKE_MODEL = FILE.models.cake;
 export const CARE_RULES = FILE.careRules;
 
 export const GARDEN_KEY = "starborn.garden.v1";
@@ -86,7 +95,7 @@ export type PlotView = {
 export function plotView(plot: Plot, today: string): PlotView {
   const state = plotState(plot, today);
   const crop = cropFor(plot.crop);
-  if (state === "empty" || !crop) return { state: "empty", model: SOIL_MODEL, caption: "", canWater: false, canHarvest: false };
+  if (state === "empty" || !crop) return { state: "empty", model: MUSHROOM_MODEL, caption: "", canWater: false, canHarvest: false };
   const model = state === "withered" ? crop.witheredModel : plot.stage === 0 ? PLANTED_MODEL : crop.stages[plot.stage - 1]!;
   const caption = state === "withered" ? crop.captions.withered : state === "ready" ? crop.captions.harvestReady : state === "planted" ? crop.captions.planted : crop.captions.growing;
   return { state, crop, model, caption, canWater: state !== "ready" && plot.wateredDay !== today, canHarvest: state === "ready" };

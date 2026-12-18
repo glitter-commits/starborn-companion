@@ -3,10 +3,27 @@
  * card imports it only when WebGL is there, so three.js never reaches the entry bundle. It turns slowly while on screen;
  * under reduced motion it draws one still frame. Swapping the model reuses the same renderer.
  */
-import { AmbientLight, Box3, DirectionalLight, Group, PerspectiveCamera, Scene, SRGBColorSpace, Vector3, WebGLRenderer, type Object3D } from "three";
+import { AmbientLight, Box3, Color, DirectionalLight, Group, Mesh, MeshStandardMaterial, PerspectiveCamera, Scene, SRGBColorSpace, Vector3, WebGLRenderer, type Material, type Object3D } from "three";
 import { loadPart } from "../room/gltfParts";
 
-export type ModelPeek = { show(url: string): Promise<void>; dispose(): void };
+/** tints: material name to a colour, for example the campfire flame by tonight's Moon sign. The cached model is never changed. */
+export type ModelPeek = { show(url: string, tints?: Record<string, string>): Promise<void>; dispose(): void };
+
+function applyTints(model: Object3D, tints: Record<string, string>): void {
+  model.traverse((node) => {
+    if (!(node instanceof Mesh)) return;
+    const swap = (material: Material): Material => {
+      const colour = tints[material.name];
+      if (!colour || !(material instanceof MeshStandardMaterial)) return material;
+      const copy = material.clone();
+      copy.color = new Color(colour);
+      copy.emissive = new Color(colour);
+      copy.emissiveIntensity = 0.8;
+      return copy;
+    };
+    node.material = Array.isArray(node.material) ? node.material.map(swap) : swap(node.material);
+  });
+}
 
 export function createModelPeek(canvas: HTMLCanvasElement, reducedMotion: boolean): ModelPeek {
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "low-power" });
@@ -60,11 +77,13 @@ export function createModelPeek(canvas: HTMLCanvasElement, reducedMotion: boolea
   };
 
   const peek: ModelPeek = {
-    async show(url: string): Promise<void> {
-      current = url;
+    async show(url: string, tints?: Record<string, string>): Promise<void> {
+      current = url + JSON.stringify(tints ?? {});
+      const key = current;
       const part = await loadPart(url);
-      if (!alive || current !== url) return;
+      if (!alive || current !== key) return;
       const model = part.clone(true);
+      if (tints) applyTints(model, tints);
       holder.clear();
       holder.rotation.y = -0.5;
       fit(model);

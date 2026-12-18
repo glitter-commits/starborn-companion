@@ -634,6 +634,17 @@ describe("Call swear filter and phone chat", () => {
     expect(reply.line).not.toBeNull();
   });
 
+  it("gets firmer on the second swear and hangs up on the third", () => {
+    const ctx = ctxFor(HOME_STATUS);
+    const state = newCallState();
+    const first = respond(ctx, state, "shit");
+    const second = respond(ctx, state, "fuck");
+    const third = respond(ctx, state, "bollocks");
+    expect([first.hangUp, second.hangUp, third.hangUp]).toEqual([undefined, undefined, true]);
+    expect(new Set([first.text, second.text, third.text]).size).toBe(3);
+    expect(third.line).not.toBeNull();
+  });
+
   it("no scripted call line trips the output filter", () => {
     const flagged = allCallLines(ctxFor(HOME_STATUS)).filter((line) => hasSwearing(line));
     expect(flagged).toEqual([]);
