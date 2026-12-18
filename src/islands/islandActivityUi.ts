@@ -131,7 +131,7 @@ function renderGarden(root: HTMLElement, deps: ActivityDeps): () => void {
         commit(harvest(save, selected, dayKey(deps.now())), found ? C.HARVESTED + " " + found : C.HARVESTED);
       }));
       else if (view.canWater) actions.append(button(C.WATER_BUTTON, () => commit(water(save, selected, dayKey(deps.now())))));
-      else actions.append(el("p", "hint", C.WATERED_TODAY));
+      else actions.append(el("p", "hint", C.wateredLine(dayKey(deps.now()))));
     }
     const items = Object.entries(save.basket).map(([id, n]) => `${n} ${cropFor(id)?.name ?? id}`);
     basket.textContent = items.length ? C.fill(C.BASKET_LINE, { items: items.join(", ") }) : C.BASKET_EMPTY;

@@ -2,6 +2,8 @@
  * Wording for the open islands' cards: the Prosperity Gardens plots (Taurus) and the camp by the volcano (Aries).
  * tests/island-activity.test.ts scans every line here, and the crop captions, for banned words. Gentle, no guilt, no rush.
  */
+import livePack from "../data/starborn-live-content-pack.json";
+
 export const ZONE_LINE = "Part of {zone}, in {archipelago}.";
 
 export const GARDEN_TITLE = "The garden plots";
@@ -18,6 +20,13 @@ export const PLANT_PROMPT = "Choose a seed for this plot.";
 export const PLANT_BUTTON = "Plant {crop}";
 export const WATER_BUTTON = "Water";
 export const WATERED_TODAY = "Watered today. It grows a little more tomorrow.";
+/** After a water: the plain line plus the gentle watering lines from starborn-live-content-pack.json, one per day. */
+export const WATERED_LINES: readonly string[] = [WATERED_TODAY, ...livePack.prosperityGardens.wateringLines];
+export function wateredLine(day: string): string {
+  let hash = 0;
+  for (let i = 0; i < day.length; i += 1) hash = (hash * 31 + day.charCodeAt(i)) >>> 0;
+  return WATERED_LINES[hash % WATERED_LINES.length] ?? WATERED_TODAY;
+}
 export const HARVEST_BUTTON = "Harvest";
 export const HARVESTED = "Into the basket. The plot is ready for a new seed.";
 export const BASKET_EMPTY = "The basket is empty for now.";
@@ -43,6 +52,6 @@ export function fill(template: string, values: Record<string, string | number>):
 
 export const ISLAND_ACTIVITY_COPY: readonly string[] = [
   ZONE_LINE, GARDEN_TITLE, GARDEN_INTRO, PLOT_LABEL, PLOT_EMPTY, ...Object.values(PLOT_STATE), PLANT_PROMPT, PLANT_BUTTON,
-  WATER_BUTTON, WATERED_TODAY, HARVEST_BUTTON, HARVESTED, BASKET_EMPTY, BASKET_LINE, CAMP_TITLE, CAMP_INTRO, CAMP_COSY,
+  WATER_BUTTON, ...WATERED_LINES, HARVEST_BUTTON, HARVESTED, BASKET_EMPTY, BASKET_LINE, CAMP_TITLE, CAMP_INTRO, CAMP_COSY,
   PEEK_ALT_GARDEN, PEEK_ALT_CAMP, INVENTORY_TITLE, INVENTORY_INTRO, INVENTORY_EMPTY, INVENTORY_COUNT, KEEPSAKES_FOUND, CRYSTAL_FOUND,
 ];

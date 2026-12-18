@@ -1,6 +1,7 @@
 import dailyPackJson from "./data/starborn-daily-texts-and-gossip-pack.json";
 import marsPackJson from "./data/starborn-12-mars-goals-and-props.json";
 import propArtJson from "./data/goal-prop-art.json";
+import museLinesJson from "./data/museLines.json";
 
 /**
  * Facts a later companion voice can take. Phase 1 writes the text itself
@@ -142,7 +143,11 @@ export const GOAL_PROP_ART: ReadonlySet<string> = new Set((propArtJson as { avai
 
 /** One transit aspect to a natal point, as the pack names them: planet "venus", aspect "trine", target "natal_moon". */
 export type PackAspect = { planet: string; aspect: string; target: string };
-export type PackSky = { moonSignToday: string; mercuryRetrograde: boolean; aspects: readonly PackAspect[] };
+/** planetSigns: today's sign per transit planet, lowercase ("venus" -> "taurus"), for the Muse planet-in-sign sets. */
+export type PackSky = { moonSignToday: string; mercuryRetrograde: boolean; aspects: readonly PackAspect[]; planetSigns?: Readonly<Record<string, string>> };
+
+/** The Muse planet-in-sign mood sets (museLines.json). Trigger-locked like the daily pack. */
+export const MUSE_MOODS = (museLinesJson as { dailyMoods: PackMood[] }).dailyMoods;
 
 /** The transit planets and natal targets any pack trigger names, so the caller only measures those. */
 export const PACK_ASPECT_TRIGGERS: readonly PackAspect[] = DAILY_PACK.dailyMoods
@@ -175,9 +180,14 @@ export function packDailyLine(sky: PackSky, seed: number): PackDaily | null {
   const hasAspect = (trigger: PackTrigger) =>
     sky.aspects.some((hit) => hit.planet === trigger.planet && hit.aspect === trigger.aspect && hit.target === trigger.target);
   const moon = sky.moonSignToday.toLowerCase();
+  const aspectMood = DAILY_PACK.dailyMoods.find((entry) => entry.trigger.aspect && hasAspect(entry.trigger));
+  // A planet-in-sign set lasts weeks, so it only takes over on about one day in three; the Moon-sign set has the rest.
+  const museMood = MUSE_MOODS.find((entry) => entry.trigger.sign && sky.planetSigns?.[entry.trigger.planet] === entry.trigger.sign);
   const mood =
-    DAILY_PACK.dailyMoods.find((entry) => entry.trigger.aspect && hasAspect(entry.trigger)) ??
-    DAILY_PACK.dailyMoods.find((entry) => entry.trigger.planet === "moon" && entry.trigger.sign === moon);
+    aspectMood ??
+    (museMood && seed % 3 === 0 ? museMood : undefined) ??
+    DAILY_PACK.dailyMoods.find((entry) => entry.trigger.planet === "moon" && entry.trigger.sign === moon) ??
+    museMood;
   if (!mood) return null;
   const index = seed % Math.min(mood.texts.length, mood.whyReachedOut.length);
   return { id: mood.id, moodTitle: mood.moodTitle, text: mood.texts[index]!, whyReachedOut: mood.whyReachedOut[index]!, scrambled: false };

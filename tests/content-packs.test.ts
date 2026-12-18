@@ -76,3 +76,18 @@ describe("Mars goal prop art", () => {
     expect([...GOAL_PROP_ART].sort()).toEqual(available.sort());
   });
 });
+
+describe("live content pack wiring (18/12/2026)", () => {
+  it("gives a Starling the variant B wording for its sign", async () => {
+    const { coreLine, VARIANT_B } = await import("../src/copy");
+    expect(coreLine(15, 1)).toBe(VARIANT_B.core![0]);
+    expect(coreLine(15, 1)).not.toBe(coreLine(15, 0));
+  });
+
+  it("uses a Muse planet-in-sign set when no aspect fires and the day's seed picks it", async () => {
+    const { packDailyLine } = await import("../src/brief");
+    const sky = { moonSignToday: "Aries", mercuryRetrograde: false, aspects: [], planetSigns: { venus: "taurus" } };
+    expect(packDailyLine(sky, 3)?.id).toBe("venus_taurus");
+    expect(packDailyLine(sky, 4)?.id).toBe("moon_aries");
+  });
+});
