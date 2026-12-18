@@ -1227,39 +1227,19 @@ img.charm-icon-painted { width: 48px; height: 48px; object-fit: contain; filter:
 .phone-latest-thumb svg { width: 100%; height: auto; display: block; border-radius: 8px; }
 
 @media (min-width: 900px) {
-  .home-card { grid-area: home; align-self: start; }
-  /* Profile, From the chart, and the natal chart stack in the left column. Sky & Room
-     fills the right column beside those three. The week sits under the room, beside
-     today's sky and the text, and scrolls inside itself when the days pile up.
-     The goal and the hatch buttons stay on the left, with Rant at Ruby beside them.
-     Phones keep page order. */
-  .layout {
-    grid-template-areas:
-      "who home"
-      "traits home"
-      "wheel home"
-      "today diary"
-      "goal rant"
-      "actions rant";
-    grid-template-rows: auto auto minmax(auto, 1fr) auto auto auto;
+  /* Balanced columns keep short web panels from leaving a tall empty track beside the phone preview. */
+  #companion.layout { display: block; column-count: 2; column-gap: 16px; column-fill: balance; }
+  #companion > :not(#phoneBtn),
+  #companion > .today-stack > * {
+    width: 100%;
+    margin: 0 0 16px;
+    break-inside: avoid;
   }
-  .who { grid-area: who; }
-  .traits-card { grid-area: traits; }
-  .wheel-card {
-    grid-area: wheel;
-    align-self: start;
-    min-width: 0;
-  }
-  .today-stack { grid-area: today; display: grid; gap: 16px; align-content: start; }
-  .diary { grid-area: diary; align-self: start; }
-  #goalCard { grid-area: goal; }
-  .actions { grid-area: actions; align-self: end; }
-  .rant-card { grid-area: rant; align-self: stretch; }
+  #companion > .today-stack { display: contents; }
   /* Half the page is too narrow for the room and its side panel side by side: the panel goes under the room. */
   .home-body { grid-template-columns: minmax(0, 1fr); align-items: start; }
   .home-stage { aspect-ratio: 5 / 4; }
-  /* The side panel sits under the room here, so the room scrolls with the page. A sticky room slid over the
-     Islands banner and the Colours picker. */
+  /* The side panel sits under the room here, so the room scrolls with the page. */
 }
 
 /* Phase 3C: Live Voice Call. Reuses the phone frame (28px radius) and the existing variables. */
