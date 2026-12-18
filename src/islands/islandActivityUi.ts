@@ -86,7 +86,7 @@ function renderGarden(root: HTMLElement, deps: ActivityDeps): () => void {
   caption.setAttribute("aria-live", "polite");
   const actions = el("div", "isl-act-actions");
   const basket = el("p", "hint isl-basket");
-  root.append(el("h4", "isl-act-title", C.GARDEN_TITLE), el("p", "hint", C.GARDEN_INTRO), peek.node, plots, caption, actions, basket);
+  root.append(el("h4", "isl-act-title", C.GARDEN_TITLE), el("p", "hint isl-postcard", C.GARDEN_POSTCARD), el("p", "hint", C.GARDEN_INTRO), peek.node, plots, caption, actions, basket);
 
   const commit = (next: GardenSave, line = ""): void => {
     save = next;
@@ -192,7 +192,7 @@ function renderCamp(root: HTMLElement, deps: ActivityDeps): () => void {
   const steps = el("ul", "isl-steps");
   const caption = el("p", "isl-act-caption");
   caption.setAttribute("aria-live", "polite");
-  root.append(el("h4", "isl-act-title", C.CAMP_TITLE), el("p", "hint", C.CAMP_INTRO), peek.node, steps, caption);
+  root.append(el("h4", "isl-act-title", C.CAMP_TITLE), el("p", "hint isl-postcard", C.CAMP_POSTCARD), el("p", "hint", C.CAMP_INTRO), peek.node, steps, caption);
   peek.show(CAMP_MODEL);
 
   const draw = (last?: string, extra = ""): void => {
@@ -215,8 +215,10 @@ function renderCamp(root: HTMLElement, deps: ActivityDeps): () => void {
       item.append(b);
       return item;
     }));
-    if (campCosy(save, today)) caption.textContent = extra ? C.CAMP_COSY + " " + extra : C.CAMP_COSY;
-    else caption.textContent = CAMP_STEPS.find((step) => step.id === last)?.done ?? "";
+    if (campCosy(save, today)) {
+      const cosy = C.campCosyLine(today);
+      caption.textContent = extra ? cosy + " " + extra : cosy;
+    } else caption.textContent = CAMP_STEPS.find((step) => step.id === last)?.done ?? "";
   };
   draw();
   return peek.dispose;

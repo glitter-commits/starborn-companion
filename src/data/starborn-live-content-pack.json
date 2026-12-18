@@ -2,16 +2,8 @@
   "version": "1.0.0",
   "project": "Starborn Companion",
   "locale": "en-AU",
-  "note": "Fresh live-surface content 17/12/2026. Gardens/islands/variantB/call/phone/welcome/share held here until their surfaces wire them; aspect moods, retrograde and gossip are wired in starborn-daily-texts-and-gossip-pack.json.",
+  "note": "Fresh live-surface content 17/12/2026. Gardens/camp/islands/variantB/call/phone/welcome/share held here until their surfaces wire them; aspect moods, retrograde and gossip are wired in starborn-daily-texts-and-gossip-pack.json.",
   "prosperityGardens": {
-    "campfireLines": [
-      "The campfire crackles down by the water, sparks drifting up to argue with the stars. Chaos has claimed the best log, obviously.",
-      "A cosy evening sesh by the fire: mugs in hand, blanket shared, and someone pointing at constellations with total confidence and partial accuracy.",
-      "Salt air, woodsmoke, and the tide doing its slow hush nearby. Nobody is in a hurry to be anywhere else.",
-      "The fire pops, the kettle sings, and the sky over the coast puts on its usual ridiculous show. Front-row seats, every night.",
-      "Marshmallows were discussed. Marshmallows were located. The evening is officially a success.",
-      "Embers glowing, waves lapping, stars multiplying overhead. Chaos declares it a perfect night and, for once, nobody argues."
-    ],
     "crops": [
       {
         "description": "A round, sea-green cabbage that catches the morning dew like it is collecting tiny moons. Grows happily in the cottage beds, salt breeze and all.",
@@ -142,7 +134,7 @@
     },
     {
       "name": "Prosperity Gardens",
-      "postcard": "Greetings from Prosperity Gardens! The timber cottage is cosy, the garden beds are thriving, and the campfire by the water is ready for tonight's sesh under the stars. Chaos has already put the kettle on — come and sit a while.",
+      "postcard": "Greetings from Prosperity Gardens! The timber cottage is cosy, the garden beds are thriving, and the stars are out for tonight's sesh. Chaos has already put the kettle on, so come and sit a while.",
       "sign": "Taurus",
       "souvenir": "A packet of Starlight Wheat seeds tied with twine, ready for a sunny windowsill.",
       "status": "unlocked"
@@ -677,5 +669,15 @@
     "Real planets, cosy rooms, gentle goals.",
     "Born at a minute that mattered, living at a pace that suits.",
     "Perth light, island nights, and a chart with your name on it."
-  ]
+  ],
+  "mountBasquiatCamp": {
+    "campfireLines": [
+      "The campfire crackles below the ridge, sparks drifting up to argue with the stars. Chaos has claimed the best log, obviously.",
+      "A cosy evening sesh by the fire: mugs in hand, blanket shared, and someone pointing at constellations with total confidence and partial accuracy.",
+      "Salt air, woodsmoke, and the volcano glowing softly overhead. Nobody fancies being anywhere else.",
+      "The fire pops, the kettle sings, and the sky over the volcano puts on its usual ridiculous show. Front-row seats, every night.",
+      "Marshmallows were discussed. Marshmallows were located. The evening is officially a success.",
+      "Embers glowing, the peak glowing back, stars multiplying overhead. Chaos declares it a perfect night and, for once, nobody argues."
+    ]
+  }
 }

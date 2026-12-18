@@ -22,10 +22,13 @@ export const WATER_BUTTON = "Water";
 export const WATERED_TODAY = "Watered today. It grows a little more tomorrow.";
 /** After a water: the plain line plus the gentle watering lines from starborn-live-content-pack.json, one per day. */
 export const WATERED_LINES: readonly string[] = [WATERED_TODAY, ...livePack.prosperityGardens.wateringLines];
-export function wateredLine(day: string): string {
+function dayHash(day: string): number {
   let hash = 0;
   for (let i = 0; i < day.length; i += 1) hash = (hash * 31 + day.charCodeAt(i)) >>> 0;
-  return WATERED_LINES[hash % WATERED_LINES.length] ?? WATERED_TODAY;
+  return hash;
+}
+export function wateredLine(day: string): string {
+  return WATERED_LINES[dayHash(day) % WATERED_LINES.length] ?? WATERED_TODAY;
 }
 export const HARVEST_BUTTON = "Harvest";
 export const HARVESTED = "Into the basket. The plot is ready for a new seed.";
@@ -35,6 +38,18 @@ export const BASKET_LINE = "Basket: {items}";
 export const CAMP_TITLE = "Camp by the volcano";
 export const CAMP_INTRO = "An easy evening at the foot of the ridge. Tap the steps in any order. Camp starts fresh each night.";
 export const CAMP_COSY = "Camp is cosy tonight. Sweet dreams under the volcano's glow.";
+/** A finished camp night: the plain line plus the campfire lines from starborn-live-content-pack.json, one per night. */
+export const CAMP_COSY_LINES: readonly string[] = [CAMP_COSY, ...livePack.mountBasquiatCamp.campfireLines];
+export function campCosyLine(day: string): string {
+  return CAMP_COSY_LINES[dayHash(day) % CAMP_COSY_LINES.length] ?? CAMP_COSY;
+}
+
+/** Arrival postcards and souvenirs for the two open islands (starborn-live-content-pack.json). */
+const postcardFor = (name: string) => livePack.islands.find((island) => island.name === name)!;
+export const GARDEN_POSTCARD = postcardFor("Prosperity Gardens").postcard;
+export const GARDEN_SOUVENIR = "Souvenir: " + postcardFor("Prosperity Gardens").souvenir;
+export const CAMP_POSTCARD = postcardFor("Mount Basquiat").postcard;
+export const CAMP_SOUVENIR = "Souvenir: " + postcardFor("Mount Basquiat").souvenir;
 
 export const INVENTORY_TITLE = "Inventory";
 export const INVENTORY_INTRO = "Keepsakes, garden produce and camp finds, kept together. Nothing in here ever runs out.";
@@ -52,6 +67,6 @@ export function fill(template: string, values: Record<string, string | number>):
 
 export const ISLAND_ACTIVITY_COPY: readonly string[] = [
   ZONE_LINE, GARDEN_TITLE, GARDEN_INTRO, PLOT_LABEL, PLOT_EMPTY, ...Object.values(PLOT_STATE), PLANT_PROMPT, PLANT_BUTTON,
-  WATER_BUTTON, ...WATERED_LINES, HARVEST_BUTTON, HARVESTED, BASKET_EMPTY, BASKET_LINE, CAMP_TITLE, CAMP_INTRO, CAMP_COSY,
+  WATER_BUTTON, ...WATERED_LINES, HARVEST_BUTTON, HARVESTED, BASKET_EMPTY, BASKET_LINE, CAMP_TITLE, CAMP_INTRO, ...CAMP_COSY_LINES, GARDEN_POSTCARD, GARDEN_SOUVENIR, CAMP_POSTCARD, CAMP_SOUVENIR,
   PEEK_ALT_GARDEN, PEEK_ALT_CAMP, INVENTORY_TITLE, INVENTORY_INTRO, INVENTORY_EMPTY, INVENTORY_COUNT, KEEPSAKES_FOUND, CRYSTAL_FOUND,
 ];
