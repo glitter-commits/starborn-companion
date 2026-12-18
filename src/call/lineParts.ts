@@ -225,6 +225,21 @@ function registerPool(name: string, pool: readonly string[]): void {
   });
 }
 
+/** Second swear in one call: still kind, but firm. */
+export const LANGUAGE_FIRM: readonly string[] = [
+  "That's twice now. I'd really like us to keep it kind, okay?",
+  "Hey, I mean it. No more of those words, please, or I'll have to go.",
+  "I'm a bit hurt by that, honestly. One more and I'm hanging up.",
+];
+/** Third swear: the Starling says goodbye and the call ends. */
+export const LANGUAGE_BYE: readonly string[] = [
+  "Okay, I'm going to hang up now. Call me back when you're feeling kinder.",
+  "That's three. I'm off for now. We can try again later.",
+  "I need a little quiet after that. Bye for now, call me when you're ready.",
+];
+registerPool("p.languageFirm", LANGUAGE_FIRM);
+registerPool("p.languageBye", LANGUAGE_BYE);
+
 // The diary lines carry the Starling's own diary text, which the server cannot rebuild, so the browser voice says them.
 for (const [name, pool] of Object.entries(POOLS)) if (name !== "dayStory") registerPool(`p.${name}`, pool);
 Object.values(AMBIENT).forEach((pool, index) => registerPool(`a.${index}`, pool));

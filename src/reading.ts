@@ -12,6 +12,7 @@ import {
   vibeLine,
   textingLine,
   decorLine,
+  variantFor,
 } from "./copy";
 import { sentenceCase, signOf } from "./format";
 import type { Companion } from "./storage";
@@ -195,7 +196,11 @@ export function composeDaily(companion: Companion, natal: NatalChart, when: Date
     if (body === undefined || target === undefined) return false;
     return findAspect(sky[body], target, 6)?.name === trigger.aspect;
   });
-  const packDaily = packDailyLine({ moonSignToday: moonSign, mercuryRetrograde, aspects: packAspects }, packSeed(`${companion.id}:${atNoon.toISOString().slice(0, 10)}`));
+  const planetSigns: Record<string, string> = Object.fromEntries(
+    (Object.keys(sky) as BodyName[]).map((body) => [String(body).toLowerCase(), signOf(sky[body]).toLowerCase()]),
+  );
+  const packDaily = packDailyLine({ moonSignToday: moonSign, mercuryRetrograde, aspects: packAspects, planetSigns }, packSeed(`${companion.id}:${atNoon.toISOString().slice(0, 10)}`));
+  const wording = variantFor(companion.name);
   const brief: SkyFacts = {
     name: companion.name,
     bornIso: companion.born,
@@ -203,11 +208,11 @@ export function composeDaily(companion: Companion, natal: NatalChart, when: Date
     sunSign: signOf(natal.planets.Sun.lon),
     moonSign: signOf(natal.planets.Moon.lon),
     risingSign: signOf(natal.ascendant),
-    core: coreLine(natal.planets.Sun.lon),
-    moods: moodLine(natal.planets.Moon.lon),
-    vibe: vibeLine(natal.ascendant),
-    texting: textingLine(natal.planets.Mercury.lon),
-    decor: decorLine(natal.planets.Venus.lon),
+    core: coreLine(natal.planets.Sun.lon, wording),
+    moods: moodLine(natal.planets.Moon.lon, wording),
+    vibe: vibeLine(natal.ascendant, wording),
+    texting: textingLine(natal.planets.Mercury.lon, wording),
+    decor: decorLine(natal.planets.Venus.lon, wording),
     goal,
     skyIso: atNoon.toISOString(),
     moonSignToday: moonSign,
@@ -230,6 +235,6 @@ export function composeDaily(companion: Companion, natal: NatalChart, when: Date
     why,
     characterLine: voice,
     mercuryRetrograde,
-    portrait: portrait(companion.name, natal.planets.Sun.lon, natal.planets.Moon.lon, natal.ascendant),
+    portrait: portrait(companion.name, natal.planets.Sun.lon, natal.planets.Moon.lon, natal.ascendant, wording),
   };
 }
