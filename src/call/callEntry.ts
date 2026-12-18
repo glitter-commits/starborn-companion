@@ -29,9 +29,11 @@ export type CallHandle = {
 export function mountCall(deps: CallDeps): CallHandle {
   let save: CallSave = loadCall(deps.store);
   let busy = false;
+  let unsaved = false;
 
   function persist(): void {
-    if (!saveCall(deps.store, save)) deps.announce("This browser did not keep that. It will stay until you close the tab.");
+    unsaved = !saveCall(deps.store, save);
+    if (unsaved) deps.announce("This browser did not keep that. It will stay until you close the tab.");
   }
 
   async function open(from?: HTMLElement | null): Promise<void> {
@@ -45,12 +47,19 @@ export function mountCall(deps: CallDeps): CallHandle {
         return;
       }
       const ui = await import("./callUi");
-      save = loadCall(deps.store);
+      if (!unsaved) save = loadCall(deps.store);
       ui.openCall({
         companion,
         snapshot,
         now: deps.now,
         settings: save.settings,
+        previousTopic: save.calls[companion.id]?.at(-1)?.topic,
+        nextOpening: () => {
+          const current = save.openings?.[companion.id] ?? 0;
+          save.openings = { ...save.openings, [companion.id]: (current + 1) % 12 };
+          persist();
+          return current;
+        },
         setSettings: (patch) => {
           save = withSettings(save, patch);
           persist();

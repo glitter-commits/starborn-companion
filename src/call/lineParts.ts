@@ -25,6 +25,33 @@ export const ASLEEP_ASIDE = [
   "(speaking softly, the house is asleep)",
 ] as const;
 
+export const PICK_UP = {
+  home: [
+    "Oh, hi! How did your day go?",
+    "Hang on, let me get comfy. There. What's up?",
+    "You’ve got my full attention. What’s on your mind?",
+    "Hi! Good news or a day we need to talk through?",
+    "I was just looking out the window. How’s the sky where you are?",
+    "Hey, you. Should we swap stories?",
+  ],
+  away: [
+    "Hey, can you hear me? I’m {away}.",
+    "One second, I’m {away}. There, that’s better.",
+    "Guess where I ended up? I’m {away}.",
+    "Hi! You’ve caught me {away}. What’s happening?",
+    "I found a quiet spot. I’m {away}, by the way.",
+    "Hey! I’m {away}. Tell me what you’re up to.",
+  ],
+  asleep: [
+    "Mm? Oh, it’s you. I was dreaming.",
+    "Hang on. One eye’s open. That’ll do.",
+    "I just answered the pillow by mistake. Hi.",
+    "Hey. I’m still half in a dream. What’s up?",
+    "Is it morning already? Wait, don’t tell me.",
+    "Oh, hello. Let me find the light.",
+  ],
+} as const;
+
 export const OPENING_HOME = [
   "I'm at home. {Status}.",
   "I'm indoors, and the line's clear. {Status}.",
@@ -246,6 +273,9 @@ Object.values(AMBIENT).forEach((pool, index) => registerPool(`a.${index}`, pool)
 registerPool("p.ambientAny", AMBIENT_ANY);
 registerPool("p.asleepAside", ASLEEP_ASIDE);
 registerPool("p.openHome", OPENING_HOME);
+registerPool("p.pickHome", PICK_UP.home);
+registerPool("p.pickAway", PICK_UP.away);
+registerPool("p.pickAsleep", PICK_UP.asleep);
 registerPool("p.openAway", OPENING_AWAY);
 registerPool("p.openAsleep", OPENING_ASLEEP);
 registerPool("p.nudges", NUDGES);

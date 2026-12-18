@@ -10,11 +10,19 @@ import type { MicChoice } from "./callMic";
 export const CALL_KEY = "starborn.call.v1";
 export const CALLS_PER_COMPANION = 20;
 
-export type CallEntry = { id: string; date: string; startedAt: string; endedAt: string; summary: string; turns: number };
+export const RESUME_TOPICS = {
+  sky: "Back to the sky",
+  goal: "How’s your goal going?",
+  dayStory: "More from your diary",
+  gossip: "Any more gossip?",
+} as const;
+export type ResumeTopic = keyof typeof RESUME_TOPICS;
+export type CallEntry = { id: string; date: string; startedAt: string; endedAt: string; summary: string; turns: number; topic?: ResumeTopic };
 
 export type CallSettings = { mic: MicChoice; voice: boolean };
 
 export type CallSave = {
+  openings?: Record<string, number>;
   version: 1;
   settings: CallSettings;
   calls: Record<string, CallEntry[]>;
@@ -48,6 +56,14 @@ export function loadCall(store: KeyValueStore): CallSave {
     const parsed: unknown = JSON.parse(raw);
     if (!isRecord(parsed) || parsed.version !== 1) return emptyCallSave();
     const save = emptyCallSave();
+    if (isRecord(parsed.openings)) {
+      save.openings = Object.fromEntries(Object.entries(parsed.openings).filter(
+        (entry): entry is [string, number] => {
+          const n = entry[1];
+          return typeof n === "number" && Number.isInteger(n) && n >= 0 && n < 12;
+        },
+      ));
+    }
     if (isRecord(parsed.settings)) {
       const mic = parsed.settings.mic;
       if (mic === "ask" || mic === "mic" || mic === "type") save.settings.mic = mic;
@@ -82,7 +98,9 @@ export function addCall(save: CallSave, companionId: string, entry: CallEntry): 
 export function forgetCalls(save: CallSave, companionId: string): CallSave {
   const calls = { ...save.calls };
   delete calls[companionId];
-  return { ...save, calls };
+  const openings = { ...save.openings };
+  delete openings[companionId];
+  return { ...save, calls, openings };
 }
 
 export function withSettings(save: CallSave, patch: Partial<CallSettings>): CallSave {

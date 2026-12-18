@@ -21,7 +21,11 @@ def junitVersion = rootProject.ext.junitVersion
 def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
+def starnetTrialBuild = System.getenv("GITHUB_HEAD_REF") == "starnet-reactive-calls" || project.hasProperty("starnetTrial")
 android {
+    if (starnetTrialBuild) {
+        sourceSets.debug.res.srcDir("src/starnet/res")
+    }
     namespace = "dev.starborn.companion"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
@@ -48,6 +52,13 @@ android {
         }
     }
     buildTypes {
+        debug {
+            // CI debug keys are temporary. Keep the StarNet trial separate from existing saves.
+            if (starnetTrialBuild) {
+                applicationIdSuffix ".starnet.voice"
+                versionNameSuffix "-starnet"
+            }
+        }
         release {
             minifyEnabled true
             shrinkResources true

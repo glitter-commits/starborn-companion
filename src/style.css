@@ -1266,7 +1266,7 @@ img.charm-icon-painted { width: 48px; height: 48px; object-fit: contain; filter:
 .phone-bar #callClose { grid-column: 3; }
 .call-screen { display: flex; flex-direction: column; gap: 12px; overflow-y: auto; }
 .call-screen > * { flex: 0 0 auto; }
-.call-screen[data-phase="live"] .call-portrait { width: 72px; height: 72px; margin-bottom: 2px; }
+.call-screen[data-phase="live"] .call-portrait { width: clamp(82px, 15dvh, 132px); height: auto; aspect-ratio: 1; margin-bottom: 2px; }
 .call-top { display: grid; justify-items: center; gap: 4px; text-align: center; }
 .call-portrait {
   width: 112px;
@@ -1277,7 +1277,39 @@ img.charm-icon-painted { width: 48px; height: 48px; object-fit: contain; filter:
   margin-bottom: 6px;
 }
 .call-portrait svg { width: 100%; height: 100%; display: block; }
-.call-portrait[data-speaker="speaking"] { border-color: var(--gold); animation: call-pulse 1.4s ease-in-out infinite; }
+.call-portrait { position: relative; background: radial-gradient(circle at 50% 58%, #754881, #241332 70%); }
+.call-face { position: absolute; inset: 8%; transform-origin: 50% 85%; }
+.call-face img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.call-blink { opacity: 0; }
+.call-portrait[data-speaker="speaking"] { border-color: var(--gold); box-shadow: 0 0 16px #ffc76655; }
+.call-portrait[data-speaker="thinking"] { border-color: #cba1ff; }
+.call-mouth { position: absolute; left: var(--mx); top: var(--my); width: 10%; height: 6%; transform: translate(-50%, -50%); border-radius: 20% 20% 60% 60%; background: radial-gradient(ellipse at 50% 115%, #f09392 38%, #481d30 45%); opacity: 0; }
+.call-face[data-sign="pisces"] { --mx: 69%; --my: 77%; }
+.call-face[data-sign="leo"] { --mx: 61%; --my: 70%; }
+.call-face[data-sign="gemini"] { --mx: 57%; --my: 84%; }
+.call-face[data-sign="cancer"] { --mx: 59%; --my: 83%; }
+.call-face[data-sign="virgo"] { --mx: 60%; --my: 72%; }
+.call-face[data-sign="libra"] { --mx: 61%; --my: 74%; }
+.call-face[data-sign="scorpio"] { --mx: 59%; --my: 85%; }
+.call-face[data-sign="capricorn"] { --mx: 62%; --my: 82%; }
+.call-face[data-sign="aquarius"] { --mx: 60%; --my: 84%; }
+.call-face:is([data-sign="aries"], [data-sign="taurus"], [data-sign="sagittarius"]) .call-mouth { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .call-face.can-blink .call-blink { animation: call-blink 4.7s steps(1) infinite; }
+  .call-face.can-blink img:first-child { animation: call-eyes 4.7s steps(1) infinite; }
+  .call-portrait[data-speaker="listening"] .call-face { transform: rotate(-7deg) scale(1.05); }
+  .call-portrait[data-speaker="thinking"] .call-face { transform: rotate(7deg) translateY(-3%); }
+  .call-portrait[data-speaker="speaking"] .call-face { animation: call-pulse 1s ease-in-out infinite; }
+  .call-portrait[data-speaker="speaking"] .call-mouth { animation: call-syllables .64s ease-in-out infinite; }
+  .call-face { transition: transform .22s ease; }
+}
+@keyframes call-blink { 0%, 97%, 100% { opacity: 0; } 94% { opacity: 1; } }
+@keyframes call-eyes { 0%, 97%, 100% { opacity: 1; } 94% { opacity: 0; } }
+@keyframes call-syllables {
+  0%, 37%, 68%, 100% { opacity: 0; transform: translate(-50%, -50%) scaleY(.1); }
+  17%, 83% { opacity: 1; transform: translate(-50%, -50%); }
+  52% { opacity: 1; transform: translate(-50%, -50%) scaleY(.6); }
+}
 .call-portrait[data-speaker="listening"] { border-color: var(--ember); }
 @keyframes call-pulse { 50% { transform: scale(1.05); } }
 .call-name { font-size: 22px; color: var(--gold); }
@@ -1298,6 +1330,9 @@ img.charm-icon-painted { width: 48px; height: 48px; object-fit: contain; filter:
 .call-notice-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
 .call-notice-buttons .button { flex: 1 1 140px; }
 .call-caption { font-size: 17px; max-height: 7.5em; overflow-y: auto; }
+.call-choices, .call-playback { display: flex; flex-wrap: wrap; gap: 8px; }
+.call-choices button, .call-playback button { min-height: 44px; flex: 1 1 auto; white-space: normal; }
+.call-playback button { font-size: 14px; padding-inline: 8px; }
 .call-screen > .call-transcript { flex: 1 1 170px; min-height: 170px; display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 12px; padding: 0 12px 12px; background: var(--panel); }
 .call-screen > .call-transcript[data-open="false"] { flex: 0 0 auto; min-height: 0; padding-bottom: 0; }
 .call-transcript-toggle { min-height: 44px; display: flex; align-items: center; padding: 0; border: 0; background: transparent; color: var(--gold); font-weight: 600; text-align: left; }
@@ -1332,6 +1367,16 @@ img.charm-icon-painted { width: 48px; height: 48px; object-fit: contain; filter:
 .call-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
 .call-row .button[aria-pressed="true"]#callTalk { background: var(--ember); color: var(--on-ember); border-color: var(--ember); }
 .call-hint { text-align: center; min-height: 0; }
+.call-hint:empty { display: none; }
+@media (max-height: 850px), (max-width: 480px) {
+  .call-screen[data-phase="live"] { gap: 8px; padding-block: 10px; }
+  .call-screen[data-phase="live"] .call-vibe { display: none; }
+  .call-screen[data-phase="live"] .call-portrait { width: clamp(76px, 13dvh, 110px); }
+  .call-screen[data-phase="live"] .call-top { gap: 2px; }
+  .call-row .button, .call-choices .button { font-size: 14px; padding-inline: 9px; min-height: 44px; }
+  .call-row { gap: 6px; }
+  .call-dock { padding: 8px 10px; }
+}
 @media (forced-colors: active) {
   .call-notice, .call-transcript, .call-you { border: 1px solid ButtonText; }
 }
