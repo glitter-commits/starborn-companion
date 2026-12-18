@@ -9,7 +9,7 @@ What has landed in Starborn Companion, newest first. Each note follows this repo
 Android app.
 
 - Every date shown in the app now uses the Australian format, and date pickers show a DD/MM/YYYY read-out beside them.
-- Inside the Android app the offline cache is switched off, and any older copy it left behind is cleared, so the app always loads the current files.
+- Inside the Android app the offline cache is switched off, and any older copy it kept is cleared, so the app always loads the current files.
 - The room tiles now use smaller WebP copies that look the same. The PNG originals stay in the repository.
 - The Android splash screen is rebuilt from the Starborn icon, without the hard black box.
 - The release build is smaller, and it can be signed for release. The admin page is left out of the app bundle.
