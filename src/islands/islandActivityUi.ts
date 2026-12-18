@@ -9,12 +9,13 @@ import { grantKeepsakes, inventoryItems, loadInventory, saveInventory } from "./
 import { islandFor } from "./islandConfig";
 import { BACKDROP_MODEL, CAKE_MODEL, COOKIE_MODEL, INSIDE_MODEL, COTTAGE_MODEL, CROPS, WELL_MODEL, cropFor, dayKey, harvest, loadGarden, plant, plotView, saveGarden, water, type CropId, type GardenSave } from "./garden";
 import * as C from "./islandActivityCopy";
-import { BAZAAR_CATEGORIES, BAZAAR_PRODUCTS, STALL_GOODS, availableSeedPackets, isProductOwned, purchaseProduct, sellGood, stallPrice, stallStock, wantedToday, type BazaarCategory, type BazaarProduct, type StallGood } from "./bazaar";
+import { BAZAAR_CATEGORIES, BAZAAR_PRODUCTS, postcards, postcardSheet, STALL_GOODS, availableSeedPackets, isProductOwned, purchaseProduct, sellGood, stallPrice, stallStock, wantedToday, type BazaarCategory, type BazaarProduct, type StallGood } from "./bazaar";
 import { loadBazaar, saveBazaar, type BazaarWallet } from "./bazaarStore";
 import type { ModelPeek } from "./modelPeek";
 import { ARCHIPELAGO_NAME, type IslandActivity, type Shore, zoneFor } from "./shores";
 
 export type ActivityDeps = {
+  walker?: { moon: number; sun: number };
   store: KeyValueStore | null;
   now: () => Date;
   companionId?: string;
@@ -82,10 +83,38 @@ function peekBox(alt: string): { node: HTMLElement; show(url: string, tints?: Re
   };
 }
 
+import { market, type ShoreWalk } from "./shorePath";
+
+function addTrail(root:HTMLElement,deps:ActivityDeps,kind:ShoreWalk,interact:(i:number)=>HTMLElement[],models=():string[]=>[]){
+  if(!hasWebGL()) return ()=>{};
+  let disposed=false;
+  let close:(()=>void)|undefined;
+  const title=kind==="garden"?"Walk Prosperity Gardens":"Walk Jojo’s Bazaar";
+  const enter=button(title,async()=>{
+    enter.disabled=true;
+    enter.textContent="Loading island…";
+    try{
+      const {openShore}=await import("./shoreWalk");
+      if(disposed) return;
+      close=await openShore(root,kind,deps.walker,interact,models);
+      if(disposed) close();
+    } catch {
+      enter.replaceWith(el("p","hint","3D unavailable. Activities are below."));
+    } finally {
+      enter.disabled=false;
+      enter.textContent=title;
+    }
+  });
+  root.prepend(enter);
+  return ()=>{disposed=true;close?.();};
+}
+
 function renderGarden(root: HTMLElement, deps: ActivityDeps): () => void {
   const store = deps.store ?? memoryStore;
   let save: GardenSave = loadGarden(store);
   let selected = 0;
+  let filled = false;
+  let bedModels:string[]=[];
   let note = "";
   const backdrop = peekBox(C.PEEK_ALT_BACKDROP);
   // One 3D window for the garden's places (meadow, well, cottage), so a phone never runs more than two.
@@ -153,6 +182,7 @@ function renderGarden(root: HTMLElement, deps: ActivityDeps): () => void {
 
   const draw = (): void => {
     const today = dayKey(deps.now());
+    bedModels=save.plots.map(plot=>plotView(plot,today)).map(view=>view.crop?view.model:"");
     plots.replaceChildren(...save.plots.map((plot, i) => {
       const view = plotView(plot, today);
       const item = el("li");
@@ -208,17 +238,38 @@ function renderGarden(root: HTMLElement, deps: ActivityDeps): () => void {
         }
       }));
       else if (view.canWater) actions.append(button(C.WATER_BUTTON, () => {
+        if(actions.closest(".camp-walk") && !filled){
+          caption.textContent="Fill the watering can at the well in the top left first.";
+          return;
+        }
         showScene(WELL_MODEL);
         commit(water(save, selected, dayKey(deps.now())), C.FROM_WELL + " " + C.wateredLine(dayKey(deps.now())));
       }));
-      else actions.append(el("p", "hint", C.wateredLine(dayKey(deps.now()))));
+      else if (!note.includes(C.wateredLine(today))) actions.append(el("p", "hint", C.wateredLine(today)));
     }
     const items = Object.entries(save.basket).map(([id, n]) => `${n} ${cropFor(id)?.name ?? id}`);
     basket.textContent = items.length ? C.fill(C.BASKET_LINE, { items: items.join(", ") }) : C.BASKET_EMPTY;
   };
   draw();
   showScene(BACKDROP_MODEL);
+  const stopWalk=addTrail(root,deps,"garden",i=>{
+    if(i===6){
+      showScene(INSIDE_MODEL);
+      return [backdrop.node,tea];
+    }
+    if(i===4){
+      filled=true;
+      showScene(WELL_MODEL);
+      const status=el("p","isl-act-caption","Watering can full. You have enough for all four beds this visit.");
+      return [backdrop.node,status];
+    }
+    selected=i;
+    note="";
+    draw();
+    return [caption,actions,basket];
+  },()=>bedModels);
   return () => {
+    stopWalk();
     backdrop.dispose();
     peek.dispose();
   };
@@ -231,6 +282,28 @@ function grantOnce(store: KeyValueStore, islandId: "aries" | "taurus"): string {
   if (after === before) return "";
   saveInventory(store, after);
   return C.fill(C.KEEPSAKES_FOUND, { items: islandFor(islandId).keepsakes.map((k) => k.name).join(" and ") });
+}
+
+// The supplied 1156 × 864 sheet has a title above three rows of four stamps.
+function postcardArt(id: string, name: string, cls: string): HTMLElement {
+  const i = postcards.findIndex(card => card.id === id);
+  const x = [50,319,588,856][i % 4];
+  const y = [149,378,607][Math.floor(i / 4)];
+  const art = el("span", "isl-stamp");
+  art.style.backgroundImage = 'url("./' + postcardSheet + '")';
+  art.style.backgroundSize = (115600 / 250) + "% " + (86400 / 209) + "%";
+  art.style.backgroundPosition = (100*x/906) + "% " + (100*y/655) + "%";
+  const preview = button("", () => {
+    const dialog = el("dialog", "isl-stamp-preview");
+    dialog.setAttribute("aria-label", name);
+    dialog.append(art.cloneNode(), button("Close", () => dialog.close()));
+    dialog.onclose = () => dialog.remove();
+    preview.after(dialog);
+    dialog.showModal();
+  }, cls + " isl-preview-btn");
+  preview.setAttribute("aria-label", "View " + name);
+  preview.append(art);
+  return preview;
 }
 
 /** The Inventory grid. Returns a redraw function, so the camp can refresh it after a find. */
@@ -249,7 +322,8 @@ function renderInventory(root: HTMLElement, store: KeyValueStore): () => void {
       cell.dataset.kind = item.kind;
       cell.dataset.item = item.id;
       cell.setAttribute("aria-label", item.count > 1 ? C.fill(C.INVENTORY_COUNT, { name: item.name, count: item.count }) : item.name);
-      if (item.icon) {
+      if (item.kind === "postcard") cell.append(postcardArt(item.id, item.name, "isl-inv-icon"));
+      else if (item.icon) {
         const img = el("img", "isl-inv-icon");
         img.src = "./" + item.icon;
         img.alt = "";
@@ -392,7 +466,7 @@ function renderBazaar(root: HTMLElement, deps: ActivityDeps): () => void {
       const item = el("li", "isl-bazaar-product");
       item.dataset.category = product.category;
       const image = el("img", "isl-bazaar-image");
-      image.src = "./" + (product.image ?? "art/islands/coin-03.webp");
+      if (product.category !== "postcards") image.src = "./" + (product.image ?? "art/islands/coin-03.webp");
       image.alt = "";
       image.width = 56;
       image.height = 56;
@@ -411,7 +485,7 @@ function renderBazaar(root: HTMLElement, deps: ActivityDeps): () => void {
       const action = button(owned ? C.BAZAAR_OWNED : C.fill(C.BAZAAR_BUY, { price: product.price }), () => buy(product));
       action.disabled = !saved || !wallet || owned || wallet.balance < product.price;
       action.classList.add("isl-bazaar-buy");
-      item.append(image, copy, action);
+      item.append(product.category === "postcards" ? postcardArt(product.id, product.name, "isl-bazaar-image") : image, copy, action);
       if (status) item.append(el("p", "hint isl-bazaar-status", status));
       return item;
     }));
@@ -436,7 +510,12 @@ function renderBazaar(root: HTMLElement, deps: ActivityDeps): () => void {
   stallTab.setAttribute("aria-pressed", "false");
   tabs.append(stallTab);
   draw();
-  return () => undefined;
+  return addTrail(root,deps,"bazaar",i=>{
+    category=market[i];
+    message="";
+    draw();
+    return [balance,note,products];
+  });
 }
 
 function renderCamp(root: HTMLElement, deps: ActivityDeps): () => void {
@@ -462,6 +541,8 @@ function renderCamp(root: HTMLElement, deps: ActivityDeps): () => void {
     peek.node,
   );
   root.style.setProperty("--flame", flame.colour);
+  const fallback = el("div", "camp-fallback");
+  root.append(fallback);
 
   const block = (title: string, className: string): { box: HTMLElement; line: HTMLElement; actions: HTMLElement } => {
     const box = el("div", "isl-camp-block " + className);
@@ -469,7 +550,7 @@ function renderCamp(root: HTMLElement, deps: ActivityDeps): () => void {
     line.setAttribute("aria-live", "polite");
     const actions = el("div", "isl-act-actions");
     box.append(el("h5", "isl-camp-title", title), line, actions);
-    root.append(box);
+    fallback.append(box);
     return { box, line, actions };
   };
   const fire = block(C.FIRE_TITLE, "isl-fire");
@@ -500,7 +581,7 @@ function renderCamp(root: HTMLElement, deps: ActivityDeps): () => void {
       redrawInventory();
       drawFire(found);
       drawCrack();
-      showModel();
+      if (!fallback.hidden) showModel();
     })]));
   };
 
@@ -572,9 +653,39 @@ function renderCamp(root: HTMLElement, deps: ActivityDeps): () => void {
 
   drawFire();
   drawCrack();
-  showModel();
-  crystals.show(CRYSTAL_MODEL);
+  let disposed = false;
+  let closeWalk: (() => void) | undefined;
+  const classic = (): void => {
+    fallback.hidden = false;
+    showModel();
+    crystals.show(CRYSTAL_MODEL);
+  };
+  const enter = button("Walk Mount Basquiat", async () => {
+    enter.disabled = true;
+    enter.textContent = "Loading the trail…";
+    try {
+      const { openWalk } = await import("./campWalk");
+      if (disposed) return;
+      closeWalk = await openWalk(root, deps.walker, [fire.box, toast.box, crack.box, gaze.box, root.querySelector<HTMLElement>(".isl-inventory")!]);
+      if (disposed) closeWalk();
+      enter.textContent = "Walk Mount Basquiat";
+    } catch {
+      if (disposed) return;
+      enter.replaceWith(el("p", "hint", "3D unavailable. Camp activities are below."));
+      classic();
+    } finally {
+      enter.disabled = false;
+    }
+  });
+  if (hasWebGL()) {
+    fallback.hidden = true;
+    root.prepend(enter);
+    peek.node.hidden = true;
+    crystals.node.hidden = true;
+  } else classic();
   return () => {
+    disposed = true;
+    closeWalk?.();
     stopTimer();
     crystals.dispose();
     peek.dispose();

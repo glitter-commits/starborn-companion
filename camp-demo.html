@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Starborn · Island playground</title>
+<link rel="icon" href="data:,">
+<style>
+body {margin:auto;max-width:680px;padding:16px;background:#180e26;color:#faf0dc}
+nav {display:flex;gap:10px;flex-wrap:wrap}
+nav button {min-height:44px}
+</style>
+<nav><button id="aries">Mount Basquiat</button><button id="taurus">Prosperity Gardens</button><button id="gemini">Jojo’s Bazaar</button></nav>
+<p>Practice island · 50 starting shards · resets on reload</p>
+<main></main>
+<script type="module">
+import './src/style.css'
+import './src/islands/islandMap.css'
+import {renderIslandActivity} from './src/islands/islandActivityUi'
+import {loadBazaar,walletWithBazaar} from './src/islands/bazaarStore'
+const items=new Map()
+const store={getItem:k=>items.get(k)??null,setItem:(k,v)=>items.set(k,v)}
+const deps={store,now:()=>new Date(),companionId:"practice",wallet:()=>walletWithBazaar({balance:50,receipts:[]},loadBazaar(store),"practice")}
+const main=document.querySelector("main")
+let dispose
+function visit(id){
+  dispose?.()
+  main.replaceChildren()
+  dispose=renderIslandActivity(main,undefined,id,deps)
+  if(id!=="bazaar" || location.hash!=="#shop") main.querySelector(".isl-activity > button")?.click()
+}
+document.querySelector("#aries").onclick=()=>visit("camp")
+document.querySelector("#gemini").onclick=()=>visit("bazaar")
+document.querySelector("#taurus").onclick=()=>visit("garden")
+function openLink(){
+  visit(location.hash==="#garden"?"garden":["#shop","#market"].includes(location.hash)?"bazaar":"camp")
+}
+window.addEventListener("hashchange",openLink)
+openLink()
+</script></html>

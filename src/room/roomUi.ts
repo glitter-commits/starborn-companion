@@ -134,6 +134,7 @@ export function mountRoom(deps: RoomDeps): { refresh(): void; view(): HomeView }
             store,
             now: deps.now,
             companionId: companion.id,
+            walker: { moon: Math.floor(natal.planets.Moon.lon / 30), sun: Math.floor(natal.planets.Sun.lon / 30) },
             wallet: () => {
               const bazaar = loadBazaar(store);
               if (!bazaar) return null;
