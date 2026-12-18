@@ -105,7 +105,11 @@ export async function storeBugReport(db: D1Database, input: BugReportInput, now:
   return id;
 }
 
-export type BugReportRow = { id: string; created_at: string; message: string; steps: string | null; context: string; status: string };
+export type BugReportRow = { id: string; created_at: string; message: string; steps: string | null; context: string; status: string; read_at?: string | null };
+
+/** The two states a report can be in. Anything else stored is shown as new. */
+export type BugStatus = "new" | "read";
+export const bugStatus = (status: unknown): BugStatus => (status === "read" ? "read" : "new");
 
 /** What the admin sees. A context that will not parse shows as empty, never an error. */
 export function bugReportView(row: BugReportRow) {
@@ -116,5 +120,6 @@ export function bugReportView(row: BugReportRow) {
   } catch {
     context = {};
   }
-  return { id: row.id, createdAt: row.created_at, message: row.message, steps: row.steps, context, status: row.status };
+  const status = bugStatus(row.status);
+  return { id: row.id, createdAt: row.created_at, message: row.message, steps: row.steps, context, status, readAt: status === "read" ? row.read_at ?? null : null };
 }
