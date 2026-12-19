@@ -213,3 +213,10 @@ Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.de
 - Where: src/islands/robes.ts (robedSprite: tints a copy, never the shared sprite cache), campWalk.ts, shoreWalk.ts, coveWalk.ts, islandActivityUi.ts (walker.robe), src/room/roomUi.ts; islands.json, PHASE-6-ROADMAP.md; tests/robes.test.ts and three registry/keepsake tests.
 - Tested: tsc clean; vitest 929 passed, 54 skipped; 11 browser files need Chrome. Not checked in a walk on a phone.
 - Next: earning rules (needs the Bible v2 PDF text), room art for crate finds.
+
+
+### 20/12/2026 · Codex · Compact sky navigation (PR 134)
+- Review: https://github.com/glitter-commits/starborn-companion/pull/134. Move Tonight's Sky, Room, Gallery, Shared Sky, Islands and Flat view into a compact top bar as requested.
+- Conflict resolved against PRs 132 and 133: retain room-first layout, roster under the room, robe rendering and Strobe Mask rename, and one footer-only Changelog link as the last link.
+- Where: index.html, src/style.css, src/room/roomUi.ts and layout/sky tests. No changes to artwork or saves.
+- Source markup validated; original checks passed per Ruby's screenshot. Re-run npm test and check mobile rendering on the resolved branch before merge. No merge or deploy.

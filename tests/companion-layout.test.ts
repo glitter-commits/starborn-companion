@@ -7,6 +7,17 @@ const css = readFileSync(path.resolve("src/style.css"), "utf8");
 const html = readFileSync(path.resolve("index.html"), "utf8");
 
 describe("companion layout", () => {
+  it("puts compact room controls above the roster, with one changelog link in the footer", () => {
+    const bar = html.slice(html.indexOf('id="homeNav"'), html.indexOf('id="roster"'));
+    for (const id of ["tonightsSky", "roomTab", "galleryTab", "globeTab", "islandsTab", "homeFlat"]) {
+      expect(bar).toContain('id="' + id + '"');
+      expect(html.split('id="' + id + '"')).toHaveLength(2);
+    }
+    expect(html.match(/href="\.\/changelog\.html"/g)).toHaveLength(1);
+    expect(html.lastIndexOf('href="./changelog.html"')).toBeGreaterThan(html.indexOf('<footer class="site-footer">'));
+    expect(css).toContain("body:has(#main:not([hidden]) #companion:not([hidden])) .home-nav");
+  });
+
   it("balances the desktop panels into two columns", () => {
     const block = css.slice(css.indexOf("@media (min-width: 900px) {"));
     expect(block).toContain("#companion.layout { display: block; column-count: 2; column-gap: 16px; column-fill: balance; }");
