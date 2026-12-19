@@ -100,3 +100,10 @@ Rebuild map into v2 clusters, rename "Deadmau5 Head" keepsake, Cherry Cove clust
 - Watering a bed now plays a short animation: in the 3D walk a little blue watering can tips over that bed with falling drops (pourFrame in src/islands/shoreWalk.ts, triggered by a "garden-water" event); in the classic view a CSS can tips over the garden peek (pourOver in src/islands/islandActivityUi.ts, .isl-watering in islandMap.css). Reduced motion shows it still.
 - Vitest 955/955, tsc and build green. Not checked on a real phone yet.
 - Same PR 120: every 3D walk (camp, garden, bazaar, cove) now has an on-screen joystick bottom-left (.walk-stick in runWalk.ts/campWalk.css); drag and WASD still work. "Keep walking ↩" is now a big gold button stuck to the bottom of each activity panel.
+
+## 19/12/2026: live-site tidy-ups (PR open, not merged, needs Ruby's go)
+- Sail the Twelve Shores button is styled straight away (.sea-start moved from voyage.css to islandMap.css).
+- On the Islands tab the Phone pill shrinks to its icon in the bottom-right corner so it stops covering island buttons (src/style.css, keyed on #islandsTab aria-pressed).
+- The old Ladybug and Palm tree coins are off The Mint's shelf (retired in src/islands/bazaar.ts); old purchases still show in the Inventory.
+- Vitest 955/955 and build green. Not checked on a real phone.
+- Upgrade queue after this (Ruby said go to the order, 19/12): real 3D movement in the walks (a 3D Starling that turns and walks, not the sliding sprite), elemental room auras, coins as portal keys, transit charm + Rising pin, crate contents, Stella's voice, v2 clustered map. One PR each.

@@ -746,6 +746,21 @@ input, select, textarea {
   line-height: 1;
 }
 
+/* On the Islands tab the pill shrinks to its icon in the corner, so it stops covering the island buttons. */
+body:has(#islandsTab[aria-pressed="true"]) .phone-dock-pill {
+  left: auto;
+  right: calc(12px + env(safe-area-inset-right, 0px));
+  transform: none;
+  padding: 8px 10px;
+}
+body:has(#islandsTab[aria-pressed="true"]) .phone-dock-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
 /* Keep the footer reachable clear of the floating pill while a Starling is showing. */
 body:has(#companion:not([hidden])) .site-footer {
   padding-bottom: calc(88px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
