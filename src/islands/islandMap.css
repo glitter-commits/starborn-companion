@@ -252,3 +252,10 @@ button.isl-preview-btn { padding:0; background:none; border:0; cursor:zoom-in }
 /* Stargazing from the crater rim: deep space behind the words. */
 .isl-gaze { background: linear-gradient(rgba(4, 8, 24, 0.55), rgba(4, 8, 24, 0.7)), var(--sky) center / cover no-repeat, #050816; color: #eef2ff; }
 .isl-gaze .isl-camp-title { color: #c9d4ff; }
+
+/* Walk-first islands: a big entry into the 3D walk, with the old panels tucked away. */
+.isl-walk-enter { display: block; width: 100%; min-height: 64px; margin: 4px 0 12px; font-size: 1.05rem; font-weight: 700; letter-spacing: .02em; color: #1a0d24; border: 0; border-radius: 16px;
+  background: radial-gradient(circle at 12% 50%, #fff6d8 0 6%, transparent 7%), conic-gradient(from 200deg at 12% 50%, #ffd36b, #ff7a2f, #b98cff, #3fc6c0, #ffd36b); box-shadow: 0 0 18px color-mix(in srgb, #b98cff 45%, transparent); }
+.isl-walk-enter:disabled { opacity: .75; }
+.isl-classic { margin-top: 8px; }
+.isl-classic > summary { cursor: pointer; padding: 8px 0; color: var(--muted, #b9a8c9); font-size: .9rem; }
