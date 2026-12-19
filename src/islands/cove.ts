@@ -2,6 +2,24 @@ import type { KeyValueStore } from "../storage";
 export const coveKey="starborn.cove.v1";
 export const shells=["Moon scallop","Spiral conch","Sunrise cockle"];
 export const fishing=["Silver bream","Ribbonfish","Starlight ray"];
+/**
+ * Today's rare catch (Families of fun review, 19/12/2026): a reason to come back after the shells and fish are all found.
+ * One rare fish a day, the same for everyone. The first fish you land each day is it, and Pearl's stall pays extra for it.
+ */
+export const RARE_FISH=["Moonpearl koi","Comet eel","Aurora snapper","Cherry-fin wrasse","Lantern squid","Tide-glass seahorse","Sunset grouper"];
+const RARE_DAY=/^\d{4}-\d{2}-\d{2}$/;
+export function rareToday(date:string):string{
+  const n=Math.floor(Date.UTC(+date.slice(0,4),+date.slice(5,7)-1,+date.slice(8,10))/86400000);
+  return RARE_FISH[((Number.isFinite(n)?n:0)%RARE_FISH.length+RARE_FISH.length)%RARE_FISH.length]!;
+}
+/** True when today's rare catch is still waiting on the jetty. */
+export function rareWaiting(save:Pick<CoveSave,"rare">,date:string):boolean{
+  return RARE_DAY.test(date)&&!(save.rare??[]).includes(date);
+}
+/** Lands today's rare catch: adds the date once. Returns the same save if it was already landed. */
+export function landRare<T extends Pick<CoveSave,"rare">>(save:T,date:string):T{
+  return rareWaiting(save,date)?{...save,rare:[...(save.rare??[]),date]}:save;
+}
 /** Cherry Cove flavour lines (19/12/2026): one pool per stop, picked at random in islandActivityUi. Cosy, anti-grind: a short visit always counts. */
 export const COVE_LINES={
   jetty:[
@@ -58,16 +76,17 @@ export const stops=[
   {x:-2.9,z:-2,label:"Look under the flowering tree"},
   {x:2.1,z:-2,label:"Enter the cottage"},
 ];
-export interface CoveSave { shells:number[]; catches:number[]; chest:boolean }
+export interface CoveSave { shells:number[]; catches:number[]; chest:boolean; /** Days you landed the rare catch (YYYY-MM-DD). */ rare?:string[] }
 export function readCove(store:KeyValueStore):CoveSave|null{
   try{
     const raw=store.getItem(coveKey);
-    if(raw===null)return {shells:[],catches:[0,0,0],chest:false};
+    if(raw===null)return {shells:[],catches:[0,0,0],chest:false,rare:[]};
     const data=JSON.parse(raw);
     if(!Array.isArray(data.shells)||!data.shells.every((n:number)=>[0,1,2].includes(n))||
        !Array.isArray(data.catches)||data.catches.length!==3||!data.catches.every((n:number)=>Number.isSafeInteger(n)&&n>=0)||
        typeof data.chest!=="boolean")return null;
-    return {...data,shells:[...new Set<number>(data.shells)]};
+    const rare=Array.isArray(data.rare)?[...new Set<string>(data.rare.filter((d:unknown):d is string=>typeof d==="string"&&RARE_DAY.test(d)))]:[];
+    return {...data,shells:[...new Set<number>(data.shells)],rare};
   }catch{return null;}
 }
 export function covePath(){
