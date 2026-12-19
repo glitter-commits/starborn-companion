@@ -85,7 +85,7 @@ function peekBox(alt: string): { node: HTMLElement; show(url: string, tints?: Re
   };
 }
 
-import { market, type ShoreWalk } from "./shorePath";
+import { COTTAGE, WELL, market, type ShoreWalk } from "./shorePath";
 
 function addTrail(root:HTMLElement,deps:ActivityDeps,kind:ShoreWalk|"cove",interact:(i:number)=>HTMLElement[],models=():string[]=>[]){
   if(!hasWebGL()) return ()=>{};
@@ -261,14 +261,14 @@ function renderGarden(root: HTMLElement, deps: ActivityDeps): () => void {
   draw();
   showScene(BACKDROP_MODEL);
   const stopWalk=addTrail(root,deps,"garden",i=>{
-    if(i===6){
+    if(i===COTTAGE+1){
       showScene(INSIDE_MODEL);
       return [backdrop.node,tea];
     }
-    if(i===4){
+    if(i===WELL){
       filled=true;
       showScene(WELL_MODEL);
-      const status=el("p","isl-act-caption","Watering can full. You have enough for all four beds this visit.");
+      const status=el("p","isl-act-caption","Watering can full. You have enough for all five beds this visit.");
       return [backdrop.node,status];
     }
     selected=i;
