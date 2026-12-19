@@ -3,13 +3,14 @@
  * the camp on Aries). Builds DOM and reads or writes only its own small saves (garden.ts, camp.ts).
  * The 3D peek is a lazy chunk (modelPeek.ts), loaded only when WebGL is there. Without it the card works the same.
  */
+import { coveKey, readCove, shells, fishing, stops as coveStops } from "./cove";
 import type { KeyValueStore } from "../storage";
 import { CAMP_MODEL, CRATER_SKY, CRYSTAL_MODEL, FLAME, FLAME_MATERIALS, TOAST_MS, VOLCANO_ART, campSky, crackReady, loadCamp, openCrack, recordToast, saveCamp, stoke, stokedTonight, toastResult } from "./camp";
 import { grantKeepsakes, inventoryItems, loadInventory, saveInventory } from "./inventory";
 import { islandFor } from "./islandConfig";
 import { BACKDROP_MODEL, CAKE_MODEL, COOKIE_MODEL, INSIDE_MODEL, COTTAGE_MODEL, CROPS, WELL_MODEL, cropFor, dayKey, harvest, loadGarden, plant, plotView, saveGarden, water, type CropId, type GardenSave } from "./garden";
 import * as C from "./islandActivityCopy";
-import { BAZAAR_CATEGORIES, BAZAAR_PRODUCTS, postcards, postcardSheet, STALL_GOODS, availableSeedPackets, isProductOwned, purchaseProduct, sellGood, stallPrice, stallStock, wantedToday, type BazaarCategory, type BazaarProduct, type StallGood } from "./bazaar";
+import { BAZAAR_CATEGORIES, BAZAAR_PRODUCTS, dailyMarket, scoutLetter, shopPrice, coinCount, productFor, WANTED_BONUS, postcards, postcardSheet, STALL_GOODS, availableSeedPackets, isProductOwned, purchaseProduct, sellGood, stallPrice, stallStock, wantedToday, type BazaarCategory, type BazaarProduct, type StallGood } from "./bazaar";
 import { loadBazaar, saveBazaar, type BazaarWallet } from "./bazaarStore";
 import type { ModelPeek } from "./modelPeek";
 import { ARCHIPELAGO_NAME, type IslandActivity, type Shore, zoneFor } from "./shores";
@@ -83,20 +84,26 @@ function peekBox(alt: string): { node: HTMLElement; show(url: string, tints?: Re
   };
 }
 
-import { market, type ShoreWalk } from "./shorePath";
+import { traders, market, type ShoreWalk } from "./shorePath";
 
-function addTrail(root:HTMLElement,deps:ActivityDeps,kind:ShoreWalk,interact:(i:number)=>HTMLElement[],models=():string[]=>[]){
+function addTrail(root:HTMLElement,deps:ActivityDeps,kind:ShoreWalk|"cove",interact:(i:number)=>HTMLElement[],models=():string[]=>[]){
   if(!hasWebGL()) return ()=>{};
   let disposed=false;
   let close:(()=>void)|undefined;
-  const title=kind==="garden"?"Walk Prosperity Gardens":"Walk Jojo’s Bazaar";
+  const title=kind==="cove"?"Walk Cherry Cove":kind==="garden"?"Walk Prosperity Gardens":"Walk Jojo’s Bazaar";
   const enter=button(title,async()=>{
     enter.disabled=true;
     enter.textContent="Loading island…";
     try{
-      const {openShore}=await import("./shoreWalk");
-      if(disposed) return;
-      close=await openShore(root,kind,deps.walker,interact,models);
+      if(kind==="cove"){
+        const {openCove}=await import("./coveWalk");
+        if(disposed)return;
+        close=await openCove(root,deps.walker,interact);
+      }else{
+        const {openShore}=await import("./shoreWalk");
+        if(disposed) return;
+        close=await openShore(root,kind,deps.walker,interact,models);
+      }
       if(disposed) close();
     } catch {
       enter.replaceWith(el("p","hint","3D unavailable. Activities are below."));
@@ -276,7 +283,7 @@ function renderGarden(root: HTMLElement, deps: ActivityDeps): () => void {
 }
 
 /** Gives an island's keepsakes the first time; returns the line to show, or "" when they were already there. */
-function grantOnce(store: KeyValueStore, islandId: "aries" | "taurus"): string {
+function grantOnce(store: KeyValueStore, islandId: "aries" | "taurus" | "cancer"): string {
   const before = loadInventory(store);
   const after = grantKeepsakes(before, islandId);
   if (after === before) return "";
@@ -353,7 +360,8 @@ function renderBazaar(root: HTMLElement, deps: ActivityDeps): () => void {
   const products = el("ul", "isl-bazaar-list");
   const note = el("p", "isl-act-caption");
   note.setAttribute("aria-live", "polite");
-  root.append(title, intro, balance, tabs, products, note, el("p", "hint isl-bazaar-seed-help", C.BAZAAR_SEED_HELP));
+  const offer=el("div","isl-camp-block");
+  root.append(title, intro, balance, tabs, offer, products, note, el("p", "hint isl-bazaar-seed-help", C.BAZAAR_SEED_HELP));
 
   let category: BazaarCategory | "stall" = "keepsakes";
   let message = "";
@@ -417,7 +425,7 @@ function renderBazaar(root: HTMLElement, deps: ActivityDeps): () => void {
     return [head, ...rows];
   };
 
-  const buy = (product: BazaarProduct): void => {
+  const buy = (product: BazaarProduct, mystery=false): void => {
     const saved = loadBazaar(deps.store);
     const wallet = deps.wallet?.() ?? null;
     if (!saved) {
@@ -430,7 +438,7 @@ function renderBazaar(root: HTMLElement, deps: ActivityDeps): () => void {
       draw();
       return;
     }
-    const result = purchaseProduct(saved, product.id, deps.companionId, dayKey(deps.now()), wallet.balance);
+    const result = purchaseProduct(saved, mystery?"seed-surprise":product.id, deps.companionId, dayKey(deps.now()), wallet.balance);
     if (!result.ok) {
       message = result.reason === "owned" ? C.BAZAAR_NOT_OWNED
         : result.reason === "funds" ? C.BAZAAR_NO_FUNDS
@@ -443,7 +451,9 @@ function renderBazaar(root: HTMLElement, deps: ActivityDeps): () => void {
       draw();
       return;
     }
-    message = C.fill(C.BAZAAR_PURCHASED, { product: product.name });
+    const actual=productFor(result.save.purchases[result.save.purchases.length-1].productId)!;
+    message=C.fill(C.BAZAAR_PURCHASED,{product:actual.name});
+    if(actual.category==="postcards") message+=" “"+scoutLetter(actual.id)+"” — Scout";
     draw();
   };
 
@@ -457,6 +467,22 @@ function renderBazaar(root: HTMLElement, deps: ActivityDeps): () => void {
     for (const tab of tabs.children) {
       const button = tab as HTMLButtonElement;
       button.setAttribute("aria-pressed", button.dataset.category === category ? "true" : "false");
+    }
+    const today=dayKey(deps.now());
+    const deal=dailyMarket(today);
+    offer.replaceChildren();
+    if(category==="keepsakes" && saved){
+      const count=coinCount(saved);
+      offer.append(el("strong","",count+" / 12 island coins · "+deal.coin.name+" is 3 shards off today"),
+        el("span","",count===12?"Full set! You’re a Master Collector.":count>=3?"Collector reward · 1 extra shard off every island coin.":"Collect three island coins for a permanent discount."));
+    }else if(category==="seeds"){
+      const surprise=button("Mystery packet · 2 shards",()=>buy(deal.seed,true));
+      surprise.disabled=!wallet||!saved||wallet.balance<2;
+      offer.append(el("strong","",deal.season+" pick · "+deal.seed.name+" is 1 shard off"),el("span","",deal.tip),surprise);
+    }else if(category==="postcards"){
+      offer.append(el("strong","","Scout’s mail · "+deal.letter.name),el("span","","“"+scoutLetter(deal.letter.id)+"”"));
+    }else if(category==="stall"){
+      offer.append(el("strong","","Pearl’s request · "+wantedToday(today).good.name+" earns "+WANTED_BONUS+" extra shards today."));
     }
     if (category === "stall") {
       products.replaceChildren(...drawStall(saved));
@@ -474,16 +500,20 @@ function renderBazaar(root: HTMLElement, deps: ActivityDeps): () => void {
       image.decoding = "async";
       const copy = el("div", "isl-bazaar-copy");
       copy.append(el("h5", "isl-bazaar-name", product.name), el("p", "hint isl-bazaar-description", product.description));
+      const price=saved?shopPrice(product,saved,today):product.price;
+      if(product===deal.coin||product===deal.seed)copy.append(el("strong","","Today’s special"));
+      else if(product.id.startsWith("token-")&&product.price>=14)copy.append(el("strong","","Rare mint"));
       const owned = saved ? isProductOwned(saved, product) : false;
+      if(owned&&product.category==="postcards")copy.append(el("p","hint","“"+scoutLetter(product.id)+"” — Scout"));
       const stock = saved && product.cropId ? availableSeedPackets(saved, loadGarden(deps.store ?? memoryStore), product.cropId) : null;
       if (stock !== null) copy.append(el("p", "hint isl-bazaar-stock", C.fill(C.BAZAAR_STOCK, { count: stock })));
       const status = !saved ? C.BAZAAR_LEDGER_ERROR
         : !wallet ? C.BAZAAR_WALLET_ERROR
           : owned ? C.BAZAAR_OWNED
-            : wallet.balance < product.price ? C.fill(C.BAZAAR_NEED, { amount: product.price - wallet.balance })
+            : wallet.balance < price ? C.fill(C.BAZAAR_NEED, { amount: price - wallet.balance })
               : "";
-      const action = button(owned ? C.BAZAAR_OWNED : C.fill(C.BAZAAR_BUY, { price: product.price }), () => buy(product));
-      action.disabled = !saved || !wallet || owned || wallet.balance < product.price;
+      const action = button(owned ? C.BAZAAR_OWNED : C.fill(C.BAZAAR_BUY, { price }), () => buy(product));
+      action.disabled = !saved || !wallet || owned || wallet.balance < price;
       action.classList.add("isl-bazaar-buy");
       item.append(product.category === "postcards" ? postcardArt(product.id, product.name, "isl-bazaar-image") : image, copy, action);
       if (status) item.append(el("p", "hint isl-bazaar-status", status));
@@ -510,12 +540,82 @@ function renderBazaar(root: HTMLElement, deps: ActivityDeps): () => void {
   stallTab.setAttribute("aria-pressed", "false");
   tabs.append(stallTab);
   draw();
+  root.append(el("p","hint isl-credit","Village buildings by jeebs · CC BY 4.0 · selected and scaled for Starborn."));
   return addTrail(root,deps,"bazaar",i=>{
     category=market[i];
     message="";
     draw();
-    return [balance,note,products];
+    const [name,line]=traders[i];
+    return [el("h3","isl-title",name),el("p","isl-act-caption",line),balance,note,offer,products];
   });
+}
+
+function renderCove(root:HTMLElement,deps:ActivityDeps):()=>void{
+  const store=deps.store??memoryStore;
+  const summary=el("p","isl-act-caption");
+  const feedback=el("p","isl-act-caption");
+  feedback.setAttribute("aria-live","polite");
+  const classic=el("div","isl-act-actions");
+  const actions=el("div","isl-act-actions");
+  root.append(el("h4","isl-act-title","Cherry Cove"),summary,feedback,actions,classic,
+    el("p","hint isl-credit","Cottage by Jungle Jim · CC BY 4.0"));
+  let timer:ReturnType<typeof setTimeout>|undefined;
+  function show(){
+    const data=readCove(store);
+    summary.textContent=data?"Shells "+data.shells.length+"/3 · "+fishing.map((name,i)=>name+" × "+data.catches[i]).join(" · "):"Couldn’t read your cove collection.";
+  }
+  function visit(i:number){
+    clearTimeout(timer);
+    actions.replaceChildren();
+    const data=readCove(store);
+    if(!data){feedback.textContent="Collection unavailable. Your save is unchanged.";return;}
+    function persist(){
+      try{store.setItem(coveKey,JSON.stringify(data));show();return true;}
+      catch{feedback.textContent="Couldn’t save this find. Please try again.";return false;}
+    }
+    if(i===0){
+      feedback.textContent="Cast your line. Reel in when the float dips.";
+      const cast=button("Cast",()=>{
+        cast.disabled=true;
+        cast.textContent="Waiting for a bite…";
+        const float=el("div","cove-float");
+        float.setAttribute("aria-hidden","true");
+        actions.prepend(float);
+        timer=setTimeout(()=>{
+          feedback.textContent="The float dipped!";
+          const retry=()=>visit(0);
+          float.classList.add("bite");
+          actions.replaceChildren(float,button("Reel in!",()=>{
+            clearTimeout(timer);
+            const fish=Math.floor(Math.random()*fishing.length);
+            data.catches[fish]++;
+            if(persist())feedback.textContent="You landed a "+fishing[fish]+"!";
+            actions.replaceChildren(button("Fish again",retry));
+          }));
+          timer=setTimeout(()=>{
+            feedback.textContent="The fish slipped away.";
+            actions.replaceChildren(button("Try again",retry));
+          },4500);
+        },1100+Math.random()*1500);
+      });
+      actions.append(cast);
+    }else if(i===5){
+      if(data.shells.length<3)feedback.textContent="Three shell-shaped hollows. Search the strand, the rock pool and the flowering tree.";
+      else {
+        data.chest=true;
+        if(persist())feedback.textContent=grantOnce(store,"cancer")||"The Listening Shell and Cosmic Paintbrush are in your Inventory.";
+      }
+    }else{
+      const found=data.shells.includes(i-1);
+      if(!found)data.shells.push(i-1);
+      if(found||persist())feedback.textContent=(found?"Already collected · ":"You found a ")+shells[i-1]+
+        (data.shells.length===3?"! Take all three to the cottage chest.":" · Look for the other shells.");
+    }
+  }
+  coveStops.forEach((stop,i)=>classic.append(button(i===4?"Cottage chest":stop.label,()=>visit(i===4?5:i))));
+  show();
+  const close=addTrail(root,deps,"cove",i=>{visit(i);return [summary,feedback,actions];});
+  return ()=>{clearTimeout(timer);close();};
 }
 
 function renderCamp(root: HTMLElement, deps: ActivityDeps): () => void {
@@ -712,7 +812,7 @@ export function renderIslandActivity(root: HTMLElement, shore: Shore | undefined
   const card = el("section", "isl-activity");
   card.dataset.activity = activity;
   root.append(card);
-  const free = activity === "garden" ? renderGarden(card, deps) : activity === "camp" ? renderCamp(card, deps) : renderBazaar(card, deps);
+  const free = activity === "cove" ? renderCove(card,deps) : activity === "garden" ? renderGarden(card, deps) : activity === "camp" ? renderCamp(card, deps) : renderBazaar(card, deps);
   walkFirst(card);
   return free;
 }

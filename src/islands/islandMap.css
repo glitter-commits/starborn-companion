@@ -154,6 +154,9 @@
 .isl-inv-item { position: relative; display: grid; justify-items: center; gap: 4px; padding: 8px 4px; border-radius: 10px; border: 1px solid rgba(228, 211, 174, 0.3); text-align: center; }
 .isl-inv-item[data-kind="keepsake"] { border-color: var(--gold); }
 .isl-inv-icon { width: 56px; height: 56px; object-fit: contain; }
+.cove-float {width:100%;height:54px;border-radius:12px;overflow:hidden;background:linear-gradient(#151644 47%,#7df4ea 48%,#128f9e 52%,#154472)}
+.cove-float::before {content:"";display:block;margin:8px auto;width:16px;height:32px;border-radius:60%;background:linear-gradient(#ff6449 50%,ivory 50%);box-shadow:0 0 12px #ffc565;transition:transform .22s}
+.cove-float.bite::before {transform:translateY(21px)}
 .isl-stamp { display:block; width:100%; aspect-ratio:250/209; background-repeat:no-repeat }
 button.isl-preview-btn { padding:0; background:none; border:0; cursor:zoom-in }
 .isl-stamp-preview { width:min(88vw,420px); background:#17152d; border:1px solid #d8b677; border-radius:14px; text-align:center }

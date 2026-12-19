@@ -2,14 +2,15 @@ import * as T from "three";
 import { wearableSprite } from "../room/spriteArt";
 import { loadPart } from "../room/gltfParts";
 import { COTTAGE_MODEL, WELL_MODEL } from "./garden";
-import { beds, stalls, shorePath, type ShoreWalk } from "./shorePath";
+import { beds, stalls, traders, shorePath, type ShoreWalk } from "./shorePath";
 import { runWalk } from "./runWalk";
 
 export async function openShore(root:HTMLElement,kind:ShoreWalk,look={moon:11,sun:8},
   interact:(index:number)=>HTMLElement[],models:()=>string[]) {
   const garden=kind==="garden";
   const [art,props]=await Promise.all([wearableSprite(look.moon,"standing",look.sun),
-    Promise.all((garden?[WELL_MODEL,COTTAGE_MODEL]:[]).map(path=>loadPart("./"+path)))]);
+    Promise.all((garden?[WELL_MODEL,COTTAGE_MODEL]:['models/village.glb']).map(path=>loadPart("./"+path)))]);
+  const portraits=garden?[]:await Promise.all([3,1,10,11].map((moon,i)=>wearableSprite(moon,"standing",[4,5,2,8][i])));
   if(!root.isConnected) return ()=>{};
   const path=shorePath(kind);
   const scene=new T.Scene(),land=new T.Group();
@@ -51,6 +52,16 @@ export async function openShore(root:HTMLElement,kind:ShoreWalk,look={moon:11,su
     assets.add(model);
     return model;
   }
+  let shop=0;
+  const keepers=portraits.map(canvas=>{
+    const map=new T.CanvasTexture(canvas);
+    map.colorSpace=T.SRGBColorSpace;
+    const sprite=new T.Sprite(new T.SpriteMaterial({map}));
+    sprite.scale.set(1.65*canvas.width/canvas.height,1.65,1);
+    sprite.position.set(0,1.22,-1.84);
+    room.add(sprite);
+    return sprite;
+  });
   const water=shape(0,-.57,0,65,.3,65,garden?0x329aa3:0x205782);
   for(let i=0;i<70;i++){
     const x=10*Math.sin(i*72),z=11*Math.cos(i*14);
@@ -105,8 +116,8 @@ export async function openShore(root:HTMLElement,kind:ShoreWalk,look={moon:11,su
     refresh();
   } else {
     for(const side of [-1,1]){
-      shape(3*side,-.54,0,3.64,1.08,8.6,0x674053);
-      for(let i=0;i<32;i++)shape(side*3,.008,i*.265-4.1,3.61,.025,.25,i%2?0xb06c45:0xa45e41);
+      shape(3.9*side,-.54,0,5.44,1.08,8.6,0x674053);
+      for(let i=0;i<32;i++)shape(side*3.9,.008,i*.265-4.1,5.41,.025,.25,i%2?0xb06c45:0xa45e41);
       for(const z of [-3.7,0,3.7]){
         shape(side*1.23,.62,z,.074,1.25,.074,wood);
         shape(side*1.23,1.33,z,.135,.23,.135,gold,true);
@@ -121,8 +132,20 @@ export async function openShore(root:HTMLElement,kind:ShoreWalk,look={moon:11,su
         if(i%3===0)shape(x,y+.15,z+side*.69,.08,.38,.08,wood);
       }
     }
+    const kit=props[0];
+    const houses=["house_lvl3","farm_house_lvl5","house_lvl6","tower_lvl4"];
+    const house=(index:number,x:number,z:number,width:number)=>{
+      const part=kit.getObjectByName(houses[index]);
+      if(!part) return;
+      const group=new T.Group();
+      group.add(part.clone());
+      place(group,x,z,width);
+    };
+    shape(0,-.55,-5.7,9.6,1.1,3,0x604258);
+    for(let i=0;i<5;i++) house((i+1)%4,2*i-4,-5.5,2.12);
     stalls.forEach(([x,z],i)=>{
       const tint=[0xc74262,0x1aa998,0x5a6bd8,0xec782d][i];
+      house(i,Math.sign(x)*5.38,z,2.6);
       shape(x,.34,z,1.81,.68,1.15,wood);
       shape(x,.7,z,1.94,.1,1.28,0xe5994f);
       for(const side of [-1,1]) {
@@ -145,6 +168,7 @@ export async function openShore(root:HTMLElement,kind:ShoreWalk,look={moon:11,su
       shape(i*.49,y-.19,-3.5,.12,.18,.12,i%2?gold:0xf4463d,true);
     }
   }
+  const accents:T.Mesh[]=[];
   if(garden){
     building=room;
     for(let i=-8;i<=8;i++) shape(i*.31,-.08,0,.3,.16,5.3,i%2?0xad6450:0x99533c);
@@ -172,22 +196,68 @@ export async function openShore(root:HTMLElement,kind:ShoreWalk,look={moon:11,su
     }
     shape(0,.024,2.13,1.38,.04,.65,0x883951);
   }
+  else {
+    building=room;
+    for(let i=-8;i<=8;i++)shape(i*.31,-.08,0,.3,.16,5.3,i%2?0x975342:0x854739);
+    shape(0,1.7,-2.65,5.3,3.4,.15,0x49365c);
+    shape(0,.02,.55,2.3,.025,2.8,0xca8239);
+    for(const [i,tint] of [0x982643,0x147365,0x4733a2,0xd46319].entries()){
+      const rug=shape(0,.04,.55,2.15,.02,2.65,tint);
+      accents.push(rug);
+      for(const x of [-.42,.42]){
+        const item=shape(x,.88,-1,.14,.14,.08,[gold,0x87dd4d,0x83bff3,0xf0743b][i],i!==2);
+        if(i===2) item.scale.set(.32,.25,.035);
+        accents.push(item);
+      }
+    }
+    shape(0,.35,-1,2,.7,.65,wood);
+    shape(0,.71,-1,2.15,.09,.78,0xe9a664);
+    for(const side of [-1,1]){
+      const x=side*1.68;
+      shape(x,1.4,-2.43,1.35,2.8,.28,wood);
+      for(let n=0;n<4;n++){
+        const y=.37+n*.57;
+        shape(x,y,-2.1,1.44,.085,.56,0xcc8547);
+        for(let j=0;j<4;j++)shape(x-.45+j*.3,y+.22,-2.07,.12,.2,.13,[0xe95365,0x65c2be,0xb582ef,gold][(n+j)%4],true);
+      }
+      shape(side*.77,1.03,-1,.14,.25,.14,gold,true);
+      shape(side*.77,.8,-1,.24,.08,.24,wood);
+    }
+  }
   const labels=garden?["Bed 1","Bed 2","Bed 3","Bed 4","Draw water","Enter cottage","Have tea","Outside"]:
     ["Keepsakes","Seed packets","Postcards","Sell at your stall"];
   return runWalk(root,scene,land,art,{
     ...path,title:garden?"Prosperity Gardens":"Jojo’s Bazaar",home:"Back to start",
-    label:i=>labels[i],hint:()=>path.indoors()?"Tea table ↑ · Garden ↓":garden?"Drag or WASD · Well and cottage ↑":"Drag or WASD · Cross the bridges",
+    label:i=>garden?labels[i]:i===7?"Return to the bridges":i===6?"Talk to "+traders[shop][0]:"Enter · "+labels[i],
+    hint:()=>path.indoors()?(garden?"Tea table ↑ · Garden ↓":"Counter ↑ · Exit ↓"):garden?"Drag or WASD · Well and cottage ↑":"Drag or WASD · Cross the bridges",
+    distance:()=>!garden&&!path.indoors()?1.34:1,
     reset:()=>interior(false),
     transition(i,p){
+      if(!garden){
+        if(i===6) return false;
+        if(i===7){
+          interior(false);
+          p.x=Math.sign(stalls[shop][0])*1.65;
+          p.z=stalls[shop][1];
+        }else{
+          shop=i;
+          accents.forEach((mesh,j)=>mesh.visible=Math.floor(j/3)===shop);
+          keepers.forEach((sprite,j)=>sprite.visible=j===shop);
+          interior(true);
+          p.x=0;p.z=1.42;
+        }
+        return true;
+      }
       if(i!==5 && i!==7) return false;
       interior(i===5);
       p.x=i===5?0:2;
       p.z=i===5?1.42:-3.18;
       return true;
     },
-    interact,animate(t,motion){
+    interact:i=>interact(garden?i:shop),animate(t,motion){
+      if(!garden&&motion) keepers[shop].position.y=1.22+.036*Math.sin(t*.003);
       water.position.y=-.57+(motion ? .008*Math.sin(t*.002):0);
       if(garden) refresh();
-    },dispose(){alive=false;}
+    },dispose(){alive=false;for(const k of keepers){k.material.map?.dispose();k.material.dispose();}}
   });
 }

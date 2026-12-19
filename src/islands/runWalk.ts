@@ -11,6 +11,7 @@ export interface Trail {
   walkStep:(p:Position,dx:number,dz:number,dt:number)=>Position;
   label:(i:number)=>string;
   hint:(p:Position)=>string;
+  distance?:()=>number;
   animate?:(t:number,motion:boolean)=>void;
   transition?:(i:number,p:Position)=>boolean;
   reset?:()=>void;
@@ -156,7 +157,7 @@ export function runWalk(root:HTMLElement,scene:T.Scene,land:T.Group,art:HTMLCanv
       elevation(x-.1,z)-elevation(x+.1,z),.2,elevation(x,z-.1)-elevation(x,z+.1)
     ).normalize());
     trail.animate?.(t,motion);
-    const zoom=camera.aspect<.8?1.32:1;
+    const zoom=(camera.aspect<.8?1.32:1)*(trail.distance?.()??1);
     camera.position.set(x,y+4.3*zoom,z+4.1*zoom);
     camera.lookAt(x,y+.3,z-.85);
     const i=nearby(p);

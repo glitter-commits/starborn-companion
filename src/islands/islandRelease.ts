@@ -12,7 +12,7 @@
  *
  * 19/12/2026: Gemini (Jojo's Bazaar, trading keepsakes, seeds and postcards) joins Aries and Taurus.
  */
-export const RELEASED_ISLANDS: readonly number[] = [1, 2, 3];
+export const RELEASED_ISLANDS: readonly number[] = [1, 2, 3, 4];
 
 /** True when the island with this zodiac index (0 Aries to 11 Pisces) is on the release list. */
 export function isIslandReleased(index: number, released: readonly number[] = RELEASED_ISLANDS): boolean {

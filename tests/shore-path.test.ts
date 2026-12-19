@@ -45,3 +45,18 @@ it("crosses both bridges to all four stalls and keeps feet out of the canal",()=
   player.walk(1,0,30);
   expect(player.at().x).toBeLessThan(-1.2);
 });
+
+it("lets the Starling walk from the shop door to the counter and back on a level floor",()=>{
+  const path=shorePath("bazaar");
+  path.setInside(true);
+  let p={x:0,z:1.42};
+  expect(path.elevation(p.x,p.z)).toBe(0);
+  expect(path.nearby(p)).toBe(-1);
+  for(let j=0;j<24;j++)p=path.walkStep(p,0,-1,.05);
+  expect(path.nearby(p)).toBe(6);
+  expect(p.z).toBeGreaterThan(-.34);
+  for(let j=0;j<24;j++)p=path.walkStep(p,0,1,.05);
+  expect(path.nearby(p)).toBe(7);
+  path.setInside(false);
+  expect(path.elevation(0,1.6)).toBeGreaterThan(0);
+});

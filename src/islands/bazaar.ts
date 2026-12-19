@@ -86,6 +86,24 @@ export const postcards: BazaarProduct[] = [
 }));
 
 
+const letters=[
+  "My marshmallow caught fire. I called it a tiny volcano and ate it anyway.",
+  "Sage left a warm tomato on the windowsill for you. It smells like sunshine.",
+  "I counted the lanterns twice. There’s one extra on the bridge tonight.",
+  "I held a shell to my ear on the jetty. I could hear you laughing.",
+  "The palace cat has taken the throne again. Nobody dares move her.",
+  "I put a fern between these pages. Open them slowly.",
+  "Two reflections waved back at me in the pools. I only waved once.",
+  "A raven carried my stamp away. Let me know if this arrives.",
+  "I missed the comet writing to you. The telescope keeper says it’ll come round again.",
+  "We found a waratah poking through the snow. I drew it on my mitten.",
+  "The ferry has a glass floor. A little blue light followed me all the way home.",
+  "A jellyfish lit my way to the lagoon. I almost forgot to come up for air.",
+];
+export function scoutLetter(id:string):string {
+  return letters[postcards.findIndex(card=>card.id===id)]??"";
+}
+
 export const BAZAAR_CATEGORIES: readonly { id: BazaarCategory; label: string }[] = [
   { id: "keepsakes", label: "Keepsakes" },
   { id: "seeds", label: "Seed packets" },
@@ -107,6 +125,32 @@ export function availableSeedPackets(save: BazaarSave, garden: GardenSave, cropI
   return Math.max(0, 1 + bought - (garden.seedUse[cropId] ?? 0));
 }
 
+export function dailyMarket(date:string) {
+  const n=Math.abs(dayNumber(date));
+  // Southern hemisphere seasons, starting with December.
+  const season=Math.floor((Number(date.slice(5,7))%12)/3);
+  const crop=["tomato","pumpkin","cabbage","carrot"][season];
+  return {
+    coin:islandCoins[n%islandCoins.length],
+    seed:seeds.find(s=>s.cropId===crop)!,
+    season:["Summer","Autumn","Winter","Spring"][season],
+    tip:["Tomatoes love the sun. Water at the base before the day heats up.",
+      "Leave a little stalk on a pumpkin when you pick it.",
+      "Tuck mulch around your cabbages to hold the moisture in.",
+      "Loosen the soil so your carrots can grow straight."][season],
+    letter:postcards[n%postcards.length],
+  };
+}
+export function coinCount(save:BazaarSave){
+  return islandCoins.filter(coin=>isProductOwned(save,coin)).length;
+}
+export function shopPrice(product:BazaarProduct,save:BazaarSave,date:string){
+  const deal=dailyMarket(date);
+  const discount=product===deal.coin?3:product===deal.seed?1:0;
+  const collector=product.id.startsWith("token-")&&coinCount(save)>=3?1:0;
+  return Math.max(1,product.price-discount-collector);
+}
+
 export type PurchaseResult =
   | { ok: true; save: BazaarSave }
   | { ok: false; reason: "missing" | "owned" | "funds" | "invalid" };
@@ -118,18 +162,20 @@ export function purchaseProduct(
   date: string,
   balance: number,
 ): PurchaseResult {
-  const product = productFor(productId);
+  const mystery=productId==="seed-surprise";
+  const product=mystery?seeds[Math.floor(Math.random()*seeds.length)]:productFor(productId);
   if (!product || !/^[\w-]{1,120}$/.test(companionId) || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isSafeInteger(balance) || balance < 0) {
     return { ok: false, reason: "invalid" };
   }
   if (isProductOwned(save, product)) return { ok: false, reason: "owned" };
-  if (balance < product.price) return { ok: false, reason: "funds" };
+  const price=mystery?2:shopPrice(product,save,date);
+  if (balance < price) return { ok: false, reason: "funds" };
   const purchaseId = `purchase-${save.purchases.length + 1}`;
   return {
     ok: true,
     save: {
       ...save,
-      purchases: [...save.purchases, { id: purchaseId, companionId, productId, date, shards: product.price }],
+      purchases: [...save.purchases, { id: purchaseId, companionId, productId:product.id, date, shards:price }],
     },
   };
 }
