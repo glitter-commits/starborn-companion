@@ -442,6 +442,39 @@ describe("call voice: server audio with the browser as the safety net", () => {
     expect(ended).toBe(4);
   });
 
+  it("plays the server voice before the phone's own voice, and uses the phone's voice only when the server fails", async () => {
+    const { env, spoken } = browserEnv();
+    const phone = [];
+    const fallback = vi.fn((done) => { phone.push("phone"); done(); });
+    const { deps, plays } = fakeDeps();
+    let ended = 0;
+    speakLine(env, "Hello, you.", { ...OPTIONS, fallback }, () => ended++, deps);
+    await settle();
+    expect(plays).toHaveLength(1);
+    plays[0].handlers.onEnd();
+    expect(fallback).not.toHaveBeenCalled();
+    expect(ended).toBe(1);
+
+    resetServerVoice(); // forget the cached audio for HELLO so the failing server is really asked
+    const failing = fakeDeps({ fetch: vi.fn(async () => { throw new Error("offline"); }) });
+    speakLine(env, "Second line.", { ...OPTIONS, fallback }, () => ended++, failing.deps);
+    await settle();
+    expect(phone).toEqual(["phone"]);
+    expect(spoken).toEqual([]);
+    expect(ended).toBe(2);
+  });
+
+  it("goes straight to the phone's own voice when there is no server voice or no line recipe", () => {
+    const { env, spoken } = browserEnv();
+    const fallback = vi.fn((done) => done());
+    let ended = 0;
+    expect(speakLine(env, "No server here.", { ...OPTIONS, fallback }, () => ended++, null)).toBe(true);
+    expect(speakLine(env, "Diary words.", { ...OPTIONS, line: null, fallback }, () => ended++, fakeDeps().deps)).toBe(true);
+    expect(fallback).toHaveBeenCalledTimes(2);
+    expect(spoken).toEqual([]);
+    expect(ended).toBe(2);
+  });
+
   it("stops cleanly mid-line without a late browser voice", async () => {
     const { env, spoken } = browserEnv();
     const { deps, plays } = fakeDeps();
