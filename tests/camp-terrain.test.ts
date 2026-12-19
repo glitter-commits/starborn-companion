@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { groundHeight, offLedge } from "../src/islands/campTerrain";
+import { CLIMB_SPOTS, groundHeight, offLedge } from "../src/islands/campTerrain";
 import { elevation, onTrail } from "../src/islands/campPath";
 
 describe("Aries walk terrain", () => {
@@ -15,5 +15,10 @@ describe("Aries walk terrain", () => {
     expect(groundHeight(0.9, 0.5)).toBe(-0.44);
     expect(groundHeight(-15, 10)).toBeLessThan(-1.4);
     expect(groundHeight(20, 5)).toBeLessThan(-1.4);
+  });
+
+  it("uses all six crystal colours and keeps the left-flank clusters off the path", () => {
+    expect(new Set(CLIMB_SPOTS.map(s => s.colour)).size).toBe(6);
+    for (const s of CLIMB_SPOTS.filter(s => s.z > -3.18 && s.x < 3.62)) expect(onTrail(s.x, s.z)).toBe(false);
   });
 });

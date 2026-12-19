@@ -167,3 +167,49 @@ export function smokePlume() {
     dispose() { texture.dispose(); puffs.forEach(p => p.material.dispose()); },
   };
 }
+
+/** Where the crystal clusters sit: beside the trail up the cone (never on it), at the rim, and by the lava creeks. */
+export const CLIMB_SPOTS: { x: number; z: number; colour: string; size: number }[] = [
+  { x: 5.4, z: 2.6, colour: "green", size: 0.5 },
+  { x: 3.0, z: -0.6, colour: "silver", size: 0.6 },
+  { x: 6.1, z: -0.7, colour: "clear", size: 0.7 },
+  { x: 2.6, z: -2.2, colour: "blue", size: 0.7 },
+  { x: 5.9, z: -2.7, colour: "gold", size: 0.7 },
+  { x: 3.2, z: -3.0, colour: "purple", size: 0.65 },
+  { x: 5.3, z: -4.9, colour: "clear", size: 0.9 },
+  { x: -8.6, z: 2, colour: "purple", size: 0.85 },
+  { x: 11.6, z: 0, colour: "blue", size: 0.85 },
+  { x: -9.2, z: -5, colour: "green", size: 0.8 },
+  { x: 12.8, z: -5, colour: "gold", size: 0.8 },
+  { x: -7.4, z: 6.4, colour: "silver", size: 0.75 },
+];
+
+const GEM_COLOURS: Record<string, number> = { silver: 0xc9d3dc, gold: 0xf2b544, clear: 0xe8f4ff, blue: 0x5fb8ff, purple: 0xa56cf0, green: 0x4fd68f };
+
+/** Splits the crystal pack into one centred, upright cluster per colour (crystal plus its stone base), lit from within. */
+export function crystalClusters(pack: T.Object3D): Map<string, T.Group> {
+  pack.updateMatrixWorld(true);
+  const sets = new Map<string, T.Group>();
+  pack.traverse(o => {
+    const m = /^crystal-(\w+?)(-stone)?$/.exec(o.name);
+    if (!m || !(o instanceof T.Mesh)) return;
+    const set = sets.get(m[1]) ?? new T.Group();
+    sets.set(m[1], set);
+    const piece = new T.Mesh(o.geometry, o.material);
+    piece.applyMatrix4(o.matrixWorld);
+    if (!m[2]) { // the pack ships its gems uncoloured, so each cluster gets its own glowing colour
+      const colour = new T.Color(GEM_COLOURS[m[1]] ?? 0xffffff);
+      piece.material = new T.MeshStandardMaterial({ color: colour, emissive: colour, emissiveIntensity: 0.4, roughness: 0.25, metalness: 0.1, flatShading: true,
+        transparent: m[1] === "clear", opacity: m[1] === "clear" ? 0.8 : 1 });
+    }
+    set.add(piece);
+  });
+  for (const set of sets.values()) {
+    const box = new T.Box3().setFromObject(set), size = box.getSize(new T.Vector3()), mid = box.getCenter(new T.Vector3());
+    const holder = new T.Group();
+    set.children.slice().forEach(c => { c.position.sub(new T.Vector3(mid.x, box.min.y, mid.z)); holder.add(c); });
+    holder.scale.setScalar(1 / Math.max(size.y, 0.001));
+    set.add(holder);
+  }
+  return sets;
+}

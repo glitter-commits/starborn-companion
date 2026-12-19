@@ -15,6 +15,8 @@ import { lunarPhase } from "./skyCalendar";
 
 export const CAMP_MODEL = "models/camp/camp.glb";
 export const CRYSTAL_MODEL = "models/camp/crystals.glb";
+/** Six crystal clusters (silver, gold, clear, blue, purple, green) that line the climb and the lava plain. */
+export const CLIMB_CRYSTALS = "models/camp/climb-crystals.glb";
 export const VOLCANO_ART = "art/islands/aries-volcano.webp";
 /** The night sky behind the stargazing block (from Jungle Jim's deep space skybox, CC BY 4.0). */
 export const CRATER_SKY = "art/islands/crater-sky.webp";

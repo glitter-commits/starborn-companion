@@ -8,6 +8,7 @@ Changes: all three were optimised for the web (meshes simplified, textures resiz
 | garden/backdrop.glb | Stylized Nature Diorama | nico_hartl | https://sketchfab.com/3d-models/stylized-nature-diorama-db0dcc8c16a74f17a2908b5be08beb6f |
 | garden/mushrooms.glb | Stylized mushrooms | QumoDone | https://sketchfab.com/3d-models/stylized-mushrooms-9d22e02ce2a548959b1c4c4c1d546842 |
 | camp/crystals.glb | Crystal Pack | sofyamakingart | https://sketchfab.com/3d-models/crystal-pack-1222dea1be174937a6d56640878deecf |
+| camp/climb-crystals.glb | Crystal Pack | sofyamakingart | https://sketchfab.com/3d-models/crystal-pack-1222dea1be174937a6d56640878deecf |
 | garden/well.glb | Medieval Stone Well - Game Prop | Pigcraft | https://sketchfab.com/s8819296 |
 | garden/cake.glb | Cake | charalamboscharalambous8 | https://sketchfab.com/charalamboscharalambous8 |
 | ../art/islands/crater-sky.webp | Deep Space skybox (16k) with planets (sky texture, cropped) | Jungle Jim | https://sketchfab.com/jungle_jim |
@@ -25,3 +26,5 @@ The well was heavily simplified, and the cottage scene had its ground plane and 
 The Standard licence needs no credit, but the model may only be used inside the app, never shared as a file on its own.
 
 Village buildings by jeebs, [simple low poly village buildings](https://sketchfab.com/3d-models/simple-low-poly-village-buildings-e38eae59fb714c9fa56e55f24298a566), CC BY 4.0. Four buildings extracted, repositioned and scaled in village.glb.
+
+climb-crystals.glb: six clusters from the same Crystal Pack (CC BY 4.0), cut down, WebP textures, meshopt; recoloured in code (silver, gold, clear, blue, purple, green).

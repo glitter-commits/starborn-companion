@@ -2,11 +2,11 @@ import * as T from "three";
 import { loadPart } from "../room/gltfParts";
 import { wearableSprite } from "../room/spriteArt";
 import { robedSprite } from "./robes";
-import { CAMP_MODEL, CRYSTAL_MODEL } from "./camp";
+import { CAMP_MODEL, CLIMB_CRYSTALS, CRYSTAL_MODEL } from "./camp";
 import { elevation, nearby, stops, trailStart, walkStep } from "./campPath";
 import { runWalk } from "./runWalk";
 import { walkHow } from "./walkHint";
-import { HORIZON, nightSky, smokePlume, surroundings } from "./campTerrain";
+import { CLIMB_SPOTS, HORIZON, crystalClusters, groundHeight, nightSky, smokePlume, surroundings } from "./campTerrain";
 
 /** Inside the tent: an open-fronted A-frame far from the ledge, so the trail camera looks in through the flap. */
 export const TENT_ROOM = { x: 0, z: 20, halfWidth: 1.45, back: 18.75, front: 21.3 };
@@ -83,7 +83,7 @@ function terrain(scene: T.Scene) {
     const c=point(rings[j],i+1), d=point(rings[j-1],i+1);
     verts.push(...a,...b,...c,...a,...c,...d);
     // Glowing rim, then scorched rock that cools from rust to dark basalt down the slope.
-    const tint=j===1 ? new T.Color(0xe9572c) : j===2 ? new T.Color(0xa8503c) : new T.Color(0x7a4448).lerp(new T.Color(0x3e2c3a),(j-3)/(rings.length-4));
+    const tint=j===1 ? new T.Color(0xe9572c) : j===2 ? new T.Color(0xa8503c) : new T.Color(0xa04a38).lerp(new T.Color(0x3e2c3a),(j-3)/(rings.length-4));
     const gully=j>2 && i%6<2 ? .72 : 1;
     for(let k=0;k<6;k++) colours.push(...tint.clone().multiplyScalar(gully*(.8+.25*Math.cos(i*37+j*12+k))).toArray());
   }
@@ -139,9 +139,10 @@ function terrain(scene: T.Scene) {
 }
 
 export async function openWalk(root: HTMLElement, look:{moon:number;sun:number;robe?:string|null}={moon:11,sun:8}, blocks:HTMLElement[]) {
-  const [camp, gems, art] = await Promise.all([
+  const [camp, gems, art, pack] = await Promise.all([
     loadPart("./"+CAMP_MODEL), loadPart("./"+CRYSTAL_MODEL),
     wearableSprite(look.moon,"standing",look.sun).then(art=>robedSprite(art,look.robe)),
+    loadPart("./"+CLIMB_CRYSTALS).catch(()=>null),
   ]);
   if(!root.isConnected) return () => {};
   const scene=new T.Scene();
@@ -150,6 +151,18 @@ export async function openWalk(root: HTMLElement, look:{moon:number;sun:number;r
   scene.fog=new T.FogExp2(HORIZON,.034);
   scene.add(sky);
   const {land,lava}=terrain(scene);
+  if(pack){
+    const clusters=crystalClusters(pack);
+    CLIMB_SPOTS.forEach((spot,i)=>{
+      const set=clusters.get(spot.colour);
+      if(!set) return;
+      const c=set.clone();
+      c.scale.setScalar(spot.size);
+      c.rotation.y=i*1.9;
+      c.position.set(spot.x,Math.max(elevation(spot.x,spot.z),groundHeight(spot.x,spot.z))-.02,spot.z);
+      land.add(c);
+    });
+  }
   const smoke=smokePlume();
   land.add(...smoke.puffs);
   const crystal=gems.clone();
