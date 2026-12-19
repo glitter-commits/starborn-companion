@@ -1773,3 +1773,75 @@ body:has(#main:not([hidden]) #companion:not([hidden])) .home-nav { display: grid
 .form-actions.phone-entry:has(.pic-btn) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .home-tabs:has(.pic-btn) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .home-tabs:has(.pic-btn) #islandsTab { grid-column: 1 / -1; }
+
+/* Desktop sidebar (19/12/2026, Ruby: "use sidebars for desktop"). From 1000px wide, the Sky & Room
+   controls move into a sticky left sidebar and the room is sized to fit the window. Below 1000px
+   (phones, tablets) nothing here applies, so the phone layout is unchanged. */
+@media (min-width: 1000px) {
+  body:has(.home-nav:not([hidden])):has(#main:not([hidden]) #companion:not([hidden])) {
+    display: grid;
+    grid-template-columns: 232px minmax(0, 1fr);
+    column-gap: 24px;
+    align-content: start;
+    width: min(1440px, 100%);
+    margin-inline: auto;
+    padding-inline: 24px;
+    --side-left: max(24px, calc((100vw - 1440px) / 2 + 24px));
+  }
+  body:has(#main:not([hidden]) #companion:not([hidden])) > * { grid-column: 2; }
+  body:has(#main:not([hidden]) #companion:not([hidden])) > .site-header,
+  body:has(#main:not([hidden]) #companion:not([hidden])) > main,
+  body:has(#main:not([hidden]) #companion:not([hidden])) > .site-footer { width: auto; margin-inline: 0; }
+  body:has(#main:not([hidden]) #companion:not([hidden])) > .home-nav {
+    grid-column: 1;
+    grid-row: 1 / span 40;
+    align-self: start;
+    position: sticky;
+    top: 16px;
+    width: auto;
+    margin: 18px 0 0;
+    padding: 10px;
+    gap: 10px;
+    max-height: calc(100vh - 32px);
+    overflow-y: auto;
+  }
+  .home-nav .home-nav-sky { flex-direction: column; align-items: stretch; }
+  .home-nav .tonights-sky { flex-wrap: wrap; padding: 8px; }
+  .home-nav .tonights-sky .ts-keepsakes { flex-basis: 100%; justify-content: flex-start; margin-left: 0; }
+  .home-nav #homeFlat { max-width: none; width: 100%; justify-content: center; }
+  .home-nav .home-tabs, .home-tabs:has(.pic-btn) { grid-template-columns: 1fr; gap: 8px; }
+  .home-tabs:has(.pic-btn) #islandsTab { grid-column: auto; }
+  .home-nav .home-tabs .button[data-home-view] {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 12px;
+    padding: 8px 12px;
+    font-size: 15px;
+    text-align: left;
+  }
+  .home-nav .home-tabs .button[data-home-view] .pic-art { width: 44px; height: 44px; flex: 0 0 44px; }
+  /* Islands gets a picture here too, like the other three (a pseudo-element, so the phone bar stays text only). */
+  .home-nav .home-tabs #islandsTab { display: inline-flex; align-items: center; }
+  .home-nav .home-tabs #islandsTab::before {
+    content: "";
+    flex: 0 0 44px;
+    height: 44px;
+    background: url("/icons/phone/star-swirl-128.webp") center / contain no-repeat;
+  }
+  /* The room fits the window: no scrolling just to see all of it. */
+  .home-stage[data-pilot="true"] {
+    width: min(100%, calc((100vh - 240px) * 4 / 3));
+    justify-self: center;
+  }
+  /* The Phone pill sits at the bottom of the sidebar, off the room art. */
+  .phone-dock-pill,
+  body:has(#islandsTab[aria-pressed="true"]) .phone-dock-pill {
+    left: var(--side-left, 24px);
+    right: auto;
+    width: 232px;
+    transform: none;
+    justify-content: center;
+    padding: 8px 18px;
+  }
+  body:has(#islandsTab[aria-pressed="true"]) .phone-dock-label { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+}

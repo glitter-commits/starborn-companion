@@ -38,3 +38,10 @@ Ruby asked to "use sidebars for desktop". Proposal, not built yet:
 - **Phone stays exactly as it is.** All of this sits behind a `min-width` media query; below that width nothing changes.
 
 Say "go" on this note's PR to merge it, and tell me if you want the sidebar built next (left only, or left and right).
+
+## Built: desktop sidebar (PR below, 19/12/2026)
+
+Ruby said "yes different layout for desktop". From 1000 px wide: sticky left sidebar with Tonight's Sky, Flat view, Room, Gallery, Shared Sky and Islands (Islands now has a picture there too), the room sized to fit the window, and the Phone pill at the bottom of the sidebar. Under 1000 px nothing changes.
+
+![](browser-vs-phone/sidebar-desktop-1440.jpg)
+![](browser-vs-phone/sidebar-desktop-1100-islands.jpg)
