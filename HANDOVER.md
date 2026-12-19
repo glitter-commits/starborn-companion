@@ -199,3 +199,9 @@ Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.de
 - Where: src/islands/robes.ts (themes, pick saved per Starling under starborn.robe.v1, tintRobe), src/room/pilotRoom.ts, roomView.ts, roomUi.ts, islandActivityUi.ts, islandMap.css; tests/robes.test.ts.
 - Tested: tsc clean; vitest 927 passed, 54 skipped; the 11 browser test files couldn't run (no Chrome in the container). Not looked at in a browser or on a phone; tune the 0.34 tint strength or ROBE_TOP if it looks off.
 - Next: earning rules (chart goals, noon check-ins), room art for crate finds.
+
+### 20/12/2026 · Claude · Robe colour in the island walks + Strobe Mask keepsake
+- Changed: the Zodiac robe colour now shows on the Starling in all island walks (camp, garden, bazaar, cove). Pisces' 2nd keepsake renamed "Strobe Mask" (Ruby's pick; the old placeholder named a real artist), id pisces-strobe-mask. Pisces isn't released, so no saves hold the old id.
+- Where: src/islands/robes.ts (robedSprite: tints a copy, never the shared sprite cache), campWalk.ts, shoreWalk.ts, coveWalk.ts, islandActivityUi.ts (walker.robe), src/room/roomUi.ts; islands.json, PHASE-6-ROADMAP.md; tests/robes.test.ts and three registry/keepsake tests.
+- Tested: tsc clean; vitest 929 passed, 54 skipped; 11 browser files need Chrome. Not checked in a walk on a phone.
+- Next: earning rules (needs the Bible v2 PDF text), room art for crate finds.

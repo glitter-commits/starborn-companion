@@ -278,7 +278,7 @@ describe("Phase 6 decisions and Coming Soon card VI", () => {
       ["sagittarius", "Sienna's Comet", "Neon Mirror", "Infinite Atlas", "Expeditions & map"],
       ["capricorn", "Waratah Summit", "Ruby Moth Lantern", "Solstice compass", "Upgrades & building"],
       ["aquarius", "Nova Atoll", "Star-static prism", "Hologram Orrery", "Pets"],
-      ["pisces", "Silverfin Lagoon", "Pirate ship alarm clock", "Deadmau5 Head", "Music & dreams"],
+      ["pisces", "Silverfin Lagoon", "Pirate ship alarm clock", "Strobe Mask", "Music & dreams"],
     ];
     const json = JSON.parse(read("src/islands/islands.json"));
     expect(json.islands.map((island) => [island.id, island.name, island.keepsakes[0].name, island.keepsakes[1].name, island.unlocks])).toEqual(names);

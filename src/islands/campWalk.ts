@@ -1,6 +1,7 @@
 import * as T from "three";
 import { loadPart } from "../room/gltfParts";
 import { wearableSprite } from "../room/spriteArt";
+import { robedSprite } from "./robes";
 import { CAMP_MODEL, CRYSTAL_MODEL, CRATER_SKY } from "./camp";
 import { elevation, nearby, stops, trailStart, walkStep } from "./campPath";
 import { runWalk } from "./runWalk";
@@ -135,10 +136,10 @@ function terrain(scene: T.Scene) {
   return {land,lava};
 }
 
-export async function openWalk(root: HTMLElement, look={moon:11,sun:8}, blocks:HTMLElement[]) {
+export async function openWalk(root: HTMLElement, look:{moon:number;sun:number;robe?:string|null}={moon:11,sun:8}, blocks:HTMLElement[]) {
   const [camp, gems, art, sky] = await Promise.all([
     loadPart("./"+CAMP_MODEL), loadPart("./"+CRYSTAL_MODEL),
-    wearableSprite(look.moon,"standing",look.sun), new T.TextureLoader().loadAsync("./"+CRATER_SKY),
+    wearableSprite(look.moon,"standing",look.sun).then(art=>robedSprite(art,look.robe)), new T.TextureLoader().loadAsync("./"+CRATER_SKY),
   ]);
   if(!root.isConnected) { sky.dispose(); return () => {}; }
   const scene=new T.Scene();

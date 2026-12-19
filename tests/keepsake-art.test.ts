@@ -12,7 +12,7 @@ import { skyCalendarAt } from "../src/islands/skyCalendar";
 import { renderTonightsSky } from "../src/islands/tonightsSky";
 
 const DIR = path.resolve("public/art/keepsakes");
-const PISCES = ["pisces-pirate-ship-alarm-clock", "pisces-deadmau5-head"];
+const PISCES = ["pisces-pirate-ship-alarm-clock", "pisces-strobe-mask"];
 const EMOJI = /\p{Extended_Pictographic}|\uFE0F/u;
 const sky = (sun) => skyCalendarAt(new Date("2026-12-13T14:00:00Z"), (body) => (body === "Sun" ? sun : 300));
 

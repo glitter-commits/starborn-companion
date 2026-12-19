@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { BAZAAR_KEY, emptyBazaar } from "../src/islands/bazaarStore";
-import { ROBE_ID, ROBE_KEY, ROBE_THEMES, ROBE_TOP, chooseRobe, ownsRobe, robeThemes, tintRobe, wornRobe } from "../src/islands/robes";
+import { ROBE_ID, ROBE_KEY, ROBE_THEMES, ROBE_TOP, chooseRobe, ownsRobe, robedSprite, robeThemes, tintRobe, wornRobe } from "../src/islands/robes";
 
 const buy = (companionId: string, ...ids: string[]) => ids.map((productId, i) => ({ id: "purchase-" + companionId + "-" + (i + 1), companionId, productId, date: "2026-12-19", shards: 16 }));
 const save = (...purchases: ReturnType<typeof buy>[]) => ({ ...emptyBazaar(), purchases: purchases.flat() });
@@ -56,5 +56,34 @@ describe("Zodiac Starling Robe", () => {
     };
     tintRobe(ctx as never, 200, 400, "#e8552b");
     expect(calls).toEqual(["save", "fill 0 " + 400 * ROBE_TOP + " 200 " + 400 * (1 - ROBE_TOP) + " source-atop #e8552b", "restore"]);
+  });
+});
+
+describe("robe in the island walks", () => {
+  const fakeCanvas = (width = 1, height = 1) => {
+    const calls: string[] = [];
+    const ctx = {
+      globalCompositeOperation: "source-over", globalAlpha: 1, fillStyle: "#000",
+      save: () => void calls.push("save"), restore: () => void calls.push("restore"),
+      drawImage: () => void calls.push("draw"),
+      fillRect: () => void calls.push("tint " + ctx.fillStyle),
+    };
+    return { width, height, calls, getContext: () => ctx as never };
+  };
+
+  it("hands back the shared sprite untouched when no robe is worn", () => {
+    const art = fakeCanvas(64, 128);
+    expect(robedSprite(art, null, () => fakeCanvas())).toBe(art);
+    expect(robedSprite(art, undefined, () => fakeCanvas())).toBe(art);
+  });
+
+  it("tints a fresh copy, never the cached sprite", () => {
+    const art = fakeCanvas(64, 128);
+    const copy = fakeCanvas();
+    const out = robedSprite(art, "#2fd3c8", () => copy);
+    expect(out).toBe(copy);
+    expect([copy.width, copy.height]).toEqual([64, 128]);
+    expect(copy.calls).toEqual(["draw", "save", "tint #2fd3c8", "restore"]);
+    expect(art.calls).toEqual([]);
   });
 });
