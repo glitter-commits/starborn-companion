@@ -265,7 +265,7 @@ describe("Big Three avatar: wording and saves", () => {
       expect(line).not.toMatch(BANNED);
       expect(line).not.toMatch(ILANDS);
     }
-    expect(allRoomLines()).toContain("Colours");
+    expect(allRoomLines()).toContain("Dress them: colours and charms");
   });
 
   it("keeps the avatar geometry out of the entry bundle (roomUi imports only the tiny store)", () => {
