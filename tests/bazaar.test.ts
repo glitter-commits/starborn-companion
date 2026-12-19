@@ -147,7 +147,7 @@ describe("island shops and shopkeepers", () => {
   it("gives every shop a keeper and its v2 wares", () => {
     expect(Object.values(SHOPS).map((s) => s.keeper)).toEqual(["Penny Lane", "Sage", "Scout", "Pearl"]);
     const open = ALL_WARES.filter((p) => !p.retired && /^(mint|sage|scout|pearl)-/.test(p.id));
-    expect(open.map((p) => p.id)).toHaveLength(9);
+    expect(open.map((p) => p.id)).toHaveLength(11); // 9 v2 wares + Transit Charm + Rising Pin
     expect(ALL_WARES.filter((p) => p.id.startsWith("token-")).every((p) => p.price === 16)).toBe(true);
   });
   it("welcomes first, then chats", () => {

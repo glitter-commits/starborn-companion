@@ -2,6 +2,8 @@ import type { KeyValueStore } from "../storage";
 import type { Receipt } from "../phone/phoneLife";
 
 export const BAZAAR_KEY = "starborn.bazaar.v1";
+export const TRANSIT_CHARM = "mint-transit-charm";
+export const RISING_PIN = "pearl-rising-pin";
 
 export type BazaarPurchase = {
   id: string;
@@ -80,8 +82,14 @@ export function saveBazaar(store: KeyValueStore | null, save: BazaarSave): boole
 export function walletWithBazaar(wallet: BazaarWallet, save: BazaarSave, companionId: string): BazaarWallet {
   const purchases = save.purchases.filter((purchase) => purchase.companionId === companionId);
   const sales = (save.sales ?? []).filter((sale) => sale.companionId === companionId);
+  // Celestial Transit Charm: 1 extra star-shard on every daily goal reward from the day it was bought.
+  const charm = purchases.find((purchase) => purchase.productId === TRANSIT_CHARM);
+  const boosts: Receipt[] = charm ? wallet.receipts
+    .filter((receipt) => receipt.id.endsWith("|wallet|earn") && receipt.date >= charm.date)
+    .map((receipt) => ({ id: receipt.id + "|charm", date: receipt.date, item: TRANSIT_CHARM, shards: 1, reason: "Celestial Transit Charm bonus." })) : [];
   const receipts: Receipt[] = [
     ...wallet.receipts,
+    ...boosts,
     ...purchases.map((purchase): Receipt => ({
       id: `bazaar|${purchase.id}`,
       date: purchase.date,
@@ -101,7 +109,7 @@ export function walletWithBazaar(wallet: BazaarWallet, save: BazaarSave, compani
     .map(({ receipt }) => receipt);
   return {
     balance: wallet.balance - purchases.reduce((sum, purchase) => sum + purchase.shards, 0)
-      + sales.reduce((sum, sale) => sum + sale.shards, 0),
+      + sales.reduce((sum, sale) => sum + sale.shards, 0) + boosts.length,
     receipts,
   };
 }
