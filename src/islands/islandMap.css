@@ -175,6 +175,10 @@ button.isl-preview-btn { padding:0; background:none; border:0; cursor:zoom-in }
 }
 .isl-bazaar-tabs { display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
 .isl-bazaar-tabs .isl-act-btn { min-height: 44px; padding: 8px 13px; border-color: transparent; background: transparent; }
+.isl-shop-keeper { margin: 8px 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: color-mix(in srgb, #8a5a2b 12%, transparent); }
+.isl-shop-sign { margin: 0; font-family: Georgia, serif; letter-spacing: .04em; }
+.isl-shop-keeper p { margin: 4px 0 0; }
+.isl-stall-head { font-weight: 600; }
 .isl-bazaar-tabs .isl-act-btn[aria-pressed="true"] {
   border-color: var(--gold);
   background: color-mix(in srgb, var(--gold) 13%, transparent);
