@@ -1,5 +1,5 @@
 import { expect,it } from "vitest";
-import { coveComplete, covePath, readCove } from "../src/islands/cove";
+import { COVE_LINES, coveComplete, coveLine, covePath, readCove } from "../src/islands/cove";
 import { availableSeedPackets, coinCount, dailyMarket, islandCoins, postcards, purchaseProduct, scoutLetter, shopPrice } from "../src/islands/bazaar";
 import { emptyBazaar } from "../src/islands/bazaarStore";
 import { emptyGarden } from "../src/islands/garden";
@@ -55,4 +55,18 @@ it("marks the cove collection complete only with every shell and every fish",()=
   expect(coveComplete({shells:[0,1,2],catches:[1,2,1],chest:false})).toBe(true);
   expect(coveComplete({shells:[0,1],catches:[1,2,1],chest:true})).toBe(false);
   expect(coveComplete({shells:[0,1,2],catches:[1,0,3],chest:true})).toBe(false);
+});
+
+it("keeps thirty unique Cherry Cove lines, six per pool, with a clamped picker",()=>{
+  const pools=Object.values(COVE_LINES);
+  expect(pools.map(pool=>pool.length)).toEqual([6,6,6,6,6]);
+  const all=pools.flat();
+  expect(new Set(all).size).toBe(30);
+  expect(all.every(line=>line.trim().length>20)).toBe(true);
+  expect(coveLine("jetty",0)).toBe(COVE_LINES.jetty[0]);
+  expect(coveLine("jetty",.999)).toBe(COVE_LINES.jetty[5]);
+  expect(coveLine("shells",-1)).toBe(COVE_LINES.shells[0]);
+  expect(coveLine("chest",2)).toBe(COVE_LINES.chest[5]);
+  expect(COVE_LINES.listeningShell.join(" ")).toContain("Listening Shell");
+  expect(COVE_LINES.cosmicPaintbrush.join(" ")).toContain("Cosmic Paintbrush");
 });
