@@ -1833,7 +1833,9 @@ body:has(#main:not([hidden]) #companion:not([hidden])) .home-nav { display: grid
   .home-nav .side-extra .islands-teaser { padding: 10px 12px; gap: 10px; }
   .home-nav .side-extra .islands-teaser-sky { width: 44px; height: 44px; }
   .home-nav .side-extra .islands-teaser-line { display: none; }
-  .home-nav .side-extra .shade-picker { padding: 10px; }
+  .home-nav .side-extra .shade-picker { padding: 8px 12px; border-color: var(--gold); border-radius: 16px; }
+  /* Same look as the other sidebar rows: picture, then a bold label. */
+  .home-nav .side-extra summary.shade-title { text-transform: none; letter-spacing: 0; font-size: 15px; font-weight: 700; }
   .home-nav .side-extra .side-picker:empty { display: none; }
   .home-nav .side-extra .home-hub:has(.hub-pic) { grid-template-columns: 1fr; gap: 8px; }
   .home-nav .side-extra .hub-pic { flex-direction: row; justify-content: flex-start; gap: 12px; padding: 8px 12px; font-size: 15px; text-align: left; }
@@ -1857,3 +1859,45 @@ body:has(#main:not([hidden]) #companion:not([hidden])) .home-nav { display: grid
   }
   body:has(#islandsTab[aria-pressed="true"]) .phone-dock-label { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
 }
+
+/* Dress them, quicker to scan (19/12/2026): each choice is a small picture tile, the icon drawn in the
+   theme's gold with a CSS mask so the buttons' text and tests stay the same. Same on phone and desktop. */
+summary.shade-title { gap: 10px; }
+summary.shade-title::before {
+  content: "";
+  flex: 0 0 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: var(--field) url("/icons/phone/star-moon-128.webp") center / contain no-repeat;
+}
+.mode-row:has(> [data-mode="head"], > [data-mode="body"]) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.mode-row:has(> [data-source]) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.mode-choice[data-mode="head"], .mode-choice[data-mode="body"], .mode-choice[data-source] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+  min-height: 64px;
+  padding: 8px 4px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  line-height: 1.15;
+}
+.mode-choice[data-mode="head"]::before, .mode-choice[data-mode="body"]::before, .mode-choice[data-source]::before {
+  content: "";
+  width: 26px;
+  height: 26px;
+  background: var(--gold);
+  -webkit-mask: var(--icon) center / contain no-repeat;
+  mask: var(--icon) center / contain no-repeat;
+}
+.mode-choice[data-mode="head"][data-value="crest"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2 20 5v6c0 5-3.4 9-8 11-4.6-2-8-6-8-11V5z'/%3E%3C/svg%3E"); }
+.mode-choice[data-mode="head"][data-value="animal"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cellipse cx='6' cy='9' rx='2.2' ry='3'/%3E%3Cellipse cx='10' cy='5' rx='2.2' ry='3'/%3E%3Cellipse cx='14' cy='5' rx='2.2' ry='3'/%3E%3Cellipse cx='18' cy='9' rx='2.2' ry='3'/%3E%3Cpath d='M12 11c3 0 6 4 6 7 0 2-2 3-3.5 2.5S13 19.5 12 19.5s-1 .5-2.5 1S6 20 6 18c0-3 3-7 6-7z'/%3E%3C/svg%3E"); }
+.mode-choice[data-mode="body"][data-value="outfit"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 2h6l1 3-2 3 6 14H4L10 8 8 5z'/%3E%3C/svg%3E"); }
+.mode-choice[data-mode="body"][data-value="minimal"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2c4 5 7 9 7 13a7 7 0 0 1-14 0c0-4 3-8 7-13z'/%3E%3C/svg%3E"); }
+.mode-choice[data-source][data-value="sun"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zm0 2a7 7 0 1 0 0 14 7 7 0 0 0 0-14zm0 5a2 2 0 1 1 0 4 2 2 0 0 1 0-4z'/%3E%3C/svg%3E"); }
+.mode-choice[data-source][data-value="moon"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M15 3a9 9 0 1 0 6 15A8 8 0 0 1 15 3z'/%3E%3C/svg%3E"); }
+.mode-choice[data-source][data-value="rising"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 20h20v2H2zM12 3l6 7h-4v7h-4v-7H6z'/%3E%3C/svg%3E"); }
+@media (forced-colors: active) { .mode-choice[data-mode="head"]::before, .mode-choice[data-mode="body"]::before, .mode-choice[data-source]::before { background: ButtonText; } }

@@ -284,3 +284,9 @@ Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.de
 - From 1000 px wide only: Sky & Room controls become a sticky left sidebar (CSS grid on body, end of src/style.css), room stage capped to the window height, Phone pill sits at the sidebar's foot (also on the Islands tab). Islands picture is a CSS ::before so the phone bar and island-map tests stay as they are.
 - Ruby then asked for the Islands portal card, Dress them picker and the three hub cards (The goal, From the chart, Natal chart) in the sidebar too: src/room/desktopSide.ts moves those nodes in at >=1000 px and back below it (watches #homeSide because the picker is re-made each paint).
 - Phone (under 1000 px) unchanged, Islands card stays the hero there; checked at 390, 1100, 1440, 1920 and a live resize. npm test 998/998, tsc OK. Optional next: right sidebar for the diary/Starlings.
+
+### 19/12/2026 · Claude · Twelve Shores uses the painted coins, Dress them picture buttons (PR below)
+- PR 147 (desktop sidebar) merged on Ruby's go: 57a7ca1.
+- Sail the Twelve Shores (src/islands/voyage.ts) now shows the same painted coin art as the map as sprites (drawn at 2x), not low-poly shapes. Locked islands are grey with a dim ring and a "Locked" / "Opening soon" line; open ones keep the gold ring.
+- Dress them: Head/Body and Sun/Moon/Rising choices are picture tiles (CSS mask icons keyed on data-mode/data-source, so button text and tests are unchanged); the summary has a picture and matches the sidebar rows. Applies on phone too.
+- npm test 998/998, tsc OK. No merge without Ruby's go.

@@ -1,5 +1,5 @@
 import * as T from "three";
-import type { IslandMapModel, IslandPin } from "./islandMap";
+import { islandCoinUrl, type IslandMapModel, type IslandPin } from "./islandMap";
 import "./voyage.css";
 import { wearableSprite } from "../room/spriteArt";
 
@@ -58,7 +58,6 @@ export function sail(root:HTMLElement, model:IslandMapModel, arrive:(pin:IslandP
     parent.add(mesh);
     return mesh;
   }
-  const palette=[0x884741,0x8ec361,0xe59a4a,0x76d8d3,0xeeb54c,0x389369,0xda86cd,0x604677,0xb27758,0xc6e2ff,0x639de8,0x4bd6bd];
   const boat=new T.Group();
   scene.add(boat);
   part(boat,0,0xba5740,0,.1,0,.33,.21,.19);
@@ -75,47 +74,46 @@ export function sail(root:HTMLElement, model:IslandMapModel, arrive:(pin:IslandP
     passenger.scale.set(.57*canvas.width/canvas.height,.57,1);
     boat.add(passenger);
   }).catch(()=>{ /* A failed outfit should not strand the boat. */ });
+  // The islands are the same painted coins as the map (19/12/2026, Ruby: match the island visuals).
+  // Open shores are in full colour on a gold ring; the rest are greyed out like the map's locked coins.
+  const coinTextures:T.Texture[]=[];
+  function coinSprite(index:number,open:boolean):T.Sprite{
+    const material=new T.SpriteMaterial({transparent:true,opacity:0});
+    const sprite=new T.Sprite(material);
+    sprite.scale.set(2.05,2.05*227/256,1);
+    sprite.position.set(0,.62,0);
+    const img=new Image();
+    img.decoding="async";
+    img.onload=()=>{
+      if(done)return;
+      const canvas=document.createElement("canvas");
+      canvas.width=img.naturalWidth*2; canvas.height=img.naturalHeight*2;
+      const ctx=canvas.getContext("2d");
+      if(!ctx)return;
+      ctx.imageSmoothingQuality="high";
+      if(!open)ctx.filter="grayscale(1) brightness(0.62)";
+      ctx.drawImage(img,0,0,canvas.width,canvas.height);
+      const map=new T.CanvasTexture(canvas);
+      map.colorSpace=T.SRGBColorSpace;
+      map.anisotropy=4;
+      coinTextures.push(map);
+      material.map=map;
+      material.opacity=open?1:.88;
+      material.needsUpdate=true;
+    };
+    img.src=islandCoinUrl(index);
+    return sprite;
+  }
   const locations=model.pins.map(pin=>{
-    const i=pin.index, c=palette[i],g=new T.Group();
+    const i=pin.index,g=new T.Group();
     scene.add(g);
-    part(g,0,0x493657,0,.08,0,1.06,.42,.82);
-    part(g,0,c,0,.33,0,1.08,.17,.84);
-    const halo=part(g,4,pin.released?0xffca54:0x7194b7,0,0,0,1.24,1,1);
+    const halo=part(g,4,pin.released?0xffca54:0x56637a,0,0,0,1.24,1,1);
     halo.rotation.x=-Math.PI/2;
-    const tree=(x:number,z:number,h:number)=>{
-      part(g,3,0x78412b,x,.65,z,.12,.54,.12);
-      part(g,1,0x28865c,x,.82+h*.25,z,.29,h,.29);
-    };
-    const house=(x:number,z:number,tint:number)=>{
-      part(g,3,0xffdb93,x,.7,z,.55,.58,.52);
-      part(g,1,tint,x,1.16,z,.51,.5,.51);
-      part(g,3,0x714056,x,.64,z+.265,.14,.4,.03);
-    };
-    if(i===0){
-      part(g,1,0x4e3342,0,1,0,.85,1.65,.73);
-      part(g,1,0xff5318,0,1.55,0,.4,.62,.34);
-      for(let j=0;j<6;j++)part(g,2,0xff9829,.1*Math.sin(j),1.49-j*.18,.2+.085*j,.12,.18,.08);
-    }else if(i===1){house(.25,0,0xc6553f);tree(-.5,-.22,1.1);tree(-.41,.35,.73);}
-    else if(i===2){house(-.43,-.08,0xeb5932);house(.42,-.09,0x317fc3);part(g,3,0x93371f,0,.57,.39,.95,.17,.25);}
-    else if(i===3){tree(-.44,0,.77);part(g,2,0xa993ff,-.45,1.25,0,.53,.53,.52);part(g,2,0xffe3ac,.39,.46,.2,.51,.12,.45);}
-    else if(i===4){for(const x of [-.53,0,.53]){part(g,0,0xffeeb2,x,.78,0,.25,.79,.25);part(g,2,0xffb525,x,1.22,0,.31,x===0?.71:.32,.31);}}
-    else if(i===5){for(let j=-2;j<=2;j++)tree(j*.32,.26*Math.cos(j*3),1.51-.26*Math.abs(j));}
-    else if(i===8){part(g,0,0xffdfab,0,.66,0,.55,.54,.52);part(g,2,0xffbc46,0,1,0,.58,.58,.58);part(g,3,0x79519c,.44,1.37,0,.88,.24,.27).rotation.z=.51;}
-    else if(i===9){
-      part(g,1,0x86a7d3,.2,1,0,.68,1.67,.71);
-      part(g,1,0xffffff,.2,1.55,0,.28,.67,.28);
-      part(g,3,0x76849c,-.43,.87,.23,.42,1,.46);
-      part(g,3,0xff6866,-.22,1.45,.23,.45,.24,.05);
-    }
-    else if(i===11){
-      for(let j=-2;j<=2;j++)part(g,2,0xff947e,.31*j,.56,.34*Math.cos(j),.24,.32+.1*Math.abs(j),.26);
-      part(g,2,0xffefda,0,1.03,0,.42,.42,.42);
-    }
-    else if(i===10){for(let j=-1;j<=1;j++)part(g,2,0x95f5ff,j*.49,.71,-.24*Math.cos(j*3),.39,.49,.41);part(g,4,0xffe693,0,1.12,0,.9,.75,.85).rotation.x=1.2;}
-    else for(let j=-1;j<=1;j++)part(g,1,i===6?0xfaade9:0x44235c,j*.47,.94,0,.43,j===0?1.88:1.04,.45);
+    g.add(coinSprite(i,pin.released));
     const b=document.createElement("button");
     b.className="sea-pin";
     b.textContent=pin.name;
+    if(!pin.released){const note=document.createElement("small");note.textContent=pin.soon?"Opening soon":"Locked";b.append(note);}
     b.setAttribute("aria-label",pin.label);
     b.dataset.open=String(pin.released);
     b.onclick=()=>choose(i);
@@ -191,6 +189,7 @@ export function sail(root:HTMLElement, model:IslandMapModel, arrive:(pin:IslandP
     passenger?.material.dispose();
     shapes.forEach(g=>g.dispose());
     materials.forEach(m=>m.dispose());
+    coinTextures.forEach(t=>t.dispose());
     ocean.geometry.dispose();ocean.material.dispose();
     renderer.dispose();
   }
