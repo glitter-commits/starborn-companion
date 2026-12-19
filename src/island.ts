@@ -1,7 +1,8 @@
 import { aspectFamily } from "./aspects";
 import { createVoiceBrief, packMarsStep, type SkyFacts, type VoiceBrief } from "./brief";
 import { castChart, isRetrograde, tropicalLongitude, BODIES, type BodyName, type NatalChart } from "./chart";
-import { eventLine, fillerLine, goalNoteLine, stretchLine } from "./diaryCopy";
+import { eventLine, fillerLine, goalNoteLine, stretchLine, tendLine } from "./diaryCopy";
+import type { TendKind } from "./tended";
 import { signOf } from "./format";
 import {
   MAX_DAY_CREDIT,
@@ -23,6 +24,8 @@ export type DiaryEntry = {
   date: string;
   text: string;
   goalNote: string | null;
+  /** Their thank-you for an island chore you did that day, or null. */
+  careNote: string | null;
   gossip: string | null;
 };
 
@@ -139,7 +142,8 @@ export function islandLife(companion: Companion, roster: readonly Companion[], n
     const hit = pickSkyAspect(sky.longitudes, natalPoints);
     const tightness = favourableTightness(sky.longitudes, natal);
     const cheered = companion.cheeredDates.includes(date);
-    const credit = dayCredit(tightness, cheered);
+    const tended = companion.tendedDates?.[date] ?? null;
+    const credit = dayCredit(tightness, cheered, tended !== null);
     const before = progress;
     progress += credit;
     const beforeSlot = Math.floor(before / 4);
@@ -166,7 +170,7 @@ export function islandLife(companion: Companion, roster: readonly Companion[], n
     if (date === today) textGossip = partner ? partner.textLine : null;
     const inDiary = date >= seen && date <= today;
     if (inDiary) {
-      diaryDays.push(entryFor(companion, date, hit, sky, tightness, before, progress, partner));
+      diaryDays.push(entryFor(companion, date, hit, sky, tightness, before, progress, partner, tended));
     }
   }
 
@@ -238,6 +242,7 @@ function entryFor(
   before: number,
   after: number,
   partner: { name: string; line: string } | null,
+  tended: TendKind | null = null,
 ): DiaryEntry {
   const text = hit
     ? eventLine(eventPlanet(hit), aspectFamily(hit.aspect), companion.id, date)
@@ -248,6 +253,7 @@ function entryFor(
     text,
     goalNote: moved ? goalNoteLine(companion.id, date) : null,
     gossip: partner ? partner.line : null,
+    careNote: tended ? tendLine(tended, companion.id, date) : null,
   };
 }
 

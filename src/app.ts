@@ -30,6 +30,7 @@ import { loadShareSave, needsMaintenance, SHARE_KEY } from "./share/shareStore";
 import { civilDateInput, noonInZone, parseCivilDate, shiftCivilDay, skyInstant, TIME_ZONES, zonedToUtc } from "./time";
 import { applyThemeMeta } from "./theme";
 import { sigilSvg, wheelSvg } from "./wheel";
+import { addTended, isTendKind, TEND_EVENT } from "./tended";
 
 type View = "hatch" | "companion";
 type PlaceMode = "city" | "coords";
@@ -451,6 +452,12 @@ function mount(): void {
         note.className = "hint";
         note.textContent = entry.goalNote;
         block.append(note);
+      }
+      if (entry.careNote) {
+        const care = document.createElement("p");
+        care.className = "hint care-note";
+        care.textContent = entry.careNote;
+        block.append(care);
       }
       if (entry.gossip) {
         const gossip = document.createElement("p");
@@ -906,6 +913,23 @@ function mount(): void {
     cheer.classList.add("cheer-pop");
     if (companion.cheeredDates.includes(today)) return;
     companion.cheeredDates = [...companion.cheeredDates, today];
+    persist();
+    const natal = activeChart;
+    if (natal) {
+      lifeFor(companion, true);
+      paintLife(companion, natal);
+    }
+  });
+
+  // An island chore counts for the Starling showing: a small goal nudge and a diary thank-you (src/tended.ts).
+  window.addEventListener(TEND_EVENT, (event) => {
+    const companion = current();
+    const kind = (event as CustomEvent<{ kind?: unknown }>).detail?.kind;
+    if (!companion || !isTendKind(kind)) return;
+    const today = civilDateInput(now(), companion.place.tz);
+    const next = addTended(companion.tendedDates, today, kind);
+    if (next === companion.tendedDates || companion.tendedDates?.[today]) return;
+    companion.tendedDates = next;
     persist();
     const natal = activeChart;
     if (natal) {
