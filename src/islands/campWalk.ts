@@ -1,5 +1,6 @@
 import * as T from "three";
 import { loadPart } from "../room/gltfParts";
+import { campGems, GEM_INDEX } from "./campGems";
 import { wearableSprite } from "../room/spriteArt";
 import { robedSprite } from "./robes";
 import { CAMP_MODEL, CRYSTAL_MODEL, CRATER_SKY } from "./camp";
@@ -172,20 +173,22 @@ export async function openWalk(root: HTMLElement, look:{moon:number;sun:number;r
     land.children.forEach(child=>{ if(child!==room) child.visible=!value; });
   };
   const R=TENT_ROOM;
+  const gemHunt=await campGems(land,elevation);
   return runWalk(root,scene,land,art,{
     title:"Mount Basquiat", home:"Back to tent", start:trailStart,
-    nearby:p=>inside ? (p.z<R.back+.75 ? 5 : p.z>R.front-.35 ? 6 : -1) : nearby(p),
+    nearby:p=>inside ? (p.z<R.back+.75 ? 5 : p.z>R.front-.35 ? 6 : -1) : (gemHunt?.nearby(p) ?? -1)>=0 ? gemHunt!.nearby(p) : nearby(p),
     elevation:(x,z)=>inside ? 0 : elevation(x,z),
     walkStep:(p,dx,dz,dt)=>{
       if(!inside) return walkStep(p,dx,dz,dt);
       const k=Math.min(.06,Math.max(0,dt))*1.6/Math.max(1,Math.hypot(dx,dz));
       return { x:Math.min(R.x+R.halfWidth-.3,Math.max(R.x-R.halfWidth+.3,p.x+dx*k)), z:Math.min(R.front,Math.max(R.back,p.z+dz*k)) };
     },
-    label:i=>i===0&&blocks[0].dataset.lit!=="true"?"Stoke fire":i===2&&blocks[2].dataset.ready==="true"?"Crack crystal":
+    label:i=>i>=GEM_INDEX?gemHunt!.label(i):i===0&&blocks[0].dataset.lit!=="true"?"Stoke fire":i===2&&blocks[2].dataset.ready==="true"?"Crack crystal":
       i===4?"Go inside the tent":i===5?"Open the Inventory":i===6?"Step back outside":stops[i].label,
-    hint:({x,z})=>inside?"Snug in the tent · Inventory ↑ · Outside ↓":z<0?"Follow the glowing stones to the rim":x>3.5?"↑ Climb to the crater":(walkHow()==="Drag to walk"?"Drag to walk":"Drag to walk · WASD or arrows")+" · Trail →",
+    hint:({x,z})=>gemHunt?.hint() ?? (inside?"Snug in the tent · Inventory ↑ · Outside ↓":z<0?"Follow the glowing stones to the rim":x>3.5?"↑ Climb to the crater":(walkHow()==="Drag to walk"?"Drag to walk":"Drag to walk · WASD or arrows")+" · Trail →"),
     reset:()=>setInside(false),
     transition(i,p){
+      if(i>=GEM_INDEX) return gemHunt?.pick(i) ?? false;
       if(i!==4 && i!==6) return false;
       setInside(i===4);
       p.x=i===4?R.x:stops[4].x;

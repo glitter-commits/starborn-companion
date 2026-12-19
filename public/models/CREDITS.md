@@ -19,6 +19,10 @@ Changes: all three were optimised for the web (meshes simplified, textures resiz
 
 The well was heavily simplified, the harbour village was converted from spec-gloss to metal-rough materials, and the cottage scene had its ground plane and sky sphere removed.
 
+## Mount Basquiat gems (camp/gems/*.glb)
+
+Ten gem stones (opal, rainbow obsidian, turquoise, amethyst, malachite, green jade, labradorite, banded agate, rhodochrosite, black obsidian) from the crystal_glb_pack Ruby uploaded on 19/12/2026. The files carry no author or licence: they were generated with trimesh, with procedural noise textures, not taken from Sketchfab. Shrunk for the web (meshopt, 128 px WebP, simplified).
+
 ## Sketchfab Standard licence
 
 | File | Title | Artist | Source |
