@@ -14,6 +14,17 @@
  */
 export const RELEASED_ISLANDS: readonly number[] = [1, 2, 3, 4];
 
+/**
+ * Islands teased as next, by number. Their coin stays closed but wears a big "Opening soon" ribbon on the map.
+ * 19/12/2026: Leo (Castle Freyjania) is next.
+ */
+export const OPENING_SOON_ISLANDS: readonly number[] = [5];
+
+/** True when the island with this zodiac index is teased as opening soon and is not open yet. */
+export function isIslandComingNext(index: number, released: readonly number[] = RELEASED_ISLANDS, soon: readonly number[] = OPENING_SOON_ISLANDS): boolean {
+  return soon.includes(index + 1) && !released.includes(index + 1);
+}
+
 /** True when the island with this zodiac index (0 Aries to 11 Pisces) is on the release list. */
 export function isIslandReleased(index: number, released: readonly number[] = RELEASED_ISLANDS): boolean {
   return released.includes(index + 1);

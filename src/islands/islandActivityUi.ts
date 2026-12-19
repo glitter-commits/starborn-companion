@@ -10,8 +10,9 @@ import { grantKeepsakes, inventoryItems, loadInventory, saveInventory } from "./
 import { islandFor } from "./islandConfig";
 import { BACKDROP_MODEL, CAKE_MODEL, COOKIE_MODEL, INSIDE_MODEL, COTTAGE_MODEL, CROPS, WELL_MODEL, cropFor, dayKey, harvest, loadGarden, plant, plotView, saveGarden, water, type CropId, type GardenSave } from "./garden";
 import * as C from "./islandActivityCopy";
-import { BAZAAR_CATEGORIES, BAZAAR_PRODUCTS, dailyMarket, scoutLetter, shopPrice, coinCount, productFor, WANTED_BONUS, postcards, postcardSheet, STALL_GOODS, availableSeedPackets, isProductOwned, purchaseProduct, sellGood, stallPrice, stallStock, wantedToday, type BazaarCategory, type BazaarProduct, type StallGood } from "./bazaar";
+import { BAZAAR_CATEGORIES, BAZAAR_PRODUCTS, dailyMarket, scoutLetter, shopPrice, coinCount, productFor, WANTED_BONUS, postcards, postcardSheet, STALL_GOODS, availableSeedPackets, isProductOwned, purchaseProduct, sellGood, stallPrice, stallStock, wantedToday, type BazaarProduct, type StallGood } from "./bazaar";
 import { loadBazaar, saveBazaar, type BazaarWallet } from "./bazaarStore";
+import { SHOPS, keeperLine, type ShopId } from "./shops";
 import type { ModelPeek } from "./modelPeek";
 import { ARCHIPELAGO_NAME, type IslandActivity, type Shore, zoneFor } from "./shores";
 
@@ -84,7 +85,7 @@ function peekBox(alt: string): { node: HTMLElement; show(url: string, tints?: Re
   };
 }
 
-import { traders, market, type ShoreWalk } from "./shorePath";
+import { market, type ShoreWalk } from "./shorePath";
 
 function addTrail(root:HTMLElement,deps:ActivityDeps,kind:ShoreWalk|"cove",interact:(i:number)=>HTMLElement[],models=():string[]=>[]){
   if(!hasWebGL()) return ()=>{};
@@ -358,12 +359,14 @@ function renderBazaar(root: HTMLElement, deps: ActivityDeps): () => void {
   tabs.setAttribute("role", "group");
   tabs.setAttribute("aria-label", C.BAZAAR_CATEGORY_LABEL);
   const products = el("ul", "isl-bazaar-list");
+  const keeper = el("div", "isl-shop-keeper");
+  const visited = new Set<ShopId>();
   const note = el("p", "isl-act-caption");
   note.setAttribute("aria-live", "polite");
   const offer=el("div","isl-camp-block");
-  root.append(title, intro, balance, tabs, offer, products, note, el("p", "hint isl-bazaar-seed-help", C.BAZAAR_SEED_HELP));
+  root.append(title, intro, balance, tabs, keeper, offer, products, note, el("p", "hint isl-bazaar-seed-help", C.BAZAAR_SEED_HELP));
 
-  let category: BazaarCategory | "stall" = "keepsakes";
+  let category: ShopId = "keepsakes";
   let message = "";
 
   const sell = (good: StallGood): void => {
@@ -452,7 +455,7 @@ function renderBazaar(root: HTMLElement, deps: ActivityDeps): () => void {
       return;
     }
     const actual=productFor(result.save.purchases[result.save.purchases.length-1].productId)!;
-    message=C.fill(C.BAZAAR_PURCHASED,{product:actual.name});
+    message=SHOPS[actual.category==="curios"?"stall":actual.category].purchase+" "+C.fill(C.BAZAAR_PURCHASED,{product:actual.name});
     if(actual.category==="postcards") message+=" “"+scoutLetter(actual.id)+"” — Scout";
     draw();
   };
@@ -484,11 +487,16 @@ function renderBazaar(root: HTMLElement, deps: ActivityDeps): () => void {
     }else if(category==="stall"){
       offer.append(el("strong","","Pearl’s request · "+wantedToday(today).good.name+" earns "+WANTED_BONUS+" extra shards today."));
     }
-    if (category === "stall") {
-      products.replaceChildren(...drawStall(saved));
-      return;
-    }
-    products.replaceChildren(...BAZAAR_PRODUCTS.filter((product) => product.category === category).map((product) => {
+    const shop = SHOPS[category];
+    keeper.replaceChildren(
+      el("h5", "isl-shop-sign", shop.name),
+      el("p", "hint isl-shop-sign-art", shop.sign),
+      el("p", "isl-shop-line", C.fill(C.SHOP_KEEPER, { keeper: shop.keeper, shop: shop.name }) + ": \u201c" + keeperLine(shop, visited.has(category)) + "\u201d"),
+      el("p", "hint isl-shop-quest", C.fill(C.SHOP_QUEST, { quest: shop.quest })),
+    );
+    visited.add(category);
+    const shelf = category === "stall" ? "curios" : category;
+    const wares = BAZAAR_PRODUCTS.filter((product) => product.category === shelf).map((product) => {
       const item = el("li", "isl-bazaar-product");
       item.dataset.category = product.category;
       const image = el("img", "isl-bazaar-image");
@@ -518,7 +526,8 @@ function renderBazaar(root: HTMLElement, deps: ActivityDeps): () => void {
       item.append(product.category === "postcards" ? postcardArt(product.id, product.name, "isl-bazaar-image") : image, copy, action);
       if (status) item.append(el("p", "hint isl-bazaar-status", status));
       return item;
-    }));
+    });
+    products.replaceChildren(...wares, ...(category === "stall" ? [el("li", "isl-bazaar-product isl-stall-head", C.STALL_HEAD), ...drawStall(saved)] : []));
   };
 
   for (const entry of BAZAAR_CATEGORIES) {
@@ -545,8 +554,7 @@ function renderBazaar(root: HTMLElement, deps: ActivityDeps): () => void {
     category=market[i];
     message="";
     draw();
-    const [name,line]=traders[i];
-    return [el("h3","isl-title",name),el("p","isl-act-caption",line),balance,note,offer,products];
+    return [keeper,balance,note,offer,products];
   });
 }
 

@@ -4,7 +4,7 @@ import { CROPS, type CropId, type GardenSave } from "./garden";
 import type { BazaarSale, BazaarSave } from "./bazaarStore";
 import type { CampSave } from "./camp";
 
-export type BazaarCategory = "keepsakes" | "seeds" | "postcards";
+export type BazaarCategory = "keepsakes" | "seeds" | "postcards" | "curios";
 export type BazaarProduct = {
   id: string;
   name: string;
@@ -104,13 +104,34 @@ export function scoutLetter(id:string):string {
   return letters[postcards.findIndex(card=>card.id===id)]??"";
 }
 
-export const BAZAAR_CATEGORIES: readonly { id: BazaarCategory; label: string }[] = [
-  { id: "keepsakes", label: "Keepsakes" },
-  { id: "seeds", label: "Seed packets" },
-  { id: "postcards", label: "Postcards" },
+/** The shopkeepers' own wares, from the Shop & Shopkeeper Bible. Pearl's curios sit in Tidepool Trade beside your stall. */
+const shopWares: BazaarProduct[] = ([
+  ["mint-sunburst-penny", "Sunburst Copper Penny", "keepsakes", 6, "A warm, freshly pressed copper piece stamped with the island's morning sun."],
+  ["mint-zodiac-token", "Zodiac Star-Token", "keepsakes", 18, "A heavy brass medallion engraved with celestial constellations that glints in moonlight."],
+  ["mint-galleon-doubloon", "Sunken Galleon Doubloon", "keepsakes", 30, "Recovered from offshore reefs. It still carries faint salt-crust around its milled edges."],
+  ["mint-velvet-folio", "Velvet Coin Folio", "keepsakes", 20, "A brass-clasped display album with cushioned slots to protect prized island mintings."],
+  ["sage-star-ivy", "Trailing Star-Ivy Seeds", "seeds", 4, "Hardy vine seeds that quickly drape trellises and fences in lush, silvery-green leaves."],
+  ["sage-moonpetal", "Moonpetal Blossom Seeds", "seeds", 6, "Delicate white flowers that stay closed by day and release a sweet fragrance after dusk."],
+  ["sage-coastal-herbs", "Coastal Herb Mix", "seeds", 5, "A fragrant pouch of rosemary, sea-fennel and island sage seeds built to thrive in sandy soil."],
+  ["sage-sun-berry", "Sun-Berry Sprout Pack", "seeds", 7, "Produces clusters of sweet golden berries after three sunny days and regular watering."],
+  ["scout-scenic-card", "Zodiac Island Scenic Card", "postcards", 4, "Heavyweight cardstock with painted views of Sienna's Comet, Nova Atoll and Castle Freyjania."],
+  ["scout-wax-seal-kit", "Crimson Wax & Seal Kit", "postcards", 8, "Deep red sealing wax with a miniature brass compass-rose stamp for official dispatches."],
+  ["scout-air-mail-stamp", "Tide-Runner Air-Mail Stamp", "postcards", 2, "A priority gull-wing stamp, guaranteed to catch the earliest outgoing boat or trade wind."],
+  ["scout-postcard-binder", "Wayfarer's Postcard Binder", "postcards", 12, "A ribbon-tied travel journal for storing postcards and postmarks from every island."],
+  ["pearl-conch-shell", "Iridescent Conch Shell", "curios", 10, "A rainbow-sheen spiral shell salvaged after a storm. It echoes faintly when held to your ear."],
+  ["pearl-sea-glass", "Tumbled Sea-Glass Bundle", "curios", 5, "Smooth cobalt, emerald and frosted white glass worn round by decades of surf."],
+  ["pearl-driftwood-charm", "Carved Driftwood Charm", "curios", 7, "Sun-bleached driftwood whittled into a lucky sea turtle and strung on braided hemp twine."],
+  ["pearl-mystery-crate", "Mystery Tidepool Crate", "curios", 9, "A sealed wooden crate of washed-up trinkets. It could hold common shells or a rare relic."],
+] as const).map(([id, name, category, price, description]) => ({ id, name, category, price, description, image: null, repeatable: false }));
+
+/** Tabs are labelled with each shop's name (see shops.ts); curios show in the stall tab. */
+export const BAZAAR_CATEGORIES: readonly { id: Exclude<BazaarCategory, "curios">; label: string }[] = [
+  { id: "keepsakes", label: "The Mint" },
+  { id: "seeds", label: "Vines by Sage" },
+  { id: "postcards", label: "Send it with Scout" },
 ];
 
-export const BAZAAR_PRODUCTS: readonly BazaarProduct[] = [...keepsakes, ...islandCoins, ...seeds, ...postcards];
+export const BAZAAR_PRODUCTS: readonly BazaarProduct[] = [...keepsakes, ...islandCoins, ...seeds, ...postcards, ...shopWares];
 
 export function productFor(id: string): BazaarProduct | undefined {
   return BAZAAR_PRODUCTS.find((product) => product.id === id);

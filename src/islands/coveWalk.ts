@@ -9,11 +9,11 @@ export async function openCove(root:HTMLElement,look={moon:11,sun:8},interact:(i
   const [art,house]=await Promise.all([wearableSprite(look.moon,"standing",look.sun),loadPart("./"+COTTAGE_MODEL)]);
   if(!root.isConnected)return ()=>{};
   const scene=new T.Scene(),land=new T.Group(),beach=new T.Group(),room=new T.Group();
-  scene.background=new T.Color(0x182153);
-  scene.fog=new T.FogExp2(0x323264,.037);
-  const moon=new T.DirectionalLight(0xd4e5ff,2.1);
+  scene.background=new T.Color(0x3a3f86);
+  scene.fog=new T.FogExp2(0x5a5292,.024);
+  const moon=new T.DirectionalLight(0xe4eeff,2.9);
   moon.position.set(-4,9,-3);
-  scene.add(land,moon,new T.HemisphereLight(0xe8deff,0x908be0,1.32));
+  scene.add(land,moon,new T.HemisphereLight(0xfff0f6,0xb9a6ee,2));
   land.add(beach,room);
   const block=new T.BoxGeometry(),round=new T.IcosahedronGeometry(1);
   const paints=new Map<number,T.Material>();
@@ -99,6 +99,13 @@ export async function openCove(root:HTMLElement,look={moon:11,sun:8},interact:(i
   scene.add(cottage);
   const lamp=new T.PointLight(0xffaf59,6,4);
   lamp.position.set(2.05,1,-2.25);beach.add(lamp);
+  // Lanterns light the beach path from the cottage to the jetty.
+  for(const [x,z] of [[-2.6,1.8],[2.6,1.8],[-2.6,-1.2],[2.6,-1.2],[-1.2,-4.6],[1.2,-4.6]]){
+    shape(x,.55,z,.07,1.1,.07,0x5a3326);
+    shape(x,1.15,z,.2,.22,.2,gold,true);
+    const glow=new T.PointLight(0xffc070,3.2,4.2);
+    glow.position.set(x,1.15,z);beach.add(glow);
+  }
   const orb=shape(-.35,1.34,-6.45,1,1,1,gold,true);
   orb.scale.multiplyScalar(.78);
   for(let i=0;i<22;i++)shape(-.35+.69*Math.cos(i*7),-.255,-5.45-.14*i,.14+.36*(i%3),.018,.033,gold);

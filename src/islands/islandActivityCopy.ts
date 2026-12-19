@@ -107,7 +107,10 @@ export const BAZAAR_NO_FUNDS = "There are not enough star-shards for this item."
 export const BAZAAR_PURCHASE_INVALID = "This purchase could not be completed. No star-shards were spent.";
 export const BAZAAR_SEED_HELP = "One starter packet of every crop is ready for planting.";
 export const BAZAAR_CATEGORY_LABEL = "Bazaar sections";
-export const STALL_TAB = "Your stall";
+export const STALL_TAB = "Tidepool Trade";
+export const SHOP_KEEPER = "{keeper}, keeper of {shop}";
+export const SHOP_QUEST = "Ask about work: {quest}";
+export const STALL_HEAD = "Your stall";
 export const STALL_WANTED = "{visitor} is after {good} today, and will pay a little extra for it.";
 export const STALL_SELL = "Sell for {price} star-shards";
 export const STALL_SOLD = "{good} sold for {price} star-shards. The receipt is in the Wallet.";
@@ -117,7 +120,7 @@ export const BAZAAR_COPY: readonly string[] = [
   BAZAAR_TITLE, BAZAAR_INTRO, BAZAAR_BALANCE, BAZAAR_LEDGER_ERROR, BAZAAR_WALLET_ERROR, BAZAAR_SAVE_FAILED,
   BAZAAR_BUY, BAZAAR_OWNED, BAZAAR_NEED, BAZAAR_STOCK, BAZAAR_PURCHASED, BAZAAR_NOT_OWNED, BAZAAR_NO_FUNDS,
   BAZAAR_PURCHASE_INVALID, BAZAAR_SEED_HELP, BAZAAR_CATEGORY_LABEL,
-  STALL_TAB, STALL_WANTED, STALL_SELL, STALL_SOLD, STALL_NONE_LEFT, STALL_SAVE_FAILED,
+  STALL_TAB, SHOP_KEEPER, SHOP_QUEST, STALL_HEAD, STALL_WANTED, STALL_SELL, STALL_SOLD, STALL_NONE_LEFT, STALL_SAVE_FAILED,
 ];
 
 export const PEEK_ALT_GARDEN = "3D view of the selected plot";

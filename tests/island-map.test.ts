@@ -9,14 +9,15 @@ import { describe, expect, it } from "vitest";
 import { ISLANDS } from "../src/islands/islandConfig";
 import { ISLAND_BOARD_URL, islandCoinUrl, islandMapModel, pinPosition, renderIslandMap } from "../src/islands/islandMap";
 import { ISLAND_MAP_COPY, MAP_TAB } from "../src/islands/islandMapCopy";
-import { RELEASED_ISLANDS, isIslandReleased } from "../src/islands/islandRelease";
+import { OPENING_SOON_ISLANDS, RELEASED_ISLANDS, isIslandComingNext, isIslandReleased } from "../src/islands/islandRelease";
 import { roomScene } from "../src/room/roomData";
 import { castChart } from "../src/chart";
 
 const read = (file) => readFileSync(path.resolve(file), "utf8");
 const OPEN = new Set(RELEASED_ISLANDS.map((n) => n - 1));
-const stateOf = (index) => (OPEN.has(index) ? "Open" : "Not open yet");
-const labelOf = (index) => ISLANDS[index].name + (OPEN.has(index) ? ", open" : ", not open yet");
+const SOON = new Set(OPENING_SOON_ISLANDS.map((n) => n - 1).filter((i) => !OPEN.has(i)));
+const stateOf = (index) => (OPEN.has(index) ? "Open" : SOON.has(index) ? "Opening soon" : "Not open yet");
+const labelOf = (index) => ISLANDS[index].name + (OPEN.has(index) ? ", open" : SOON.has(index) ? ", opening soon" : ", not open yet");
 
 const MAP_BANNED = /\block(ed|s)?\b|\bunlock|you haven't|you have not|missing out|miss out|\bonly\b|\bhurry\b|last chance|limited-time|\bbehind\b|\bmissed\b|\bmiss\b|\bwaiting\b|catch up|neglect|\bstuck\b|\bcan't\b|\bcannot\b|\bmust\b/i;
 const BANNED = /miss you|missed you|\bsad\b|come back|don't leave|do not leave|\bstreak\b|\bdecay\b|abandoned|\blonely\b|\bugly\b|\bfat\b|\bskinny\b|\bstupid\b|\bhate\b|\bworthless\b|\bpathetic\b|you were gone|while you were away/i;
@@ -45,7 +46,7 @@ describe("island map model", () => {
       expect(pin.name).toBe(ISLANDS[index].name);
       expect(pin.label).toBe(labelOf(index));
       expect(pin.stateText).toBe(stateOf(index));
-      expect(Object.keys(pin).sort()).toEqual(["id", "index", "label", "name", "released", "stateText"]);
+      expect(Object.keys(pin).sort()).toEqual(["id", "index", "label", "name", "released", "soon", "stateText"]);
     });
   });
 
@@ -82,7 +83,7 @@ describe("island release list", () => {
   });
 
   it("with an empty list, all twelve coins are pewter, named, and say they are not open yet", () => {
-    const model = islandMapModel([]);
+    const model = islandMapModel([], []);
     expect(model.pins.map((pin) => pin.released)).toEqual(Array(12).fill(false));
     expect(model.pins.map((pin) => pin.stateText)).toEqual(Array(12).fill("Not open yet"));
     const stage = document.createElement("div");
@@ -185,10 +186,10 @@ describe("island map drawing", () => {
 
   it("a tap repeats the island's name and state, and does not offer a visit or a goal choice", () => {
     const { stage, side } = draw();
-    const button = stage.querySelectorAll("button.isl-pin")[4];
+    const button = stage.querySelectorAll("button.isl-pin")[5];
     button.click();
     expect(button.getAttribute("aria-pressed")).toBe("true");
-    expect(side.querySelector(".isl-detail-name").textContent).toBe(ISLANDS[4].name);
+    expect(side.querySelector(".isl-detail-name").textContent).toBe(ISLANDS[5].name);
     expect(side.querySelector(".isl-activity")).toBeNull();
     expect(side.querySelector(".isl-detail-state").textContent).toBe("Not open yet");
     expect(side.querySelectorAll(".isl-choose, .isl-choice-line, a")).toHaveLength(0);
@@ -252,5 +253,20 @@ describe("island map copy", () => {
   it("the Islands tab in Sky & Room uses the map's tab label", () => {
     const html = read("index.html");
     expect(html).toContain('data-home-view="islands" id="islandsTab" aria-pressed="false">' + MAP_TAB + "</button>");
+  });
+});
+
+describe("opening soon", () => {
+  it("Castle Freyjania wears a big OPENING SOON ribbon and stays closed", () => {
+    expect(isIslandComingNext(4)).toBe(true);
+    expect(isIslandComingNext(4, [5])).toBe(false);
+    const { stage, side } = draw();
+    const castle = stage.querySelectorAll(".isl-pin")[4];
+    expect(castle.dataset.released).toBe("false");
+    expect(castle.dataset.soon).toBe("true");
+    expect(castle.querySelector(".isl-soon-ribbon").textContent).toBe("OPENING SOON");
+    expect(stage.querySelectorAll(".isl-soon-ribbon")).toHaveLength(1);
+    castle.click();
+    expect(side.querySelector(".isl-soon-banner").textContent).toBe("OPENING SOON");
   });
 });

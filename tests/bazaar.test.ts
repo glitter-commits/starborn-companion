@@ -121,7 +121,7 @@ describe("Jojo's Bazaar", () => {
   });
 });
 it("offers twelve distinct collectible postcards without reusing the map coins", () => {
-  const cards = BAZAAR_PRODUCTS.filter(product => product.category === "postcards");
+  const cards = BAZAAR_PRODUCTS.filter(product => product.id.startsWith("postcard-"));
   expect(new Set(cards.map(card => card.id)).size).toBe(12);
   for (const card of cards) {
     expect(card.image).toBe("art/islands/postcards.webp");
@@ -137,4 +137,26 @@ it("sells the twelve island coins as keepsakes, each with its own picture", () =
     expect(coin.repeatable).toBe(false);
     expect(existsSync(path.join("public", coin.image!))).toBe(true);
   }
+});
+
+import { SHOPS, keeperLine } from "../src/islands/shops";
+import { BAZAAR_PRODUCTS as ALL_WARES, purchaseProduct as buyWare } from "../src/islands/bazaar";
+import { emptyBazaar as freshLedger } from "../src/islands/bazaarStore";
+
+describe("island shops and shopkeepers", () => {
+  it("gives every shop a keeper and four wares of its own", () => {
+    expect(Object.values(SHOPS).map((s) => s.keeper)).toEqual(["Penny Lane", "Sage", "Scout", "Pearl"]);
+    for (const prefix of ["mint-", "sage-", "scout-", "pearl-"]) {
+      expect(ALL_WARES.filter((p) => p.id.startsWith(prefix))).toHaveLength(4);
+    }
+  });
+  it("welcomes first, then chats", () => {
+    expect(keeperLine(SHOPS.seeds, false)).toBe(SHOPS.seeds.welcome);
+    expect(keeperLine(SHOPS.seeds, true)).toBe(SHOPS.seeds.idle);
+  });
+  it("sells Pearl's curios once each", () => {
+    const first = buyWare(freshLedger(), "pearl-conch-shell", "star-1", "2026-12-19", 50);
+    expect(first.ok).toBe(true);
+    if (first.ok) expect(buyWare(first.save, "pearl-conch-shell", "star-1", "2026-12-19", 50)).toEqual({ ok: false, reason: "owned" });
+  });
 });
