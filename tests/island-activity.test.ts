@@ -9,7 +9,7 @@ import { describe, expect, it } from "vitest";
 import { ISLANDS } from "../src/islands/islandConfig";
 import { RELEASED_ISLANDS } from "../src/islands/islandRelease";
 import { activityFor, shoreFor, validateShores, ZONES } from "../src/islands/shores";
-import { BACKDROP_MODEL, CAKE_MODEL, INSIDE_MODEL, COOKIE_MODEL, COTTAGE_MODEL, WELL_MODEL, CROPS, DRY_DAYS, MUSHROOM_MODEL, PLANTED_MODEL, SOIL_MODEL, emptyGarden, harvest, loadGarden, plant, plotView, saveGarden, water, GARDEN_KEY } from "../src/islands/garden";
+import { BACKDROP_MODEL, CAKE_MODEL, INSIDE_MODEL, COOKIE_MODEL, COTTAGE_MODEL, WELL_MODEL, CROPS, DRY_DAYS, MUSHROOM_MODEL, PLANTED_MODEL, SOIL_MODEL, emptyGarden, emptyPlot, harvest, loadGarden, plant, plotView, saveGarden, water, GARDEN_KEY } from "../src/islands/garden";
 import { CAMP_MODEL, CAMP_KEY, CRATER_SKY, CRYSTAL_MODEL, VOLCANO_ART, campSky, crackReady, emptyCamp, loadCamp, openCrack, recordToast, stoke, toastResult } from "../src/islands/camp";
 import { BAZAAR_PRODUCTS } from "../src/islands/bazaar";
 import { BAZAAR_KEY, loadBazaar, walletWithBazaar } from "../src/islands/bazaarStore";
@@ -81,6 +81,18 @@ describe("garden care is guilt-free", () => {
     expect(loadGarden(store)).toEqual(emptyGarden());
     saveGarden(store, save);
     expect(loadGarden(store).plots[0].crop).toBe("wheat");
+  });
+
+  it("has five plots, one per crop, and gives an old four-plot save an empty fifth plot", () => {
+    expect(emptyGarden().plots).toHaveLength(5);
+    expect(CROPS).toHaveLength(5);
+    const store = memory();
+    const four = { ...emptyGarden(), plots: emptyGarden().plots.slice(0, 4).map((p, i) => (i === 3 ? { ...p, crop: "carrot", stage: 2 } : p)) };
+    store.setItem(GARDEN_KEY, JSON.stringify(four));
+    const loaded = loadGarden(store);
+    expect(loaded.plots).toHaveLength(5);
+    expect(loaded.plots[3].crop).toBe("carrot");
+    expect(loaded.plots[4]).toEqual(emptyPlot());
   });
 
   it("consumes a seed packet when planting and leaves an empty plot unchanged without one", () => {
@@ -167,12 +179,12 @@ describe("island cards", () => {
     return side;
   }
 
-  it("Taurus shows the shore, the zone and four garden plots with seeds to plant", () => {
+  it("Taurus shows the shore, the zone and five garden plots with seeds to plant", () => {
     const side = tap(1);
     expect(side.querySelector(".isl-detail-state").textContent).toBe("Open");
     expect(side.querySelector(".isl-shore-desc").textContent).toContain("garden");
     expect(side.querySelector(".isl-activity").dataset.activity).toBe("garden");
-    expect(side.querySelectorAll(".isl-plot")).toHaveLength(4);
+    expect(side.querySelectorAll(".isl-plot")).toHaveLength(5);
     expect(side.querySelectorAll(".isl-act-actions button")).toHaveLength(CROPS.length);
   });
 

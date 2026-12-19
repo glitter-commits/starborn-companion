@@ -42,7 +42,7 @@ Saved for later islands (assets-saved-for-later/):
 Set aside (can't use): Mario Kart 8 Sweet Sweet Canyon (ripped Nintendo asset).
 
 ## Next ideas
-Rebuild map into v2 clusters, five Taurus plots, rename "Deadmau5 Head" keepsake, Cherry Cove cluster placement.
+Rebuild map into v2 clusters, rename "Deadmau5 Head" keepsake, Cherry Cove cluster placement. (Five Taurus plots: draft PR, see below.)
 
 ## 19/12/2026 update: walkable 3D islands (PR 104, open, not merged)
 
@@ -73,8 +73,15 @@ Rebuild map into v2 clusters, five Taurus plots, rename "Deadmau5 Head" keepsake
 - Bazaar: walk-in shop interiors, keeper inside; daily activities in islandActivityUi.ts renderBazaar (dailyMarket, shopPrice, coinCount, scoutLetter in bazaar.ts). Shop names/lines from src/islands/shops.ts (main). Seeds keeper is Sage (GPT's note said Poppy; code and main say Sage).
 - Full vitest 943/943 green.
 
-## 19/12/2026: Shop & Economy Bible v2 (PR open, not merged)
+## 19/12/2026: Shop & Economy Bible v2 (PR 115, merged)
 - Ruby's v2 PDF applied to the Bazaar: all 12 island coins cost 16 star-shards at The Mint; postcards 2.
 - New wares (src/islands/bazaar.ts shopWares): Wall Coin Case (any coin), Coastal Herb & Ivy Mix, Sakura Bonsai (Cherry Cove coin), Mini-Palm (Nova Atoll coin), Waratah & Karri Planter (Karri or Waratah coin), Friend Gift Parcel Stamp, Postmark Album (3 coins), Mystery Tidepool Crate (repeatable, 10), Zodiac Starling Robe (any coin). Coin-gated wares show "Needs X from The Mint first" (isUnlocked).
 - v1 wares are retired (hidden, still resolve for old receipts). Keeper welcome/purchase/quest lines updated in shops.ts.
 - Not built yet from v2: Elemental Room Auras (Fire/Earth/Air/Water coin trios), Outer Shore Portal Pass (coins as portal keys), Celestial Transit Charm (natal Sun coin), Luminous Rising Pin (Rising sign), crate contents and robe/room effects, earning rules (chart goals, noon check-ins).
+
+## 19/12/2026: five Taurus garden plots (draft PR, not merged)
+- Prosperity Gardens now has 5 plots, one per crop (PLOT_COUNT 5 in src/islands/garden.ts). Old 4-plot saves load with an empty fifth plot.
+- 3D walk (src/islands/shorePath.ts, shoreWalk.ts): rows moved to z 2 and -1.2, a smaller centre Bed 5 at (0,-3) ends the main path, cross path in front of it leads to the well (left) and cottage (right). Spot indices: beds 0-4, well 5, cottage 6, tea 7, door 8 (bazaar unchanged).
+- Tests: tests/shore-path.test.ts (reach every bed, way round Bed 5, no overlaps with measured well/cottage footprints), tests/island-activity.test.ts (5 plots, old-save upgrade). Vitest 900 passed; the 11 browser test files need Chrome and weren't run.
+- Not checked: how it looks in 3D. Test the Taurus walk on a real Android phone before merging.
+- Also seen on the live site 19/12: Sail the Twelve Shores button is unstyled until tapped (voyage.css loads with the chart); the floating Phone button covers buttons near the bottom; The Mint still lists Ladybug (12) and Palm tree (16) coins above the 12 island coins.
