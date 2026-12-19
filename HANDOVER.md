@@ -90,3 +90,8 @@ Rebuild map into v2 clusters, rename "Deadmau5 Head" keepsake, Cherry Cove clust
 - Cherry Cove shows "Cove collection complete ✦" once all 3 shells and all 3 fish are found (coveComplete in src/islands/cove.ts).
 - PR 118 also had a fifth Taurus bed, but PR 117 landed first, so main's version of the fifth plot was kept.
 - Deployed by the Cloudflare Pages Git build of main.
+
+## 19/12/2026: feature screenshots + Discord changelog (no code change)
+- 29 screenshots of every live feature (islands, shops, phone, Save my Starling, calls, friends, sea chart) in project files: starborn-feature-shots/ (+ starborn-feature-shots.zip).
+- Discord-ready changelog (3 parts, each under 2000 chars): starborn-feature-shots/DISCORD-CHANGELOG.md. Covers 15/12 to 19/12, PRs 73 to 118.
+- Shots are from a local build of main 42e0218 (same as live) with the clock pinned to 14/12/2026, because the cloud container can't reach pages.dev.
