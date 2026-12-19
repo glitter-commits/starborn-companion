@@ -19,3 +19,5 @@
 .camp-walk .walk-stick { position:absolute; left:max(18px,env(safe-area-inset-left)); bottom:calc(max(18px,env(safe-area-inset-bottom)) + 120px); width:112px; height:112px; border-radius:50%; background:#190f2899; border:2px solid #efb96c; touch-action:none; cursor:pointer }
 .camp-walk .walk-stick i { position:absolute; left:31px; top:31px; width:50px; height:50px; border-radius:50%; background:#ffd184; box-shadow:0 2px 8px #0008; pointer-events:none }
 .camp-walk section > button.walk-on { position:sticky; bottom:0; width:100%; background:#ffd184; color:#301838; font-size:17px; box-shadow:0 -6px 14px #241831 }
+.camp-walk .walk-look { position:absolute; right:max(18px,env(safe-area-inset-right)); bottom:calc(max(18px,env(safe-area-inset-bottom)) + 150px) }
+.camp-walk[data-busy] .walk-look { display:none }

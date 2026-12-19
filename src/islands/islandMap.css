@@ -333,3 +333,20 @@ button.isl-preview-btn { padding:0; background:none; border:0; cursor:zoom-in }
 .isl-robes { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; }
 .isl-robes strong { flex-basis: 100%; }
 .isl-robes button { min-height: 44px; border-left: 6px solid var(--robe, #ffcf80); }
+
+/* Inventory button on every open island, the Inventory pop-up, and pick-up pings (19/12/2026). */
+.isl-bag-btn { justify-self: start; margin: 4px 0 8px; }
+.isl-bag-dialog { width: min(92vw, 520px); max-height: 82vh; overflow: auto; padding: 18px 16px 16px; border: 2px solid var(--gold); border-radius: 18px; background: #1a1028; color: #f6e7c2; }
+.isl-bag-dialog::backdrop { background: rgba(8, 4, 14, 0.7); }
+.isl-bag-close { float: right; }
+.isl-bag-dialog .isl-inventory { border-bottom: 0; padding-bottom: 0; }
+.pickup-pings { position: fixed; top: calc(12px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); z-index: 2147483000; display: grid; gap: 8px; width: min(92vw, 340px); pointer-events: none; }
+.pickup-ping { pointer-events: auto; display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 14px 8px 8px; border: 2px solid var(--gold, #e4c77a); border-radius: 14px; background: #241539; color: #fff3d6; text-align: left; font: inherit; cursor: pointer; animation: pickup-in 0.35s ease-out both; transition: opacity 0.4s ease, transform 0.4s ease; }
+.pickup-ping img, .pickup-ping-gem { flex: none; width: 36px; height: 36px; object-fit: contain; }
+.pickup-ping-gem { border-radius: 8px; background: linear-gradient(160deg, #ffb36b, #e2482c 55%, #6b1420); clip-path: polygon(50% 0, 100% 38%, 80% 100%, 20% 100%, 0 38%); }
+.pickup-ping-text { display: grid; gap: 1px; }
+.pickup-ping-text strong { font-size: 15px; color: var(--gold, #e4c77a); }
+.pickup-ping-text span { font-size: 12px; opacity: 0.85; }
+.pickup-ping-out { opacity: 0; transform: translateY(-8px); }
+@keyframes pickup-in { from { opacity: 0; transform: translateY(-14px) scale(0.96); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .pickup-ping { animation: none; transition: none; } }

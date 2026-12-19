@@ -76,12 +76,12 @@ export function runWalk(root:HTMLElement,scene:T.Scene,land:T.Group,art:HTMLCanv
     if(caster) caster.visible=false;
     scene.traverse(o=>{ if(o instanceof T.Mesh) for(const m of [o.material].flat()) m.needsUpdate=true; });
   }
-  let facing=0, stride=0, phase=0, lean=0;
+  let facing=0, stride=0, phase=0, lean=0, tilt=0, tiltGoal=0, orbit=0;
   const dialog=document.createElement("dialog");
   dialog.className="camp-walk";
   dialog.setAttribute("aria-label",trail.title);
-  dialog.innerHTML='<header><button>Back to tent</button><button>Leave trail</button></header><footer><span></span><button></button></footer><section hidden><button class="walk-on">Keep walking ↩</button></section><div class="walk-stick" aria-hidden="true"><i></i></div>';
-  const [home,exit,use,back]=dialog.querySelectorAll("button");
+  dialog.innerHTML='<header><button>Back to tent</button><button>Leave trail</button></header><footer><span></span><button></button></footer><section hidden><button class="walk-on">Keep walking ↩</button></section><div class="walk-stick" aria-hidden="true"><i></i></div><button class="walk-look" aria-pressed="false">Look up ⬆</button>';
+  const [home,exit,use,back,look]=dialog.querySelectorAll("button");
   home.textContent=trail.home;
   const hint=dialog.querySelector("span")!;
   const panel=dialog.querySelector("section")!;
@@ -94,11 +94,24 @@ export function runWalk(root:HTMLElement,scene:T.Scene,land:T.Group,art:HTMLCanv
   const keys=new Set<string>();
   let drag:{x:number;z:number;id:number}|undefined, dx=0,dz=0;
   function stop(){ drag=undefined; dx=dz=0; keys.clear(); }
+  // Free look: hold the right mouse button (or drag on the right half of a touch screen) to swing the camera round and up.
+  let gaze:{x:number;y:number;id:number}|undefined;
+  canvas.oncontextmenu=e=>e.preventDefault();
   canvas.onpointerdown=e=>{
     canvas.setPointerCapture(e.pointerId);
+    if(e.button===2 || (e.pointerType==="touch" && e.clientX>canvas.getBoundingClientRect().width/2)){
+      gaze={x:e.clientX,y:e.clientY,id:e.pointerId};
+      return;
+    }
     drag={x:e.clientX,z:e.clientY,id:e.pointerId};
   };
   canvas.onpointermove=e=>{
+    if(gaze?.id===e.pointerId){
+      orbit-=(e.clientX-gaze.x)*.008;
+      setTilt(tiltGoal-(e.clientY-gaze.y)*.006,true);
+      gaze.x=e.clientX; gaze.y=e.clientY;
+      return;
+    }
     if(drag?.id!==e.pointerId) return;
     dx=(e.clientX-drag.x)/40;
     dz=(e.clientY-drag.z)/40;
@@ -116,10 +129,20 @@ export function runWalk(root:HTMLElement,scene:T.Scene,land:T.Group,art:HTMLCanv
   stick.onpointerdown=e=>{stick.setPointerCapture(e.pointerId);drag=undefined;steer(e);};
   stick.onpointermove=e=>{if(stick.hasPointerCapture(e.pointerId)) steer(e);};
   stick.onpointerup=stick.onpointercancel=stick.onlostpointercapture=()=>{knob.style.transform="";stop();};
-  canvas.onlostpointercapture=stop;
-  canvas.onpointerup=canvas.onpointercancel=stop;
+  const release=(e:PointerEvent)=>{ if(gaze?.id===e.pointerId) gaze=undefined; else stop(); };
+  canvas.onlostpointercapture=canvas.onpointerup=canvas.onpointercancel=release;
   window.addEventListener("blur",stop);
-  home.onclick=()=>{ stop(); trail.reset?.(); p={...trailStart}; };
+  // Look up: tilt the camera to gaze up the volcano (or at the sky on other walks). The button flips it, the mouse wheel fine-tunes it.
+  const setTilt=(v:number,now=false)=>{
+    tiltGoal=Math.min(1,Math.max(0,v));
+    if(now) tilt=tiltGoal;
+    const up=tiltGoal>.5;
+    look.textContent=up?"Look down ⬇":"Look up ⬆";
+    look.setAttribute("aria-pressed",String(up));
+  };
+  look.onclick=()=>setTilt(tiltGoal>.5?0:1);
+  canvas.addEventListener("wheel",e=>{e.preventDefault();setTilt(tiltGoal-e.deltaY/600);},{passive:false});
+  home.onclick=()=>{ stop(); orbit=0; trail.reset?.(); p={...trailStart}; };
   let restore:(()=>void)|undefined;
   function resume(){
     restore?.();
@@ -163,6 +186,7 @@ export function runWalk(root:HTMLElement,scene:T.Scene,land:T.Group,art:HTMLCanv
     if(restore) return;
     const key=e.key.toLowerCase();
     if(key==="e" && !e.repeat) use.click();
+    if(key==="q" && !e.repeat) look.click();
     if(["w","a","s","d","arrowup","arrowdown","arrowleft","arrowright"].includes(key)){
       e.preventDefault();
       keys.add(key);
@@ -211,7 +235,10 @@ export function runWalk(root:HTMLElement,scene:T.Scene,land:T.Group,art:HTMLCanv
     last=t;
     watchSpeed(t,dt);
     const old=p;
-    if(!restore) p=walkStep(p,dx+held("d","arrowright")-held("a","arrowleft"),dz+held("s","arrowdown")-held("w","arrowup"),dt);
+    // Steer relative to where the camera faces, so "up" always walks into the view.
+    const ix=dx+held("d","arrowright")-held("a","arrowleft"), iz=dz+held("s","arrowdown")-held("w","arrowup");
+    const oc=Math.cos(orbit), os=Math.sin(orbit);
+    if(!restore) p=walkStep(p,ix*oc-iz*os,ix*os+iz*oc,dt);
     const {x,z}=p, y=elevation(x,z);
     const step=Math.hypot(x-old.x,z-old.z), moving=step>1e-5;
     // Face the way we are going, turning smoothly, and step in time with the ground covered.
@@ -241,8 +268,12 @@ export function runWalk(root:HTMLElement,scene:T.Scene,land:T.Group,art:HTMLCanv
     const zoom=(camera.aspect<.8?1.32:1)*(trail.distance?.()??1);
     // A lower chase camera that swings gently round as the Starling turns, so the walk reads as 3D.
     lean+=((hero&&moving?Math.sin(facing)*.32:0)-lean)*Math.min(1,dt*1.6);
-    camera.position.set(x-Math.sin(lean)*4.5*zoom,y+3.3*zoom,z+Math.cos(lean)*4.5*zoom);
-    camera.lookAt(x,y+.45,z-.5);
+    // Looking up drops the camera to shoulder height and raises the gaze towards the summit.
+    tilt+=(tiltGoal-tilt)*(motion?Math.min(1,dt*4):1);
+    const away=4.5*zoom*(1-.3*tilt), high=3.3*zoom*(1-.72*tilt);
+    const a=lean+orbit, ahead=.5+tilt*4;
+    camera.position.set(x-Math.sin(a)*away,y+high,z+Math.cos(a)*away);
+    camera.lookAt(x+Math.sin(a)*ahead,y+.45+tilt*2.4,z-Math.cos(a)*ahead);
     const i=nearby(p);
     use.hidden=i<0;
     const label=i<0?"":trail.label(i);
