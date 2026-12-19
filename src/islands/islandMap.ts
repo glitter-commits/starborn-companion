@@ -13,7 +13,7 @@ import type { IslandId } from "./islandSave";
 import { MAP_ARIA, MAP_INTRO, MAP_TITLE, PIN_CLOSED_ARIA, PIN_OPEN_ARIA, PIN_SOON_ARIA, SOON_BANNER, STATE_CLOSED, STATE_OPEN, STATE_SOON, fillMap } from "./islandMapCopy";
 import { OPENING_SOON_ISLANDS, RELEASED_ISLANDS, isIslandComingNext, isIslandReleased } from "./islandRelease";
 import { renderIslandActivity, type ActivityDeps } from "./islandActivityUi";
-import { activityFor, shoreFor } from "./shores";
+import { ZONES, activityFor, shoreFor } from "./shores";
 
 export type IslandPin = {
   id: IslandId;
@@ -64,17 +64,19 @@ export function islandCoinUrl(index: number, base: string = ISLAND_ART_BASE): st
 }
 
 /**
- * Where each coin sits on the wide map, as percentages: a ring with the first island at the top, going clockwise. The ring
- * is a true circle that follows the chain painted on the board, whose middle sits a touch above the board's centre.
+ * Map v2 (19/12/2026): the twelve shores sit in the four realms of the Elemental Archipelago, three to a realm,
+ * in the order Fire, Earth, Air, Water. The realm names and their signs come from starborn-elemental-archipelago.json.
  */
-export const RING_CENTRE = { x: 50, y: 49.4 };
-export const RING_RADIUS = 37;
-export function pinPosition(index: number): { x: number; y: number } {
-  const angle = ((-90 + index * 30) * Math.PI) / 180;
-  return {
-    x: Math.round((RING_CENTRE.x + RING_RADIUS * Math.cos(angle)) * 10) / 10,
-    y: Math.round((RING_CENTRE.y + RING_RADIUS * Math.sin(angle)) * 10) / 10,
-  };
+export type IslandCluster = { id: string; name: string; element: string; indices: number[] };
+const ELEMENT_ORDER = ["fire", "earth", "air", "water"];
+const ELEMENT_LABEL: Record<string, string> = { fire: "Fire", earth: "Earth", air: "Air", water: "Water" };
+export function islandClusters(): IslandCluster[] {
+  return ELEMENT_ORDER.flatMap((element) => {
+    const zone = ZONES.find((entry) => entry.element === element);
+    if (!zone) return [];
+    const indices = ISLANDS.filter((island) => zone.signs.includes(island.id)).map((island) => island.index);
+    return [{ id: zone.id, name: zone.name, element, indices }];
+  });
 }
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, text?: string): HTMLElementTagNameMap[K] {
@@ -150,12 +152,17 @@ export function renderIslandMap(stage: HTMLElement, side: HTMLElement, model: Is
     if (pin.released) freeActivity = renderIslandActivity(detail, shoreFor(pin.index), activityFor(pin), activityDeps);
   };
 
+  // The coins stay in zodiac order in the page. Each one is placed into its realm's card by the grid (see islandMap.css).
+  const clusters = islandClusters();
   for (const pin of model.pins) {
     const item = el("li", "isl-item");
-    const spot = pinPosition(pin.index);
-    item.style.setProperty("--x", spot.x + "%");
-    item.style.setProperty("--y", spot.y + "%");
-    item.style.setProperty("--a", (-90 + pin.index * 30) + "deg");
+    const realm = clusters.findIndex((cluster) => cluster.indices.includes(pin.index));
+    const c = realm < 0 ? clusters.length : realm;
+    const k = realm < 0 ? pin.index % 3 : clusters[realm].indices.indexOf(pin.index);
+    item.style.setProperty("--c", String(c));
+    item.style.setProperty("--k", String(k));
+    item.style.setProperty("--col", String(c % 2));
+    item.style.setProperty("--row", String(Math.floor(c / 2)));
     const button = el("button", "isl-pin");
     button.type = "button";
     button.dataset.island = pin.id;
@@ -182,6 +189,20 @@ export function renderIslandMap(stage: HTMLElement, side: HTMLElement, model: Is
     item.append(button);
     list.append(item);
   }
+  // One card per realm, drawn behind its three coins, with the realm's name on top.
+  clusters.forEach((cluster, c) => {
+    const card = el("li", "isl-cluster");
+    const title = el("li", "isl-cluster-name", cluster.name);
+    title.append(el("span", "isl-cluster-element", ELEMENT_LABEL[cluster.element] ?? cluster.element));
+    card.setAttribute("aria-hidden", "true");
+    for (const node of [card, title]) {
+      node.dataset.element = cluster.element;
+      node.style.setProperty("--c", String(c));
+      node.style.setProperty("--col", String(c % 2));
+      node.style.setProperty("--row", String(Math.floor(c / 2)));
+    }
+    list.append(card, title);
+  });
   map.append(list);
   stage.append(map);
   side.append(panel);

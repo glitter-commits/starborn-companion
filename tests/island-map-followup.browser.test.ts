@@ -103,7 +103,7 @@ async function tileCheck(page) {
       loaded: [...document.querySelectorAll(".isl-map img")].every((img) => img.complete && img.naturalWidth > 0),
       coins: document.querySelectorAll(".isl-coin").length,
       minCoin: Math.min(...[...document.querySelectorAll(".isl-coin")].map((img) => img.getBoundingClientRect().width)), scrollX: document.documentElement.scrollWidth > innerWidth,
-      names, chainHits };
+      names, chainHits, clusters: document.querySelectorAll(".isl-cluster").length };
   });
 }
 
@@ -117,8 +117,9 @@ describe("island map coins", () => {
       expect(result.outside).toEqual([]);
       expect(result.scrollX).toBe(false);
       expect(result.buttons).toBe(12);
-      // The ring needs room, judged by the map's own width. A narrow map keeps the grid.
-      expect(result.ring).toBe(result.stageWidth >= 700);
+      // Map v2: the coins sit in four realm cards at every width, never on the old ring.
+      expect(result.ring).toBe(false);
+      expect(result.clusters).toBe(4);
       expect(result.coins).toBe(12);
       expect(result.loaded).toBe(true);
       expect(result.minCoin).toBeGreaterThanOrEqual(width >= 850 ? 80 : 60);

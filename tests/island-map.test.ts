@@ -7,7 +7,7 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { ISLANDS } from "../src/islands/islandConfig";
-import { ISLAND_BOARD_URL, islandCoinUrl, islandMapModel, pinPosition, renderIslandMap } from "../src/islands/islandMap";
+import { ISLAND_BOARD_URL, islandCoinUrl, islandClusters, islandMapModel, renderIslandMap } from "../src/islands/islandMap";
 import { ISLAND_MAP_COPY, MAP_TAB } from "../src/islands/islandMapCopy";
 import { OPENING_SOON_ISLANDS, RELEASED_ISLANDS, isIslandComingNext, isIslandReleased } from "../src/islands/islandRelease";
 import { roomScene } from "../src/room/roomData";
@@ -55,20 +55,29 @@ describe("island map model", () => {
     for (const island of ISLANDS) expect(island.name.length).toBeGreaterThan(0);
   });
 
-  it("places the twelve coins on one ring, the first at the top, going clockwise, inside the map", () => {
-    const spots = ISLANDS.map((island) => pinPosition(island.index));
-    expect(new Set(spots.map((spot) => spot.x + "," + spot.y)).size).toBe(12);
-    for (const spot of spots) {
-      expect(spot.x).toBeGreaterThanOrEqual(8);
-      expect(spot.x).toBeLessThanOrEqual(92);
-      expect(spot.y).toBeGreaterThanOrEqual(8);
-      expect(spot.y).toBeLessThanOrEqual(92);
-    }
-    expect(pinPosition(0)).toEqual({ x: 50, y: 12.4 });
-    expect(pinPosition(3).x).toBeGreaterThan(80);
-    expect(pinPosition(6).y).toBeGreaterThan(80);
-    expect(pinPosition(9).x).toBeLessThan(20);
-    for (const spot of spots) expect(Math.abs(Math.hypot(spot.x - 50, spot.y - 49.4) - 37)).toBeLessThan(0.2);
+  it("groups the twelve shores into the four realms, three each, Fire, Earth, Air, Water", () => {
+    const clusters = islandClusters();
+    expect(clusters.map((cluster) => cluster.element)).toEqual(["fire", "earth", "air", "water"]);
+    expect(clusters.map((cluster) => cluster.indices)).toEqual([[0, 4, 8], [1, 5, 9], [2, 6, 10], [3, 7, 11]]);
+    expect(clusters[0].name).toBe("Volcanic Ridge & Dragon Spine");
+    expect(new Set(clusters.flatMap((cluster) => cluster.indices)).size).toBe(12);
+  });
+
+  it("draws one card per realm and places each coin in its realm, keeping the coins in zodiac order", () => {
+    const stage = document.createElement("div");
+    const side = document.createElement("div");
+    renderIslandMap(stage, side, islandMapModel());
+    expect(stage.querySelectorAll(".isl-cluster")).toHaveLength(4);
+    const names = [...stage.querySelectorAll(".isl-cluster-name")].map((node) => node.textContent);
+    expect(names[0]).toContain("Volcanic Ridge");
+    expect(names[3]).toContain("Enchanted Waterfall Canopy");
+    const pins = [...stage.querySelectorAll<HTMLElement>(".isl-pin")];
+    expect(pins.map((pin) => pin.dataset.island)).toEqual(ISLANDS.map((island) => island.id));
+    const place = (pin: HTMLElement) => [pin.parentElement!.style.getPropertyValue("--c"), pin.parentElement!.style.getPropertyValue("--k")];
+    expect(place(pins[0])).toEqual(["0", "0"]); // Aries: Fire, first
+    expect(place(pins[3])).toEqual(["3", "0"]); // Cancer: Water, first
+    expect(place(pins[8])).toEqual(["0", "2"]); // Sagittarius: Fire, third
+    expect(place(pins[10])).toEqual(["2", "2"]); // Aquarius: Air, third
   });
 });
 

@@ -41,7 +41,7 @@ async function layoutState(page) {
       columnGap: getComputedStyle(layout).columnGap,
       children: children.map((child) => {
         const rect = child.getBoundingClientRect();
-        return { left: Math.round(rect.left), top: Math.round(rect.top), bottom: Math.round(rect.bottom), breakInside: getComputedStyle(child).breakInside };
+        return { id: child.id, left: Math.round(rect.left), top: Math.round(rect.top), bottom: Math.round(rect.bottom), breakInside: getComputedStyle(child).breakInside };
       }),
       overflow: document.documentElement.scrollWidth - innerWidth,
     };
@@ -56,7 +56,10 @@ describe("responsive companion layout", () => {
       const state = await layoutState(page);
       expect(state.columns).toBe("auto");
       expect(new Set(state.children.map((child) => child.left)).size).toBe(1);
-      expect(state.children.every((child, index, list) => index === 0 || child.top >= list[index - 1].bottom)).toBe(true);
+      // The room (homeCard) is the first thing on load, so it sits at the top; the rest keep their page order below it.
+      const visual = [...state.children].sort((a, b) => a.top - b.top);
+      expect(visual[0].id).toBe("homeCard");
+      expect(visual.every((child, index, list) => index === 0 || child.top >= list[index - 1].bottom)).toBe(true);
       expect(state.overflow).toBeLessThanOrEqual(1);
       await page.close();
     }, 30_000);

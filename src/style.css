@@ -386,6 +386,8 @@ input, select, textarea {
 @keyframes twinkle { from { opacity: 0.35; } to { opacity: 1; } }
 
 .layout { display: grid; gap: 16px; }
+/* The room (Sky & Room card) is the first thing on load, above the companion card. */
+#homeCard { order: -1; }
 
 .card {
   border: 1px solid var(--line);
@@ -1174,6 +1176,7 @@ img.charm-icon-painted { width: 48px; height: 48px; object-fit: contain; filter:
 @media (min-width: 900px) {
   /* Balanced columns keep short web panels from leaving a tall empty track on the companion page. */
   #companion.layout { display: block; column-count: 2; column-gap: 16px; column-fill: balance; }
+  #companion.layout > #homeCard { column-span: all; }
   #companion > :not(#phoneBtn) {
     width: 100%;
     margin: 0 0 16px;

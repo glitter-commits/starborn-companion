@@ -149,3 +149,10 @@ Rebuild map into v2 clusters, rename "Deadmau5 Head" keepsake, Cherry Cove clust
 - Still on the phone or browser voice by design: diary lines, lines that say the birth place, lines over 320 characters, Mercury retrograde wobble lines, and any line when xAI is slow (6 s) or the budget is spent. After one failure the server voice rests for 2 minutes (VOICE_REST_MS).
 - Tests: tests/listening-voice.test.ts. Vitest 974/974, build green. Not heard on a real phone.
 - Still to build: Zodiac robe effect, v2 clustered map.
+
+## 19/12/2026: Clustered island map (v2) and room first on load
+- PR 128 (Stella's listening voice) is merged and deployed, so the "PR open" note above is out of date.
+- The island map is no longer a ring. The four realms (fire, earth, air, water) are four cards, each with its three shores, in a grid. Pins keep zodiac DOM order and are placed with CSS (`--c`, `--k`, `--col`, `--row`). Code: src/islands/islandMap.ts (`islandClusters`), src/islands/islandMap.css.
+- Ruby asked for the room to be the first thing on load. The Sky & Room card now has `order: -1` in the single-column layout, and spans the full width at 900px and up (src/style.css). tests/companion-layout.browser.test.ts checks that it sits at the top.
+- Tests: map and layout tests updated. Full vitest 975/975 before the layout test edit, build green. Not checked on a real phone.
+- Not built yet: Zodiac robe effect, earning rules, room art for crate finds.
