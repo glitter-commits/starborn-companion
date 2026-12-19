@@ -27,7 +27,17 @@
     radial-gradient(ellipse 75% 75% at 50% 50%, transparent 55%, rgba(8, 6, 12, 0.78) 100%),
     linear-gradient(rgba(8, 6, 12, 0.4), rgba(8, 6, 12, 0.4));
 }
-.isl-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 10px; }
+.isl-list { list-style: none; margin: 0; padding: 0 6px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 10px; }
+/* Map v2: one card per realm of the Elemental Archipelago, three coins in each. The coins stay in zodiac order in
+   the page; --c is the realm (0 to 3) and --k the coin's place in it (0 to 2). Each realm takes two grid rows: name, coins. */
+.isl-item { grid-column: calc(var(--k) + 1); grid-row: calc(var(--c) * 2 + 2); position: relative; z-index: 1; padding-bottom: 12px; }
+.isl-cluster-name { grid-column: 1 / span 3; grid-row: calc(var(--c) * 2 + 1); position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 2px 8px; padding: 16px 6px 8px; font-family: Cinzel, Georgia, serif; font-size: 13px; color: #f6e7c2; text-align: center; }
+.isl-cluster-element { font-family: Inter, system-ui, sans-serif; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--realm, #f6e7c2); }
+.isl-cluster { grid-column: 1 / span 3; grid-row: calc(var(--c) * 2 + 1) / span 2; margin: 8px -6px 0; border: 1px solid var(--realm, rgba(228, 211, 174, 0.3)); border-radius: 14px; background: rgba(12, 11, 16, 0.55); pointer-events: none; }
+[data-element="fire"] { --realm: rgba(255, 140, 70, 0.7); }
+[data-element="earth"] { --realm: rgba(150, 205, 110, 0.65); }
+[data-element="air"] { --realm: rgba(215, 200, 255, 0.65); }
+[data-element="water"] { --realm: rgba(100, 190, 255, 0.7); }
 .isl-item { min-width: 0; }
 .isl-pin {
   display: grid;
@@ -90,36 +100,13 @@
 .isl-detail-name { margin: 0; font-family: Cinzel, Georgia, serif; font-size: 16px; color: var(--gold); }
 .isl-detail-state { margin: 0; }
 
-/* Middle widths: four columns. */
-@media (min-width: 560px) {
-  .isl-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-}
-
-/* Wide enough for the ring (judged by the map's own width, not the page's, so a narrow column on a wide screen keeps the
-   grid): the coins hang on the board's chain around the compass, like a sea chart. Names sit just outside each coin. */
+/* With room, the four realms sit two by two around the compass. */
 @container islmap (min-width: 700px) {
-  .isl-map { aspect-ratio: 1 / 1; max-width: 760px; margin-inline: auto; padding: 0; }
-  .isl-board { object-fit: fill; }
-  .isl-map::after { background: radial-gradient(ellipse 78% 78% at 50% 50%, transparent 62%, rgba(8, 6, 12, 0.72) 100%); }
-  .isl-list { display: block; position: absolute; inset: 0; }
-  /* Each coin's middle sits on the chain. The name is taken out of that box so it does not shift the coin. */
-  .isl-item { position: absolute; left: var(--x); top: var(--y); width: 13%; transform: translate(-50%, -50%); }
-  .isl-coin { max-width: none; }
-  .isl-pin { display: block; }
-  .isl-copy {
-    position: absolute;
-    z-index: 2;
-    left: 50%;
-    top: 50%;
-    width: 8.4em;
-    margin-top: 0;
-    font-size: 10px;
-    background: rgba(12, 11, 16, 0.72);
-    /* Inward, into the gap between the coin and the compass, so the name stays on the map and off the chain. */
-    transform: translate(-50%, -50%) translate(calc(cos(var(--a)) * -6em), calc(sin(var(--a)) * -6em));
-  }
-  .isl-name { font-size: 1em; }
-  .isl-state { font-size: 0.9em; }
+  .isl-map { max-width: 760px; margin-inline: auto; padding: 14px 8px 18px; }
+  .isl-list { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0 6px; }
+  .isl-item { grid-column: calc(var(--col) * 3 + var(--k) + 1); grid-row: calc(var(--row) * 2 + 2); }
+  .isl-cluster-name { grid-column: calc(var(--col) * 3 + 1) / span 3; grid-row: calc(var(--row) * 2 + 1); }
+  .isl-cluster { grid-column: calc(var(--col) * 3 + 1) / span 3; grid-row: calc(var(--row) * 2 + 1) / span 2; }
 }
 
 /* On wide screens the map uses the full card, with its panel underneath. */
