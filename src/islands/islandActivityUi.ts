@@ -867,9 +867,10 @@ function renderCamp(root: HTMLElement, deps: ActivityDeps): () => void {
     enter.disabled = true;
     enter.textContent = "Loading the trail…";
     try {
-      const { openWalk } = await import("./campWalk");
+      const [{ openWalk }, { configureGemHunt }] = await Promise.all([import("./campWalk"), import("./campGems")]);
+      configureGemHunt({ store, today: () => dayKey(deps.now()), onPick: redrawInventory });
       if (disposed) return;
-      closeWalk = await openWalk(root, deps.walker, [fire.box, toast.box, crack.box, gaze.box, root.querySelector<HTMLElement>(".isl-inventory")!], { store, today: () => dayKey(deps.now()), onPick: redrawInventory });
+      closeWalk = await openWalk(root, deps.walker, [fire.box, toast.box, crack.box, gaze.box, root.querySelector<HTMLElement>(".isl-inventory")!]);
       if (disposed) closeWalk();
       enter.textContent = "Walk Mount Basquiat";
     } catch {

@@ -15,7 +15,15 @@ const SIZE = 0.3;
 
 export type GemWalkOptions = { store: KeyValueStore; today: () => string; onPick?: () => void };
 
-export async function campGems(land: T.Group, elevation: (x: number, z: number) => number, options: GemWalkOptions) {
+let configured: GemWalkOptions | null = null;
+/** The camp screen sets where gems are saved before it opens the walk. Without it the walk has no gems. */
+export function configureGemHunt(options: GemWalkOptions | null): void {
+  configured = options;
+}
+
+export async function campGems(land: T.Group, elevation: (x: number, z: number) => number, options: GemWalkOptions | null = configured) {
+  if (!options) return null;
+  const motion = typeof matchMedia !== "function" || !matchMedia("(prefers-reduced-motion: reduce)").matches;
   const today = options.today();
   let drops: GemDrop[] = gemsWaiting(loadGems(options.store), today);
   const models = new Map<string, T.Group>();
@@ -38,7 +46,14 @@ export async function campGems(land: T.Group, elevation: (x: number, z: number) 
     glow.position.y = -SIZE / 2 - .04;
     holder.add(glow);
     holder.position.set(drop.x, elevation(drop.x, drop.z) + SIZE / 2 + .12, drop.z);
-    holder.userData.baseY = holder.position.y;
+    const baseY = holder.position.y;
+    // Turn and bob gently as the stone is drawn. Still when reduced motion is on.
+    glow.onBeforeRender = () => {
+      if (!motion) return;
+      const t = performance.now();
+      holder.rotation.y = t * .0011;
+      holder.position.y = baseY + .05 * Math.sin(t * .003 + drop.x);
+    };
     land.add(holder);
     meshes.set(drop.spot, holder);
   }
@@ -62,7 +77,9 @@ export async function campGems(land: T.Group, elevation: (x: number, z: number) 
         saveGems(options.store, result.save);
         options.onPick?.();
       }
-      meshes.get(drop.spot)?.removeFromParent();
+      const holder = meshes.get(drop.spot);
+      holder?.removeFromParent();
+      holder?.traverse((o) => { if (o instanceof T.Mesh) o.material.dispose(); });
       drops = drops.filter((entry) => entry !== drop);
       flash = result.gem ? `Found ${drop.gem.name.toLowerCase()}! Trade it with Pearl at the Tidepool Trade.` : "";
       flashUntil = performance.now() + 3000;
@@ -72,15 +89,6 @@ export async function campGems(land: T.Group, elevation: (x: number, z: number) 
     hint(): string | null {
       if (performance.now() < flashUntil) return flash;
       return null;
-    },
-    animate(t: number, motion: boolean) {
-      for (const holder of meshes.values()) {
-        holder.rotation.y = motion ? t * .0011 : 0;
-        holder.position.y = holder.userData.baseY + (motion ? .05 * Math.sin(t * .003 + holder.position.x) : 0);
-      }
-    },
-    dispose() {
-      halo.dispose();
     },
   };
 }

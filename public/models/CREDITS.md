@@ -15,6 +15,10 @@ Changes: all three were optimised for the web (meshes simplified, textures resiz
 
 The well was heavily simplified, and the cottage scene had its ground plane and sky sphere removed.
 
+## Mount Basquiat gems (camp/gems/*.glb)
+
+Ten gem stones (opal, rainbow obsidian, turquoise, amethyst, malachite, green jade, labradorite, banded agate, rhodochrosite, black obsidian) from the crystal_glb_pack Ruby uploaded on 19/12/2026. The files carry no author or licence: they were generated with trimesh, with procedural noise textures, not taken from Sketchfab. Shrunk for the web (meshopt, 128 px WebP, simplified).
+
 ## Sketchfab Standard licence
 
 | File | Title | Artist | Source |
@@ -25,7 +29,3 @@ The well was heavily simplified, and the cottage scene had its ground plane and 
 The Standard licence needs no credit, but the model may only be used inside the app, never shared as a file on its own.
 
 Village buildings by jeebs, [simple low poly village buildings](https://sketchfab.com/3d-models/simple-low-poly-village-buildings-e38eae59fb714c9fa56e55f24298a566), CC BY 4.0. Four buildings extracted, repositioned and scaled in village.glb.
-
-## Mount Basquiat gems (camp/gems/*.glb)
-
-Ten gem stones (opal, rainbow obsidian, turquoise, amethyst, malachite, green jade, labradorite, banded agate, rhodochrosite, black obsidian) from the crystal_glb_pack Ruby uploaded on 19/12/2026. The files carry no author or licence: they were generated with trimesh, with procedural noise textures, not taken from Sketchfab. Shrunk for the web (meshopt, 128 px WebP, simplified).

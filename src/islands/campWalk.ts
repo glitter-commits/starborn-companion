@@ -1,12 +1,12 @@
 import * as T from "three";
 import { loadPart } from "../room/gltfParts";
+import { campGems, GEM_INDEX } from "./campGems";
 import { wearableSprite } from "../room/spriteArt";
 import { robedSprite } from "./robes";
 import { CAMP_MODEL, CRYSTAL_MODEL, CRATER_SKY } from "./camp";
 import { elevation, nearby, stops, trailStart, walkStep } from "./campPath";
 import { runWalk } from "./runWalk";
 import { walkHow } from "./walkHint";
-import { campGems, GEM_INDEX, type GemWalkOptions } from "./campGems";
 
 /** Inside the tent: an open-fronted A-frame far from the ledge, so the trail camera looks in through the flap. */
 export const TENT_ROOM = { x: 0, z: 20, halfWidth: 1.45, back: 18.75, front: 21.3 };
@@ -138,7 +138,7 @@ function terrain(scene: T.Scene) {
   return {land,lava};
 }
 
-export async function openWalk(root: HTMLElement, look:{moon:number;sun:number;robe?:string|null}={moon:11,sun:8}, blocks:HTMLElement[], gemOptions?:GemWalkOptions) {
+export async function openWalk(root: HTMLElement, look:{moon:number;sun:number;robe?:string|null}={moon:11,sun:8}, blocks:HTMLElement[]) {
   const [camp, gems, art, sky] = await Promise.all([
     loadPart("./"+CAMP_MODEL), loadPart("./"+CRYSTAL_MODEL),
     wearableSprite(look.moon,"standing",look.sun).then(art=>robedSprite(art,look.robe)), new T.TextureLoader().loadAsync("./"+CRATER_SKY),
@@ -149,8 +149,6 @@ export async function openWalk(root: HTMLElement, look:{moon:number;sun:number;r
   scene.background=sky;
   scene.fog=new T.FogExp2(0x453043,.046);
   const {land,lava}=terrain(scene);
-  const gemHunt=gemOptions ? await campGems(land,elevation,gemOptions) : null;
-  if(!root.isConnected) { sky.dispose(); gemHunt?.dispose(); return () => {}; }
   const crystal=gems.clone();
   crystal.scale.multiplyScalar(.85/new T.Box3().setFromObject(crystal).getSize(new T.Vector3()).y);
   const bounds=new T.Box3().setFromObject(crystal);
@@ -175,9 +173,10 @@ export async function openWalk(root: HTMLElement, look:{moon:number;sun:number;r
     land.children.forEach(child=>{ if(child!==room) child.visible=!value; });
   };
   const R=TENT_ROOM;
+  const gemHunt=await campGems(land,elevation);
   return runWalk(root,scene,land,art,{
     title:"Mount Basquiat", home:"Back to tent", start:trailStart,
-    nearby:p=>inside ? (p.z<R.back+.75 ? 5 : p.z>R.front-.35 ? 6 : -1) : (gemHunt && gemHunt.nearby(p)>=0 ? gemHunt.nearby(p) : nearby(p)),
+    nearby:p=>inside ? (p.z<R.back+.75 ? 5 : p.z>R.front-.35 ? 6 : -1) : (gemHunt?.nearby(p) ?? -1)>=0 ? gemHunt!.nearby(p) : nearby(p),
     elevation:(x,z)=>inside ? 0 : elevation(x,z),
     walkStep:(p,dx,dz,dt)=>{
       if(!inside) return walkStep(p,dx,dz,dt);
@@ -197,7 +196,6 @@ export async function openWalk(root: HTMLElement, look:{moon:number;sun:number;r
       return true;
     },
     animate(t,motion){
-    gemHunt?.animate(t,motion);
     lava.material.uniforms.time.value=motion ? t*.00028 : 0;
     fire.intensity=(blocks[0].dataset.lit==="true"?6:1)+(motion ? .5*Math.sin(t*.011) : 0);
     },
@@ -205,6 +203,6 @@ export async function openWalk(root: HTMLElement, look:{moon:number;sun:number;r
       if(i===0 || i===2) blocks[i].querySelector("button")?.click();
       return [blocks[i===5 ? 4 : i]];
     },
-    dispose:()=>{ sky.dispose(); gemHunt?.dispose(); }
+    dispose:()=>sky.dispose()
   });
 }
