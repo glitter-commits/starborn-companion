@@ -107,3 +107,10 @@ Rebuild map into v2 clusters, rename "Deadmau5 Head" keepsake, Cherry Cove clust
 - The old Ladybug and Palm tree coins are off The Mint's shelf (retired in src/islands/bazaar.ts); old purchases still show in the Inventory.
 - Vitest 955/955 and build green. Not checked on a real phone.
 - Upgrade queue after this (Ruby said go to the order, 19/12): real 3D movement in the walks (a 3D Starling that turns and walks, not the sliding sprite), elemental room auras, coins as portal keys, transit charm + Rising pin, crate contents, Stella's voice, v2 clustered map. One PR each.
+
+## 19/12/2026: real 3D Starling in the walks (same PR 122, not merged, needs Ruby's go)
+- Ruby: "I want the movement 3D. Not 2.5 shuffling." The flat sliding sprite is replaced in all four walks by a jointed 3D figure built from plain shapes (src/islands/walker3d.ts, no model download). It turns to face where it walks, swings arms and legs in step, and takes hair and robe colours from the Starling's painted art (tonesFromArt).
+- Camera is lower and swings gently as the Starling turns (src/islands/runWalk.ts). Controls are unchanged (joystick, drag, WASD). Reduced motion: it still turns but does not swing.
+- Tests: tests/walker3d.test.ts. Shots in project files: starborn-shots/3d-walker-*.png (headless Chrome, phone size).
+- Not checked on a real phone. Idea for later: a proper rigged Starling model (Tripo) if Ruby wants more detail than the simple figure.
+- This thread can only push to one branch, so PR 122 holds both the tidy-ups and the 3D walker.
