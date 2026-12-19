@@ -328,3 +328,8 @@ button.isl-preview-btn { padding:0; background:none; border:0; cursor:zoom-in }
 
 /* Mystery Tidepool Crate finds at Tidepool Trade. */
 .isl-crates { display: grid; gap: 4px; margin-top: 6px; }
+
+/* Zodiac Starling Robe themes at Tidepool Trade: one button per owned island coin, edged in that island's colour. */
+.isl-robes { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; }
+.isl-robes strong { flex-basis: 100%; }
+.isl-robes button { min-height: 44px; border-left: 6px solid var(--robe, #ffcf80); }
