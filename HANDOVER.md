@@ -297,6 +297,14 @@ Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.de
 - Dress them: Head/Body and Sun/Moon/Rising choices are picture tiles (CSS mask icons keyed on data-mode/data-source, so button text and tests are unchanged); the summary has a picture and matches the sidebar rows. Applies on phone too.
 - npm test 998/998, tsc OK. No merge without Ruby's go.
 
+### 19/12/2026 · Claude · Aries walk terrain and sky (PR below)
+- The flat floating slab under the Mount Basquiat camp is gone: new src/islands/campTerrain.ts builds rock that drops off the ledge to a rolling ash plain with boulders, glowing lava creeks and a ring of far peaks. Ledge and trail heights are unchanged (tests/camp-terrain.test.ts checks every trail spot).
+- The blue galaxy photo behind the walk is replaced by a night-sky dome (violet overhead, ember glow on the horizon, stars) matched to the fog, so far ground melts into the sky. crater-sky.webp still backs the stargazing card.
+- Volcano slope cools from rust to basalt with darker gullies; smoke puffs rise from the crater. No new model files (rock_terrain.glb is CC-BY but 33.6 MB and wouldn't match the walk heights, so not used).
+- Phone layout and HUD unchanged. npm test 1000/1000. No merge without Ruby's go.
+- Same PR, Ruby's ask ("crystals on Aries", "like a trip up a volcano"): 12 glowing crystal clusters in six colours (silver, gold, clear, blue, purple, green) beside the climb, at the rim and by the lava creeks (CLIMB_SPOTS in campTerrain.ts). Model public/models/camp/climb-crystals.glb (76 KB) cut from the CC-BY Crystal Pack by sofyamakingart, credited in CREDITS.md; the pack's gems have no colour, so colours are set in code. Volcano slope runs hotter toward the rim. Pick-ups still use the ember crystal hunt.
+- Ruby wants tumbled gemstones next (screenshot only so far); waiting on the .glb from her.
+
 ### 19/12/2026 · Claude · Sorted Ruby's 3D model dump (PR below)
 - Kept 4 of 17 (all CC BY 4.0, credited in public/models/CREDITS.md), shrunk with gltf-transform (meshopt + WebP): bazaar/harbour-village.glb (641 KB village scene), bazaar/balloons.glb (227 KB), garden/foliage.glb (529 KB flower/mushroom pack), camp/sandwich-picnic.glb (228 KB).
 - Files only, not wired into any scene yet. If you load a camp or bazaar one, add its name to the regex in tests/dev-bundle.test.ts.
