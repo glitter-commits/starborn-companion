@@ -386,8 +386,7 @@ input, select, textarea {
 @keyframes twinkle { from { opacity: 0.35; } to { opacity: 1; } }
 
 .layout { display: grid; gap: 16px; }
-/* The room (Sky & Room card) is the first thing on load, above the companion card. */
-#homeCard { order: -1; }
+/* The room (Sky & Room card) is first in the page source, so it is the first thing on load. */
 
 .card {
   border: 1px solid var(--line);

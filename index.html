@@ -47,9 +47,6 @@
       </div>
     </div>
     <div class="header-tools">
-      <nav class="site-links" aria-label="Site">
-        <a href="./changelog.html">Changelog</a>
-      </nav>
       <button type="button" class="button" id="themeToggle">Light mode</button>
     </div>
   </header>
@@ -134,23 +131,6 @@
     </section>
 
     <section id="companion" class="layout" hidden>
-      <article class="card who">
-        <div class="who-top">
-          <div id="sigil" class="sigil"></div>
-          <div>
-            <h1 id="cName" tabindex="-1"></h1>
-            <p id="statusLine" class="status-line"></p>
-            <p id="cBorn" class="born hint"></p>
-          </div>
-        </div>
-        <p id="portrait" class="portrait"></p>
-        <div id="big3" class="big3"></div>
-        <div class="form-actions phone-entry">
-          <button type="button" class="button" id="callBtn" aria-haspopup="dialog" aria-controls="callDialog">Call</button>
-          <button type="button" class="button" id="friendsBtn" aria-haspopup="dialog" aria-controls="friendsDialog">Friends</button>
-        </div>
-      </article>
-
       <article class="card home-card" id="homeCard" aria-labelledby="homeTitle">
         <div class="home-head">
           <h2 class="section-title" id="homeTitle">Sky &amp; Room</h2>
@@ -182,6 +162,23 @@
           <button type="button" class="button" id="hubChart">From the chart</button>
           <button type="button" class="button" id="hubWheel">Natal chart</button>
         </nav>
+      </article>
+
+      <article class="card who">
+        <div class="who-top">
+          <div id="sigil" class="sigil"></div>
+          <div>
+            <h1 id="cName" tabindex="-1"></h1>
+            <p id="statusLine" class="status-line"></p>
+            <p id="cBorn" class="born hint"></p>
+          </div>
+        </div>
+        <p id="portrait" class="portrait"></p>
+        <div id="big3" class="big3"></div>
+        <div class="form-actions phone-entry">
+          <button type="button" class="button" id="callBtn" aria-haspopup="dialog" aria-controls="callDialog">Call</button>
+          <button type="button" class="button" id="friendsBtn" aria-haspopup="dialog" aria-controls="friendsDialog">Friends</button>
+        </div>
       </article>
 
       <article class="card sky">
@@ -309,7 +306,7 @@
           <p>Real-sky events, such as full moons, eclipses, and retrogrades, that drop seasonal room items.</p>
         </li>
       </ol>
-      <p class="coming-soon-note hint">In development. Each one will be noted in the <a href="./changelog.html">Changelog</a> once it ships.</p>
+      <p class="coming-soon-note hint">In development. Each one will be announced once it ships.</p>
     </section>
   </main>
   <dialog id="phoneDialog" class="phone" aria-labelledby="phoneTitle" data-phone-theme="pink" data-screen="lock">

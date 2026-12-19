@@ -15,14 +15,15 @@ describe("companion layout", () => {
     expect(css).toMatch(/\.wheel svg \{ width: 100%; max-width: 100%; height: auto; display: block; \}/);
   });
 
-  it("keeps the profile and the room ahead of the natal chart in the page source", () => {
+  it("puts the room first, then the profile, both ahead of the natal chart in the page source", () => {
     const companion = html.slice(html.indexOf('id="companion"'), html.indexOf('id="comingSoon"'));
     const who = companion.indexOf('class="card who"');
     const home = companion.indexOf('id="homeCard"');
     const wheel = companion.indexOf('class="card wheel-card"');
     expect(who).toBeGreaterThan(-1);
-    expect(who).toBeLessThan(home);
-    expect(home).toBeLessThan(wheel);
+    expect(home).toBeGreaterThan(-1);
+    expect(home).toBeLessThan(who);
+    expect(who).toBeLessThan(wheel);
   });
 
   it("removes the duplicate phone mock but keeps the actual phone action", () => {
