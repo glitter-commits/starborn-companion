@@ -9,7 +9,7 @@ import { describe, expect, it } from "vitest";
 import { ISLANDS } from "../src/islands/islandConfig";
 import { RELEASED_ISLANDS } from "../src/islands/islandRelease";
 import { activityFor, shoreFor, validateShores, ZONES } from "../src/islands/shores";
-import { BACKDROP_MODEL, CAKE_MODEL, INSIDE_MODEL, COOKIE_MODEL, COTTAGE_MODEL, WELL_MODEL, CROPS, DRY_DAYS, MUSHROOM_MODEL, PLANTED_MODEL, SOIL_MODEL, emptyGarden, harvest, loadGarden, plant, plotView, saveGarden, water, GARDEN_KEY } from "../src/islands/garden";
+import { BACKDROP_MODEL, CAKE_MODEL, INSIDE_MODEL, COOKIE_MODEL, COTTAGE_MODEL, WELL_MODEL, CROPS, DRY_DAYS, MUSHROOM_MODEL, PLANTED_MODEL, SOIL_MODEL, emptyGarden, emptyPlot, harvest, loadGarden, plant, plotView, saveGarden, water, GARDEN_KEY } from "../src/islands/garden";
 import { CAMP_MODEL, CAMP_KEY, CRATER_SKY, CRYSTAL_MODEL, VOLCANO_ART, campSky, crackReady, emptyCamp, loadCamp, openCrack, recordToast, stoke, toastResult } from "../src/islands/camp";
 import { BAZAAR_PRODUCTS } from "../src/islands/bazaar";
 import { BAZAAR_KEY, loadBazaar, walletWithBazaar } from "../src/islands/bazaarStore";
@@ -81,6 +81,18 @@ describe("garden care is guilt-free", () => {
     expect(loadGarden(store)).toEqual(emptyGarden());
     saveGarden(store, save);
     expect(loadGarden(store).plots[0].crop).toBe("wheat");
+  });
+
+  it("has five plots, one per crop, and gives an old four-plot save an empty fifth plot", () => {
+    expect(emptyGarden().plots).toHaveLength(5);
+    expect(CROPS).toHaveLength(5);
+    const store = memory();
+    const four = { ...emptyGarden(), plots: emptyGarden().plots.slice(0, 4).map((p, i) => (i === 3 ? { ...p, crop: "carrot", stage: 2 } : p)) };
+    store.setItem(GARDEN_KEY, JSON.stringify(four));
+    const loaded = loadGarden(store);
+    expect(loaded.plots).toHaveLength(5);
+    expect(loaded.plots[3].crop).toBe("carrot");
+    expect(loaded.plots[4]).toEqual(emptyPlot());
   });
 
   it("consumes a seed packet when planting and leaves an empty plot unchanged without one", () => {
@@ -262,18 +274,5 @@ describe("wording and assets", () => {
       // The meadow, cottage and well are whole scenes, so they get a larger cap than a single crop or prop.
       expect(statSync(full).size, file).toBeLessThan([BACKDROP_MODEL, COTTAGE_MODEL, WELL_MODEL, INSIDE_MODEL].includes(file) ? 650_000 : 250_000);
     }
-  });
-});
-
-describe("five Taurus plots", () => {
-  it("loads an old four-plot save with an empty fifth plot", () => {
-    const store = new Map<string, string>();
-    const kv = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) };
-    const old = { v: 1, plots: [{ crop: "wheat", stage: 2, plantedDay: "2026-12-18", wateredDay: null }, {}, {}, {}], basket: {}, seedUse: {} };
-    kv.setItem(GARDEN_KEY, JSON.stringify(old));
-    const save = loadGarden(kv);
-    expect(save.plots).toHaveLength(5);
-    expect(save.plots[0].crop).toBe("wheat");
-    expect(save.plots[4].crop).toBeNull();
   });
 });

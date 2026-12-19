@@ -85,7 +85,7 @@ function peekBox(alt: string): { node: HTMLElement; show(url: string, tints?: Re
   };
 }
 
-import { BED5_STOP, market, type ShoreWalk } from "./shorePath";
+import { COTTAGE, WELL, market, type ShoreWalk } from "./shorePath";
 
 function addTrail(root:HTMLElement,deps:ActivityDeps,kind:ShoreWalk|"cove",interact:(i:number)=>HTMLElement[],models=():string[]=>[]){
   if(!hasWebGL()) return ()=>{};
@@ -261,17 +261,17 @@ function renderGarden(root: HTMLElement, deps: ActivityDeps): () => void {
   draw();
   showScene(BACKDROP_MODEL);
   const stopWalk=addTrail(root,deps,"garden",i=>{
-    if(i===6){
+    if(i===COTTAGE+1){
       showScene(INSIDE_MODEL);
       return [backdrop.node,tea];
     }
-    if(i===4){
+    if(i===WELL){
       filled=true;
       showScene(WELL_MODEL);
       const status=el("p","isl-act-caption","Watering can full. You have enough for all five beds this visit.");
       return [backdrop.node,status];
     }
-    selected=i===BED5_STOP?4:i;
+    selected=i;
     note="";
     draw();
     return [caption,actions,basket];
@@ -571,7 +571,7 @@ function renderCove(root:HTMLElement,deps:ActivityDeps):()=>void{
   let timer:ReturnType<typeof setTimeout>|undefined;
   function show(){
     const data=readCove(store);
-    summary.textContent=data?"Shells "+data.shells.length+"/3 · "+fishing.map((name,i)=>name+" × "+data.catches[i]).join(" · "):"Couldn’t read your cove collection."
+    summary.textContent=data?"Shells "+data.shells.length+"/3 · "+fishing.map((name,i)=>name+" × "+data.catches[i]).join(" · "):"Couldn’t read your cove collection.";
     if(data&&coveComplete(data))summary.textContent+=" · Cove collection complete ✦";
   }
   function visit(i:number){

@@ -2,7 +2,7 @@ import * as T from "three";
 import { wearableSprite } from "../room/spriteArt";
 import { loadPart } from "../room/gltfParts";
 import { COTTAGE_MODEL, WELL_MODEL } from "./garden";
-import { market, plotSpots, stalls, shorePath, type ShoreWalk } from "./shorePath";
+import { COTTAGE, GARDEN_PLOTS, bedSoil, beds, market, stalls, shorePath, type ShoreWalk } from "./shorePath";
 import { runWalk } from "./runWalk";
 import { SHOPS } from "./shops";
 
@@ -95,14 +95,15 @@ export async function openShore(root:HTMLElement,kind:ShoreWalk,look={moon:11,su
       current[i]=url;
       planted[i]?.removeFromParent();
       if(url) void loadPart("./"+url).then(asset=>{
-        if(alive && current[i]===url) planted[i]=place(asset,plotSpots[i][0],plotSpots[i][1],1.22,.16);
+        if(alive && current[i]===url) planted[i]=place(asset,beds[i][0],beds[i][1],i===4?1:1.22,.16);
       }).catch(()=>{current[i]="";});
     });
   }
   if(garden){
     shape(0,-.54,-1.4,9.9,1.08,11.6,0x89af51);
-    shape(0,.012,-.3,1.46,.02,9.2,0xe2b67a);
-    for(const z of [0,-3.1]) shape(0,.015,z,7.7,.02,1,0xe2b67a);
+    // The main path runs up to the centre bed; cross paths sit between the rows and in front of the centre bed.
+    shape(0,.012,.9,1.46,.02,6.8,0xe2b67a);
+    for(const z of [.4,-2.23]) shape(0,.015,z,7.7,.02,z<0?.5:1,0xe2b67a);
     for(let i=0;i<25;i++) shape(.17*Math.sin(i),.036,3.7-i*.34,.44,.012,.17,0xffd794,true);
     for(let i=0;i<15;i++){
       const x=(i-7)*.68;
@@ -111,18 +112,19 @@ export async function openShore(root:HTMLElement,kind:ShoreWalk,look={moon:11,su
     }
     for(const side of [-1,1])for(let i=0;i<17;i++){
       const x=side*(.95+.33*Math.sin(i)**2),z=3.38-i*.43;
-      if(Math.abs(z)<.6||Math.abs(z+3.1)<.54||Math.abs(Math.abs(z)-1.6)<.83||(side<0&&Math.abs(z-3)<.83)) continue;
+      if(Math.abs(z-.4)<.6||Math.abs(z+2.23)<.4||[2,-1.2].some(row=>Math.abs(z-row)<.83)) continue;
       shape(x,.1,z,.24,.16,.24,0x49853b,true);
       shape(x,.24,z,.11,.093,.11,i%2?0xff9374:0xffefab,true);
     }
-    for(const [x,z] of plotSpots){
-      shape(x,.07,z,1.85,.14,1.32,0x693524);
+    beds.slice(0,GARDEN_PLOTS).forEach(([x,z],n)=>{
+      const {w,d}=bedSoil(n),rows=n===4?1:2;
+      shape(x,.07,z,w,.14,d,0x693524);
       for(const side of [-1,1]){
-        shape(x,.12,z+side*.68,1.98,.23,.09,0xac6032);
-        shape(x+side*.94,.12,z,.1,.23,1.36,0xd78740);
+        shape(x,.12,z+side*(d/2+.02),w+.13,.23,.09,0xac6032);
+        shape(x+side*(w/2+.015),.12,z,.1,.23,d+.04,0xd78740);
       }
-      for(let i=-2;i<=2;i++) shape(x+i*.32,.15,z,.12,.05,.57,0x925536,true);
-    }
+      for(let i=-rows;i<=rows;i++) shape(x+i*.32,.15,z,.12,.05,d*.43,0x925536,true);
+    });
     for(const side of [-1,1]) for(let i=0;i<8;i++){
       const x=side*4.58,z=3.5-i*1.37;
       shape(x,.47,z,.26,1,.26,wood);
@@ -250,7 +252,7 @@ export async function openShore(root:HTMLElement,kind:ShoreWalk,look={moon:11,su
       shape(side*.77,.8,-1,.24,.08,.24,wood);
     }
   }
-  const labels=garden?["Bed 1","Bed 2","Bed 3","Bed 4","Draw water","Enter cottage","Have tea","Outside","Bed 5"]:
+  const labels=garden?["Bed 1","Bed 2","Bed 3","Bed 4","Bed 5","Draw water","Enter cottage","Have tea","Outside"]:
     ["The Mint","Vines by Sage","Send it with Scout","Tidepool Trade"];
   return runWalk(root,scene,land,art,{
     ...path,title:garden?"Prosperity Gardens":"Jojo’s Bazaar",home:"Back to start",
@@ -274,10 +276,11 @@ export async function openShore(root:HTMLElement,kind:ShoreWalk,look={moon:11,su
         }
         return true;
       }
-      if(i!==5 && i!==7) return false;
-      interior(i===5);
-      p.x=i===5?0:2;
-      p.z=i===5?1.42:-3.18;
+      const door=COTTAGE+2;
+      if(i!==COTTAGE && i!==door) return false;
+      interior(i===COTTAGE);
+      p.x=i===COTTAGE?0:2;
+      p.z=i===COTTAGE?1.42:-3.18;
       return true;
     },
     interact:i=>interact(garden?i:shop),animate(t,motion){

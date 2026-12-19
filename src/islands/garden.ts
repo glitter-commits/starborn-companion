@@ -38,7 +38,6 @@ export const CAKE_MODEL = FILE.models.cake;
 export const CARE_RULES = FILE.careRules;
 
 export const GARDEN_KEY = "starborn.garden.v1";
-/** Old saves with four plots load with an empty fifth. */
 export const PLOT_COUNT = 5;
 /** Stage 0 is freshly planted; stage 5 is ready to harvest. */
 export const READY_STAGE = 5;
