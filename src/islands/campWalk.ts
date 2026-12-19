@@ -5,6 +5,7 @@ import { robedSprite } from "./robes";
 import { CAMP_MODEL, CRYSTAL_MODEL, CRATER_SKY } from "./camp";
 import { elevation, nearby, stops, trailStart, walkStep } from "./campPath";
 import { runWalk } from "./runWalk";
+import { walkHow } from "./walkHint";
 
 /** Inside the tent: an open-fronted A-frame far from the ledge, so the trail camera looks in through the flap. */
 export const TENT_ROOM = { x: 0, z: 20, halfWidth: 1.45, back: 18.75, front: 21.3 };
@@ -182,7 +183,7 @@ export async function openWalk(root: HTMLElement, look:{moon:number;sun:number;r
     },
     label:i=>i===0&&blocks[0].dataset.lit!=="true"?"Stoke fire":i===2&&blocks[2].dataset.ready==="true"?"Crack crystal":
       i===4?"Go inside the tent":i===5?"Open the Inventory":i===6?"Step back outside":stops[i].label,
-    hint:({x,z})=>inside?"Snug in the tent · Inventory ↑ · Outside ↓":z<0?"Follow the glowing stones to the rim":x>3.5?"↑ Climb to the crater":"Drag to walk · WASD or arrows · Trail →",
+    hint:({x,z})=>inside?"Snug in the tent · Inventory ↑ · Outside ↓":z<0?"Follow the glowing stones to the rim":x>3.5?"↑ Climb to the crater":(walkHow()==="Drag to walk"?"Drag to walk":"Drag to walk · WASD or arrows")+" · Trail →",
     reset:()=>setInside(false),
     transition(i,p){
       if(i!==4 && i!==6) return false;

@@ -246,3 +246,9 @@ Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.de
 - Call, Friends, Room, Gallery and Shared Sky are picture buttons using the existing phone art (`.pic-btn`, `.pic-art` in src/style.css). Labels are unchanged.
 - The Islands tab and portal are unchanged, as Ruby asked.
 - Tests: full suite 987/987, build green. One unit assertion updated for the new label markup. Not checked on a real phone yet.
+
+### 19/12/2026 · Claude · Phone-first polish from the Families of fun review (PR below)
+- Walk hint says "Drag to walk" on touch screens, WASD only with a mouse/keyboard (src/islands/walkHint.ts, used in shoreWalk.ts and campWalk.ts).
+- The floating Phone pill tucks away while you scroll down and comes back on scroll up, near the top or at the bottom (tuckDockOnScroll in src/phone/phoneUi.ts, .phone-dock-tucked in style.css).
+- "Venus rooms (dev)" was already hidden on the live site (pilotGate.ts shows it only on localhost, previews and ?dev=1); no change.
+- Review: /mnt/project-files/reviews/Families-of-fun-Starborn.md. Next: chore nudge + diary line (own PR). Coming Soon card waits for the Leo opening.
