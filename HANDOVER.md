@@ -78,3 +78,10 @@ Rebuild map into v2 clusters, five Taurus plots, rename "Deadmau5 Head" keepsake
 - New wares (src/islands/bazaar.ts shopWares): Wall Coin Case (any coin), Coastal Herb & Ivy Mix, Sakura Bonsai (Cherry Cove coin), Mini-Palm (Nova Atoll coin), Waratah & Karri Planter (Karri or Waratah coin), Friend Gift Parcel Stamp, Postmark Album (3 coins), Mystery Tidepool Crate (repeatable, 10), Zodiac Starling Robe (any coin). Coin-gated wares show "Needs X from The Mint first" (isUnlocked).
 - v1 wares are retired (hidden, still resolve for old receipts). Keeper welcome/purchase/quest lines updated in shops.ts.
 - Not built yet from v2: Elemental Room Auras (Fire/Earth/Air/Water coin trios), Outer Shore Portal Pass (coins as portal keys), Celestial Transit Charm (natal Sun coin), Luminous Rising Pin (Rising sign), crate contents and robe/room effects, earning rules (chart goals, noon check-ins).
+
+## 19/12/2026: Cherry Cove lines (PR open, not merged)
+- PR: <PR link placeholder — updated once opened> (branch copy/cherry-cove-lines). Not merged, not deployed.
+- Added 30 en-AU Cherry Cove lines in src/islands/cove.ts (COVE_LINES + coveLine picker): 6 each for jetty fishing, tide-pool shells, cottage chest, Listening Shell, Cosmic Paintbrush.
+- Wired into renderCove feedback in src/islands/islandActivityUi.ts, so every pool shows in play; nothing held back.
+- Tests: tests/cove.test.ts covers pool sizes, uniqueness and picker clamping; see the PR for the vitest result.
+- Left: merge/deploy only on Ruby's go; no new art, saves or mechanics changed.
