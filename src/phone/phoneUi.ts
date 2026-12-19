@@ -211,6 +211,7 @@ export function mountPhone(deps: PhoneDeps): PhoneHandle {
   const button = document.querySelector<HTMLButtonElement>("#phoneBtn");
   const badge = document.querySelector<HTMLElement>("#phoneNew");
   const dockLabel = document.querySelector<HTMLElement>("#phoneDockLabel");
+  const miniTime = document.querySelector<HTMLElement>("#phoneMiniTime");
   const dialog = document.querySelector<HTMLDialogElement>("#phoneDialog");
   const screenHost = document.querySelector<HTMLElement>("#phoneScreen");
   const title = document.querySelector<HTMLElement>("#phoneTitle");
@@ -821,6 +822,7 @@ export function mountPhone(deps: PhoneDeps): PhoneHandle {
     // "· new" marker used (hidden on the first open and at zero).
     const dockName = `${companion.name}'s Phone`;
     if (dockLabel) dockLabel.textContent = dockName;
+    if (miniTime) miniTime.textContent = clockText().time;
     const newCount = previous === null ? 0 : fresh.length;
     if (badge) {
       badge.hidden = newCount === 0;
@@ -853,6 +855,10 @@ export function mountPhone(deps: PhoneDeps): PhoneHandle {
     if (event.key === "Escape" && typeof dialog.showModal !== "function") close();
   });
   document.addEventListener("visibilitychange", armClock);
+  // The little phone button shows the time on its screen, like a real lock screen.
+  window.setInterval(() => {
+    if (miniTime && document.visibilityState !== "hidden") miniTime.textContent = clockText().time;
+  }, 30_000);
 
   return {
     refresh,

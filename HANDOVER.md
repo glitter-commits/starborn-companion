@@ -290,3 +290,8 @@ Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.de
 - Sail the Twelve Shores (src/islands/voyage.ts) now shows the same painted coin art as the map as sprites (drawn at 2x), not low-poly shapes. Locked islands are grey with a dim ring and a "Locked" / "Opening soon" line; open ones keep the gold ring.
 - Dress them: Head/Body and Sun/Moon/Rising choices are picture tiles (CSS mask icons keyed on data-mode/data-source, so button text and tests are unchanged); the summary has a picture and matches the sidebar rows. Applies on phone too.
 - npm test 998/998, tsc OK. No merge without Ruby's go.
+
+### 19/12/2026 · Claude · Phone button is a little phone, Inventory pop-up + pick-up pings (PR below)
+- Ruby: phone button should look more like a phone. #phoneBtn is now a small gold-rimmed handset bottom right (speaker, glowing screen with the time, star and "<Name>'s Phone", home button). Smaller on the Islands tab; at the sidebar foot on desktop. CSS in src/style.css, time set in phoneUi.ts (#phoneMiniTime).
+- Ruby: "where is inventory?" It only lived on the Mount Basquiat card (inside Classic view once the walk opens). Every open island now has an "Open your Inventory" button that opens it in a pop-up.
+- Pick-up pings: src/islands/pickupPing.ts wraps the island store; after each save, anything new in the Inventory pops "+1 Ember crystal" at the top (tap opens the Inventory). Tests: tests/pickup-ping.test.ts. Cove fish and walk gems aren't Inventory items yet, so they don't ping.

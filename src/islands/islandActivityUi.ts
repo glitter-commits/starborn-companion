@@ -7,6 +7,7 @@ import { coveComplete, coveKey, coveLine, landRare, rareToday, rareWaiting, read
 import type { KeyValueStore } from "../storage";
 import { CAMP_MODEL, CRATER_SKY, CRYSTAL_MODEL, FLAME, FLAME_MATERIALS, TOAST_MS, VOLCANO_ART, campSky, crackReady, loadCamp, openCrack, recordToast, saveCamp, stoke, stokedTonight, toastResult } from "./camp";
 import { grantKeepsakes, inventoryItems, loadInventory, saveInventory } from "./inventory";
+import { watchFinds } from "./pickupPing";
 import { islandFor } from "./islandConfig";
 import { BACKDROP_MODEL, CAKE_MODEL, COOKIE_MODEL, INSIDE_MODEL, COTTAGE_MODEL, CROPS, WELL_MODEL, cropFor, dayKey, harvest, loadGarden, plant, plotView, saveGarden, water, type CropId, type GardenSave } from "./garden";
 import * as C from "./islandActivityCopy";
@@ -344,7 +345,7 @@ function renderInventory(root: HTMLElement, store: KeyValueStore): () => void {
   section.append(el("h4", "isl-act-title", C.INVENTORY_TITLE), el("p", "hint", C.INVENTORY_INTRO), grid, empty);
   root.append(section);
   const draw = (): void => {
-    const items = inventoryItems(loadInventory(store), loadGarden(store), loadCamp(store), loadBazaar(store));
+    const items = readInventory(store);
     empty.hidden = items.length > 0;
     grid.hidden = items.length === 0;
     grid.replaceChildren(...items.map((item) => {
@@ -370,6 +371,26 @@ function renderInventory(root: HTMLElement, store: KeyValueStore): () => void {
   };
   draw();
   return draw;
+}
+
+function readInventory(store: KeyValueStore) {
+  return inventoryItems(loadInventory(store), loadGarden(store), loadCamp(store), loadBazaar(store));
+}
+
+/** The Inventory in its own pop-up, reachable from every island and from each pick-up ping. */
+function openInventory(store: KeyValueStore): void {
+  document.querySelector("dialog.isl-bag-dialog")?.remove();
+  const dialog = el("dialog", "isl-bag-dialog");
+  dialog.setAttribute("aria-label", C.INVENTORY_TITLE);
+  const close = button("✕", () => dialog.close(), "icon-button isl-bag-close");
+  close.setAttribute("aria-label", "Close the Inventory");
+  dialog.append(close);
+  renderInventory(dialog, store);
+  dialog.addEventListener("close", () => dialog.remove());
+  dialog.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); });
+  document.body.append(dialog);
+  if (typeof dialog.showModal === "function") dialog.showModal();
+  else dialog.setAttribute("open", "");
 }
 
 function renderBazaar(root: HTMLElement, deps: ActivityDeps): () => void {
@@ -908,6 +929,12 @@ export function renderIslandActivity(root: HTMLElement, shore: Shore | undefined
     if (zone) root.append(el("p", "hint isl-zone", C.fill(C.ZONE_LINE, { zone: zone.name, archipelago: ARCHIPELAGO_NAME })));
   }
   if (!activity) return () => undefined;
+  // Every open island has an Inventory button, and anything new that lands in the Inventory pops a ping.
+  const baseStore = deps.store ?? memoryStore;
+  const open = (): void => openInventory(baseStore);
+  if (deps.store) deps = { ...deps, store: watchFinds(deps.store, readInventory, open) };
+  const bag = button(C.INVENTORY_OPEN, open, "isl-act-btn isl-bag-btn");
+  root.append(bag);
   const card = el("section", "isl-activity");
   card.dataset.activity = activity;
   root.append(card);
