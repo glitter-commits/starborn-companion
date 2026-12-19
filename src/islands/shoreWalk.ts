@@ -252,6 +252,42 @@ export async function openShore(root:HTMLElement,kind:ShoreWalk,look={moon:11,su
       shape(side*.77,.8,-1,.24,.08,.24,wood);
     }
   }
+  // Watering: a tilted can over the bed and a short shower of drops, played when the Starling waters a bed.
+  const can=new T.Group(),drops:T.Mesh[]=[];
+  if(garden){
+    const tin=new T.MeshStandardMaterial({color:0x5f9fb3,flatShading:true});
+    const body=new T.Mesh(new T.CylinderGeometry(.13,.15,.26,10),tin);
+    const spout=new T.Mesh(new T.CylinderGeometry(.025,.035,.34,6),tin);
+    spout.position.set(.2,.06,0);spout.rotation.z=-1;
+    const handle=new T.Mesh(new T.TorusGeometry(.09,.02,5,10,Math.PI),tin);
+    handle.position.set(-.04,.15,0);
+    can.add(body,spout,handle);
+    const drip=new T.MeshBasicMaterial({color:0x9fdcff,transparent:true,opacity:.85});
+    const dropShape=new T.SphereGeometry(.028,5,4);
+    for(let i=0;i<14;i++){const d=new T.Mesh(dropShape,drip);drops.push(d);can.add(d);}
+    can.visible=false;
+    outdoors.add(can);
+  }
+  let pour=-1,pourAt=0;
+  const onWater=(e:Event)=>{
+    const bed=beds[(e as CustomEvent<number>).detail];
+    if(!bed) return;
+    can.position.set(bed[0]-.25,.95,bed[1]);
+    can.visible=true;pour=0;pourAt=-1;
+  };
+  root.addEventListener("garden-water",onWater);
+  function pourFrame(t:number,motion:boolean){
+    if(pour<0) return;
+    if(pourAt<0) pourAt=t;
+    pour=(t-pourAt)/1800;
+    if(pour>=1){can.visible=false;pour=-1;return;}
+    can.rotation.z=-.7*Math.min(1,pour*4)*Math.min(1,(1-pour)*5);
+    drops.forEach((d,i)=>{
+      const k=motion?(pour*3+i/drops.length)%1:i/drops.length;
+      d.visible=pour>.15&&pour<.9;
+      d.position.set(.37+.04*Math.sin(i*2.3),-.08-k*.9,.05*Math.cos(i*1.7));
+    });
+  }
   const labels=garden?["Bed 1","Bed 2","Bed 3","Bed 4","Bed 5","Draw water","Enter cottage","Have tea","Outside"]:
     ["The Mint","Vines by Sage","Send it with Scout","Tidepool Trade"];
   return runWalk(root,scene,land,art,{
@@ -286,7 +322,7 @@ export async function openShore(root:HTMLElement,kind:ShoreWalk,look={moon:11,su
     interact:i=>interact(garden?i:shop),animate(t,motion){
       if(!garden&&motion) keepers[shop].position.y=1.22+.036*Math.sin(t*.003);
       water.position.y=-.57+(motion ? .008*Math.sin(t*.002):0);
-      if(garden) refresh();
-    },dispose(){alive=false;for(const k of keepers){k.material.map?.dispose();k.material.dispose();}}
+      if(garden){refresh();pourFrame(t,motion);}
+    },dispose(){alive=false;root.removeEventListener("garden-water",onWater);for(const k of keepers){k.material.map?.dispose();k.material.dispose();}}
   });
 }
