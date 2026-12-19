@@ -79,7 +79,7 @@ Rebuild map into v2 clusters, rename "Deadmau5 Head" keepsake, Cherry Cove clust
 - v1 wares are retired (hidden, still resolve for old receipts). Keeper welcome/purchase/quest lines updated in shops.ts.
 - Not built yet from v2: Elemental Room Auras (Fire/Earth/Air/Water coin trios), Outer Shore Portal Pass (coins as portal keys), Celestial Transit Charm (natal Sun coin), Luminous Rising Pin (Rising sign), crate contents and robe/room effects, earning rules (chart goals, noon check-ins).
 
-## 19/12/2026: first four islands polish (PR open, not merged)
+## 19/12/2026: first four islands polish (PR 118, merged + deployed 19/12 on Ruby's go, via Cloudflare Pages Git build)
 - Taurus: fifth garden bed. PLOT_COUNT 5 (old 4-plot saves load with an empty 5th). In the 3D walk it sits by the gate, left of the start (bed5 / plotSpots / BED5_STOP=8 in src/islands/shorePath.ts).
 - All shore walks (garden + Bazaar) now pick the nearest stop, not the first in the list.
 - Cherry Cove: "Cove collection complete ✦" once all 3 shells and all 3 fish are found (coveComplete in cove.ts).
