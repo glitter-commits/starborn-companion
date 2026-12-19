@@ -1756,3 +1756,8 @@ body:has(#main:not([hidden]) #companion:not([hidden])) .home-nav { display: grid
 .home-nav #homeFlat { flex: 0 0 auto; padding: 4px 6px; font-size: 12px; min-height: 44px; gap: 4px; white-space: normal; max-width: 76px; }
 .home-nav #homeFlat::before { width: 10px; height: 10px; }
 @media (max-width: 360px) { .home-nav .tonights-sky { flex-wrap: wrap; } .home-nav .tonights-sky .ts-keepsakes { flex-basis: 100%; justify-content: flex-start; } }
+
+/* Picture cards for the Sky & Room hub (Option C): big art over a label. The Islands portal is unchanged. */
+.home-hub:has(.hub-pic) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.hub-pic { display: flex; flex-direction: column; align-items: center; gap: 8px; min-height: 0; padding: 12px 6px; border-radius: 16px; font-size: 13px; text-align: center; line-height: 1.2; }
+.hub-art { width: 64px; height: 64px; object-fit: contain; }
