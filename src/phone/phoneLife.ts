@@ -148,7 +148,8 @@ export function phoneLife(companion: Companion, roster: readonly Companion[], li
     }
     if (date >= recentStart) freshByDate.set(date, { discovered: newTopic, bookmark: firstBookmark });
 
-    const earn = 2 + pickIndex(`${seed}|wallet|earn`, 3);
+    // Daily noon sky check-in pays a fixed +3 (Bible v2). Chart-goal steps pay +10 via the calm milestone below.
+    const earn = 3;
     receipts.push({ id: `${seed}|wallet|earn`, date, item: EARN_LINE, shards: earn, reason: EARN_REASON });
     balance += earn;
     const at = noonOf(date, timeZone);
