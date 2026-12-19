@@ -47,11 +47,25 @@ const seeds: BazaarProduct[] = CROPS.map((crop) => ({
   repeatable: true,
 }));
 
-const postcards: BazaarProduct[] = [
-  { id: "postcard-aries", name: "Mount Basquiat postcard", category: "postcards", price: 3, description: "A little card from the volcano shore.", image: "art/islands/coin-01.webp", repeatable: false },
-  { id: "postcard-taurus", name: "Prosperity Gardens postcard", category: "postcards", price: 3, description: "A little card from the garden shore.", image: "art/islands/coin-02.webp", repeatable: false },
-  { id: "postcard-gemini", name: "Jojo's Bazaar postcard", category: "postcards", price: 2, description: "A little card from the lantern-lit market.", image: "art/islands/coin-03.webp", repeatable: false },
-];
+export const postcardSheet = "art/islands/postcards.webp";
+export const postcards: BazaarProduct[] = [
+  ["aries", "Mount Basquiat", "A ribbon of lava lights the way home."],
+  ["taurus", "Prosperity Gardens", "The cottage keeps watch over rows of seedlings."],
+  ["gemini", "Jojo's Bazaar", "Meet me on the bridge when the lanterns come on."],
+  ["cancer", "Cherry Cove", "Moonlight catches the petals along the jetty."],
+  ["leo", "Castle Freyjania", "The golden domes glow long after sunset."],
+  ["virgo", "Karri Tall Timbers", "Follow the creek to a cabin in the canopy."],
+  ["libra", "Diemond Valley", "Pink spires shimmer in twin pools."],
+  ["scorpio", "Blackwood Abyss", "A raven guards the last archway."],
+  ["sagittarius", "Sienna's Comet", "A bright visitor streaks past the observatory."],
+  ["capricorn", "Waratah Summit", "Scarlet flowers brave the snow beneath the tower."],
+  ["aquarius", "Nova Atoll", "A glass city floats on turquoise tides."],
+  ["pisces", "Silverfin Lagoon", "A pearl rests in the hush beneath the waves."],
+].map(([sign, name, description]) => ({
+  id: "postcard-" + sign, name: name + " postcard", description,
+  category: "postcards", price: sign === "gemini" ? 2 : 3, image: postcardSheet, repeatable: false,
+}));
+
 
 export const BAZAAR_CATEGORIES: readonly { id: BazaarCategory; label: string }[] = [
   { id: "keepsakes", label: "Keepsakes" },

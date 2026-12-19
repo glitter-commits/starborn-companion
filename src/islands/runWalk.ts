@@ -1,0 +1,172 @@
+import * as T from "three";
+import type { Position } from "./campPath";
+import "./campWalk.css";
+
+export interface Trail {
+  title:string;
+  home:string;
+  start:Position;
+  nearby:(p:Position)=>number;
+  elevation:(x:number,z:number)=>number;
+  walkStep:(p:Position,dx:number,dz:number,dt:number)=>Position;
+  label:(i:number)=>string;
+  hint:(p:Position)=>string;
+  animate?:(t:number,motion:boolean)=>void;
+  transition?:(i:number,p:Position)=>boolean;
+  reset?:()=>void;
+  interact:(i:number)=>HTMLElement[];
+  dispose?:()=>void;
+}
+export function runWalk(root:HTMLElement,scene:T.Scene,land:T.Group,art:HTMLCanvasElement,trail:Trail){
+  const {start:trailStart,nearby,elevation,walkStep}=trail;
+  const renderer=new T.WebGLRenderer({antialias:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));
+  const camera=new T.PerspectiveCamera(51,1,.05,55);
+  const shadow=new T.Mesh(new T.CircleGeometry(.29,22),new T.MeshBasicMaterial({color:0x190d28,transparent:true,opacity:.46}));
+  land.add(shadow);
+  const texture=new T.CanvasTexture(art);
+  texture.colorSpace=T.SRGBColorSpace;
+  const hero=new T.Sprite(new T.SpriteMaterial({map:texture,transparent:true,depthWrite:false}));
+  hero.material.depthTest=false;
+  hero.renderOrder=10;
+  hero.center.set(.5,0);
+  hero.scale.set(1.14*art.width/art.height,1.14,1);
+  scene.add(hero);
+  const dialog=document.createElement("dialog");
+  dialog.className="camp-walk";
+  dialog.setAttribute("aria-label",trail.title);
+  dialog.innerHTML='<header><button>Back to tent</button><button>Leave trail</button></header><footer><span></span><button></button></footer><section hidden><button>Keep walking</button></section>';
+  const [home,exit,use,back]=dialog.querySelectorAll("button");
+  home.textContent=trail.home;
+  const hint=dialog.querySelector("span")!;
+  const panel=dialog.querySelector("section")!;
+  const canvas=renderer.domElement;
+  dialog.prepend(canvas);
+  root.append(dialog);
+  dialog.showModal();
+  const motion=!matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let p=trailStart, last=performance.now(), frame=0, ended=false;
+  const keys=new Set<string>();
+  let drag:{x:number;z:number;id:number}|undefined, dx=0,dz=0;
+  function stop(){ drag=undefined; dx=dz=0; keys.clear(); }
+  canvas.onpointerdown=e=>{
+    canvas.setPointerCapture(e.pointerId);
+    drag={x:e.clientX,z:e.clientY,id:e.pointerId};
+  };
+  canvas.onpointermove=e=>{
+    if(drag?.id!==e.pointerId) return;
+    dx=(e.clientX-drag.x)/40;
+    dz=(e.clientY-drag.z)/40;
+  };
+  canvas.onlostpointercapture=stop;
+  canvas.onpointerup=canvas.onpointercancel=stop;
+  window.addEventListener("blur",stop);
+  home.onclick=()=>{ stop(); trail.reset?.(); p={...trailStart}; };
+  let restore:(()=>void)|undefined;
+  function resume(){
+    restore?.();
+    restore=undefined;
+    panel.hidden=true;
+    dialog.removeAttribute("data-busy");
+    exit.focus();
+  }
+  back.onclick=resume;
+  use.onclick=()=>{
+    const i=nearby(p);
+    if(i<0 || restore) return;
+    stop();
+    if(trail.transition?.(i,p)) { exit.focus({preventScroll:true}); return; }
+    const boxes=trail.interact(i);
+    const anchors=boxes.map(box=>{
+      const anchor=document.createComment("activity");
+      box.before(anchor);
+      return anchor;
+    });
+    panel.prepend(...boxes);
+    panel.scrollTop=0;
+    restore=()=>anchors.forEach((anchor,j)=>{
+      if(anchor.parentNode) anchor.replaceWith(boxes[j]);
+      else boxes[j].remove();
+    });
+    dialog.dataset.busy="true";
+    panel.hidden=false;
+    (panel.querySelector<HTMLButtonElement>("button:not(:disabled)")??back).focus({preventScroll:true});
+  };
+  dialog.onkeydown=e=>{
+    if(e.key==="Escape" && !dialog.querySelector("dialog[open]")){
+      e.preventDefault();
+      e.stopPropagation();
+      if(!e.repeat) {
+        if(restore) resume();
+        else close();
+      }
+      return;
+    }
+    if(restore) return;
+    const key=e.key.toLowerCase();
+    if(key==="e" && !e.repeat) use.click();
+    if(["w","a","s","d","arrowup","arrowdown","arrowleft","arrowright"].includes(key)){
+      e.preventDefault();
+      keys.add(key);
+    }
+  };
+  dialog.onkeyup=e=>keys.delete(e.key.toLowerCase());
+  const held=(a:string,b:string)=>Number(keys.has(a)||keys.has(b));
+  const size=new ResizeObserver(()=>{
+    const w=dialog.clientWidth,h=dialog.clientHeight;
+    if(!w||!h) return;
+    renderer.setSize(w,h,false);
+    camera.aspect=w/h;
+    camera.updateProjectionMatrix();
+  });
+  size.observe(dialog);
+  function close(){
+    if(ended) return;
+    ended=true;
+    restore?.();
+    cancelAnimationFrame(frame);
+    size.disconnect();
+    window.removeEventListener("blur",stop);
+    dialog.close();
+    dialog.remove();
+    land.traverse(o=>{
+      if(o instanceof T.Mesh){o.geometry.dispose();o.material.dispose();}
+    });
+    hero.material.dispose();
+    texture.dispose();
+    trail.dispose?.();
+    renderer.dispose();
+  }
+  exit.onclick=close;
+  dialog.oncancel=e=>{e.preventDefault();if(restore) resume();else close();};
+  dialog.onclose=close;
+  function tick(t:number){
+    if(!dialog.isConnected) return close();
+    frame=requestAnimationFrame(tick);
+    const dt=(t-last)/1000;
+    last=t;
+    const old=p;
+    if(!restore) p=walkStep(p,dx+held("d","arrowright")-held("a","arrowleft"),dz+held("s","arrowdown")-held("w","arrowup"),dt);
+    const {x,z}=p, y=elevation(x,z);
+    const moving=motion&&(old.x!==x||old.z!==z);
+    hero.position.set(x,y+(moving ? .085*Math.abs(Math.sin(t*.012)) : 0),z);
+    hero.material.rotation=moving ? .08*Math.sin(t*.012) : 0;
+    shadow.position.set(x,y+.05,z);
+    shadow.quaternion.setFromUnitVectors(new T.Vector3(0,0,1),new T.Vector3(
+      elevation(x-.1,z)-elevation(x+.1,z),.2,elevation(x,z-.1)-elevation(x,z+.1)
+    ).normalize());
+    trail.animate?.(t,motion);
+    const zoom=camera.aspect<.8?1.32:1;
+    camera.position.set(x,y+4.3*zoom,z+4.1*zoom);
+    camera.lookAt(x,y+.3,z-.85);
+    const i=nearby(p);
+    use.hidden=i<0;
+    const label=i<0?"":trail.label(i);
+    if(use.textContent!==label) use.textContent=label;
+    const message=i>=0?"Tap below or press E":trail.hint(p);
+    if(hint.textContent!==message) hint.textContent=message;
+    renderer.render(scene,camera);
+  }
+  frame=requestAnimationFrame(tick);
+  return close;
+}

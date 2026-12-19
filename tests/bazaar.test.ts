@@ -118,3 +118,11 @@ describe("Jojo's Bazaar", () => {
     expect(loadBazaar(store)).toBeNull();
   });
 });
+it("offers twelve distinct collectible postcards without reusing the map coins", () => {
+  const cards = BAZAAR_PRODUCTS.filter(product => product.category === "postcards");
+  expect(new Set(cards.map(card => card.id)).size).toBe(12);
+  for (const card of cards) {
+    expect(card.image).toBe("art/islands/postcards.webp");
+    expect(card.repeatable).toBe(false);
+  }
+});

@@ -1,0 +1,193 @@
+import * as T from "three";
+import { wearableSprite } from "../room/spriteArt";
+import { loadPart } from "../room/gltfParts";
+import { COTTAGE_MODEL, WELL_MODEL } from "./garden";
+import { beds, stalls, shorePath, type ShoreWalk } from "./shorePath";
+import { runWalk } from "./runWalk";
+
+export async function openShore(root:HTMLElement,kind:ShoreWalk,look={moon:11,sun:8},
+  interact:(index:number)=>HTMLElement[],models:()=>string[]) {
+  const garden=kind==="garden";
+  const [art,props]=await Promise.all([wearableSprite(look.moon,"standing",look.sun),
+    Promise.all((garden?[WELL_MODEL,COTTAGE_MODEL]:[]).map(path=>loadPart("./"+path)))]);
+  if(!root.isConnected) return ()=>{};
+  const path=shorePath(kind);
+  const scene=new T.Scene(),land=new T.Group();
+  scene.background=new T.Color(garden?0xffd39f:0x303061);
+  scene.fog=new T.FogExp2(scene.background,.04);
+  const sun=new T.DirectionalLight(0xffda9a,garden?2:1.25);
+  sun.position.set(-3,6,3);
+  scene.add(land,sun,new T.HemisphereLight(garden?0xfff7ed:0xffd9ff,0xaf98ff,1.65));
+  const outdoors=new T.Group(),room=new T.Group();
+  land.add(outdoors,room);
+  const assets=new T.Group();
+  scene.add(assets);
+  let building=outdoors;
+  function interior(on:boolean){
+    path.setInside(on);
+    outdoors.visible=!on;
+    assets.visible=!on;
+    room.visible=on;
+  }
+  interior(false);
+  const cube=new T.BoxGeometry(),leaf=new T.IcosahedronGeometry(1);
+  const materials=new Map<number,T.Material>();
+  function shape(x:number,y:number,z:number,w:number,h:number,d:number,color:number,round=false){
+    if(!materials.has(color)) materials.set(color,color===0xffdb6a?
+      new T.MeshBasicMaterial({color}):new T.MeshStandardMaterial({color,flatShading:true}));
+    const mesh=new T.Mesh(round?leaf:cube,materials.get(color)!);
+    mesh.position.set(x,y,z);
+    mesh.scale.set(w,h,d);
+    building.add(mesh);
+    return mesh;
+  }
+  function place(source:T.Group,x:number,z:number,width:number,y=0){
+    const model=source.clone();
+    const size=new T.Box3().setFromObject(model).getSize(new T.Vector3());
+    model.scale.multiplyScalar(width/Math.max(size.x,size.z,size.y*.82));
+    const bounds=new T.Box3().setFromObject(model);
+    const centre=bounds.getCenter(new T.Vector3());
+    model.position.add(new T.Vector3(x-centre.x,y-bounds.min.y,z-centre.z));
+    assets.add(model);
+    return model;
+  }
+  const water=shape(0,-.57,0,65,.3,65,garden?0x329aa3:0x205782);
+  for(let i=0;i<70;i++){
+    const x=10*Math.sin(i*72),z=11*Math.cos(i*14);
+    shape(x,-.41,z,.14+.28*(i%3),.012,.045,0x72d6cd);
+  }
+  const wood=0x773e32, gold=0xffdb6a;
+  let alive=true;
+  const planted:(T.Group|undefined)[]=[];
+  const current:string[]=[];
+  function refresh(){
+    models().forEach((url,i)=>{
+      if(current[i]===url) return;
+      current[i]=url;
+      planted[i]?.removeFromParent();
+      if(url) void loadPart("./"+url).then(asset=>{
+        if(alive && current[i]===url) planted[i]=place(asset,beds[i][0],beds[i][1],1.22,.16);
+      }).catch(()=>{current[i]="";});
+    });
+  }
+  if(garden){
+    shape(0,-.54,-1.4,9.9,1.08,11.6,0x89af51);
+    shape(0,.012,-.3,1.46,.02,9.2,0xe2b67a);
+    for(const z of [0,-3.1]) shape(0,.015,z,7.7,.02,1,0xe2b67a);
+    for(let i=0;i<25;i++) shape(.17*Math.sin(i),.036,3.7-i*.34,.44,.012,.17,0xffd794,true);
+    for(let i=0;i<15;i++){
+      const x=(i-7)*.68;
+      shape(x,.71,-6.83,.19,1.42,.19,wood);
+      shape(x,1.73+.26*Math.cos(i),-6.83,.91,1.18,.86,i%3?0x428c51:0xd97672,true);
+    }
+    for(const side of [-1,1])for(let i=0;i<17;i++){
+      const x=side*(.95+.33*Math.sin(i)**2),z=3.38-i*.43;
+      if(Math.abs(z)<.6||Math.abs(z+3.1)<.54||Math.abs(Math.abs(z)-1.6)<.83) continue;
+      shape(x,.1,z,.24,.16,.24,0x49853b,true);
+      shape(x,.24,z,.11,.093,.11,i%2?0xff9374:0xffefab,true);
+    }
+    for(const [x,z] of beds.slice(0,4)){
+      shape(x,.07,z,1.85,.14,1.32,0x693524);
+      for(const side of [-1,1]){
+        shape(x,.12,z+side*.68,1.98,.23,.09,0xac6032);
+        shape(x+side*.94,.12,z,.1,.23,1.36,0xd78740);
+      }
+      for(let i=-2;i<=2;i++) shape(x+i*.32,.15,z,.12,.05,.57,0x925536,true);
+    }
+    for(const side of [-1,1]) for(let i=0;i<8;i++){
+      const x=side*4.58,z=3.5-i*1.37;
+      shape(x,.47,z,.26,1,.26,wood);
+      shape(x,1.18,z,.71,.88,.76,i%3?0x438756:0x83ab35,true);
+      for(let j=0;j<4;j++) shape(x-side*.68,.17,z+j*.26,.13,.18,.12,[0xff7b86,0xffe490,0xef85cf][(i+j)%3],true);
+    }
+    place(props[0],-2,-4.9,1.78);
+    place(props[1],2,-5.25,3.28);
+    refresh();
+  } else {
+    for(const side of [-1,1]){
+      shape(3*side,-.54,0,3.64,1.08,8.6,0x674053);
+      for(let i=0;i<32;i++)shape(side*3,.008,i*.265-4.1,3.61,.025,.25,i%2?0xb06c45:0xa45e41);
+      for(const z of [-3.7,0,3.7]){
+        shape(side*1.23,.62,z,.074,1.25,.074,wood);
+        shape(side*1.23,1.33,z,.135,.23,.135,gold,true);
+        for(const y of [1.13,1.53]) shape(side*1.23,y,z,.16,.055,.16,0x8b3433);
+      }
+    }
+    for(const z of [-1.6,1.6]) for(let i=-7;i<=7;i++){
+      const x=i*.19,y=path.elevation(x,z);
+      shape(x,y-.045,z,.187,.1,1.44,0xd88347).rotation.z=-x*.24;
+      for(const side of [-1,1]){
+        shape(x,y+.34,z+side*.69,.2,.07,.08,0xb73f2a).rotation.z=-x*.24;
+        if(i%3===0)shape(x,y+.15,z+side*.69,.08,.38,.08,wood);
+      }
+    }
+    stalls.forEach(([x,z],i)=>{
+      const tint=[0xc74262,0x1aa998,0x5a6bd8,0xec782d][i];
+      shape(x,.34,z,1.81,.68,1.15,wood);
+      shape(x,.7,z,1.94,.1,1.28,0xe5994f);
+      for(const side of [-1,1]) {
+        shape(x+side*.83,1.13,z-.44,.09,2.26,.09,wood);
+        shape(x+side*.83,1.65,z+.48,.13,.22,.13,gold,true);
+      }
+      for(let j=-4;j<=4;j++){
+        const c=j%2?0xffe6ad:tint;
+        shape(x+j*.23,2.11,z,.231,.12,1.63,c).rotation.x=.23;
+        shape(x+j*.23,1.91,z+.78,.13,.15,.09,c,true);
+        shape(x+j*.18,.86,z+.23,.105,.14,.11,[0xffbd25,0x87cf44,0xefa7cc][(j+4)%3],i!==2);
+      }
+      const lamp=new T.PointLight(0xff9936,2.8,3.6);
+      lamp.position.set(x,1.45,z+.53);
+      scene.add(lamp);
+    });
+    for(let i=-6;i<=6;i++){
+      const y=2.43+.018*i*i;
+      shape(i*.49,y,-3.5,.5,.04,.04,wood).rotation.z=i*.073;
+      shape(i*.49,y-.19,-3.5,.12,.18,.12,i%2?gold:0xf4463d,true);
+    }
+  }
+  if(garden){
+    building=room;
+    for(let i=-8;i<=8;i++) shape(i*.31,-.08,0,.3,.16,5.3,i%2?0xad6450:0x99533c);
+    shape(0,1.65,-2.66,5.3,3.3,.14,0xe7a192);
+    for(const side of [-1,1]){
+      shape(side*2.61,.64,0,.14,1.28,5.3,0xb75c5a);
+      shape(side*1.32,1.74,-2.5,.42,2.15,.24,0xa9385b);
+      shape(side*1.77,.37,-1.95,.8,.67,.86,0xcd5575);
+      shape(side*1.77,.78,-2.24,.8,.88,.23,0xfa96a7);
+    }
+    shape(0,1.83,-2.54,2.42,1.58,.1,0x86e0ee);
+    shape(0,1.83,-2.45,2.42,.07,.07,wood);
+    shape(0,1.83,-2.45,.07,1.58,.07,wood);
+    shape(0,.81,-2.41,3,.11,.32,wood);
+    shape(0,.024,.46,1.87,.025,1.76,0xe15977,true);
+    shape(0,.052,.46,1.63,.016,1.5,0xffb286,true);
+    shape(0,.35,-1,.29,.7,.29,wood);
+    shape(0,.72,-1,1.78,.14,1.04,0xe49956);
+    shape(0,1,-1.1,.29,.3,.3,0xfff4da,true);
+    shape(0,1.3,-1.1,.09,.08,.09,gold,true);
+    for(const x of [-.55,.55]){
+      shape(x,.82,-.87,.22,.034,.22,0xf0b0e4,true);
+      shape(x,.93,-.87,.17,.19,.17,0xfff1de);
+      shape(x,1.03,-.87,.13,.01,.13,wood);
+    }
+    shape(0,.024,2.13,1.38,.04,.65,0x883951);
+  }
+  const labels=garden?["Bed 1","Bed 2","Bed 3","Bed 4","Draw water","Enter cottage","Have tea","Outside"]:
+    ["Keepsakes","Seed packets","Postcards","Sell at your stall"];
+  return runWalk(root,scene,land,art,{
+    ...path,title:garden?"Prosperity Gardens":"Jojo’s Bazaar",home:"Back to start",
+    label:i=>labels[i],hint:()=>path.indoors()?"Tea table ↑ · Garden ↓":garden?"Drag or WASD · Well and cottage ↑":"Drag or WASD · Cross the bridges",
+    reset:()=>interior(false),
+    transition(i,p){
+      if(i!==5 && i!==7) return false;
+      interior(i===5);
+      p.x=i===5?0:2;
+      p.z=i===5?1.42:-3.18;
+      return true;
+    },
+    interact,animate(t,motion){
+      water.position.y=-.57+(motion ? .008*Math.sin(t*.002):0);
+      if(garden) refresh();
+    },dispose(){alive=false;}
+  });
+}
