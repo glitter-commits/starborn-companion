@@ -10,7 +10,7 @@ import { grantKeepsakes, inventoryItems, loadInventory, saveInventory } from "./
 import { islandFor } from "./islandConfig";
 import { BACKDROP_MODEL, CAKE_MODEL, COOKIE_MODEL, INSIDE_MODEL, COTTAGE_MODEL, CROPS, WELL_MODEL, cropFor, dayKey, harvest, loadGarden, plant, plotView, saveGarden, water, type CropId, type GardenSave } from "./garden";
 import * as C from "./islandActivityCopy";
-import { BAZAAR_CATEGORIES, BAZAAR_PRODUCTS, dailyMarket, scoutLetter, shopPrice, coinCount, productFor, WANTED_BONUS, postcards, postcardSheet, STALL_GOODS, availableSeedPackets, isProductOwned, purchaseProduct, sellGood, stallPrice, stallStock, wantedToday, type BazaarProduct, type StallGood } from "./bazaar";
+import { BAZAAR_CATEGORIES, BAZAAR_PRODUCTS, dailyMarket, scoutLetter, shopPrice, coinCount, productFor, WANTED_BONUS, postcards, postcardSheet, STALL_GOODS, availableSeedPackets, isProductOwned, isUnlocked, purchaseProduct, sellGood, stallPrice, stallStock, wantedToday, type BazaarProduct, type StallGood } from "./bazaar";
 import { loadBazaar, saveBazaar, type BazaarWallet } from "./bazaarStore";
 import { SHOPS, keeperLine, type ShopId } from "./shops";
 import type { ModelPeek } from "./modelPeek";
@@ -444,6 +444,7 @@ function renderBazaar(root: HTMLElement, deps: ActivityDeps): () => void {
     const result = purchaseProduct(saved, mystery?"seed-surprise":product.id, deps.companionId, dayKey(deps.now()), wallet.balance);
     if (!result.ok) {
       message = result.reason === "owned" ? C.BAZAAR_NOT_OWNED
+        : result.reason === "locked" ? C.fill(C.BAZAAR_LOCKED, { need: product.requires?.label ?? "" })
         : result.reason === "funds" ? C.BAZAAR_NO_FUNDS
           : C.BAZAAR_PURCHASE_INVALID;
       draw();
@@ -496,7 +497,7 @@ function renderBazaar(root: HTMLElement, deps: ActivityDeps): () => void {
     );
     visited.add(category);
     const shelf = category === "stall" ? "curios" : category;
-    const wares = BAZAAR_PRODUCTS.filter((product) => product.category === shelf).map((product) => {
+    const wares = BAZAAR_PRODUCTS.filter((product) => product.category === shelf && !product.retired).map((product) => {
       const item = el("li", "isl-bazaar-product");
       item.dataset.category = product.category;
       const image = el("img", "isl-bazaar-image");
@@ -510,7 +511,6 @@ function renderBazaar(root: HTMLElement, deps: ActivityDeps): () => void {
       copy.append(el("h5", "isl-bazaar-name", product.name), el("p", "hint isl-bazaar-description", product.description));
       const price=saved?shopPrice(product,saved,today):product.price;
       if(product===deal.coin||product===deal.seed)copy.append(el("strong","","Today’s special"));
-      else if(product.id.startsWith("token-")&&product.price>=14)copy.append(el("strong","","Rare mint"));
       const owned = saved ? isProductOwned(saved, product) : false;
       if(owned&&product.category==="postcards")copy.append(el("p","hint","“"+scoutLetter(product.id)+"” — Scout"));
       const stock = saved && product.cropId ? availableSeedPackets(saved, loadGarden(deps.store ?? memoryStore), product.cropId) : null;
@@ -518,10 +518,11 @@ function renderBazaar(root: HTMLElement, deps: ActivityDeps): () => void {
       const status = !saved ? C.BAZAAR_LEDGER_ERROR
         : !wallet ? C.BAZAAR_WALLET_ERROR
           : owned ? C.BAZAAR_OWNED
+            : !isUnlocked(saved, product) ? C.fill(C.BAZAAR_LOCKED, { need: product.requires?.label ?? "" })
             : wallet.balance < price ? C.fill(C.BAZAAR_NEED, { amount: price - wallet.balance })
               : "";
       const action = button(owned ? C.BAZAAR_OWNED : C.fill(C.BAZAAR_BUY, { price }), () => buy(product));
-      action.disabled = !saved || !wallet || owned || wallet.balance < price;
+      action.disabled = !saved || !wallet || owned || !isUnlocked(saved, product) || wallet.balance < price;
       action.classList.add("isl-bazaar-buy");
       item.append(product.category === "postcards" ? postcardArt(product.id, product.name, "isl-bazaar-image") : image, copy, action);
       if (status) item.append(el("p", "hint isl-bazaar-status", status));

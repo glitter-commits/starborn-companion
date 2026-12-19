@@ -72,3 +72,9 @@ Rebuild map into v2 clusters, five Taurus plots, rename "Deadmau5 Head" keepsake
 - Sail the Twelve Shores sea chart: src/islands/voyage.ts (+voyage.css). Village GLB at public/models/bazaar/village.glb (jeebs, CC BY).
 - Bazaar: walk-in shop interiors, keeper inside; daily activities in islandActivityUi.ts renderBazaar (dailyMarket, shopPrice, coinCount, scoutLetter in bazaar.ts). Shop names/lines from src/islands/shops.ts (main). Seeds keeper is Sage (GPT's note said Poppy; code and main say Sage).
 - Full vitest 943/943 green.
+
+## 19/12/2026: Shop & Economy Bible v2 (PR open, not merged)
+- Ruby's v2 PDF applied to the Bazaar: all 12 island coins cost 16 star-shards at The Mint; postcards 2.
+- New wares (src/islands/bazaar.ts shopWares): Wall Coin Case (any coin), Coastal Herb & Ivy Mix, Sakura Bonsai (Cherry Cove coin), Mini-Palm (Nova Atoll coin), Waratah & Karri Planter (Karri or Waratah coin), Friend Gift Parcel Stamp, Postmark Album (3 coins), Mystery Tidepool Crate (repeatable, 10), Zodiac Starling Robe (any coin). Coin-gated wares show "Needs X from The Mint first" (isUnlocked).
+- v1 wares are retired (hidden, still resolve for old receipts). Keeper welcome/purchase/quest lines updated in shops.ts.
+- Not built yet from v2: Elemental Room Auras (Fire/Earth/Air/Water coin trios), Outer Shore Portal Pass (coins as portal keys), Celestial Transit Charm (natal Sun coin), Luminous Rising Pin (Rising sign), crate contents and robe/room effects, earning rules (chart goals, noon check-ins).

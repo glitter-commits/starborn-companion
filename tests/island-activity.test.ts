@@ -191,7 +191,7 @@ describe("island cards", () => {
     const side = tap(2, deps);
     expect(side.querySelector(".isl-activity").dataset.activity).toBe("bazaar");
     expect(side.querySelector(".isl-act-title").textContent).toBe("Jojo's Bazaar");
-    expect(side.querySelectorAll(".isl-bazaar-product")).toHaveLength(18) // 14 keepsakes and coins + 4 Mint wares;
+    expect(side.querySelectorAll(".isl-bazaar-product")).toHaveLength(15) // 14 keepsakes and coins + the wall coin case;
     side.querySelectorAll(".isl-bazaar-tabs button")[1].click();
     expect(side.querySelectorAll(".isl-bazaar-product")).toHaveLength(CROPS.length + 4);
     side.querySelectorAll(".isl-bazaar-tabs button")[0].click();

@@ -1,5 +1,5 @@
 /**
- * The four shops of Jojo's Bazaar, from Ruby's Island Shop & Shopkeeper Bible (19/12/2026).
+ * The four shops of Jojo's Bazaar, from Ruby's Island Shop & Shopkeeper Bible (19/12/2026), lines updated from the Shop & Economy Bible v2.
  * Each Bazaar tab is one shop with its keeper, sign and lines.
  */
 export type ShopId = "keepsakes" | "seeds" | "postcards" | "stall";
@@ -18,37 +18,37 @@ export const SHOPS: Record<ShopId, Shop> = {
     name: "The Mint",
     keeper: "Penny Lane",
     sign: "Carved mahogany, brass trim and a gold-leaf star-coin.",
-    welcome: "Step right up! Every coin here has a story, and a shiny edge to prove it. Looking to add a rare piece to your collection today?",
+    welcome: "Step right up! Got sixteen star-shards burning a hole in your pocket? Every Zodiac coin here unlocks a piece of the archipelago.",
     idle: "Hear that ring? Pure island brass. You can tell a coin's age just by the song it sings when you flip it.",
-    purchase: "Magnificent choice! Keep it polished, and it'll outshine every other piece in your folio.",
-    quest: "I'm missing one Zodiac mint from the northern cove. Spot a glint in the tidepools? Bring it straight to me!",
+    purchase: "Magnificent choice! Slot that into your room case, and don't forget to show Scout and Sage what you've minted.",
+    quest: "Complete any elemental trio of coins and come straight back. I'll attune your Starling's room to the sky!",
   },
   seeds: {
     name: "Vines by Sage",
     keeper: "Sage",
     sign: "Weathered cedar planks wrapped in trailing vines and blossoms.",
-    welcome: "Welcome in, mind the hanging ferns! Whether you're after sturdy roots or rare island blooms, I've got just the seeds to help your garden thrive.",
+    welcome: "Welcome in, mind the hanging ferns! Whether you're trading a few star-shards for herbs or bringing a new island coin, I've got seeds ready.",
     idle: "Plants don't rush the seasons, and neither should we. Give a sprout good soil and a little patience, and it'll reward you.",
-    purchase: "Tuck those into warm soil before sunset, and give them a gentle misting in the morning.",
-    quest: "My cliffside moonpetals haven't dropped seeds this season. Could you check if the coastal breeze carried any up the ridge?",
+    purchase: "Tuck those into warm soil before sunset, and give them a gentle misting under tonight's sky.",
+    quest: "Bring me the Prosperity Gardens coin from Penny Lane, and I'll share my prized ladybug clover cuttings with you.",
   },
   postcards: {
     name: "Send it with Scout",
     keeper: "Scout",
     sign: "Sun-bleached driftwood with a crimson wax seal and a compass rose.",
-    welcome: "Got news from across the water, or ready to send some? Pick a postcard, stamp it up, and I'll make sure it catches the very next tide!",
+    welcome: "Got news from across the water, or a shiny new coin to chart a portal? Pick a postcard or flash your coin, and we'll catch the tide!",
     idle: "Just sorted three bags from the outer atolls! Nothing beats the smell of fresh ink and sea air first thing in the morning.",
-    purchase: "Stamped, sealed, and ready for dispatch! Your message will be across the bay before high tide.",
-    quest: "A gust blew an unaddressed postcard right out of my satchel near the pier. Help me track down who it belongs to?",
+    purchase: "Stamped, sealed, and ready for dispatch! Your message will reach your friend's room before high tide.",
+    quest: "Some shores are open now, and more lie past the mist. Mint their coins at The Mint and I'll open the portal routes!",
   },
   stall: {
     name: "Tidepool Trade",
     keeper: "Pearl",
     sign: "Sea-worn teal and driftwood planks with shells and barnacles.",
-    welcome: "Pull up a crate and take a look around! You never know what the tide washes in. If you've got something to swap, I'm always ready to deal.",
+    welcome: "Pull up a crate! Got shells to trade for star-shards, or a fresh Zodiac coin to unlock my custom robes? Let's make a deal.",
     idle: "One islander's driftwood is another collector's centrepiece. Everything has value if you know where to look.",
     purchase: "Pleasure doing business with you! That's a fair trade in any harbour.",
-    quest: "Low tide exposed a barnacle-covered lockbox on the south reef, and I need a sturdy pair of hands to help haul it up.",
+    quest: "Bring me the Silverfin Lagoon coin from Penny Lane, and I'll stitch a pearl-trimmed robe fit for a tidal monarch.",
   },
 };
 

@@ -99,6 +99,7 @@ export const BAZAAR_WALLET_ERROR = "Wallet details are unavailable. Purchases ar
 export const BAZAAR_SAVE_FAILED = "The purchase could not be saved. No star-shards were spent.";
 export const BAZAAR_BUY = "Buy for {price} star-shards";
 export const BAZAAR_OWNED = "Collected";
+export const BAZAAR_LOCKED = "Needs {need} from The Mint first.";
 export const BAZAAR_NEED = "Need {amount} more star-shards.";
 export const BAZAAR_STOCK = "In your satchel: {count}";
 export const BAZAAR_PURCHASED = "{product} is yours. The receipt is in the Wallet.";
@@ -118,7 +119,7 @@ export const STALL_NONE_LEFT = "None left to sell. Harvest the garden or open a 
 export const STALL_SAVE_FAILED = "The sale could not be saved. Nothing left your Inventory.";
 export const BAZAAR_COPY: readonly string[] = [
   BAZAAR_TITLE, BAZAAR_INTRO, BAZAAR_BALANCE, BAZAAR_LEDGER_ERROR, BAZAAR_WALLET_ERROR, BAZAAR_SAVE_FAILED,
-  BAZAAR_BUY, BAZAAR_OWNED, BAZAAR_NEED, BAZAAR_STOCK, BAZAAR_PURCHASED, BAZAAR_NOT_OWNED, BAZAAR_NO_FUNDS,
+  BAZAAR_BUY, BAZAAR_OWNED, BAZAAR_LOCKED, BAZAAR_NEED, BAZAAR_STOCK, BAZAAR_PURCHASED, BAZAAR_NOT_OWNED, BAZAAR_NO_FUNDS,
   BAZAAR_PURCHASE_INVALID, BAZAAR_SEED_HELP, BAZAAR_CATEGORY_LABEL,
   STALL_TAB, SHOP_KEEPER, SHOP_QUEST, STALL_HEAD, STALL_WANTED, STALL_SELL, STALL_SOLD, STALL_NONE_LEFT, STALL_SAVE_FAILED,
 ];
