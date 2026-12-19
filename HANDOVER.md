@@ -113,3 +113,10 @@ Rebuild map into v2 clusters, rename "Deadmau5 Head" keepsake, Cherry Cove clust
 - Camera is lower and swings gently as the Starling turns (src/islands/runWalk.ts). Controls are unchanged (joystick, drag, WASD). Reduced motion: it still turns but does not swing.
 - Tests: tests/walker3d.test.ts. Shots in project files: starborn-shots/3d-walker-*.png (headless Chrome, phone size).
 - Not checked on a real phone. Idea for later: a proper rigged Starling model (Tripo) if Ruby wants more detail than the simple figure.
+
+## 19/12/2026: painted Starling sprites back in the walks (Ruby: "put them back til we upgrade", "Deploy when done")
+- The walks show the painted sprite again. The 3D figure from PR 123 stays in the repo behind a switch: WALKER_3D in src/islands/walker3d.ts (false). Preview on one device with localStorage starborn.walker3d = "1".
+- Kept from PR 123: the lower camera. The camera swing only runs with the 3D figure.
+- Ruby wants sculpted Starlings from Tripo but has no credits. The ranked list with ready-to-paste prompts and how to plug them in: docs/3D-MODEL-WISHLIST.md. Nothing generated yet.
+- Elemental Room Auras were reverted off this branch only so this could ship alone. They come back, with the Outer Shore Portal Pass, in the next PR (needs Ruby's go).
+- Vitest green, build green. Not checked on a real phone.

@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { bandTone, buildWalker, turnToward, walkPose } from "../src/islands/walker3d";
+import { WALKER_3D, bandTone, buildWalker, turnToward, walkPose } from "../src/islands/walker3d";
 
 describe("3D Starling walker", () => {
+  it("is switched off until the sculpted Starlings arrive, so the walks show the painted sprite", () => {
+    expect(WALKER_3D).toBe(false);
+  });
+
   it("turns the short way round and never overshoots", () => {
     expect(turnToward(0, 1, .25)).toBeCloseTo(.25);
     expect(turnToward(0, .1, .25)).toBeCloseTo(.1);
