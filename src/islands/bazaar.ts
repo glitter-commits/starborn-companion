@@ -14,6 +14,10 @@ export type BazaarProduct = {
   image: string | null;
   cropId?: CropId;
   repeatable: boolean;
+  /** Island coins needed first (any of them), and how many. From the Shop & Economy Bible v2. */
+  requires?: { tokens: readonly string[]; count: number; label: string };
+  /** Retired from the shelves in v2; kept so earlier purchases still resolve. */
+  retired?: boolean;
 };
 
 /** Each Gemini keepsake's own line and price. A keepsake missing here falls back to the plain line. */
@@ -47,8 +51,8 @@ export const islandCoins: BazaarProduct[] = ([
   ["capricorn", "Waratah Summit", 13, "A scarlet waratah that blooms in the snow beneath the tower."],
   ["aquarius", "Nova Atoll", 11, "A palm under a neon sun, struck in the glass city on the tide."],
   ["pisces", "Silverfin Lagoon", 14, "An opal shell with a pearl inside. Hold it still and hear the lagoon."],
-] as const).map(([sign, island, price, description]) => ({
-  id: "token-" + sign, name: island + " coin", description, category: "keepsakes" as const, price,
+] as const).map(([sign, island, , description]) => ({
+  id: "token-" + sign, name: island + " coin", description, category: "keepsakes" as const, price: 16,
   image: "art/coins/token-" + sign + ".webp", repeatable: false,
 }));
 
@@ -82,7 +86,7 @@ export const postcards: BazaarProduct[] = [
   ["pisces", "Silverfin Lagoon", "A pearl rests in the hush beneath the waves."],
 ].map(([sign, name, description]) => ({
   id: "postcard-" + sign, name: name + " postcard", description,
-  category: "postcards", price: sign === "gemini" ? 2 : 3, image: postcardSheet, repeatable: false,
+  category: "postcards", price: 2, image: postcardSheet, repeatable: false,
 }));
 
 
@@ -104,25 +108,40 @@ export function scoutLetter(id:string):string {
   return letters[postcards.findIndex(card=>card.id===id)]??"";
 }
 
-/** The shopkeepers' own wares, from the Shop & Shopkeeper Bible. Pearl's curios sit in Tidepool Trade beside your stall. */
-const shopWares: BazaarProduct[] = ([
-  ["mint-sunburst-penny", "Sunburst Copper Penny", "keepsakes", 6, "A warm, freshly pressed copper piece stamped with the island's morning sun."],
-  ["mint-zodiac-token", "Zodiac Star-Token", "keepsakes", 18, "A heavy brass medallion engraved with celestial constellations that glints in moonlight."],
-  ["mint-galleon-doubloon", "Sunken Galleon Doubloon", "keepsakes", 30, "Recovered from offshore reefs. It still carries faint salt-crust around its milled edges."],
-  ["mint-velvet-folio", "Velvet Coin Folio", "keepsakes", 20, "A brass-clasped display album with cushioned slots to protect prized island mintings."],
-  ["sage-star-ivy", "Trailing Star-Ivy Seeds", "seeds", 4, "Hardy vine seeds that quickly drape trellises and fences in lush, silvery-green leaves."],
-  ["sage-moonpetal", "Moonpetal Blossom Seeds", "seeds", 6, "Delicate white flowers that stay closed by day and release a sweet fragrance after dusk."],
-  ["sage-coastal-herbs", "Coastal Herb Mix", "seeds", 5, "A fragrant pouch of rosemary, sea-fennel and island sage seeds built to thrive in sandy soil."],
-  ["sage-sun-berry", "Sun-Berry Sprout Pack", "seeds", 7, "Produces clusters of sweet golden berries after three sunny days and regular watering."],
-  ["scout-scenic-card", "Zodiac Island Scenic Card", "postcards", 4, "Heavyweight cardstock with painted views of Sienna's Comet, Nova Atoll and Castle Freyjania."],
-  ["scout-wax-seal-kit", "Crimson Wax & Seal Kit", "postcards", 8, "Deep red sealing wax with a miniature brass compass-rose stamp for official dispatches."],
-  ["scout-air-mail-stamp", "Tide-Runner Air-Mail Stamp", "postcards", 2, "A priority gull-wing stamp, guaranteed to catch the earliest outgoing boat or trade wind."],
-  ["scout-postcard-binder", "Wayfarer's Postcard Binder", "postcards", 12, "A ribbon-tied travel journal for storing postcards and postmarks from every island."],
-  ["pearl-conch-shell", "Iridescent Conch Shell", "curios", 10, "A rainbow-sheen spiral shell salvaged after a storm. It echoes faintly when held to your ear."],
-  ["pearl-sea-glass", "Tumbled Sea-Glass Bundle", "curios", 5, "Smooth cobalt, emerald and frosted white glass worn round by decades of surf."],
-  ["pearl-driftwood-charm", "Carved Driftwood Charm", "curios", 7, "Sun-bleached driftwood whittled into a lucky sea turtle and strung on braided hemp twine."],
-  ["pearl-mystery-crate", "Mystery Tidepool Crate", "curios", 9, "A sealed wooden crate of washed-up trinkets. It could hold common shells or a rare relic."],
-] as const).map(([id, name, category, price, description]) => ({ id, name, category, price, description, image: null, repeatable: false }));
+const TOKENS = islandCoins.map((coin) => coin.id);
+const token = (sign: string) => "token-" + sign;
+
+/** Wares from the v1 Bible, off the shelves since v2. Kept so earlier purchases and receipts still resolve. */
+const retiredWares: BazaarProduct[] = ([
+  ["mint-sunburst-penny", "Sunburst Copper Penny", "keepsakes", 6], ["mint-zodiac-token", "Zodiac Star-Token", "keepsakes", 18],
+  ["mint-galleon-doubloon", "Sunken Galleon Doubloon", "keepsakes", 30], ["mint-velvet-folio", "Velvet Coin Folio", "keepsakes", 20],
+  ["sage-star-ivy", "Trailing Star-Ivy Seeds", "seeds", 4], ["sage-moonpetal", "Moonpetal Blossom Seeds", "seeds", 6],
+  ["sage-sun-berry", "Sun-Berry Sprout Pack", "seeds", 7], ["scout-scenic-card", "Zodiac Island Scenic Card", "postcards", 4],
+  ["scout-wax-seal-kit", "Crimson Wax & Seal Kit", "postcards", 8], ["scout-air-mail-stamp", "Tide-Runner Air-Mail Stamp", "postcards", 2],
+  ["scout-postcard-binder", "Wayfarer's Postcard Binder", "postcards", 12], ["pearl-conch-shell", "Iridescent Conch Shell", "curios", 10],
+  ["pearl-sea-glass", "Tumbled Sea-Glass Bundle", "curios", 5], ["pearl-driftwood-charm", "Carved Driftwood Charm", "curios", 7],
+] as const).map(([id, name, category, price]) => ({ id, name, category, price, description: "", image: null, repeatable: false, retired: true }));
+
+/** The shopkeepers' own wares, from the Shop & Economy Bible v2 (19/12/2026). Some need an island coin from The Mint first. */
+const shopWares: BazaarProduct[] = [
+  { id: "mint-coin-case", name: "12-Slot Wall Coin Case", category: "keepsakes", price: 10, description: "A velvet-lined walnut frame for your Starling's room wall, to show off the island coins you collect.", requires: { tokens: TOKENS, count: 1, label: "any island coin" } },
+  { id: "sage-coastal-herbs", name: "Coastal Herb & Ivy Mix", category: "seeds", price: 4, description: "Starter trailing vines and fragrant rosemary pots that thrive on any Starling windowsill." },
+  { id: "sage-sakura-bonsai", name: "Cherry Cove Sakura Bonsai", category: "seeds", price: 8, description: "A miniature pink blossom tree from Cherry Cove that sheds soft petals in your Starling's room.", requires: { tokens: [token("cancer")], count: 1, label: "the Cherry Cove coin" } },
+  { id: "sage-mini-palm", name: "Nova Atoll Mini-Palm", category: "seeds", price: 8, description: "A breezy tropical palm sapling from the glass city on the tide.", requires: { tokens: [token("aquarius")], count: 1, label: "the Nova Atoll coin" } },
+  { id: "sage-waratah-karri", name: "Waratah & Karri Planter", category: "seeds", price: 10, description: "Crimson waratah blooms and tall-timber ferns in handcrafted terracotta pots.", requires: { tokens: [token("virgo"), token("capricorn")], count: 1, label: "the Karri Tall Timbers or Waratah Summit coin" } },
+  { id: "scout-gift-stamp", name: "Friend Gift Parcel Stamp", category: "postcards", price: 5, description: "Priority gull-wing postage that lets you bring a room souvenir when visiting a friend's room." },
+  { id: "scout-postmark-album", name: "Wayfarer's Postmark Album", category: "postcards", price: 9, description: "A keepsake binder for every postcard you send and receive, alongside your archipelago travel log.", requires: { tokens: TOKENS, count: 3, label: "3 island coins" } },
+  { id: "pearl-mystery-crate", name: "Mystery Tidepool Crate", category: "curios", price: 10, description: "A sealed driftwood crate holding a random piece of painted room furniture, a rug or wall art.", repeatable: true },
+  { id: "pearl-zodiac-robe", name: "Zodiac Starling Robe", category: "curios", price: 12, description: "A custom embroidered robe and hairstyle themed after an island coin in your collection.", requires: { tokens: TOKENS, count: 1, label: "any island coin" } },
+].map((ware) => ({ image: null, repeatable: false, ...ware }) as BazaarProduct);
+
+/** Whether a ware's coin requirement is met. Wares with no requirement are always open. */
+export function isUnlocked(save: BazaarSave, product: BazaarProduct): boolean {
+  const need = product.requires;
+  if (!need) return true;
+  const owned = new Set(save.purchases.map((purchase) => purchase.productId));
+  return need.tokens.filter((id) => owned.has(id)).length >= need.count;
+}
 
 /** Tabs are labelled with each shop's name (see shops.ts); curios show in the stall tab. */
 export const BAZAAR_CATEGORIES: readonly { id: Exclude<BazaarCategory, "curios">; label: string }[] = [
@@ -131,7 +150,7 @@ export const BAZAAR_CATEGORIES: readonly { id: Exclude<BazaarCategory, "curios">
   { id: "postcards", label: "Send it with Scout" },
 ];
 
-export const BAZAAR_PRODUCTS: readonly BazaarProduct[] = [...keepsakes, ...islandCoins, ...seeds, ...postcards, ...shopWares];
+export const BAZAAR_PRODUCTS: readonly BazaarProduct[] = [...keepsakes, ...islandCoins, ...seeds, ...postcards, ...shopWares, ...retiredWares];
 
 export function productFor(id: string): BazaarProduct | undefined {
   return BAZAAR_PRODUCTS.find((product) => product.id === id);
@@ -174,7 +193,7 @@ export function shopPrice(product:BazaarProduct,save:BazaarSave,date:string){
 
 export type PurchaseResult =
   | { ok: true; save: BazaarSave }
-  | { ok: false; reason: "missing" | "owned" | "funds" | "invalid" };
+  | { ok: false; reason: "missing" | "owned" | "funds" | "invalid" | "locked" };
 
 export function purchaseProduct(
   save: BazaarSave,
@@ -189,6 +208,8 @@ export function purchaseProduct(
     return { ok: false, reason: "invalid" };
   }
   if (isProductOwned(save, product)) return { ok: false, reason: "owned" };
+  if (product.retired) return { ok: false, reason: "missing" };
+  if (!isUnlocked(save, product)) return { ok: false, reason: "locked" };
   const price=mystery?2:shopPrice(product,save,date);
   if (balance < price) return { ok: false, reason: "funds" };
   const purchaseId = `purchase-${save.purchases.length + 1}`;

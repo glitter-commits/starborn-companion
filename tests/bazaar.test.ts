@@ -76,7 +76,7 @@ describe("Jojo's Bazaar", () => {
   });
 
   it("gives each keepsake its own line and does not price everything the same", () => {
-    const keepsakes = BAZAAR_PRODUCTS.filter((product) => product.category === "keepsakes");
+    const keepsakes = BAZAAR_PRODUCTS.filter((product) => product.category === "keepsakes" && !product.retired);
     expect(new Set(keepsakes.map((product) => product.description)).size).toBe(keepsakes.length);
     const seeds = BAZAAR_PRODUCTS.filter((product) => product.category === "seeds");
     expect(new Set(seeds.map((product) => product.price)).size).toBeGreaterThan(1);
@@ -144,19 +144,21 @@ import { BAZAAR_PRODUCTS as ALL_WARES, purchaseProduct as buyWare } from "../src
 import { emptyBazaar as freshLedger } from "../src/islands/bazaarStore";
 
 describe("island shops and shopkeepers", () => {
-  it("gives every shop a keeper and four wares of its own", () => {
+  it("gives every shop a keeper and its v2 wares", () => {
     expect(Object.values(SHOPS).map((s) => s.keeper)).toEqual(["Penny Lane", "Sage", "Scout", "Pearl"]);
-    for (const prefix of ["mint-", "sage-", "scout-", "pearl-"]) {
-      expect(ALL_WARES.filter((p) => p.id.startsWith(prefix))).toHaveLength(4);
-    }
+    const open = ALL_WARES.filter((p) => !p.retired && /^(mint|sage|scout|pearl)-/.test(p.id));
+    expect(open.map((p) => p.id)).toHaveLength(9);
+    expect(ALL_WARES.filter((p) => p.id.startsWith("token-")).every((p) => p.price === 16)).toBe(true);
   });
   it("welcomes first, then chats", () => {
     expect(keeperLine(SHOPS.seeds, false)).toBe(SHOPS.seeds.welcome);
     expect(keeperLine(SHOPS.seeds, true)).toBe(SHOPS.seeds.idle);
   });
-  it("sells Pearl's curios once each", () => {
-    const first = buyWare(freshLedger(), "pearl-conch-shell", "star-1", "2026-12-19", 50);
-    expect(first.ok).toBe(true);
-    if (first.ok) expect(buyWare(first.save, "pearl-conch-shell", "star-1", "2026-12-19", 50)).toEqual({ ok: false, reason: "owned" });
+  it("locks coin-gated wares until the matching coin is minted", () => {
+    expect(buyWare(freshLedger(), "sage-sakura-bonsai", "star-1", "2026-12-19", 50)).toEqual({ ok: false, reason: "locked" });
+    const coin = buyWare(freshLedger(), "token-cancer", "star-1", "2026-12-19", 50);
+    expect(coin.ok).toBe(true);
+    if (coin.ok) expect(buyWare(coin.save, "sage-sakura-bonsai", "star-1", "2026-12-19", 50).ok).toBe(true);
+    expect(buyWare(freshLedger(), "pearl-conch-shell", "star-1", "2026-12-19", 50)).toEqual({ ok: false, reason: "missing" });
   });
 });
