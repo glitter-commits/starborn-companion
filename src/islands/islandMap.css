@@ -263,3 +263,48 @@ button.isl-preview-btn { padding:0; background:none; border:0; cursor:zoom-in }
 .isl-walk-enter:disabled { opacity: .75; }
 .isl-classic { margin-top: 8px; }
 .isl-classic > summary { cursor: pointer; padding: 8px 0; color: var(--muted, #b9a8c9); font-size: .9rem; }
+
+/* Opening soon: a closed coin that is next. It keeps a little colour, a pulsing gold glow and a big ribbon across it. */
+.isl-pin[data-soon="true"] { position: relative; }
+.isl-item-soon { position: relative; z-index: 2; }
+.isl-pin[data-soon="true"][data-released="false"] .isl-coin {
+  filter: grayscale(0.35) brightness(0.9) drop-shadow(0 0 10px rgba(255, 196, 92, 0.75)) drop-shadow(0 6px 6px rgba(0, 0, 0, 0.6));
+  animation: isl-soon-glow 2.4s ease-in-out infinite;
+}
+.isl-pin[data-soon="true"] .isl-state { color: #ffd37a; font-weight: 700; }
+.isl-soon-ribbon {
+  position: absolute;
+  top: 34%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(-10deg);
+  padding: 3px 8px;
+  border: 2px solid #fff1c4;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #ffd56b, #e59a1f 60%, #c26b10);
+  color: #3a1704;
+  font-weight: 900;
+  font-size: clamp(0.58rem, 1.5vw, 0.92rem);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  text-shadow: 0 1px 0 rgba(255, 241, 196, 0.7);
+  box-shadow: 0 0 14px rgba(255, 190, 80, 0.8), 0 4px 10px rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+}
+.isl-soon-banner {
+  margin: 10px 0 4px;
+  padding: 10px 14px;
+  border: 2px solid #fff1c4;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #ffd56b, #e59a1f 60%, #c26b10);
+  color: #3a1704;
+  font-weight: 900;
+  font-size: 1.5rem;
+  letter-spacing: 0.12em;
+  text-align: center;
+  box-shadow: 0 0 18px rgba(255, 190, 80, 0.7);
+}
+@keyframes isl-soon-glow {
+  0%, 100% { filter: grayscale(0.35) brightness(0.9) drop-shadow(0 0 6px rgba(255, 196, 92, 0.5)) drop-shadow(0 6px 6px rgba(0, 0, 0, 0.6)); }
+  50% { filter: grayscale(0.2) brightness(1) drop-shadow(0 0 16px rgba(255, 196, 92, 0.95)) drop-shadow(0 6px 6px rgba(0, 0, 0, 0.6)); }
+}
+@media (prefers-reduced-motion: reduce) { .isl-pin[data-soon="true"][data-released="false"] .isl-coin { animation: none; } }

@@ -143,7 +143,7 @@ describe("island release list in the browser", () => {
     await page.waitForFunction(() => [...document.querySelectorAll(".isl-coin")].every((img) => img.complete && img.naturalWidth > 0));
     const info = await page.evaluate(() => ({
       released: [...document.querySelectorAll(".isl-pin")].map((tile) => tile.dataset.released),
-      filters: [...new Set([...document.querySelectorAll(".isl-pin[data-released='false'] .isl-coin")].map((img) => getComputedStyle(img).filter))],
+      filters: [...new Set([...document.querySelectorAll(".isl-pin[data-released='false']:not([data-soon]) .isl-coin")].map((img) => getComputedStyle(img).filter))],
       buttons: document.querySelectorAll("#homeStage button.isl-pin").length,
     }));
     expect(info.released).toEqual(Array.from({ length: 12 }, (_, i) => (i < 3 ? "true" : "false")));
