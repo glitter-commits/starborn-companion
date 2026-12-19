@@ -1,32 +1,34 @@
 > **Any AI (Claude, GPT, Codex, Copilot, Gemini): read this file first, and update it at the end of your work.** Never put secret values here (token names only).
 
-# Starborn handover (updated 19/12/2026, 22:15 AWST)
+# Starborn handover (updated 20/12/2026, 00:05 AWST)
 
 Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.dev (Cloudflare Pages builds main by itself after every merge).
 
 ## Start here: where things stand
 
-**Live now:** main, built by Cloudflare Pages after each merge. The latest merges, all 19/12:
+**Live now:** main, built by Cloudflare Pages after each merge. The latest merges, all 19/12 (UTC):
 - PR 128: Stella's listening lines use the server (xAI) voice. Merged 12:53 UTC.
 - PR 129: island map in four realm cards (fire, earth, air, water) and the room shown first on load. Merged 13:08 UTC.
 - PR 130: this handover rewrite and the Cherry Cove lines. Merged 14:02 UTC. (PRs 116 and 119 closed as folded in.)
 - PR 131: Zodiac Starling Robe effect. Merged on Ruby's go about 14:15 UTC.
+- PR 132: room first, Your Starlings under it, Changelog only in the footer. Merged on Ruby's go 16:15 UTC.
+- PR 133: robe colour in the island walks, Pisces keepsake renamed Strobe Mask. Merged on Ruby's go 16:20 UTC.
 
 **Open PRs, all waiting on Ruby's "go":**
 - PR 67 (draft, admin: mark bug reports as read): far behind main, untouched since 14/12.
 
 **Questions only Ruby can answer:**
 1. PR 129 was merged from Ruby's GitHub account at 13:08 UTC, but no "go" for it shows in the chat. Keep it live as it is, or roll it back?
-2. Your Starlings strip: move it below the room (a bigger layout change, its own PR), or leave the room under the strip as it is now?
-3. PR 67: finish it, or close it?
+2. PR 67: finish it, or close it?
 
 **Not tested on a real Android phone yet:**
 - The 3D walks (camp, garden, bazaar, cove): touch, joystick, speed.
 - The Taurus garden layout with five beds (PR 117).
 - Stella's voice by ear. Needs a fresh APK: every PR builds one (GitHub Actions > Android APK > artifact). APKs from 18/12 still have the old robotic voice order.
+- Room-first layout with Your Starlings under the room (PR 132), and the robe colour in the walks (PR 133).
 - Watering animation, auras, Rising pin glow, crate finds, robe tint, the new realm map and room-first layout.
 
-**Not built yet:** earning rules (chart goals, noon check-ins), room art for crate finds, rename of the "Deadmau5 Head" keepsake, sculpted Starlings from Tripo (needs credits; see docs/3D-MODEL-WISHLIST.md).
+**Not built yet:** earning rules (chart goals, noon check-ins), room art for crate finds, sculpted Starlings from Tripo (needs credits; see docs/3D-MODEL-WISHLIST.md).
 
 **Known gaps:** no CI runs the test suite (only the Android build and the Cloudflare build). Run `npm test` yourself before asking to merge.
 
@@ -200,7 +202,13 @@ Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.de
 - Tested: tsc clean; vitest 927 passed, 54 skipped; the 11 browser test files couldn't run (no Chrome in the container). Not looked at in a browser or on a phone; tune the 0.34 tint strength or ROBE_TOP if it looks off.
 - Next: earning rules (chart goals, noon check-ins), room art for crate finds.
 
-### 20/12/2026 · Claude · Robe colour in the island walks + Strobe Mask keepsake
+### 20/12/2026 · Claude · Room first, Starlings under it, Changelog to the footer (PR 132, merged on Ruby's go)
+- Changed: Ruby's screenshot ask. The Sky & Room card is first in the page source; while a Starling is open the Your Starlings strip moves in right under it (placeRosterStrip in src/room/rosterStrip.ts, called from render() in src/app.ts); on the hatch form it sits above the page as before. The header Changelog link is gone; the footer link at the very bottom stays (changelog moves to Discord). Light mode stays in the header.
+- Where: index.html, src/app.ts, src/room/rosterStrip.ts, src/room/gallery.css, src/style.css; tests/roster-placement.test.ts, changelog.test.ts, companion-layout.test.ts.
+- Tested: tsc clean; vitest 930 passed, 54 skipped; the 11 browser test files couldn't run (no Chrome here). Not checked on a phone.
+- Next: see PR 133 below.
+
+### 20/12/2026 · Claude · Robe colour in the island walks + Strobe Mask keepsake (PR 133, merged on Ruby's go)
 - Changed: the Zodiac robe colour now shows on the Starling in all island walks (camp, garden, bazaar, cove). Pisces' 2nd keepsake renamed "Strobe Mask" (Ruby's pick; the old placeholder named a real artist), id pisces-strobe-mask. Pisces isn't released, so no saves hold the old id.
 - Where: src/islands/robes.ts (robedSprite: tints a copy, never the shared sprite cache), campWalk.ts, shoreWalk.ts, coveWalk.ts, islandActivityUi.ts (walker.robe), src/room/roomUi.ts; islands.json, PHASE-6-ROADMAP.md; tests/robes.test.ts and three registry/keepsake tests.
 - Tested: tsc clean; vitest 929 passed, 54 skipped; 11 browser files need Chrome. Not checked in a walk on a phone.

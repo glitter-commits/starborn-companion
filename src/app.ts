@@ -19,7 +19,7 @@ import { TOPICS } from "./phone/phoneCopy";
 import { mountPhone } from "./phone/phoneUi";
 import { mountRoom } from "./room/roomUi";
 import { deviceStore, emptyPrefs, loadAvatarPrefs, sourcesForStarling } from "./room/avatarStore";
-import { mountRosterStrip } from "./room/rosterStrip";
+import { mountRosterStrip, placeRosterStrip } from "./room/rosterStrip";
 import { composeDaily } from "./reading";
 import { dayNumber } from "./seed";
 import { rosterStatusFor } from "./status";
@@ -535,9 +535,13 @@ function mount(): void {
     return daily;
   }
 
+  const mainEl = qs<HTMLElement>("#main");
+  const placeRoster = (inRoom: boolean): void => placeRosterStrip(rosterNav, qs<HTMLElement>("#homeCard"), mainEl, inRoom);
+
   function render(): void {
     renderRoster();
     const companion = current();
+    placeRoster(view !== "hatch" && !!companion);
     if (view === "hatch" || !companion) {
       hatch.hidden = false;
       companionSection.hidden = true;
