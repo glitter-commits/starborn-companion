@@ -1647,7 +1647,7 @@ img.pr-held[hidden] { display: none; }
 .shade-groups { display: contents; }
 
 /* ---------- Report a bug: a quiet footer link and a small gentle form ---------- */
-.site-footer .footer-link {
+.site-footer .footer-link, .restore-hint .footer-link {
   min-height: 44px;
   padding: 0;
   border: 0;
@@ -1659,7 +1659,7 @@ img.pr-held[hidden] { display: none; }
   align-items: center;
   cursor: pointer;
 }
-.site-footer .footer-link:focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }
+.site-footer .footer-link:focus-visible, .restore-hint .footer-link:focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }
 
 .bug-dialog {
   width: min(520px, calc(100% - 24px));
@@ -1682,3 +1682,21 @@ img.pr-held[hidden] { display: none; }
 .bug-form .field .hint { font-weight: 400; }
 .bug-thanks { margin: 0; font-size: 17px; }
 .bug-done .button { justify-self: start; }
+
+/* "Save my Starling" word-code backup panel (src/backup/backupUi.ts). Reuses the bug dialog frame. */
+.backup-body { max-height: min(86vh, 760px); overflow-y: auto; }
+.backup-explain { display: grid; gap: 8px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; }
+.backup-explain p { font-size: 16px; line-height: 1.5; }
+.backup-section { display: grid; gap: 10px; justify-items: start; }
+.backup-subtitle { margin: 0; font-size: 17px; color: var(--gold); }
+.backup-status { font-size: 16px; }
+.backup-status:empty { display: none; }
+.backup-code, .backup-confirm { display: grid; gap: 10px; justify-items: start; width: 100%; }
+.backup-code[hidden], .backup-confirm[hidden] { display: none; }
+.backup-words { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; counter-reset: word; }
+.backup-words li { counter-increment: word; padding: 8px 14px; border: 1.5px solid var(--gold); border-radius: 999px; font-size: 20px; font-weight: 600; letter-spacing: 0.02em; }
+.backup-words li::before { content: counter(word) ". "; font-size: 14px; font-weight: 400; opacity: 0.8; }
+.backup-restore { display: grid; gap: 10px; width: 100%; }
+.backup-restore input { font-size: 18px; }
+.restore-hint { margin-top: 14px; }
+.restore-hint .footer-link { min-height: 44px; text-decoration: underline; text-align: left; }
