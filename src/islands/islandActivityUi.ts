@@ -10,7 +10,7 @@ import { grantKeepsakes, inventoryItems, loadInventory, saveInventory } from "./
 import { islandFor } from "./islandConfig";
 import { BACKDROP_MODEL, CAKE_MODEL, COOKIE_MODEL, INSIDE_MODEL, COTTAGE_MODEL, CROPS, WELL_MODEL, cropFor, dayKey, harvest, loadGarden, plant, plotView, saveGarden, water, type CropId, type GardenSave } from "./garden";
 import * as C from "./islandActivityCopy";
-import { BAZAAR_CATEGORIES, BAZAAR_PRODUCTS, dailyMarket, scoutLetter, shopPrice, coinCount, productFor, WANTED_BONUS, postcards, postcardSheet, STALL_GOODS, availableSeedPackets, isProductOwned, isUnlocked, purchaseProduct, sellGood, stallPrice, stallStock, wantedToday, type BazaarProduct, type StallGood } from "./bazaar";
+import { BAZAAR_CATEGORIES, BAZAAR_PRODUCTS, dailyMarket, scoutLetter, shopPrice, coinCount, productFor, WANTED_BONUS, postcards, postcardSheet, STALL_GOODS, availableSeedPackets, isProductOwned, isUnlocked, needLabel, purchaseProduct, sellGood, stallPrice, stallStock, wantedToday, type BazaarProduct, type StallGood } from "./bazaar";
 import { loadBazaar, saveBazaar, type BazaarWallet } from "./bazaarStore";
 import { auraProgress, chooseAura, wornAura } from "./auras";
 import { portalPasses } from "./portals";
@@ -20,6 +20,8 @@ import { ARCHIPELAGO_NAME, type IslandActivity, type Shore, zoneFor } from "./sh
 
 export type ActivityDeps = {
   walker?: { moon: number; sun: number };
+  /** This Starling's Sun and Rising signs, for the wares that need its own sign coin. */
+  natal?: { sun: number; rising: number };
   store: KeyValueStore | null;
   now: () => Date;
   companionId?: string;
@@ -456,10 +458,10 @@ function renderBazaar(root: HTMLElement, deps: ActivityDeps): () => void {
       draw();
       return;
     }
-    const result = purchaseProduct(saved, mystery?"seed-surprise":product.id, deps.companionId, dayKey(deps.now()), wallet.balance);
+    const result = purchaseProduct(saved, mystery?"seed-surprise":product.id, deps.companionId, dayKey(deps.now()), wallet.balance, deps.natal);
     if (!result.ok) {
       message = result.reason === "owned" ? C.BAZAAR_NOT_OWNED
-        : result.reason === "locked" ? C.fill(C.BAZAAR_LOCKED, { need: product.requires?.label ?? "" })
+        : result.reason === "locked" ? C.fill(C.BAZAAR_LOCKED, { need: needLabel(product, deps.natal) })
         : result.reason === "funds" ? C.BAZAAR_NO_FUNDS
           : C.BAZAAR_PURCHASE_INVALID;
       draw();
@@ -564,11 +566,11 @@ function renderBazaar(root: HTMLElement, deps: ActivityDeps): () => void {
       const status = !saved ? C.BAZAAR_LEDGER_ERROR
         : !wallet ? C.BAZAAR_WALLET_ERROR
           : owned ? C.BAZAAR_OWNED
-            : !isUnlocked(saved, product) ? C.fill(C.BAZAAR_LOCKED, { need: product.requires?.label ?? "" })
+            : !isUnlocked(saved, product, deps.natal) ? C.fill(C.BAZAAR_LOCKED, { need: needLabel(product, deps.natal) })
             : wallet.balance < price ? C.fill(C.BAZAAR_NEED, { amount: price - wallet.balance })
               : "";
       const action = button(owned ? C.BAZAAR_OWNED : C.fill(C.BAZAAR_BUY, { price }), () => buy(product));
-      action.disabled = !saved || !wallet || owned || !isUnlocked(saved, product) || wallet.balance < price;
+      action.disabled = !saved || !wallet || owned || !isUnlocked(saved, product, deps.natal) || wallet.balance < price;
       action.classList.add("isl-bazaar-buy");
       item.append(product.category === "postcards" ? postcardArt(product.id, product.name, "isl-bazaar-image") : image, copy, action);
       if (status) item.append(el("p", "hint isl-bazaar-status", status));

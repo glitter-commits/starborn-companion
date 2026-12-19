@@ -121,9 +121,16 @@ Rebuild map into v2 clusters, rename "Deadmau5 Head" keepsake, Cherry Cove clust
 - Elemental Room Auras were reverted off this branch only so this could ship alone. They come back, with the Outer Shore Portal Pass, in the next PR (needs Ruby's go).
 - Vitest green, build green. Not checked on a real phone.
 
-## 19/12/2026: Elemental Room Auras + Outer Shore Portal Pass (PR open, not merged, needs Ruby's go)
+## 19/12/2026: Elemental Room Auras + Outer Shore Portal Pass (PR 125, merged 19/12 on Ruby's go, auto-deploys)
 - Both from the Shop & Economy Bible v2 (PDF text is in project files uploads; pdftotext reads it).
 - Auras: owning all three island coins of one element earns it, free. Fire = Aries, Leo, Sagittarius; Earth = Taurus, Virgo, Capricorn; Air = Gemini, Libra, Aquarius; Water = Cancer, Scorpio, Pisces. The Mint tab shows progress and Wear in the room / Take off. src/islands/auras.ts (choice saved under starborn.aura.v1); the room gets data-aura on .pr-frame (src/style.css).
 - Portal Pass: free at Send it with Scout. Owning the coin of a shore that is not released attunes its portal and shows a glimpse (its postcard art and line). src/islands/portals.ts. It does NOT open the shore: islands still open only via RELEASED_ISLANDS, because the eight outer shores have nothing built yet.
 - Tests: tests/auras.test.ts, tests/portals.test.ts. Neither has been looked at in a browser or on a phone; tune aura colours in style.css if too strong or faint.
 - Still to build from v2: Celestial Transit Charm (12 shards, natal Sun coin, +1 daily goal shards), Luminous Rising Pin (8 shards, Rising sign coin), crate contents, robe effects, earning rules. Then Stella's voice and the v2 clustered map.
+
+## 19/12/2026: Celestial Transit Charm + Luminous Rising Pin (PR open, not merged, needs Ruby's go)
+- Transit Charm (The Mint, 12 shards): needs the coin of the Starling's own Sun sign. From the day it is bought, every daily goal reward earns 1 extra shard (a "|charm" receipt added in walletWithBazaar, src/islands/bazaarStore.ts).
+- Rising Pin (Tidepool Trade, 8 shards): needs the Rising sign coin. The Rising charm in the painted room glows pearl (data-rising-pin on .pr-frame, src/style.css).
+- Wares use `natal: "sun" | "rising"` in src/islands/bazaar.ts; isUnlocked / purchaseProduct take the Starling's signs (ActivityDeps.natal, set in roomUi.ts). camp-demo.html passes no signs, so both stay locked there.
+- Tests: tests/natal-wares.test.ts. Vitest 969/969, build green. Not looked at in a browser or on a phone.
+- Still to build: Mystery Tidepool Crate contents, Zodiac robe effect, Stella's voice, v2 clustered map. Free branch previews: https://claude-project-thread-k5qeie.starborn-companion.pages.dev shows whatever is on this thread's branch.

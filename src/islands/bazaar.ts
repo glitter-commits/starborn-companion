@@ -16,6 +16,8 @@ export type BazaarProduct = {
   repeatable: boolean;
   /** Island coins needed first (any of them), and how many. From the Shop & Economy Bible v2. */
   requires?: { tokens: readonly string[]; count: number; label: string };
+  /** Needs the coin of this Starling's own Sun or Rising sign (Celestial Transit Charm, Luminous Rising Pin). */
+  natal?: "sun" | "rising";
   /** Retired from the shelves in v2; kept so earlier purchases still resolve. */
   retired?: boolean;
 };
@@ -127,6 +129,7 @@ const retiredWares: BazaarProduct[] = ([
 /** The shopkeepers' own wares, from the Shop & Economy Bible v2 (19/12/2026). Some need an island coin from The Mint first. */
 const shopWares: BazaarProduct[] = [
   { id: "mint-coin-case", name: "12-Slot Wall Coin Case", category: "keepsakes", price: 10, description: "A velvet-lined walnut frame for your Starling's room wall, to show off the island coins you collect.", requires: { tokens: TOKENS, count: 1, label: "any island coin" } },
+  { id: "mint-transit-charm", name: "Celestial Transit Charm", category: "keepsakes", price: 12, description: "A glowing star-medallion tuned to your Starling's birth chart. Every daily goal reward earns 1 extra star-shard.", natal: "sun" },
   { id: "sage-coastal-herbs", name: "Coastal Herb & Ivy Mix", category: "seeds", price: 4, description: "Starter trailing vines and fragrant rosemary pots that thrive on any Starling windowsill." },
   { id: "sage-sakura-bonsai", name: "Cherry Cove Sakura Bonsai", category: "seeds", price: 8, description: "A miniature pink blossom tree from Cherry Cove that sheds soft petals in your Starling's room.", requires: { tokens: [token("cancer")], count: 1, label: "the Cherry Cove coin" } },
   { id: "sage-mini-palm", name: "Nova Atoll Mini-Palm", category: "seeds", price: 8, description: "A breezy tropical palm sapling from the glass city on the tide.", requires: { tokens: [token("aquarius")], count: 1, label: "the Nova Atoll coin" } },
@@ -135,13 +138,30 @@ const shopWares: BazaarProduct[] = [
   { id: "scout-postmark-album", name: "Wayfarer's Postmark Album", category: "postcards", price: 9, description: "A keepsake binder for every postcard you send and receive, alongside your archipelago travel log.", requires: { tokens: TOKENS, count: 3, label: "3 island coins" } },
   { id: "pearl-mystery-crate", name: "Mystery Tidepool Crate", category: "curios", price: 10, description: "A sealed driftwood crate holding a random piece of painted room furniture, a rug or wall art.", repeatable: true },
   { id: "pearl-zodiac-robe", name: "Zodiac Starling Robe", category: "curios", price: 12, description: "A custom embroidered robe and hairstyle themed after an island coin in your collection.", requires: { tokens: TOKENS, count: 1, label: "any island coin" } },
+  { id: "pearl-rising-pin", name: "Luminous Rising Pin", category: "curios", price: 8, description: "A pin of Silverfin Lagoon mother-of-pearl for your Starling's Rising sign. Its charm takes on a pearly glow.", natal: "rising" },
 ].map((ware) => ({ image: null, repeatable: false, ...ware }) as BazaarProduct);
 
+/** This Starling's Sun and Rising signs, 0 Aries to 11 Pisces. */
+export type NatalSigns = { sun: number; rising: number };
+
+/** What a ware needs first, in words, or "" when it needs nothing. */
+export function needLabel(product: BazaarProduct, natal?: NatalSigns): string {
+  if (product.requires) return product.requires.label;
+  if (!product.natal) return "";
+  const coin = natal ? islandCoins[natal[product.natal]] : undefined;
+  const which = product.natal === "sun" ? "Sun" : "Rising";
+  return coin ? "the " + coin.name + " (your Starling's " + which + " sign)" : "your Starling's " + which + " sign coin";
+}
+
 /** Whether a ware's coin requirement is met. Wares with no requirement are always open. */
-export function isUnlocked(save: BazaarSave, product: BazaarProduct): boolean {
+export function isUnlocked(save: BazaarSave, product: BazaarProduct, natal?: NatalSigns): boolean {
+  const owned = new Set(save.purchases.map((purchase) => purchase.productId));
+  if (product.natal) {
+    const coin = natal ? islandCoins[natal[product.natal]] : undefined;
+    return !!coin && owned.has(coin.id);
+  }
   const need = product.requires;
   if (!need) return true;
-  const owned = new Set(save.purchases.map((purchase) => purchase.productId));
   return need.tokens.filter((id) => owned.has(id)).length >= need.count;
 }
 
@@ -203,6 +223,7 @@ export function purchaseProduct(
   companionId: string,
   date: string,
   balance: number,
+  natal?: NatalSigns,
 ): PurchaseResult {
   const mystery=productId==="seed-surprise";
   const product=mystery?seeds[Math.floor(Math.random()*seeds.length)]:productFor(productId);
@@ -211,7 +232,7 @@ export function purchaseProduct(
   }
   if (isProductOwned(save, product)) return { ok: false, reason: "owned" };
   if (product.retired) return { ok: false, reason: "missing" };
-  if (!isUnlocked(save, product)) return { ok: false, reason: "locked" };
+  if (!isUnlocked(save, product, natal)) return { ok: false, reason: "locked" };
   const price=mystery?2:shopPrice(product,save,date);
   if (balance < price) return { ok: false, reason: "funds" };
   const purchaseId = `purchase-${save.purchases.length + 1}`;

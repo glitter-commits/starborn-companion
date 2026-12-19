@@ -57,6 +57,8 @@ export type HomeContext = {
   islands?: { model: IslandMapModel; activityDeps?: ActivityDeps };
   /** The Elemental Room Aura being worn (fire, earth, air, water), earned with island coins. */
   aura?: string | null;
+  /** This Starling wears the Luminous Rising Pin: its Rising charm glows pearl. */
+  risingPin?: boolean;
 };
 
 type Disposer = { dispose(): void };
@@ -479,6 +481,7 @@ function paintRoom(stage: HTMLElement, side: HTMLElement, ctx: HomeContext, mode
   stage.dataset.closeup = picker.open && scene.avatarVisible ? "true" : "false";
   pilotView = paintPilot(stage, scene, name);
   if (ctx.aura) pilotView.frame.dataset.aura = ctx.aura;
+  if (ctx.risingPin) pilotView.frame.dataset.risingPin = "true";
   void mode;
 }
 
