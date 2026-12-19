@@ -220,3 +220,7 @@ Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.de
 - Conflict resolved against PRs 132 and 133: retain room-first layout, roster under the room, robe rendering and Strobe Mask rename, and one footer-only Changelog link as the last link.
 - Where: index.html, src/style.css, src/room/roomUi.ts and layout/sky tests. No changes to artwork or saves.
 - Source markup validated; original checks passed per Ruby's screenshot. Re-run npm test and check mobile rendering on the resolved branch before merge. No merge or deploy.
+
+## 19/12/2026: Earning rules spec (docs only)
+- New docs/EARNING-RULES.md: the Bible v2 earning rules (chart goal +5 to +8, noon check-in +3, mini-games +2 to +4, sell +2 to +5), what the code pays today, and the three gaps for Ruby to decide.
+- No payout changed in this PR. Next step waits on Ruby's choice of numbers.
