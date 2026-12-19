@@ -24,4 +24,4 @@ npm run android:release
 
 This runs `build:mobile` (the site without `admin/`), syncs it into the Android project, checks the bundle (no admin page, no zips, no 0-byte `cordova.js`, no sample `world.json`) and builds `android/app/build/outputs/apk/release/app-release.apk`.
 
-Without a keystore the release APK is built unsigned instead of failing.
+Without a keystore the release build stops with an error. It never produces an unsigned APK or AAB.

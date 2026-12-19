@@ -29,8 +29,11 @@ Add four repository secrets (Settings > Secrets and variables > Actions):
 - `STARBORN_KEYSTORE_BASE64`: `base64 -w0 starborn-release.jks`
 - `STARBORN_KEYSTORE_PASSWORD`, `STARBORN_KEY_ALIAS`, `STARBORN_KEY_PASSWORD`
 
-The Android APK workflow then also builds a signed release APK and AAB. Without the secrets it skips that step and
-still builds the debug APK.
+Pull requests only ever build the debug APK: the release step never runs on a pull request, so PR code cannot reach
+the keystore. Push an `app-v*` tag or run the workflow by hand (Actions > Android APK > Run workflow) to build the
+signed release APK and AAB. If any of the four secrets is missing, that run fails instead of skipping. The workflow
+then checks with `apksigner` and `jarsigner` that both files are signed with the release key (not the debug key)
+before uploading them as `starborn-companion-release`.
 
 ## Bundle guardrails
 
