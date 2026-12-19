@@ -4,6 +4,7 @@ import type { IslandLife } from "../island";
 import { dayBand, rosterStatusFor } from "../status";
 import type { Companion, KeyValueStore } from "../storage";
 import { zonedClock } from "../time";
+import { SPEECH_PRIVACY_NOTE } from "../speechPrivacy";
 import { LOCK_FIRST, LOCK_SHOWN, lockMoreLine, newCountLine, TOPICS, WALLET_NOTE } from "./phoneCopy";
 import { newSince, phoneLife, type PhoneLife } from "./phoneLife";
 import { forgetCompanion, loadPhone, markOpened, savePhone, type PhoneSave } from "./phoneStore";
@@ -27,6 +28,7 @@ export type PhoneDeps = {
   /** Phone restyle P4 (new): the Sky icon scrolls to the Sky & Room card (#homeCard). */
   openSky: () => void;
 };
+
 
 type Screen = "lock" | "home" | "notes" | "calendar" | "photos" | "wallet" | "feed" | "settings" | "diary" | "goal" | "sky";
 type AppScreen = Exclude<Screen, "lock" | "home">;
@@ -725,6 +727,12 @@ export function mountPhone(deps: PhoneDeps): PhoneHandle {
     }
     row.append(set);
     list.append(row);
+    const privacyRow = el("li", "phone-row");
+    privacyRow.append(el("p", "phone-legend", "Privacy"), el("p", "", SPEECH_PRIVACY_NOTE));
+    const link = el("a", "", "Read the privacy policy");
+    link.href = "./privacy.html";
+    privacyRow.append(link);
+    list.append(privacyRow);
     host.append(list);
   }
 

@@ -1,0 +1,2 @@
+/** Settings > Privacy on the phone: how talking on a call is turned into text (Play Data Safety disclosure). */
+export const SPEECH_PRIVACY_NOTE = "When you talk on a call, your phone or browser turns your voice into text. On most Android phones and in Chrome that is Google's speech service, which may send the audio to Google. Starborn never gets the audio. Type on the call instead if you'd rather not use it.";
