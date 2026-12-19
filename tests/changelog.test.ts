@@ -11,10 +11,13 @@ describe("changelog", () => {
   const index = readFileSync(path.resolve("index.html"), "utf8");
   const privacy = readFileSync(path.resolve("public/privacy.html"), "utf8");
 
-  it("is linked from the hatchery and the privacy page", () => {
+  it("is linked from the page footer and the privacy page, not the header", () => {
     expect(index).toContain('href="./changelog.html"');
     expect(index).toContain('href="./privacy.html"');
-    expect(index).toContain('aria-label="Site"');
+    // Ruby, 19/12/2026: the changelog moves to Discord, so the app keeps only the footer link at the very bottom.
+    const header = index.slice(index.indexOf('<header class="site-header">'), index.indexOf("</header>"));
+    expect(header).not.toContain("changelog");
+    expect(index.indexOf('href="./changelog.html"')).toBeGreaterThan(index.indexOf('<footer class="site-footer">'));
     expect(privacy).toContain('href="./changelog.html"');
     expect(page).toContain('href="./privacy.html"');
     expect(page).toContain('href="./"');
