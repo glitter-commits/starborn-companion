@@ -198,5 +198,5 @@ Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.de
 ### 19/12/2026 · Claude · Zodiac Starling Robe effect (PR 131, draft)
 - Changed: a Starling who bought the robe at Tidepool Trade wears it in the colours of one owned island coin. Pearl's tab lists one button per owned coin (and Take off); the room tints the lower half of the painted sprite in that island's colour. Hairstyle not done (needs art).
 - Where: src/islands/robes.ts (themes, pick saved per Starling under starborn.robe.v1, tintRobe), src/room/pilotRoom.ts, roomView.ts, roomUi.ts, islandActivityUi.ts, islandMap.css; tests/robes.test.ts.
-- Tested: not run here (packages not installed in this container). Run `npm test` before merging. Not looked at in a browser or on a phone; tune the 0.34 tint strength or ROBE_TOP if it looks off.
+- Tested: tsc clean; vitest 927 passed, 54 skipped; the 11 browser test files couldn't run (no Chrome in the container). Not looked at in a browser or on a phone; tune the 0.34 tint strength or ROBE_TOP if it looks off.
 - Next: earning rules (chart goals, noon check-ins), room art for crate finds.
