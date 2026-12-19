@@ -114,9 +114,16 @@ Rebuild map into v2 clusters, rename "Deadmau5 Head" keepsake, Cherry Cove clust
 - Tests: tests/walker3d.test.ts. Shots in project files: starborn-shots/3d-walker-*.png (headless Chrome, phone size).
 - Not checked on a real phone. Idea for later: a proper rigged Starling model (Tripo) if Ruby wants more detail than the simple figure.
 
-## 19/12/2026: painted Starling sprites back in the walks (Ruby: "put them back til we upgrade", "Deploy when done")
+## 19/12/2026: painted Starling sprites back in the walks (PR 124, merged 19/12 on Ruby's "Deploy when done", auto-deploys)
 - The walks show the painted sprite again. The 3D figure from PR 123 stays in the repo behind a switch: WALKER_3D in src/islands/walker3d.ts (false). Preview on one device with localStorage starborn.walker3d = "1".
 - Kept from PR 123: the lower camera. The camera swing only runs with the 3D figure.
 - Ruby wants sculpted Starlings from Tripo but has no credits. The ranked list with ready-to-paste prompts and how to plug them in: docs/3D-MODEL-WISHLIST.md. Nothing generated yet.
 - Elemental Room Auras were reverted off this branch only so this could ship alone. They come back, with the Outer Shore Portal Pass, in the next PR (needs Ruby's go).
 - Vitest green, build green. Not checked on a real phone.
+
+## 19/12/2026: Elemental Room Auras + Outer Shore Portal Pass (PR open, not merged, needs Ruby's go)
+- Both from the Shop & Economy Bible v2 (PDF text is in project files uploads; pdftotext reads it).
+- Auras: owning all three island coins of one element earns it, free. Fire = Aries, Leo, Sagittarius; Earth = Taurus, Virgo, Capricorn; Air = Gemini, Libra, Aquarius; Water = Cancer, Scorpio, Pisces. The Mint tab shows progress and Wear in the room / Take off. src/islands/auras.ts (choice saved under starborn.aura.v1); the room gets data-aura on .pr-frame (src/style.css).
+- Portal Pass: free at Send it with Scout. Owning the coin of a shore that is not released attunes its portal and shows a glimpse (its postcard art and line). src/islands/portals.ts. It does NOT open the shore: islands still open only via RELEASED_ISLANDS, because the eight outer shores have nothing built yet.
+- Tests: tests/auras.test.ts, tests/portals.test.ts. Neither has been looked at in a browser or on a phone; tune aura colours in style.css if too strong or faint.
+- Still to build from v2: Celestial Transit Charm (12 shards, natal Sun coin, +1 daily goal shards), Luminous Rising Pin (8 shards, Rising sign coin), crate contents, robe effects, earning rules. Then Stella's voice and the v2 clustered map.
