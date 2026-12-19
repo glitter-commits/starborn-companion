@@ -36,3 +36,19 @@ The Standard licence needs no credit, but the model may only be used inside the 
 Village buildings by jeebs, [simple low poly village buildings](https://sketchfab.com/3d-models/simple-low-poly-village-buildings-e38eae59fb714c9fa56e55f24298a566), CC BY 4.0. Four buildings extracted, repositioned and scaled in village.glb.
 
 climb-crystals.glb: six clusters from the same Crystal Pack (CC BY 4.0), cut down, WebP textures, meshopt; recoloured in code (silver, gold, clear, blue, purple, green).
+
+## Batch 2 and 3 (19/12/2026, CC BY 4.0 unless noted)
+
+Optimised for the web (meshes simplified, textures resized to WebP, meshopt).
+
+| File | Title | Artist | Source |
+| --- | --- | --- | --- |
+| garden/feast.glb | A large Meal | charalamboscharalambous8 | https://sketchfab.com/3d-models/a-large-meal-ef97d9919d744498b37887038d323024 |
+| garden/tiny-living.glb | TinyLivingPack | Irene | https://sketchfab.com/3d-models/tinylivingpack-e192841259554d1cabb08c7a8180be9f |
+| garden/iso-rooms.glb | Low Poly Isometric Rooms | Brynn | https://sketchfab.com/3d-models/low-poly-isometric-rooms-d53af0ad289a403598ee2cb41d84608b |
+| bazaar/medieval-houses.glb | full pack stylized Medieval houses | sferix | https://sketchfab.com/3d-models/full-pack-stylized-medieval-houses-a24db68736424d3fb09caa8a96e59a06 |
+| garden/painted-forest.glb | Hand painted forest (Sketchfab Standard licence: in-app use only, no credit needed) | Pasha | https://sketchfab.com/3d-models/hand-painted-forest-8f52416156d24fefb577d6244d7aca7e |
+
+## Original Starborn models (*/starborn/*.glb)
+
+Made for Starborn (generated with trimesh, from the starborn-lowpoly and starborn-hd-dioramas zips Ruby uploaded on 19/12/2026). No third-party licence. They use vertex colours and no normals, so load them with `MeshStandardMaterial({ vertexColors: true, flatShading: true })`.
