@@ -224,3 +224,11 @@ Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.de
 ## 19/12/2026: Earning rules spec (docs only)
 - New docs/EARNING-RULES.md: the Bible v2 earning rules (chart goal +5 to +8, noon check-in +3, mini-games +2 to +4, sell +2 to +5), what the code pays today, and the three gaps for Ruby to decide.
 - No payout changed in this PR. Next step waits on Ruby's choice of numbers.
+
+## 19/12/2026: Daily check-in pays +3 (code)
+- The daily wallet earn in src/phone/phoneLife.ts is now a fixed +3 (was a random 2 to 4). This stands in for the noon sky check-in.
+- Chart-goal steps keep their +10 calm milestone. Not changed.
+- Mini-games are not built, so no payout for them.
+- Known: 5 browser and layout tests fail on main without this change (companion-layout x2, phase4c-centrepiece x1, starling-roster-gallery x2). Not fixed in this PR.
+- Also in this PR: the room-first rule (`#homeCard { order: -1 }`) was missing on main after PR 134, so it is restored here. The flat-view style test now points at `.home-nav #homeFlat`.
+- Fixed: the 390px sideways scroll came from the companion column sizing to the room scene (726px). `.layout` now uses `minmax(0, 1fr)`. Both roster-gallery tests pass.
