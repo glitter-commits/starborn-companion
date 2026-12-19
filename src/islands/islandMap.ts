@@ -10,8 +10,8 @@
  */
 import { ISLANDS } from "./islandConfig";
 import type { IslandId } from "./islandSave";
-import { MAP_ARIA, MAP_INTRO, MAP_TITLE, PIN_CLOSED_ARIA, PIN_OPEN_ARIA, STATE_CLOSED, STATE_OPEN, fillMap } from "./islandMapCopy";
-import { RELEASED_ISLANDS, isIslandReleased } from "./islandRelease";
+import { MAP_ARIA, MAP_INTRO, MAP_TITLE, PIN_CLOSED_ARIA, PIN_OPEN_ARIA, PIN_SOON_ARIA, SOON_BANNER, STATE_CLOSED, STATE_OPEN, STATE_SOON, fillMap } from "./islandMapCopy";
+import { OPENING_SOON_ISLANDS, RELEASED_ISLANDS, isIslandComingNext, isIslandReleased } from "./islandRelease";
 import { renderIslandActivity, type ActivityDeps } from "./islandActivityUi";
 import { activityFor, shoreFor } from "./shores";
 
@@ -26,6 +26,8 @@ export type IslandPin = {
   stateText: string;
   /** True when the island is on the release list. */
   released: boolean;
+  /** True when the island is closed but teased with the big "Opening soon" ribbon. */
+  soon: boolean;
 };
 
 export type IslandMapModel = { pins: IslandPin[] };
@@ -34,17 +36,19 @@ export type IslandMapModel = { pins: IslandPin[] };
  * Everything the map shows: twelve coins in zodiac order, clockwise from the top. Pure, and it reads no save.
  * The release list decides which coins are open. The list argument is for tests.
  */
-export function islandMapModel(released: readonly number[] = RELEASED_ISLANDS): IslandMapModel {
+export function islandMapModel(released: readonly number[] = RELEASED_ISLANDS, soonList: readonly number[] = OPENING_SOON_ISLANDS): IslandMapModel {
   return {
     pins: ISLANDS.map((island): IslandPin => {
       const open = isIslandReleased(island.index, released);
+      const soon = isIslandComingNext(island.index, released, soonList);
       return {
         id: island.id,
         index: island.index,
         name: island.name,
-        label: fillMap(open ? PIN_OPEN_ARIA : PIN_CLOSED_ARIA, { island: island.name }),
-        stateText: open ? STATE_OPEN : STATE_CLOSED,
+        label: fillMap(open ? PIN_OPEN_ARIA : soon ? PIN_SOON_ARIA : PIN_CLOSED_ARIA, { island: island.name }),
+        stateText: open ? STATE_OPEN : soon ? STATE_SOON : STATE_CLOSED,
         released: open,
+        soon,
       };
     }),
   };
@@ -127,6 +131,7 @@ export function renderIslandMap(stage: HTMLElement, side: HTMLElement, model: Is
     freeActivity();
     freeActivity = () => undefined;
     detail.replaceChildren(el("p", "isl-detail-name", pin.name), el("p", "isl-detail-state", pin.stateText));
+    if (pin.soon) detail.append(el("p", "isl-soon-banner", SOON_BANNER));
     detail.dataset.island = pin.id;
     if (pin.released) freeActivity = renderIslandActivity(detail, shoreFor(pin.index), activityFor(pin), activityDeps);
   };
@@ -141,11 +146,20 @@ export function renderIslandMap(stage: HTMLElement, side: HTMLElement, model: Is
     button.type = "button";
     button.dataset.island = pin.id;
     button.dataset.released = pin.released ? "true" : "false";
+    if (pin.soon) {
+      button.dataset.soon = "true";
+      item.classList.add("isl-item-soon");
+    }
     button.setAttribute("aria-label", pin.label);
     button.setAttribute("aria-pressed", "false");
     const copy = el("span", "isl-copy");
     copy.append(el("span", "isl-name", pin.name), el("span", "isl-state", pin.stateText));
     button.append(coinArt(pin), copy);
+    if (pin.soon) {
+      const ribbon = el("span", "isl-soon-ribbon", SOON_BANNER);
+      ribbon.setAttribute("aria-hidden", "true");
+      button.append(ribbon);
+    }
     button.addEventListener("click", () => {
       select(pin);
       detail.scrollIntoView?.({ block: "nearest" });
