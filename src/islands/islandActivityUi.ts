@@ -3,7 +3,7 @@
  * the camp on Aries). Builds DOM and reads or writes only its own small saves (garden.ts, camp.ts).
  * The 3D peek is a lazy chunk (modelPeek.ts), loaded only when WebGL is there. Without it the card works the same.
  */
-import { coveComplete, coveKey, coveLine, readCove, shells, fishing, stops as coveStops } from "./cove";
+import { coveComplete, coveKey, coveLine, landRare, rareToday, rareWaiting, readCove, shells, fishing, stops as coveStops } from "./cove";
 import type { KeyValueStore } from "../storage";
 import { CAMP_MODEL, CRATER_SKY, CRYSTAL_MODEL, FLAME, FLAME_MATERIALS, TOAST_MS, VOLCANO_ART, campSky, crackReady, loadCamp, openCrack, recordToast, saveCamp, stoke, stokedTonight, toastResult } from "./camp";
 import { grantKeepsakes, inventoryItems, loadInventory, saveInventory } from "./inventory";
@@ -404,7 +404,7 @@ function renderBazaar(root: HTMLElement, deps: ActivityDeps): () => void {
       return;
     }
     const store = deps.store ?? memoryStore;
-    const result = sellGood(saved, good.id, deps.companionId, dayKey(deps.now()), loadGarden(store), loadCamp(store));
+    const result = sellGood(saved, good.id, deps.companionId, dayKey(deps.now()), loadGarden(store), loadCamp(store), readCove(store));
     if (!result.ok) {
       message = result.reason === "stock" ? C.STALL_NONE_LEFT : C.BAZAAR_PURCHASE_INVALID;
       draw();
@@ -426,6 +426,7 @@ function renderBazaar(root: HTMLElement, deps: ActivityDeps): () => void {
     const wanted = wantedToday(today);
     const garden = loadGarden(store);
     const camp = loadCamp(store);
+    const cove = readCove(store);
     const head = el("li", "isl-bazaar-product isl-stall-wanted");
     head.append(el("p", "hint", C.fill(C.STALL_WANTED, { visitor: wanted.visitor, good: wanted.good.name })));
     const rows = STALL_GOODS.map((good) => {
@@ -438,7 +439,7 @@ function renderBazaar(root: HTMLElement, deps: ActivityDeps): () => void {
       image.height = 56;
       image.loading = "lazy";
       image.decoding = "async";
-      const stock = saved ? stallStock(saved, garden, camp, good.id) : 0;
+      const stock = saved ? stallStock(saved, garden, camp, good.id, cove) : 0;
       const price = stallPrice(good, today);
       const copy = el("div", "isl-bazaar-copy");
       copy.append(el("h5", "isl-bazaar-name", good.name), el("p", "hint isl-bazaar-stock", C.fill(C.BAZAAR_STOCK, { count: stock })));
@@ -637,6 +638,7 @@ function renderBazaar(root: HTMLElement, deps: ActivityDeps): () => void {
   });
 }
 
+const aOrAn=(name:string):string=>(/^[aeiou]/i.test(name)?"an ":"a ")+name;
 function renderCove(root:HTMLElement,deps:ActivityDeps):()=>void{
   const store=deps.store??memoryStore;
   const summary=el("p","isl-act-caption");
@@ -649,7 +651,7 @@ function renderCove(root:HTMLElement,deps:ActivityDeps):()=>void{
   let timer:ReturnType<typeof setTimeout>|undefined;
   function show(){
     const data=readCove(store);
-    summary.textContent=data?"Shells "+data.shells.length+"/3 · "+fishing.map((name,i)=>name+" × "+data.catches[i]).join(" · "):"Couldn’t read your cove collection.";
+    summary.textContent=data?"Shells "+data.shells.length+"/3 · "+fishing.map((name,i)=>name+" × "+data.catches[i]).join(" · ")+" · Rare catches × "+(data.rare?.length??0):"Couldn’t read your cove collection.";
     if(data&&coveComplete(data))summary.textContent+=" · Cove collection complete ✦";
   }
   function visit(i:number){
@@ -662,7 +664,9 @@ function renderCove(root:HTMLElement,deps:ActivityDeps):()=>void{
       catch{feedback.textContent="Couldn’t save this find. Please try again.";return false;}
     }
     if(i===0){
-      feedback.textContent=coveLine("jetty")+" Cast your line. Reel in when the float dips.";
+      const day=dayKey(deps.now());
+      feedback.textContent=coveLine("jetty")+" Cast your line. Reel in when the float dips."+
+        (rareWaiting(data,day)?" Today’s rare catch: "+aOrAn(rareToday(day))+". The first fish you land today is it.":"");
       const cast=button("Cast",()=>{
         cast.disabled=true;
         cast.textContent="Waiting for a bite…";
@@ -675,9 +679,14 @@ function renderCove(root:HTMLElement,deps:ActivityDeps):()=>void{
           float.classList.add("bite");
           actions.replaceChildren(float,button("Reel in!",()=>{
             clearTimeout(timer);
+            const rare=rareWaiting(data,day);
             const fish=Math.floor(Math.random()*fishing.length);
-            data.catches[fish]++;
-            if(persist()){feedback.textContent="You landed a "+fishing[fish]+"!";announceTended("fish");}
+            if(rare)Object.assign(data,landRare(data,day));
+            else data.catches[fish]++;
+            if(persist()){
+              feedback.textContent=rare?"Today’s rare catch! You landed "+aOrAn(rareToday(day))+". Pearl’s stall pays extra for it.":"You landed a "+fishing[fish]+"!";
+              announceTended("fish");
+            }
             actions.replaceChildren(button("Fish again",retry));
           }));
           timer=setTimeout(()=>{

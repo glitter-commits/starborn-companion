@@ -258,3 +258,9 @@ Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.de
 - Doing an island chore (water, stoke, crack, sell, fish, new shell) gives that day +0.02 goal credit (TEND_BONUS, stacks with a cheer) and a thank-you line in that day's diary (.care-note). First chore per day per Starling. Code: src/tended.ts, island screens fire a "starborn:tended" window event, app.ts saves it on the showing Starling as companion.tendedDates (optional field, cleaned in storage.ts). Tests: tests/tended.test.ts.
 - Coming Soon cards IV and V reworded (robes and friend visits are live): "More outfits & a wardrobe", "Gifts for friends".
 - Next from the review: Cherry Cove daily rare catch, then shorter first scroll. Room art for purchases needs art from Ruby.
+
+### 19/12/2026 · Claude · Cherry Cove rare catch of the day (PR below)
+- PR 142 (chores your Starling notices, Coming Soon card) merged on Ruby's go: 4f58197, live.
+- One rare fish a day (RARE_FISH, rareToday in src/islands/cove.ts, 7-day cycle, same for everyone). The first fish you land each day is it; saved as cove save `rare` (dates). Old saves load with rare: [].
+- Pearl's stall sells "Rare catch from Cherry Cove" for 8 star-shards (STALL_GOODS, stallStock/sellGood take an optional cove). Adding the good shifts which good is "wanted" each day.
+- Tests: tests/cove-rare.test.ts. Next: shorter first scroll.
