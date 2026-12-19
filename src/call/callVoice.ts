@@ -78,7 +78,12 @@ export function browserVoiceDeps(scope: typeof globalThis = globalThis): VoiceDe
 }
 
 /** line is the engine recipe for the words (template ids and parameters). The server rebuilds the line from it; no text is sent. */
-export type LineOptions = SpeakOptions & { voice: VoiceId; line: LineSpec | null };
+export type LineOptions = SpeakOptions & {
+  voice: VoiceId;
+  line: LineSpec | null;
+  /** Says the line another way when the server voice cannot (the Android app passes the phone's own voice). Defaults to the browser voice. */
+  fallback?: (onEnd: () => void) => void;
+};
 
 let restUntil = 0;
 let current: { cancel(): void } | null = null;
@@ -110,7 +115,12 @@ export function speakLine(env: SpeechEnv, text: string, options: LineOptions, on
     return false;
   }
   const recipe = options.line;
-  if (!deps || !recipe || line.length > VOICE_MAX_CHARS || serverVoiceResting(deps.now())) return speak(env, text, options, onEnd);
+  const sayOtherwise = (done: () => void): boolean => {
+    if (!options.fallback) return speak(env, text, options, done);
+    options.fallback(done);
+    return true;
+  };
+  if (!deps || !recipe || line.length > VOICE_MAX_CHARS || serverVoiceResting(deps.now())) return sayOtherwise(onEnd);
 
   current?.cancel();
   let finished = false;
@@ -137,7 +147,7 @@ export function speakLine(env: SpeechEnv, text: string, options: LineOptions, on
     if (cancelled || finished) return;
     restUntil = deps.now() + VOICE_REST_MS;
     playing = null;
-    speak(env, text, options, finish);
+    sayOtherwise(finish);
   };
 
   const speed = clampSpeed(options.rate);

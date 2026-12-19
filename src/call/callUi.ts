@@ -371,8 +371,7 @@ export function openCall(host: CallHost): void {
     const endPlayback = () => {
       if (token === playback && phase === "live") setSpeaker("idle");
     };
-    // A tap can start device speech immediately, even when delayed playback was blocked.
-    const webPlayback = () => speakLine(env, reply.spoken, {
+    const lineOptions = {
       onStart: start,
       rate: voice.rate, pitch: voice.pitch, muted: false,
       voice: voiceForElement(voice.element), line: reply.line,
@@ -381,14 +380,24 @@ export function openCall(host: CallHost): void {
           ? "Voice playback failed. Check your device’s speech settings or try another browser."
           : "Voice playback failed. Tap Hear again to retry.";
       },
-    }, endPlayback, manual && support.speak ? null : voiceDeps);
-    if (device) stopDevice = playDeviceVoice(device, reply.spoken, voice.rate, event => {
-      if (token !== playback) return;
-      nextVoice.hidden = (event.count ?? 0) < 2;
-      nextVoice.textContent = "Next voice (" + ((event.index ?? 0) + 1) + "/" + event.count + ")";
-      start();
-    }, endPlayback, webPlayback, next);
-    else webPlayback();
+    };
+    const browserVoice = (end: () => void): void => {
+      speakLine(env, reply.spoken, lineOptions, end, null);
+    };
+    // The phone's own voice (Android app). It falls back to the browser voice if the engine fails.
+    const phoneVoice = (end: () => void): void => {
+      if (!device) return browserVoice(end);
+      stopDevice = playDeviceVoice(device, reply.spoken, voice.rate, event => {
+        if (token !== playback) return;
+        nextVoice.hidden = (event.count ?? 0) < 2;
+        nextVoice.textContent = "Next voice (" + ((event.index ?? 0) + 1) + "/" + event.count + ")";
+        start();
+      }, end, () => browserVoice(end), next);
+    };
+    // Next voice steps through the phone's own voices, so it goes straight to them.
+    if (device && next) return phoneVoice(endPlayback);
+    // The server voice comes first, also on Hear again. The phone's own voice (or the browser's) is the safety net.
+    speakLine(env, reply.spoken, { ...lineOptions, fallback: device ? phoneVoice : undefined }, endPlayback, voiceDeps);
   }
 
   // ---- mic consent ----
