@@ -4,7 +4,7 @@ Claude, GPT/Codex, Copilot, Gemini, Cursor: these rules are the same for all of 
 
 ## Start and finish
 1. **Read `HANDOVER.md` first.** It says what is live, what is open and what comes next.
-2. **When you finish, update `HANDOVER.md`** (what you changed, PR links, what's left) in the same PR as your work. Write it before you run out of usage.
+2. **After every finished task (not just at the end), add a short note of about 5 lines to `HANDOVER.md`**: date, what you changed, PR link, what's left. Put it in the same PR as the work. Some AIs can't see their usage, so never save it for later.
 
 ## House rules
 - **No merge to main and no deploy without Ruby's explicit "go" / "deploy".** Open a PR and stop.
