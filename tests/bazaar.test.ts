@@ -1,3 +1,5 @@
+import { existsSync } from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { emptyGarden, plant } from "../src/islands/garden";
 import { BAZAAR_PRODUCTS, STALL_GOODS, WANTED_BONUS, availableSeedPackets, purchaseProduct, sellGood, stallPrice, stallStock, wantedToday } from "../src/islands/bazaar";
@@ -124,5 +126,15 @@ it("offers twelve distinct collectible postcards without reusing the map coins",
   for (const card of cards) {
     expect(card.image).toBe("art/islands/postcards.webp");
     expect(card.repeatable).toBe(false);
+  }
+});
+
+it("sells the twelve island coins as keepsakes, each with its own picture", () => {
+  const coins = BAZAAR_PRODUCTS.filter(product => product.id.startsWith("token-"));
+  expect(coins).toHaveLength(12);
+  for (const coin of coins) {
+    expect(coin.category).toBe("keepsakes");
+    expect(coin.repeatable).toBe(false);
+    expect(existsSync(path.join("public", coin.image!))).toBe(true);
   }
 });
