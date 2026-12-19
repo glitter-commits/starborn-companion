@@ -273,3 +273,8 @@ Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.de
 - PR 143 (Cherry Cove rare catch) merged on Ruby's go: 019237e, live.
 - The Colours picker is now "Dress them: colours and charms" (SHADE_TITLE) and starts folded shut (pickerOpen = false in src/room/roomView.ts), so the room, goal and islands come first. Opening it still zooms in on the Starling.
 - Browser test head-body-toggle opens the panel first. Last item from the Families of fun review; room art for crate finds waits on art from Ruby.
+
+### 19/12/2026 · Claude · Browser vs phone note (PR below)
+- New docs/BROWSER-VS-PHONE.md with desktop (1440) vs phone (390) screenshot pairs in docs/browser-vs-phone/. No app code changed.
+- Main gaps: desktop is one wide column, room scene is taller than the window, picture cards look empty, Phone pill covers the room art, joystick shows with a mouse.
+- Proposed (Ruby: "use sidebars for desktop"): left sidebar nav from ~1000 px, room capped to window height, phone layout unchanged. Not built; waiting on Ruby.
