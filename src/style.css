@@ -1354,21 +1354,6 @@ img.pr-held[hidden] { display: none; }
   animation: pr-mote-float 7s ease-in-out infinite alternate;
 }
 @keyframes pr-mote-float { from { transform: translate(0, 0); opacity: 0.25; } to { transform: translate(0.8cqw, -1.6cqw); opacity: 0.9; } }
-/* Elemental Room Auras (earned with three island coins of one element). A soft wash of colour over the room,
-   and the floor ring and motes take the element's colour. Still under reduced motion. */
-.pr-frame[data-aura] .pr-inner::after {
-  content: ""; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen;
-  background: radial-gradient(ellipse at 50% 78%, var(--aura-a) 0%, var(--aura-b) 38%, transparent 72%);
-  animation: pr-aura-breathe 6s ease-in-out infinite alternate;
-}
-.pr-frame[data-aura="fire"] { --aura-a: rgba(255, 140, 60, 0.42); --aura-b: rgba(255, 80, 40, 0.16); --aura-ring: #ff9a4a; }
-.pr-frame[data-aura="earth"] { --aura-a: rgba(140, 210, 110, 0.38); --aura-b: rgba(90, 150, 70, 0.15); --aura-ring: #9fd67a; }
-.pr-frame[data-aura="air"] { --aura-a: rgba(235, 225, 255, 0.4); --aura-b: rgba(190, 170, 255, 0.16); --aura-ring: #e3d8ff; }
-.pr-frame[data-aura="water"] { --aura-a: rgba(90, 190, 255, 0.4); --aura-b: rgba(60, 110, 230, 0.16); --aura-ring: #7fd0ff; }
-.pr-frame[data-aura] .pr-glow::before { border-color: var(--aura-ring); filter: drop-shadow(0 0 1cqw var(--aura-ring)); }
-.pr-frame[data-aura] .pr-glow-mote { background: radial-gradient(circle, #fff 0%, var(--aura-ring) 45%, transparent 75%); width: 1.2cqw; height: 1.2cqw; }
-@keyframes pr-aura-breathe { from { opacity: 0.65; } to { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .pr-frame[data-aura] .pr-inner::after { animation: none; } }
 .pilot-group { display: grid; gap: 8px; padding: 8px 0; border-top: 1px dashed var(--line); border-bottom: 1px dashed var(--line); }
 
 

@@ -15,7 +15,6 @@ import "../islands/tonightsSky.css";
 import { islandMapModel } from "../islands/islandMap";
 import { phoneLife } from "../phone/phoneLife";
 import { loadBazaar, walletWithBazaar } from "../islands/bazaarStore";
-import { wornAura } from "../islands/auras";
 
 /** Same sentence as LOADING_3D. Kept here so the visit lines stay out of this bundle. */
 const ROOM_LOADING = "Setting up the room…";
@@ -145,7 +144,6 @@ export function mountRoom(deps: RoomDeps): { refresh(): void; view(): HomeView }
           },
         },
       } : {}),
-      aura: wornAura(store ?? undefined),
       current: companion,
       roster: deps.roster(),
       friends: friendPins(),

@@ -12,7 +12,6 @@ import { BACKDROP_MODEL, CAKE_MODEL, COOKIE_MODEL, INSIDE_MODEL, COTTAGE_MODEL, 
 import * as C from "./islandActivityCopy";
 import { BAZAAR_CATEGORIES, BAZAAR_PRODUCTS, dailyMarket, scoutLetter, shopPrice, coinCount, productFor, WANTED_BONUS, postcards, postcardSheet, STALL_GOODS, availableSeedPackets, isProductOwned, isUnlocked, purchaseProduct, sellGood, stallPrice, stallStock, wantedToday, type BazaarProduct, type StallGood } from "./bazaar";
 import { loadBazaar, saveBazaar, type BazaarWallet } from "./bazaarStore";
-import { auraProgress, chooseAura, wornAura } from "./auras";
 import { SHOPS, keeperLine, type ShopId } from "./shops";
 import type { ModelPeek } from "./modelPeek";
 import { ARCHIPELAGO_NAME, type IslandActivity, type Shore, zoneFor } from "./shores";
@@ -493,23 +492,6 @@ function renderBazaar(root: HTMLElement, deps: ActivityDeps): () => void {
       const count=coinCount(saved);
       offer.append(el("strong","",count+" / 12 island coins · "+deal.coin.name+" is 3 shards off today"),
         el("span","",count===12?"Full set! You’re a Master Collector.":count>=3?"Collector reward · 1 extra shard off every island coin.":"Collect three island coins for a permanent discount."));
-      // Elemental Room Auras: three coins of one element light up the Starling's room.
-      const worn=wornAura(deps.store);
-      const auras=el("div","isl-auras");
-      auras.append(el("strong","","Elemental room auras"));
-      for(const aura of auraProgress(saved)){
-        const row=el("p","isl-aura");
-        row.dataset.aura=aura.id;
-        row.append(el("span","",aura.name+" aura · "+aura.owned+" / 3 coins"+(aura.earned?" · "+aura.line:"")));
-        if(aura.earned){
-          const on=worn===aura.id;
-          const wear=button(on?"Take off":"Wear in the room",()=>{chooseAura(deps.store,on?"off":aura.id);message=on?"The "+aura.name+" aura is put away.":"Your Starling’s room now glows with the "+aura.name+" aura.";draw();});
-          wear.setAttribute("aria-pressed",on?"true":"false");
-          row.append(wear);
-        }
-        auras.append(row);
-      }
-      offer.append(auras);
     }else if(category==="seeds"){
       const surprise=button("Mystery packet · 2 shards",()=>buy(deal.seed,true));
       surprise.disabled=!wallet||!saved||wallet.balance<2;

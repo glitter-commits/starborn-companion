@@ -55,8 +55,6 @@ export type HomeContext = {
   onHatch?: () => void;
   /** Phase 6.4: the island map, drawn when view is "islands". */
   islands?: { model: IslandMapModel; activityDeps?: ActivityDeps };
-  /** The Elemental Room Aura being worn (fire, earth, air, water), earned with island coins. */
-  aura?: string | null;
 };
 
 type Disposer = { dispose(): void };
@@ -478,7 +476,6 @@ function paintRoom(stage: HTMLElement, side: HTMLElement, ctx: HomeContext, mode
   side.append(facts, picker, note);
   stage.dataset.closeup = picker.open && scene.avatarVisible ? "true" : "false";
   pilotView = paintPilot(stage, scene, name);
-  if (ctx.aura) pilotView.frame.dataset.aura = ctx.aura;
   void mode;
 }
 

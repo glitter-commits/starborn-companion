@@ -329,8 +329,3 @@ button.isl-preview-btn { padding:0; background:none; border:0; cursor:zoom-in }
 
 /* The sea chart button. Styled here so it looks right before the chart (voyage.css) has loaded. */
 .sea-start { width: 100%; min-height: 44px; margin: 8px auto; padding: 8px 15px; cursor: pointer; color: #261531; background: #ffcf80; border: 1px solid #e8b463; border-radius: 24px; font: 600 14px system-ui; }
-
-/* Elemental room auras at The Mint. */
-.isl-auras { display: grid; gap: 4px; margin-top: 6px; }
-.isl-aura { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; margin: 0; }
-.isl-aura button { min-height: 44px; }
