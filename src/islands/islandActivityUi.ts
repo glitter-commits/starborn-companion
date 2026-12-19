@@ -3,7 +3,7 @@
  * the camp on Aries). Builds DOM and reads or writes only its own small saves (garden.ts, camp.ts).
  * The 3D peek is a lazy chunk (modelPeek.ts), loaded only when WebGL is there. Without it the card works the same.
  */
-import { coveKey, readCove, shells, fishing, stops as coveStops } from "./cove";
+import { coveComplete, coveKey, readCove, shells, fishing, stops as coveStops } from "./cove";
 import type { KeyValueStore } from "../storage";
 import { CAMP_MODEL, CRATER_SKY, CRYSTAL_MODEL, FLAME, FLAME_MATERIALS, TOAST_MS, VOLCANO_ART, campSky, crackReady, loadCamp, openCrack, recordToast, saveCamp, stoke, stokedTonight, toastResult } from "./camp";
 import { grantKeepsakes, inventoryItems, loadInventory, saveInventory } from "./inventory";
@@ -85,7 +85,7 @@ function peekBox(alt: string): { node: HTMLElement; show(url: string, tints?: Re
   };
 }
 
-import { market, type ShoreWalk } from "./shorePath";
+import { BED5_STOP, market, type ShoreWalk } from "./shorePath";
 
 function addTrail(root:HTMLElement,deps:ActivityDeps,kind:ShoreWalk|"cove",interact:(i:number)=>HTMLElement[],models=():string[]=>[]){
   if(!hasWebGL()) return ()=>{};
@@ -268,10 +268,10 @@ function renderGarden(root: HTMLElement, deps: ActivityDeps): () => void {
     if(i===4){
       filled=true;
       showScene(WELL_MODEL);
-      const status=el("p","isl-act-caption","Watering can full. You have enough for all four beds this visit.");
+      const status=el("p","isl-act-caption","Watering can full. You have enough for all five beds this visit.");
       return [backdrop.node,status];
     }
-    selected=i;
+    selected=i===BED5_STOP?4:i;
     note="";
     draw();
     return [caption,actions,basket];
@@ -571,7 +571,8 @@ function renderCove(root:HTMLElement,deps:ActivityDeps):()=>void{
   let timer:ReturnType<typeof setTimeout>|undefined;
   function show(){
     const data=readCove(store);
-    summary.textContent=data?"Shells "+data.shells.length+"/3 · "+fishing.map((name,i)=>name+" × "+data.catches[i]).join(" · "):"Couldn’t read your cove collection.";
+    summary.textContent=data?"Shells "+data.shells.length+"/3 · "+fishing.map((name,i)=>name+" × "+data.catches[i]).join(" · "):"Couldn’t read your cove collection."
+    if(data&&coveComplete(data))summary.textContent+=" · Cove collection complete ✦";
   }
   function visit(i:number){
     clearTimeout(timer);

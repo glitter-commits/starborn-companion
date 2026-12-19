@@ -2,7 +2,7 @@ import * as T from "three";
 import { wearableSprite } from "../room/spriteArt";
 import { loadPart } from "../room/gltfParts";
 import { COTTAGE_MODEL, WELL_MODEL } from "./garden";
-import { beds, market, stalls, shorePath, type ShoreWalk } from "./shorePath";
+import { market, plotSpots, stalls, shorePath, type ShoreWalk } from "./shorePath";
 import { runWalk } from "./runWalk";
 import { SHOPS } from "./shops";
 
@@ -95,7 +95,7 @@ export async function openShore(root:HTMLElement,kind:ShoreWalk,look={moon:11,su
       current[i]=url;
       planted[i]?.removeFromParent();
       if(url) void loadPart("./"+url).then(asset=>{
-        if(alive && current[i]===url) planted[i]=place(asset,beds[i][0],beds[i][1],1.22,.16);
+        if(alive && current[i]===url) planted[i]=place(asset,plotSpots[i][0],plotSpots[i][1],1.22,.16);
       }).catch(()=>{current[i]="";});
     });
   }
@@ -111,11 +111,11 @@ export async function openShore(root:HTMLElement,kind:ShoreWalk,look={moon:11,su
     }
     for(const side of [-1,1])for(let i=0;i<17;i++){
       const x=side*(.95+.33*Math.sin(i)**2),z=3.38-i*.43;
-      if(Math.abs(z)<.6||Math.abs(z+3.1)<.54||Math.abs(Math.abs(z)-1.6)<.83) continue;
+      if(Math.abs(z)<.6||Math.abs(z+3.1)<.54||Math.abs(Math.abs(z)-1.6)<.83||(side<0&&Math.abs(z-3)<.83)) continue;
       shape(x,.1,z,.24,.16,.24,0x49853b,true);
       shape(x,.24,z,.11,.093,.11,i%2?0xff9374:0xffefab,true);
     }
-    for(const [x,z] of beds.slice(0,4)){
+    for(const [x,z] of plotSpots){
       shape(x,.07,z,1.85,.14,1.32,0x693524);
       for(const side of [-1,1]){
         shape(x,.12,z+side*.68,1.98,.23,.09,0xac6032);
@@ -250,7 +250,7 @@ export async function openShore(root:HTMLElement,kind:ShoreWalk,look={moon:11,su
       shape(side*.77,.8,-1,.24,.08,.24,wood);
     }
   }
-  const labels=garden?["Bed 1","Bed 2","Bed 3","Bed 4","Draw water","Enter cottage","Have tea","Outside"]:
+  const labels=garden?["Bed 1","Bed 2","Bed 3","Bed 4","Draw water","Enter cottage","Have tea","Outside","Bed 5"]:
     ["The Mint","Vines by Sage","Send it with Scout","Tidepool Trade"];
   return runWalk(root,scene,land,art,{
     ...path,title:garden?"Prosperity Gardens":"Jojo’s Bazaar",home:"Back to start",

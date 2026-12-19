@@ -1,5 +1,5 @@
 import { expect,it } from "vitest";
-import { covePath, readCove } from "../src/islands/cove";
+import { coveComplete, covePath, readCove } from "../src/islands/cove";
 import { availableSeedPackets, coinCount, dailyMarket, islandCoins, postcards, purchaseProduct, scoutLetter, shopPrice } from "../src/islands/bazaar";
 import { emptyBazaar } from "../src/islands/bazaarStore";
 import { emptyGarden } from "../src/islands/garden";
@@ -49,4 +49,10 @@ it("reveals a plantable mystery packet and has twelve distinct letters",()=>{
   const id=result.save.purchases[0].productId;
   expect(availableSeedPackets(result.save,emptyGarden(),id.slice(5) as Parameters<typeof availableSeedPackets>[2])).toBe(2);
   expect(new Set(postcards.map(card=>scoutLetter(card.id))).size).toBe(12);
+});
+
+it("marks the cove collection complete only with every shell and every fish",()=>{
+  expect(coveComplete({shells:[0,1,2],catches:[1,2,1],chest:false})).toBe(true);
+  expect(coveComplete({shells:[0,1],catches:[1,2,1],chest:true})).toBe(false);
+  expect(coveComplete({shells:[0,1,2],catches:[1,0,3],chest:true})).toBe(false);
 });

@@ -167,12 +167,12 @@ describe("island cards", () => {
     return side;
   }
 
-  it("Taurus shows the shore, the zone and four garden plots with seeds to plant", () => {
+  it("Taurus shows the shore, the zone and five garden plots with seeds to plant", () => {
     const side = tap(1);
     expect(side.querySelector(".isl-detail-state").textContent).toBe("Open");
     expect(side.querySelector(".isl-shore-desc").textContent).toContain("garden");
     expect(side.querySelector(".isl-activity").dataset.activity).toBe("garden");
-    expect(side.querySelectorAll(".isl-plot")).toHaveLength(4);
+    expect(side.querySelectorAll(".isl-plot")).toHaveLength(5);
     expect(side.querySelectorAll(".isl-act-actions button")).toHaveLength(CROPS.length);
   });
 
@@ -262,5 +262,18 @@ describe("wording and assets", () => {
       // The meadow, cottage and well are whole scenes, so they get a larger cap than a single crop or prop.
       expect(statSync(full).size, file).toBeLessThan([BACKDROP_MODEL, COTTAGE_MODEL, WELL_MODEL, INSIDE_MODEL].includes(file) ? 650_000 : 250_000);
     }
+  });
+});
+
+describe("five Taurus plots", () => {
+  it("loads an old four-plot save with an empty fifth plot", () => {
+    const store = new Map<string, string>();
+    const kv = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) };
+    const old = { v: 1, plots: [{ crop: "wheat", stage: 2, plantedDay: "2026-12-18", wateredDay: null }, {}, {}, {}], basket: {}, seedUse: {} };
+    kv.setItem(GARDEN_KEY, JSON.stringify(old));
+    const save = loadGarden(kv);
+    expect(save.plots).toHaveLength(5);
+    expect(save.plots[0].crop).toBe("wheat");
+    expect(save.plots[4].crop).toBeNull();
   });
 });

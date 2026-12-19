@@ -42,3 +42,7 @@ export function covePath(){
     }
   };
 }
+/** All three shells found and each fish landed at least once. */
+export function coveComplete(save:CoveSave):boolean{
+  return shells.every((_,i)=>save.shells.includes(i))&&save.catches.every(n=>n>0);
+}

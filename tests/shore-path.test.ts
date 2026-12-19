@@ -60,3 +60,10 @@ it("lets the Starling walk from the shop door to the counter and back on a level
   path.setInside(false);
   expect(path.elevation(0,1.6)).toBeGreaterThan(0);
 });
+
+it("reaches the fifth bed by the gate and picks the nearest bed",()=>{
+  const player=visit("garden");
+  player.walk(-1,0,16);
+  expect(player.walk(0,0,0)).toBe(8);
+  expect(player.at().x).toBeGreaterThan(-1);
+});
