@@ -726,6 +726,11 @@ input, select, textarea {
   line-height: 1.2;
 }
 
+/* Tucked while the page scrolls down (tuckDockOnScroll in phoneUi.ts); back on scroll up. */
+.phone-dock-pill { transition: opacity 0.2s ease; }
+.phone-dock-pill.phone-dock-tucked { opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .phone-dock-pill { transition: none; } }
+
 .phone-dock-icon { width: 30px; height: 30px; flex: none; }
 .phone-dock-icon-body { fill: currentColor; }
 .phone-dock-icon-screen { fill: var(--pill-bg); }

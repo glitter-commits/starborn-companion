@@ -6,6 +6,7 @@ import { COTTAGE_MODEL, WELL_MODEL } from "./garden";
 import { COTTAGE, GARDEN_PLOTS, bedSoil, beds, market, stalls, shorePath, type ShoreWalk } from "./shorePath";
 import { runWalk } from "./runWalk";
 import { SHOPS } from "./shops";
+import { walkHow } from "./walkHint";
 
 /** A hanging wooden sign with the shop and keeper names, drawn on a canvas. */
 function shopSign(name:string,keeper:string,tint:string){
@@ -294,7 +295,7 @@ export async function openShore(root:HTMLElement,kind:ShoreWalk,look:{moon:numbe
   return runWalk(root,scene,land,art,{
     ...path,title:garden?"Prosperity Gardens":"Jojo’s Bazaar",home:"Back to start",
     label:i=>garden?labels[i]:i===7?"Return to the bridges":i===6?"Talk to "+SHOPS[market[shop]].keeper:"Enter · "+labels[i],
-    hint:()=>path.indoors()?(garden?"Tea table ↑ · Garden ↓":"Counter ↑ · Exit ↓"):garden?"Drag or WASD · Well and cottage ↑":"Drag or WASD · Walk up to a shop",
+    hint:()=>path.indoors()?(garden?"Tea table ↑ · Garden ↓":"Counter ↑ · Exit ↓"):garden?walkHow()+" · Well and cottage ↑":walkHow()+" · Walk up to a shop",
     distance:()=>!garden&&!path.indoors()?1.34:1,
     reset:()=>interior(false),
     transition(i,p){

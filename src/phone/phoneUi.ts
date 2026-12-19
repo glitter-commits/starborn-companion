@@ -190,6 +190,23 @@ function authorShade(author: string): number {
   return hash % 4;
 }
 
+/**
+ * The floating Phone pill tucks away while the page scrolls down, so it stops sitting on top of buttons,
+ * and comes back on any scroll up, near the top, or at the bottom of the page.
+ */
+function tuckDockOnScroll(pill: HTMLElement | null): void {
+  if (!pill || typeof window === "undefined") return;
+  let lastY = window.scrollY;
+  window.addEventListener("scroll", () => {
+    const y = window.scrollY;
+    const atBottom = window.innerHeight + y >= document.documentElement.scrollHeight - 24;
+    const tuck = y > 120 && y > lastY && !atBottom;
+    if (Math.abs(y - lastY) > 4 || !tuck) pill.classList.toggle("phone-dock-tucked", tuck);
+    lastY = y;
+  }, { passive: true });
+  pill.addEventListener("focus", () => pill.classList.remove("phone-dock-tucked"));
+}
+
 export function mountPhone(deps: PhoneDeps): PhoneHandle {
   const button = document.querySelector<HTMLButtonElement>("#phoneBtn");
   const badge = document.querySelector<HTMLElement>("#phoneNew");
@@ -213,6 +230,7 @@ export function mountPhone(deps: PhoneDeps): PhoneHandle {
   let openedBefore: string | null = null;
   let clockTimer = 0;
   if (dialog) dialog.dataset.phoneTheme = theme;
+  tuckDockOnScroll(button);
 
   function persist(): void {
     if (!savePhone(deps.store, save)) deps.announce("This browser did not keep that. It will stay until you close the tab.");
