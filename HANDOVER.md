@@ -265,6 +265,10 @@ Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.de
 - Pearl's stall sells "Rare catch from Cherry Cove" for 8 star-shards (STALL_GOODS, stallStock/sellGood take an optional cove). Adding the good shifts which good is "wanted" each day.
 - Tests: tests/cove-rare.test.ts. Next: shorter first scroll.
 
+### 19/12/2026 · Claude · Brighter painted shop signs at Jojo's Bazaar
+- The four stall signs were already in the walk but looked faded (night fog + tone mapping dulled them). Repainted in src/islands/shoreWalk.ts: plank board, shop-colour frame, gold studs, outlined lettering, ignores fog so it stays bright; hung on gold chains.
+- Each shop interior now has its own sign above the back shelves (swaps with the shop you enter).
+- Prices, save IDs and keeper lines unchanged. npm test 998/998, build OK. PR open, no merge without Ruby's go.
 ### 19/12/2026 · Claude · Shorter first scroll: Dress them panel starts folded (PR below)
 - PR 143 (Cherry Cove rare catch) merged on Ruby's go: 019237e, live.
 - The Colours picker is now "Dress them: colours and charms" (SHADE_TITLE) and starts folded shut (pickerOpen = false in src/room/roomView.ts), so the room, goal and islands come first. Opening it still zooms in on the Starling.

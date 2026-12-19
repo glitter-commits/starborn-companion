@@ -8,20 +8,40 @@ import { runWalk } from "./runWalk";
 import { SHOPS } from "./shops";
 import { walkHow } from "./walkHint";
 
-/** A hanging wooden sign with the shop and keeper names, drawn on a canvas. */
+/** A painted wooden shop sign with the shop and keeper names, drawn on a canvas.
+ *  It ignores fog and tone mapping so the paint stays bright and readable at night. */
 function shopSign(name:string,keeper:string,tint:string){
   const canvas=document.createElement("canvas");
-  canvas.width=512; canvas.height=192;
+  canvas.width=512; canvas.height=208;
   const g=canvas.getContext("2d");
   if(g){
-    g.fillStyle="#6b3a22"; g.fillRect(0,0,512,192);
-    g.strokeStyle=tint; g.lineWidth=14; g.strokeRect(7,7,498,178);
-    g.fillStyle="#ffe6ad"; g.textAlign="center";
-    g.font="bold 54px Georgia, serif"; g.fillText(name,256,92,470);
-    g.font="italic 34px Georgia, serif"; g.fillText(keeper,256,150,470);
+    const board=(x:number,y:number,w:number,h:number,r:number)=>{
+      g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r);
+      g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath();
+    };
+    board(4,4,504,200,30); g.fillStyle=tint; g.fill();
+    board(18,18,476,172,20); g.fillStyle="#8a4b29"; g.fill();
+    // Painted planks with a little grain.
+    g.save(); board(18,18,476,172,20); g.clip();
+    for(let y=18;y<190;y+=43){
+      g.fillStyle=(y/43)%2<1?"#9c5a31":"#8f502b"; g.fillRect(18,y,476,43);
+      g.fillStyle="rgba(60,25,10,.35)"; g.fillRect(18,y,476,3);
+      g.strokeStyle="rgba(255,220,170,.12)"; g.lineWidth=2;
+      g.beginPath(); g.moveTo(40,y+22); g.bezierCurveTo(180,y+14,320,y+30,470,y+20); g.stroke();
+    }
+    g.restore();
+    g.fillStyle="#ffd25e";
+    for(const [x,y] of [[34,34],[478,34],[34,174],[478,174]]){ g.beginPath(); g.arc(x,y,7,0,7); g.fill(); }
+    g.textAlign="center"; g.lineJoin="round";
+    g.font="bold 58px Georgia, serif"; g.lineWidth=9; g.strokeStyle="#3b1a0c";
+    g.strokeText(name,256,100,440); g.fillStyle="#fff1c8"; g.fillText(name,256,100,440);
+    g.font="italic 36px Georgia, serif"; g.lineWidth=7;
+    g.strokeText(keeper,256,158,420); g.fillStyle="#ffd25e"; g.fillText(keeper,256,158,420);
   }
-  const sprite=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(canvas),depthWrite:false}));
-  sprite.scale.set(1.9,.71,1);
+  const texture=new T.CanvasTexture(canvas);
+  texture.colorSpace=T.SRGBColorSpace;
+  const sprite=new T.Sprite(new T.SpriteMaterial({map:texture,fog:false,toneMapped:false,depthWrite:false}));
+  sprite.scale.set(2,.81,1);
   return sprite;
 }
 
@@ -182,8 +202,9 @@ export async function openShore(root:HTMLElement,kind:ShoreWalk,look:{moon:numbe
       }
       const shop=SHOPS[market[i]];
       const sign=shopSign(shop.name,shop.keeper,"#"+tint.toString(16).padStart(6,"0"));
-      sign.position.set(x,2.75,z+.3);
+      sign.position.set(x,2.8,z+.45);
       building.add(sign);
+      for(const side of [-.6,.6]) shape(x+side,2.36,z+.45,.03,.3,.03,gold);
       // The keeper stands behind the counter: body, apron and head in the shop's colour.
       shape(x,1.02,z-.3,.34,.62,.3,tint);
       shape(x,1.02,z-.13,.26,.4,.04,0xffe6ad);
@@ -199,6 +220,7 @@ export async function openShore(root:HTMLElement,kind:ShoreWalk,look:{moon:numbe
     }
   }
   const accents:T.Mesh[]=[];
+  const insideSigns:T.Sprite[]=[];
   if(garden){
     building=room;
     for(let i=-8;i<=8;i++) shape(i*.31,-.08,0,.3,.16,5.3,i%2?0xad6450:0x99533c);
@@ -240,6 +262,14 @@ export async function openShore(root:HTMLElement,kind:ShoreWalk,look:{moon:numbe
         accents.push(item);
       }
     }
+    market.forEach((id,i)=>{
+      const tint=["#c74262","#1aa998","#5a6bd8","#ec782d"][i];
+      const sign=shopSign(SHOPS[id].name,SHOPS[id].keeper,tint);
+      sign.position.set(0,2.75,-2.45);
+      sign.scale.multiplyScalar(1.1);
+      room.add(sign);
+      insideSigns.push(sign);
+    });
     shape(0,.35,-1,2,.7,.65,wood);
     shape(0,.71,-1,2.15,.09,.78,0xe9a664);
     for(const side of [-1,1]){
@@ -309,6 +339,7 @@ export async function openShore(root:HTMLElement,kind:ShoreWalk,look:{moon:numbe
           shop=i;
           accents.forEach((mesh,j)=>mesh.visible=Math.floor(j/3)===shop);
           keepers.forEach((sprite,j)=>sprite.visible=j===shop);
+          insideSigns.forEach((sprite,j)=>sprite.visible=j===shop);
           interior(true);
           p.x=0;p.z=1.42;
         }
