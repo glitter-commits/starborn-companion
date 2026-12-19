@@ -1,17 +1,36 @@
 > **Any AI (Claude, GPT, Codex, Copilot, Gemini): read this file first, and update it at the end of your work.** Never put secret values here (token names only).
 
-# Starborn handover (18/12/2026)
+# Starborn handover (updated 19/12/2026, 21:55 AWST)
 
-Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.dev.
+Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.dev (Cloudflare Pages builds main by itself after every merge).
 
-## State
-- Merged to main: PR 89 (Aries + Taurus open), PR 90 (layout fix + Aries Inventory), PR 96 (volcano camp: lava-glow campfire, marshmallows, ember crystal hunt, crater stargazing, obsidian; Taurus meadow + mushrooms; ember crystals).
-- Merged 18/12: PR 97 — Taurus stone well, cottage, cottage Inside tab, tea treats (biscuits + cake), deep-space night sky behind Aries stargazing.
-- Merged 18/12 (7392ffa, not deployed yet): PR 100 — removes Rant at Ruby card + inline phone mock (Copilot work, saved from C:\Users\kimij\starborn-companion).
-- Live (18/12 ~18:00 UTC): main cf02d81 (includes PRs 89, 90, 96, 97 and "Balance desktop companion layout"), with /admin.
-- Merged and deployed 19/12 (main 66df82f live, https://07fd1199.starborn-companion.pages.dev): PR 108 + PR 109 - Jojo's Bazaar shops from Ruby's Shop & Shopkeeper Bible: The Mint (Penny Lane), Vines by Sage (Sage), Send it with Scout (Scout), Tidepool Trade (Pearl, beside your stall). Each has a sign, keeper lines, quest hook (hint only) and 4 wares (src/islands/shops.ts). The 3D Bazaar walk shows a sign and keeper at each stall; walking up opens that shop. Not done: PDF sign/character art, real quests.
-- Merged and deployed 19/12 (main dcb0d24 live): PR 110 (deployed 19/12, https://8aa5cd75.starborn-companion.pages.dev) - big gold OPENING SOON ribbon over Castle Freyjania on the Islands map (OPENING_SOON_ISLANDS = [5] in src/islands/islandRelease.ts; drops off by itself once Leo is on RELEASED_ISLANDS).
-- Merged 19/12 (main 853d71b, auto-deploys via Cloudflare Pages Git build): PR 111 - "Save my Starling" four-word backup code, no login (src/backup/*, server/backup.ts). D1 table `backups` (0007_backups.sql) was applied to starborn-friends by hand and recorded in d1_migrations. Never reorder src/backup/words.ts.
+## Start here: where things stand
+
+**Live now:** main at e949e75 (Cloudflare Pages check: success). The last two merges were:
+- PR 128: Stella's listening lines use the server (xAI) voice. Merged 12:53 UTC 19/12.
+- PR 129: island map in four realm cards (fire, earth, air, water) and the room shown first on load. Merged 13:08 UTC 19/12.
+
+**Open PRs, all waiting on Ruby's "go":**
+- PR 130 (this one): this handover rewrite, plus PR 116's Cherry Cove lines with its merge conflicts fixed. Supersedes PR 116 and PR 119, which can be closed once this merges.
+- PR 116 (Cherry Cove lines): could not merge any more (conflicts with PR 118's collection badge). Folded into PR 130.
+- PR 119 (HANDOVER note that PR 117 is merged): folded into PR 130.
+- PR 67 (draft, admin: mark bug reports as read): far behind main, untouched since 14/12.
+
+**Questions only Ruby can answer:**
+1. PR 129 was merged from Ruby's GitHub account at 13:08 UTC, but no "go" for it shows in the chat. Keep it live as it is, or roll it back?
+2. Your Starlings strip: move it below the room (a bigger layout change, its own PR), or leave the room under the strip as it is now?
+3. Merge PR 130 (handover + Cherry Cove lines)? Then close PR 116 and PR 119.
+4. PR 67: finish it, or close it?
+
+**Not tested on a real Android phone yet:**
+- The 3D walks (camp, garden, bazaar, cove): touch, joystick, speed.
+- The Taurus garden layout with five beds (PR 117).
+- Stella's voice by ear. Needs a fresh APK: every PR builds one (GitHub Actions > Android APK > artifact). APKs from 18/12 still have the old robotic voice order.
+- Watering animation, auras, Rising pin glow, crate finds, the new realm map and room-first layout.
+
+**Not built yet:** Zodiac robe effect, earning rules (chart goals, noon check-ins), room art for crate finds, rename of the "Deadmau5 Head" keepsake, sculpted Starlings from Tripo (needs credits; see docs/3D-MODEL-WISHLIST.md).
+
+**Known gaps:** no CI runs the test suite (only the Android build and the Cloudflare build). Run `npm test` yourself before asking to merge.
 
 ## Deploy (only when Ruby says "deploy")
 Remote Control on Ruby's PC RUBYNOVA, clone C:\Users\kimij\ai-playground\starborn-companion (never touch la-robotica).
@@ -42,9 +61,23 @@ Saved for later islands (assets-saved-for-later/):
 Set aside (can't use): Mario Kart 8 Sweet Sweet Canyon (ripped Nintendo asset).
 
 ## Next ideas
-Rebuild map into v2 clusters, rename "Deadmau5 Head" keepsake, Cherry Cove cluster placement. (Five Taurus plots: draft PR, see below.)
+Rename "Deadmau5 Head" keepsake (still in src/islands/islands.json). Map v2 clusters: done in PR 129. Five Taurus plots: done in PR 117.
 
-## 19/12/2026 update: walkable 3D islands (PR 104, open, not merged)
+## Log (oldest first)
+
+### State as of 18/12/2026
+
+Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.dev.
+
+- Merged to main: PR 89 (Aries + Taurus open), PR 90 (layout fix + Aries Inventory), PR 96 (volcano camp: lava-glow campfire, marshmallows, ember crystal hunt, crater stargazing, obsidian; Taurus meadow + mushrooms; ember crystals).
+- Merged 18/12: PR 97 — Taurus stone well, cottage, cottage Inside tab, tea treats (biscuits + cake), deep-space night sky behind Aries stargazing.
+- Merged 18/12 (7392ffa, not deployed yet): PR 100 — removes Rant at Ruby card + inline phone mock (Copilot work, saved from C:\Users\kimij\starborn-companion).
+- Live (18/12 ~18:00 UTC): main cf02d81 (includes PRs 89, 90, 96, 97 and "Balance desktop companion layout"), with /admin.
+- Merged and deployed 19/12 (main 66df82f live, https://07fd1199.starborn-companion.pages.dev): PR 108 + PR 109 - Jojo's Bazaar shops from Ruby's Shop & Shopkeeper Bible: The Mint (Penny Lane), Vines by Sage (Sage), Send it with Scout (Scout), Tidepool Trade (Pearl, beside your stall). Each has a sign, keeper lines, quest hook (hint only) and 4 wares (src/islands/shops.ts). The 3D Bazaar walk shows a sign and keeper at each stall; walking up opens that shop. Not done: PDF sign/character art, real quests.
+- Merged and deployed 19/12 (main dcb0d24 live): PR 110 (deployed 19/12, https://8aa5cd75.starborn-companion.pages.dev) - big gold OPENING SOON ribbon over Castle Freyjania on the Islands map (OPENING_SOON_ISLANDS = [5] in src/islands/islandRelease.ts; drops off by itself once Leo is on RELEASED_ISLANDS).
+- Merged 19/12 (main 853d71b, auto-deploys via Cloudflare Pages Git build): PR 111 - "Save my Starling" four-word backup code, no login (src/backup/*, server/backup.ts). D1 table `backups` (0007_backups.sql) was applied to starborn-friends by hand and recorded in d1_migrations. Never reorder src/backup/words.ts.
+
+### 19/12/2026 update: walkable 3D islands (PR 104, merged and live 19/12)
 
 - PR: https://github.com/glitter-commits/starborn-companion/pull/104 (branch claude/project-thread-qzdv1m). Needs Ruby's "go" to merge.
 - Brings in the local mount-basquiat-walk build (9552a43 + 6269541): walkable Mount Basquiat, Prosperity Gardens, Jojo's Bazaar, twelve Gemini postcards.
@@ -53,18 +86,18 @@ Rebuild map into v2 clusters, rename "Deadmau5 Head" keepsake, Cherry Cove clust
 - The Eternal model (Meleagors, CC BY) only has a "GalaxyBuilding" animation, no walk cycle: not used as the walker. The Starling sprite walks.
 - Next: test touch and speed on a real Android phone; then the archipelago map (deep-space sky suits Sienna's Comet).
 
-## 19/12/2026 deploy
+### 19/12/2026 deploy
 
 - Live = main at 9ad45d6 (PRs 104 walkable islands + tent, 105, 106 twelve island coins). Deployed by Cloudflare Pages' Git build of main (check run "Deployed successfully", deployment 43d5e1a3).
 - Coin art: public/art/coins/token-<sign>.webp; products in islandCoins (src/islands/bazaar.ts).
 
-## 19/12/2026 03:13 UTC: PR 107 merged and live
+### 19/12/2026 03:13 UTC: PR 107 merged and live
 
 - Live = main 44497d8 (Cloudflare Pages Git build: success).
 - All three open islands (Aries, Taurus, Gemini) open straight into the 3D walk when picked. The old panels sit under "Classic view (no 3D)". Code: walkFirst() in src/islands/islandActivityUi.ts.
 - The home "Now open: The islands" teaser is a swirling portal with a warp animation (index.html, src/chrome.css, portalWarp() in src/room/roomUi.ts).
 
-## 19/12/2026 07:00 UTC: Cherry Cove rescued (PR 112)
+### 19/12/2026 07:00 UTC: Cherry Cove rescued (PR 112)
 
 - GPT/Codex built it locally and ran out before writing a handover. Working copy: C:\Users\kimij\Documents\ChatGPT\STARBORN-COMPANION\islands, local branch bazaar-archipelago (commits c05be20 sea chart + walk-in shops, then Cherry Cove), based on 44497d8. Desktop\STARBORN-COMPANION\CODEX is the older walk work.
 - PR: https://github.com/glitter-commits/starborn-companion/pull/112 (branch claude/project-thread-0jzeix), merged with main PRs 108-110. Ruby said go.
@@ -73,76 +106,76 @@ Rebuild map into v2 clusters, rename "Deadmau5 Head" keepsake, Cherry Cove clust
 - Bazaar: walk-in shop interiors, keeper inside; daily activities in islandActivityUi.ts renderBazaar (dailyMarket, shopPrice, coinCount, scoutLetter in bazaar.ts). Shop names/lines from src/islands/shops.ts (main). Seeds keeper is Sage (GPT's note said Poppy; code and main say Sage).
 - Full vitest 943/943 green.
 
-## 19/12/2026: Shop & Economy Bible v2 (PR 115, merged)
+### 19/12/2026: Shop & Economy Bible v2 (PR 115, merged)
 - Ruby's v2 PDF applied to the Bazaar: all 12 island coins cost 16 star-shards at The Mint; postcards 2.
 - New wares (src/islands/bazaar.ts shopWares): Wall Coin Case (any coin), Coastal Herb & Ivy Mix, Sakura Bonsai (Cherry Cove coin), Mini-Palm (Nova Atoll coin), Waratah & Karri Planter (Karri or Waratah coin), Friend Gift Parcel Stamp, Postmark Album (3 coins), Mystery Tidepool Crate (repeatable, 10), Zodiac Starling Robe (any coin). Coin-gated wares show "Needs X from The Mint first" (isUnlocked).
 - v1 wares are retired (hidden, still resolve for old receipts). Keeper welcome/purchase/quest lines updated in shops.ts.
 - Not built yet from v2: Elemental Room Auras (Fire/Earth/Air/Water coin trios), Outer Shore Portal Pass (coins as portal keys), Celestial Transit Charm (natal Sun coin), Luminous Rising Pin (Rising sign), crate contents and robe/room effects, earning rules (chart goals, noon check-ins).
 
-## 19/12/2026: five Taurus garden plots (draft PR, not merged)
+### 19/12/2026: five Taurus garden plots (PR 117, merged by Ruby 19/12/2026)
 - Prosperity Gardens now has 5 plots, one per crop (PLOT_COUNT 5 in src/islands/garden.ts). Old 4-plot saves load with an empty fifth plot.
 - 3D walk (src/islands/shorePath.ts, shoreWalk.ts): rows moved to z 2 and -1.2, a smaller centre Bed 5 at (0,-3) ends the main path, cross path in front of it leads to the well (left) and cottage (right). Spot indices: beds 0-4, well 5, cottage 6, tea 7, door 8 (bazaar unchanged).
 - Tests: tests/shore-path.test.ts (reach every bed, way round Bed 5, no overlaps with measured well/cottage footprints), tests/island-activity.test.ts (5 plots, old-save upgrade). Vitest 900 passed; the 11 browser test files need Chrome and weren't run.
-- Not checked: how it looks in 3D. Test the Taurus walk on a real Android phone before merging.
-- Also seen on the live site 19/12: Sail the Twelve Shores button is unstyled until tapped (voyage.css loads with the chart); the floating Phone button covers buttons near the bottom; The Mint still lists Ladybug (12) and Palm tree (16) coins above the 12 island coins.
+- Not checked yet: how it looks in 3D. Nobody has walked the Taurus garden on a real Android phone since the merge.
+- Also seen on the live site 19/12: Sail the Twelve Shores button unstyled until tapped; floating Phone button covering buttons; Ladybug (12) and Palm tree (16) coins at The Mint. All three fixed in PR 122.
 
-## 19/12/2026: Cherry Cove collection badge (PR 118, merged + deployed 19/12 on Ruby's go)
+### 19/12/2026: Cherry Cove collection badge (PR 118, merged + deployed 19/12 on Ruby's go)
 - Cherry Cove shows "Cove collection complete ✦" once all 3 shells and all 3 fish are found (coveComplete in src/islands/cove.ts).
 - PR 118 also had a fifth Taurus bed, but PR 117 landed first, so main's version of the fifth plot was kept.
 - Deployed by the Cloudflare Pages Git build of main.
 
-## 19/12/2026: feature screenshots + Discord changelog (no code change)
+### 19/12/2026: feature screenshots + Discord changelog (no code change)
 - 29 screenshots of every live feature (islands, shops, phone, Save my Starling, calls, friends, sea chart) in project files: starborn-feature-shots/ (+ starborn-feature-shots.zip).
 - Discord-ready changelog (3 parts, each under 2000 chars): starborn-feature-shots/DISCORD-CHANGELOG.md. Covers 15/12 to 19/12, PRs 73 to 118.
 - Shots are from a local build of main 42e0218 (same as live) with the clock pinned to 14/12/2026, because the cloud container can't reach pages.dev.
 
-## 19/12/2026: Watering animations + walk joystick (PR 120, merged on Ruby's go)
+### 19/12/2026: Watering animations + walk joystick (PR 120, merged on Ruby's go)
 - Watering a bed now plays a short animation: in the 3D walk a little blue watering can tips over that bed with falling drops (pourFrame in src/islands/shoreWalk.ts, triggered by a "garden-water" event); in the classic view a CSS can tips over the garden peek (pourOver in src/islands/islandActivityUi.ts, .isl-watering in islandMap.css). Reduced motion shows it still.
 - Vitest 955/955, tsc and build green. Not checked on a real phone yet.
 - Same PR 120: every 3D walk (camp, garden, bazaar, cove) now has an on-screen joystick bottom-left (.walk-stick in runWalk.ts/campWalk.css); drag and WASD still work. "Keep walking ↩" is now a big gold button stuck to the bottom of each activity panel.
 
-## 19/12/2026: live-site tidy-ups (PR 122, merged by Ruby 19/12, auto-deploys)
+### 19/12/2026: live-site tidy-ups (PR 122, merged by Ruby 19/12, auto-deploys)
 - Sail the Twelve Shores button is styled straight away (.sea-start moved from voyage.css to islandMap.css).
 - On the Islands tab the Phone pill shrinks to its icon in the bottom-right corner so it stops covering island buttons (src/style.css, keyed on #islandsTab aria-pressed).
 - The old Ladybug and Palm tree coins are off The Mint's shelf (retired in src/islands/bazaar.ts); old purchases still show in the Inventory.
 - Vitest 955/955 and build green. Not checked on a real phone.
 - Upgrade queue after this (Ruby said go to the order, 19/12): real 3D movement in the walks (a 3D Starling that turns and walks, not the sliding sprite), elemental room auras, coins as portal keys, transit charm + Rising pin, crate contents, Stella's voice, v2 clustered map. One PR each.
 
-## 19/12/2026: real 3D Starling in the walks (new PR after 122, not merged, needs Ruby's go)
+### 19/12/2026: real 3D Starling in the walks (PR 123, merged; switched off again by PR 124)
 - Ruby: "I want the movement 3D. Not 2.5 shuffling." The flat sliding sprite is replaced in all four walks by a jointed 3D figure built from plain shapes (src/islands/walker3d.ts, no model download). It turns to face where it walks, swings arms and legs in step, and takes hair and robe colours from the Starling's painted art (tonesFromArt).
 - Camera is lower and swings gently as the Starling turns (src/islands/runWalk.ts). Controls are unchanged (joystick, drag, WASD). Reduced motion: it still turns but does not swing.
 - Tests: tests/walker3d.test.ts. Shots in project files: starborn-shots/3d-walker-*.png (headless Chrome, phone size).
 - Not checked on a real phone. Idea for later: a proper rigged Starling model (Tripo) if Ruby wants more detail than the simple figure.
 
-## 19/12/2026: painted Starling sprites back in the walks (PR 124, merged 19/12 on Ruby's "Deploy when done", auto-deploys)
+### 19/12/2026: painted Starling sprites back in the walks (PR 124, merged 19/12 on Ruby's "Deploy when done", auto-deploys)
 - The walks show the painted sprite again. The 3D figure from PR 123 stays in the repo behind a switch: WALKER_3D in src/islands/walker3d.ts (false). Preview on one device with localStorage starborn.walker3d = "1".
 - Kept from PR 123: the lower camera. The camera swing only runs with the 3D figure.
 - Ruby wants sculpted Starlings from Tripo but has no credits. The ranked list with ready-to-paste prompts and how to plug them in: docs/3D-MODEL-WISHLIST.md. Nothing generated yet.
 - Elemental Room Auras were reverted off this branch only so this could ship alone. They come back, with the Outer Shore Portal Pass, in the next PR (needs Ruby's go).
 - Vitest green, build green. Not checked on a real phone.
 
-## 19/12/2026: Elemental Room Auras + Outer Shore Portal Pass (PR 125, merged 19/12 on Ruby's go, auto-deploys)
+### 19/12/2026: Elemental Room Auras + Outer Shore Portal Pass (PR 125, merged 19/12 on Ruby's go, auto-deploys)
 - Both from the Shop & Economy Bible v2 (PDF text is in project files uploads; pdftotext reads it).
 - Auras: owning all three island coins of one element earns it, free. Fire = Aries, Leo, Sagittarius; Earth = Taurus, Virgo, Capricorn; Air = Gemini, Libra, Aquarius; Water = Cancer, Scorpio, Pisces. The Mint tab shows progress and Wear in the room / Take off. src/islands/auras.ts (choice saved under starborn.aura.v1); the room gets data-aura on .pr-frame (src/style.css).
 - Portal Pass: free at Send it with Scout. Owning the coin of a shore that is not released attunes its portal and shows a glimpse (its postcard art and line). src/islands/portals.ts. It does NOT open the shore: islands still open only via RELEASED_ISLANDS, because the eight outer shores have nothing built yet.
 - Tests: tests/auras.test.ts, tests/portals.test.ts. Neither has been looked at in a browser or on a phone; tune aura colours in style.css if too strong or faint.
 - Still to build from v2: Celestial Transit Charm (12 shards, natal Sun coin, +1 daily goal shards), Luminous Rising Pin (8 shards, Rising sign coin), crate contents, robe effects, earning rules. Then Stella's voice and the v2 clustered map.
 
-## 19/12/2026: Celestial Transit Charm + Luminous Rising Pin (PR 126, merged 19/12 on Ruby's go, auto-deploys)
+### 19/12/2026: Celestial Transit Charm + Luminous Rising Pin (PR 126, merged 19/12 on Ruby's go, auto-deploys)
 - Transit Charm (The Mint, 12 shards): needs the coin of the Starling's own Sun sign. From the day it is bought, every daily goal reward earns 1 extra shard (a "|charm" receipt added in walletWithBazaar, src/islands/bazaarStore.ts).
 - Rising Pin (Tidepool Trade, 8 shards): needs the Rising sign coin. The Rising charm in the painted room glows pearl (data-rising-pin on .pr-frame, src/style.css).
 - Wares use `natal: "sun" | "rising"` in src/islands/bazaar.ts; isUnlocked / purchaseProduct take the Starling's signs (ActivityDeps.natal, set in roomUi.ts). camp-demo.html passes no signs, so both stay locked there.
 - Tests: tests/natal-wares.test.ts. Vitest 969/969, build green. Not looked at in a browser or on a phone.
 - Still to build: Mystery Tidepool Crate contents, Zodiac robe effect, Stella's voice, v2 clustered map. Free branch previews: https://claude-project-thread-k5qeie.starborn-companion.pages.dev shows whatever is on this thread's branch.
 
-## 19/12/2026: Mystery Tidepool Crate contents (PR 127, merged 19/12 on Ruby's go, auto-deploys)
+### 19/12/2026: Mystery Tidepool Crate contents (PR 127, merged 19/12 on Ruby's go, auto-deploys)
 - Each crate (10 shards at Tidepool Trade) now holds one of twelve named finds: 4 furniture, 4 rugs, 4 wall art (src/islands/crates.ts). The find is worked out from the purchase record, so nothing new is saved and it never changes on reload.
 - Buying one says "Inside: <name> (<kind>)". Pearl's tab shows "Crate finds · n / 12" with the names and counts.
 - No room art exists for the finds, so they are collected by name only. Showing them in the Starling's room needs painted or 3D art (see docs/3D-MODEL-WISHLIST.md, props).
 - Tests: tests/crates.test.ts. Vitest 972/972, build green. Not looked at in a browser or on a phone.
 - Still to build: Zodiac robe effect, Stella's voice, v2 clustered map.
 
-## 19/12/2026: Stella's robotic voice: what was found, and listening lines on the server voice (PR open, needs Ruby's go)
+### 19/12/2026: Stella's robotic voice: what was found, and listening lines on the server voice (PR 128, merged and live 19/12)
 - Why she sounded robotic: until commit 7577ebb (19/12 00:24 UTC) the Android app spoke with the phone's own text-to-speech first. That fix (server xAI voice first, phone voice only as the safety net) is on main, but the APKs in project files are from 18/12, so Ruby's installed app still has the old order. She needs a fresh APK: every PR builds one (Actions > Android APK > artifact).
 - The server voice itself works: D1 voice_budget shows xAI characters used on 17/12 and 18/12 (850 in total), far under the caps.
 - This PR: the seven "listening" replies (what a Starling says when you tell it how you feel) were always spoken by the phone or browser voice. They are now registered templates (LISTENING in src/call/lineParts.ts, ids p.listening.N), so the server voice says them. Only the line id is sent, never the player's words.
@@ -150,9 +183,15 @@ Rebuild map into v2 clusters, rename "Deadmau5 Head" keepsake, Cherry Cove clust
 - Tests: tests/listening-voice.test.ts. Vitest 974/974, build green. Not heard on a real phone.
 - Still to build: Zodiac robe effect, v2 clustered map.
 
-## 19/12/2026: Clustered island map (v2) and room first on load
+### 19/12/2026: Clustered island map (v2) and room first on load (PR 129, merged 13:08 UTC 19/12, live at e949e75)
 - PR 128 (Stella's listening voice) is merged and deployed, so the "PR open" note above is out of date.
 - The island map is no longer a ring. The four realms (fire, earth, air, water) are four cards, each with its three shores, in a grid. Pins keep zodiac DOM order and are placed with CSS (`--c`, `--k`, `--col`, `--row`). Code: src/islands/islandMap.ts (`islandClusters`), src/islands/islandMap.css.
 - Ruby asked for the room to be the first thing on load. The Sky & Room card now has `order: -1` in the single-column layout, and spans the full width at 900px and up (src/style.css). tests/companion-layout.browser.test.ts checks that it sits at the top.
 - Tests: map and layout tests updated. Full vitest 975/975 before the layout test edit, build green. Not checked on a real phone.
 - Not built yet: Zodiac robe effect, earning rules, room art for crate finds.
+
+### 19/12/2026 · Claude · leftovers check and handover rewrite (PR 130)
+- Changed: new "Start here" section at the top, older notes moved under Log; PR 119 folded in; PR 116 (30 Cherry Cove lines, six per pool, COVE_LINES/coveLine in cove.ts) brought onto main with conflicts fixed.
+- Where: HANDOVER.md, src/islands/cove.ts, src/islands/islandActivityUi.ts, tests/cove.test.ts.
+- Tested: not run here (packages not installed in this container). Run `npm test` before merging.
+- Next: Ruby's answers to the four questions above.
