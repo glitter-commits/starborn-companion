@@ -80,7 +80,7 @@ Rebuild map into v2 clusters, five Taurus plots, rename "Deadmau5 Head" keepsake
 - Not built yet from v2: Elemental Room Auras (Fire/Earth/Air/Water coin trios), Outer Shore Portal Pass (coins as portal keys), Celestial Transit Charm (natal Sun coin), Luminous Rising Pin (Rising sign), crate contents and robe/room effects, earning rules (chart goals, noon check-ins).
 
 ## 19/12/2026: Cherry Cove lines (PR open, not merged)
-- PR: <PR link placeholder — updated once opened> (branch copy/cherry-cove-lines). Not merged, not deployed.
+- PR: https://github.com/glitter-commits/starborn-companion/pull/116 (branch copy/cherry-cove-lines). Not merged, not deployed.
 - Added 30 en-AU Cherry Cove lines in src/islands/cove.ts (COVE_LINES + coveLine picker): 6 each for jetty fishing, tide-pool shells, cottage chest, Listening Shell, Cosmic Paintbrush.
 - Wired into renderCove feedback in src/islands/islandActivityUi.ts, so every pool shows in play; nothing held back.
 - Tests: tests/cove.test.ts covers pool sizes, uniqueness and picker clamping; see the PR for the vitest result.
