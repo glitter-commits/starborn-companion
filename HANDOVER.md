@@ -290,3 +290,9 @@ Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.de
 - Sail the Twelve Shores (src/islands/voyage.ts) now shows the same painted coin art as the map as sprites (drawn at 2x), not low-poly shapes. Locked islands are grey with a dim ring and a "Locked" / "Opening soon" line; open ones keep the gold ring.
 - Dress them: Head/Body and Sun/Moon/Rising choices are picture tiles (CSS mask icons keyed on data-mode/data-source, so button text and tests are unchanged); the summary has a picture and matches the sidebar rows. Applies on phone too.
 - npm test 998/998, tsc OK. No merge without Ruby's go.
+
+### 19/12/2026 · Claude · Aries walk terrain and sky (PR below)
+- The flat floating slab under the Mount Basquiat camp is gone: new src/islands/campTerrain.ts builds rock that drops off the ledge to a rolling ash plain with boulders, glowing lava creeks and a ring of far peaks. Ledge and trail heights are unchanged (tests/camp-terrain.test.ts checks every trail spot).
+- The blue galaxy photo behind the walk is replaced by a night-sky dome (violet overhead, ember glow on the horizon, stars) matched to the fog, so far ground melts into the sky. crater-sky.webp still backs the stargazing card.
+- Volcano slope cools from rust to basalt with darker gullies; smoke puffs rise from the crater. No new model files (rock_terrain.glb is CC-BY but 33.6 MB and wouldn't match the walk heights, so not used).
+- Phone layout and HUD unchanged. npm test 1000/1000. No merge without Ruby's go.

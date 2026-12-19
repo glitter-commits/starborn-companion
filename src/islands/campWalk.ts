@@ -2,10 +2,11 @@ import * as T from "three";
 import { loadPart } from "../room/gltfParts";
 import { wearableSprite } from "../room/spriteArt";
 import { robedSprite } from "./robes";
-import { CAMP_MODEL, CRYSTAL_MODEL, CRATER_SKY } from "./camp";
+import { CAMP_MODEL, CRYSTAL_MODEL } from "./camp";
 import { elevation, nearby, stops, trailStart, walkStep } from "./campPath";
 import { runWalk } from "./runWalk";
 import { walkHow } from "./walkHint";
+import { HORIZON, nightSky, smokePlume, surroundings } from "./campTerrain";
 
 /** Inside the tent: an open-fronted A-frame far from the ledge, so the trail camera looks in through the flap. */
 export const TENT_ROOM = { x: 0, z: 20, halfWidth: 1.45, back: 18.75, front: 21.3 };
@@ -69,9 +70,7 @@ function tentRoom(): T.Group {
 function terrain(scene: T.Scene) {
   const land = new T.Group();
   scene.add(land);
-  const ground = new T.Mesh(new T.BoxGeometry(7.55,1.8,7.4),new T.MeshStandardMaterial({color:0x55404a}));
-  ground.position.set(.9,-1.34,.5);
-  land.add(ground);
+  land.add(...surroundings());
   const verts:number[] = [], colours:number[] = [];
   const rings = [2.2,2.38,3,4,5,6,7,7.55];
   function point(r:number,i:number) {
@@ -83,8 +82,10 @@ function terrain(scene: T.Scene) {
     const a=point(rings[j-1],i), b=point(rings[j],i);
     const c=point(rings[j],i+1), d=point(rings[j-1],i+1);
     verts.push(...a,...b,...c,...a,...c,...d);
-    const tint=new T.Color(j===1 ? 0xe9572c : j===2 ? 0x985248 : 0x514057);
-    for(let k=0;k<6;k++) colours.push(...tint.clone().multiplyScalar(.8+.25*Math.cos(i*37+j*12+k)).toArray());
+    // Glowing rim, then scorched rock that cools from rust to dark basalt down the slope.
+    const tint=j===1 ? new T.Color(0xe9572c) : j===2 ? new T.Color(0xa8503c) : new T.Color(0x7a4448).lerp(new T.Color(0x3e2c3a),(j-3)/(rings.length-4));
+    const gully=j>2 && i%6<2 ? .72 : 1;
+    for(let k=0;k<6;k++) colours.push(...tint.clone().multiplyScalar(gully*(.8+.25*Math.cos(i*37+j*12+k))).toArray());
   }
   const geo=new T.BufferGeometry();
   geo.setAttribute("position",new T.Float32BufferAttribute(verts,3));
@@ -138,16 +139,19 @@ function terrain(scene: T.Scene) {
 }
 
 export async function openWalk(root: HTMLElement, look:{moon:number;sun:number;robe?:string|null}={moon:11,sun:8}, blocks:HTMLElement[]) {
-  const [camp, gems, art, sky] = await Promise.all([
+  const [camp, gems, art] = await Promise.all([
     loadPart("./"+CAMP_MODEL), loadPart("./"+CRYSTAL_MODEL),
-    wearableSprite(look.moon,"standing",look.sun).then(art=>robedSprite(art,look.robe)), new T.TextureLoader().loadAsync("./"+CRATER_SKY),
+    wearableSprite(look.moon,"standing",look.sun).then(art=>robedSprite(art,look.robe)),
   ]);
-  if(!root.isConnected) { sky.dispose(); return () => {}; }
+  if(!root.isConnected) return () => {};
   const scene=new T.Scene();
-  sky.colorSpace=T.SRGBColorSpace;
-  scene.background=sky;
-  scene.fog=new T.FogExp2(0x453043,.046);
+  const sky=nightSky();
+  scene.background=new T.Color(HORIZON);
+  scene.fog=new T.FogExp2(HORIZON,.034);
+  scene.add(sky);
   const {land,lava}=terrain(scene);
+  const smoke=smokePlume();
+  land.add(...smoke.puffs);
   const crystal=gems.clone();
   crystal.scale.multiplyScalar(.85/new T.Box3().setFromObject(crystal).getSize(new T.Vector3()).y);
   const bounds=new T.Box3().setFromObject(crystal);
@@ -194,12 +198,13 @@ export async function openWalk(root: HTMLElement, look:{moon:number;sun:number;r
     },
     animate(t,motion){
     lava.material.uniforms.time.value=motion ? t*.00028 : 0;
+    if(motion) smoke.update(t);
     fire.intensity=(blocks[0].dataset.lit==="true"?6:1)+(motion ? .5*Math.sin(t*.011) : 0);
     },
     interact(i){
       if(i===0 || i===2) blocks[i].querySelector("button")?.click();
       return [blocks[i===5 ? 4 : i]];
     },
-    dispose:()=>sky.dispose()
+    dispose:()=>{ sky.geometry.dispose(); sky.material.dispose(); smoke.dispose(); }
   });
 }
