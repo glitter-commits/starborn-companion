@@ -50,6 +50,18 @@
       <button type="button" class="button" id="themeToggle">Light mode</button>
     </div>
   </header>
+  <section class="home-nav" id="homeNav" aria-label="Sky &amp; Room controls">
+    <div class="home-nav-sky">
+      <div class="tonights-sky" id="tonightsSky" hidden></div>
+      <button type="button" class="button" id="homeFlat" aria-pressed="false" hidden>Flat view</button>
+    </div>
+    <div class="home-tabs" role="group" aria-label="Show in Sky &amp; Room">
+      <button type="button" class="button" data-home-view="room" id="roomTab" aria-pressed="false">Room</button>
+      <button type="button" class="button" data-home-view="gallery" id="galleryTab" aria-pressed="false">Gallery</button>
+      <button type="button" class="button" data-home-view="globe" id="globeTab" aria-pressed="false">Shared Sky</button>
+      <button type="button" class="button" data-home-view="islands" id="islandsTab" aria-pressed="false">Islands</button>
+    </div>
+  </section>
   <nav id="roster" class="roster-strip" aria-label="Saved Starlings" hidden></nav>
   <p id="status" class="visually-hidden" aria-live="polite"></p>
   <noscript class="noscript">
@@ -135,14 +147,6 @@
         <div class="home-head">
           <h2 class="section-title" id="homeTitle">Sky &amp; Room</h2>
           <p class="hint">The sky they were born under and the room they live in.</p>
-        </div>
-        <div class="tonights-sky" id="tonightsSky" hidden></div>
-        <div class="home-tabs" role="group" aria-label="Show in Sky &amp; Room">
-          <button type="button" class="button" data-home-view="room" id="roomTab" aria-pressed="false">Room</button>
-          <button type="button" class="button" data-home-view="gallery" id="galleryTab" aria-pressed="false">Gallery</button>
-          <button type="button" class="button" data-home-view="globe" id="globeTab" aria-pressed="false">Shared Sky</button>
-          <button type="button" class="button" data-home-view="islands" id="islandsTab" aria-pressed="false">Islands</button>
-          <button type="button" class="button" id="homeFlat" aria-pressed="false" hidden>Flat view</button>
         </div>
         <div class="home-body">
           <div id="homeStage" class="home-stage"></div>
@@ -369,10 +373,10 @@
   <footer class="site-footer">
     <p>Kept on this device unless you choose to share a Starling or save a word code. Nothing spoils if you close the book.</p>
     <nav class="site-footer-links" aria-label="About this site">
-      <a href="./changelog.html">Changelog</a>
       <a href="./privacy.html">Privacy</a>
       <button type="button" class="footer-link" id="backupBtn" aria-haspopup="dialog">Save my Starling</button>
       <button type="button" class="footer-link" id="bugBtn" aria-haspopup="dialog">Report a bug</button>
+      <a href="./changelog.html">Changelog</a>
     </nav>
   </footer>
   <script type="module" src="/src/main.ts"></script>

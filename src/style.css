@@ -1049,7 +1049,7 @@ span.phone-day[data-marked="true"] { border: 1px dashed var(--line); }
   pointer-events: none;
 }
 /* Flat view is a mode switch beside the two tabs, not a third tab: smaller, dashed, pushed right, with an on/off dot. */
-.home-tabs #homeFlat {
+.home-nav #homeFlat {
   margin-left: auto;
   gap: 8px;
   padding-inline: 14px;
@@ -1060,7 +1060,7 @@ span.phone-day[data-marked="true"] { border: 1px dashed var(--line); }
   display: inline-flex;
   align-items: center;
 }
-.home-tabs #homeFlat::before {
+.home-nav #homeFlat::before {
   content: "";
   width: 12px;
   height: 12px;
@@ -1069,12 +1069,12 @@ span.phone-day[data-marked="true"] { border: 1px dashed var(--line); }
   background: transparent;
   flex: none;
 }
-.home-tabs #homeFlat[aria-pressed="true"] {
+.home-nav #homeFlat[aria-pressed="true"] {
   background: color-mix(in srgb, var(--gold) 14%, transparent);
   border-style: solid;
   color: var(--ink);
 }
-.home-tabs #homeFlat[aria-pressed="true"]::before { background: var(--gold); }
+.home-nav #homeFlat[aria-pressed="true"]::before { background: var(--gold); }
 .globe-labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 .globe-label {
   position: absolute;
@@ -1734,3 +1734,21 @@ img.pr-held[hidden] { display: none; }
 .backup-restore input { font-size: 18px; }
 .restore-hint { margin-top: 14px; }
 .restore-hint .footer-link { min-height: 44px; text-decoration: underline; text-align: left; }
+
+/* Compact Sky & Room controls above the roster; the hatchery never shows companion controls. */
+.home-nav { display: none; width: min(1120px, calc(100% - 32px)); margin: 10px auto; padding: 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); gap: 6px; }
+body:has(#main:not([hidden]) #companion:not([hidden])) .home-nav { display: grid; }
+.home-nav-sky { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.home-nav .tonights-sky { flex: 1 1 0; min-width: 0; padding: 4px 6px; gap: 4px; border: 0; background: transparent; flex-wrap: nowrap; }
+.home-nav .tonights-sky .ts-art { width: 26px; height: 26px; }
+.home-nav .tonights-sky .ts-moon-art { width: 24px; height: 24px; }
+.home-nav .tonights-sky .ts-text { flex: 1 1 auto; gap: 0; }
+.home-nav .tonights-sky .ts-label { font-size: 11px; }
+.home-nav .tonights-sky .ts-lines, .home-nav .tonights-sky .ts-note { font-size: 13px; line-height: 1.3; }
+.home-nav .tonights-sky .ts-keepsakes { flex-basis: auto; gap: 2px; margin-left: auto; }
+.home-nav .tonights-sky .ts-keepsake { width: 24px; height: 24px; }
+.home-nav .home-tabs { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 4px; }
+.home-nav .home-tabs .button[data-home-view] { min-width: 0; padding: 4px; font-size: 13px; white-space: normal; min-height: 44px; line-height: 1.2; }
+.home-nav #homeFlat { flex: 0 0 auto; padding: 4px 6px; font-size: 12px; min-height: 44px; gap: 4px; white-space: normal; max-width: 76px; }
+.home-nav #homeFlat::before { width: 10px; height: 10px; }
+@media (max-width: 360px) { .home-nav .tonights-sky { flex-wrap: wrap; } .home-nav .tonights-sky .ts-keepsakes { flex-basis: 100%; justify-content: flex-start; } }

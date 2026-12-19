@@ -157,11 +157,12 @@ describe("Tonight's sky Moon and the hemisphere", () => {
 describe("Tonight's sky in Sky & Room (DOM)", () => {
   const html = read("index.html");
 
-  it("has one line in the Sky & Room card, under the heading and above the tabs, hidden until it is painted", () => {
+  it("has one line in the compact navigation above the roster, hidden until it is painted", () => {
     expect(html.match(/id="tonightsSky"/g)).toHaveLength(1);
-    const card = html.slice(html.indexOf('id="homeCard"'), html.indexOf("</article>", html.indexOf('id="homeCard"')));
+    const card = html.slice(html.indexOf('id="homeNav"'), html.indexOf('id="roster"'));
     const at = card.indexOf('id="tonightsSky"');
-    expect(at).toBeGreaterThan(card.indexOf('id="homeTitle"'));
+    expect(at).toBeGreaterThan(-1);
+    expect(html.indexOf('id="homeNav"')).toBeLessThan(html.indexOf('id="roster"'));
     expect(at).toBeLessThan(card.indexOf('class="home-tabs"'));
     expect(card).toMatch(/<div class="tonights-sky" id="tonightsSky" hidden><\/div>/);
   });

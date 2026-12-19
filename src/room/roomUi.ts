@@ -230,8 +230,9 @@ export function mountRoom(deps: RoomDeps): { refresh(): void; view(): HomeView }
     tab.addEventListener("click", () => {
       const wanted = tab.dataset.homeView;
       const next: HomeView = wanted === "globe" ? "globe" : wanted === "gallery" ? "gallery" : wanted === "islands" ? "islands" : "room";
-      if (next === view && stage?.dataset.view === next) return;
-      open(next);
+      if (next !== view || stage?.dataset.view !== next) open(next);
+      // The controls are above the roster, so bring the selected view into sight.
+      stage?.scrollIntoView?.({ block: "start" });
     });
   }
   flatButton?.addEventListener("click", () => {
