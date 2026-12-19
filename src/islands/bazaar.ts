@@ -4,6 +4,7 @@ import { CROPS, type CropId, type GardenSave } from "./garden";
 import type { BazaarSale, BazaarSave } from "./bazaarStore";
 import type { CampSave } from "./camp";
 import type { CoveSave } from "./cove";
+import { GEMS, type GemSave } from "./gems";
 
 export type BazaarCategory = "keepsakes" | "seeds" | "postcards" | "curios";
 export type BazaarProduct = {
@@ -256,12 +257,22 @@ export type StallGood = { id: string; name: string; price: number; icon: string 
 const PRODUCE_PRICES: Partial<Record<CropId, number>> = { cabbage: 2, carrot: 3, wheat: 3, tomato: 4, pumpkin: 6 };
 export const WANTED_BONUS = 2;
 
-export const STALL_GOODS: readonly StallGood[] = [
+const WANTED_GOODS: readonly StallGood[] = [
   ...CROPS.map((crop) => ({ id: crop.id, name: crop.name, price: PRODUCE_PRICES[crop.id] ?? 3, icon: crop.produceIcon })),
   { id: "ember-crystal", name: "Ember crystal", price: 5, icon: null },
   { id: "obsidian-shard", name: "Obsidian shard", price: 9, icon: null },
   { id: "rare-catch", name: "Rare catch from Cherry Cove", price: 8, icon: null },
 ];
+
+/** Gems from the Mount Basquiat walk trade here too, but are never the visitor's wanted good. */
+export const STALL_GOODS: readonly StallGood[] = [
+  ...WANTED_GOODS,
+  ...GEMS.map((gem) => ({ id: gem.id, name: gem.name, price: gem.price, icon: null })),
+];
+
+export function isGemGood(goodId: string): boolean {
+  return GEMS.some((gem) => gem.id === goodId);
+}
 
 /** The visitors who stop by the stall. One comes each day, and asks for the wanted good. */
 export const STALL_VISITORS: readonly string[] = [
@@ -279,7 +290,7 @@ function dayNumber(date: string): number {
 /** The good wanted today and who wants it. The same all day for everyone. */
 export function wantedToday(date: string): { good: StallGood; visitor: string } {
   const n = Math.abs(dayNumber(date));
-  return { good: STALL_GOODS[n % STALL_GOODS.length], visitor: STALL_VISITORS[n % STALL_VISITORS.length] };
+  return { good: WANTED_GOODS[n % WANTED_GOODS.length], visitor: STALL_VISITORS[n % STALL_VISITORS.length] };
 }
 
 export function stallPrice(good: StallGood, date: string): number {
@@ -295,8 +306,9 @@ export function soldCount(save: BazaarSave, goodId: string): number {
 }
 
 /** How many of a good are on hand to sell. */
-export function stallStock(save: BazaarSave, garden: GardenSave, camp: Pick<CampSave, "crystals" | "obsidian">, goodId: string, cove?: Pick<CoveSave, "rare"> | null): number {
-  const have = goodId === "rare-catch" ? cove?.rare?.length ?? 0
+export function stallStock(save: BazaarSave, garden: GardenSave, camp: Pick<CampSave, "crystals" | "obsidian">, goodId: string, cove?: Pick<CoveSave, "rare"> | null, gems?: Pick<GemSave, "found"> | null): number {
+  const have = isGemGood(goodId) ? gems?.found[goodId] ?? 0
+    : goodId === "rare-catch" ? cove?.rare?.length ?? 0
     : goodId === "ember-crystal" ? camp.crystals
     : goodId === "obsidian-shard" ? camp.obsidian
       : garden.basket[goodId as CropId] ?? 0;
@@ -313,11 +325,12 @@ export function sellGood(
   garden: GardenSave,
   camp: Pick<CampSave, "crystals" | "obsidian">,
   cove?: Pick<CoveSave, "rare"> | null,
+  gems?: Pick<GemSave, "found"> | null,
 ): SaleResult {
   const good = STALL_GOODS.find((entry) => entry.id === goodId);
   if (!good) return { ok: false, reason: "missing" };
   if (!/^[\w-]{1,120}$/.test(companionId) || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return { ok: false, reason: "invalid" };
-  if (stallStock(save, garden, camp, goodId, cove) < 1) return { ok: false, reason: "stock" };
+  if (stallStock(save, garden, camp, goodId, cove, gems) < 1) return { ok: false, reason: "stock" };
   const shards = stallPrice(good, date);
   const sale: BazaarSale = { id: `sale-${sales(save).length + 1}`, companionId, goodId, date, shards };
   return { ok: true, shards, save: { ...save, sales: [...sales(save), sale] } };

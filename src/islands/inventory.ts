@@ -11,6 +11,7 @@ import { islandFor } from "./islandConfig";
 import { keepsakeArtUrl } from "./keepsakeArt";
 import { availableSeedPackets, BAZAAR_PRODUCTS, stallStock } from "./bazaar";
 import { emptyBazaar, type BazaarSave } from "./bazaarStore";
+import { emptyGems, GEMS, type GemSave } from "./gems";
 
 export const INVENTORY_KEY = "starborn.inventory.v1";
 export const EMBER_CRYSTAL = { id: "ember-crystal", name: "Ember crystal" } as const;
@@ -43,7 +44,7 @@ function keepsakeName(id: string): string {
 }
 
 /** Everything in the Inventory, keepsakes first, then produce, then finds. Paths are relative to the site root. */
-export function inventoryItems(inv: InventorySave, garden: GardenSave, camp: CampSave, bazaar: BazaarSave | null = emptyBazaar()): InventoryItem[] {
+export function inventoryItems(inv: InventorySave, garden: GardenSave, camp: CampSave, bazaar: BazaarSave | null = emptyBazaar(), gems: GemSave = emptyGems()): InventoryItem[] {
   const items: InventoryItem[] = inv.keepsakes.map((id) => ({
     id,
     name: keepsakeName(id),
@@ -74,6 +75,10 @@ export function inventoryItems(inv: InventorySave, garden: GardenSave, camp: Cam
   const obsidian = bazaar ? stallStock(bazaar, garden, camp, OBSIDIAN_SHARD.id) : camp.obsidian;
   if (crystals > 0) items.push({ ...EMBER_CRYSTAL, kind: "find", count: crystals, icon: null });
   if (obsidian > 0) items.push({ ...OBSIDIAN_SHARD, kind: "find", count: obsidian, icon: null });
+  for (const gem of GEMS) {
+    const count = bazaar ? stallStock(bazaar, garden, camp, gem.id, null, gems) : gems.found[gem.id] ?? 0;
+    if (count > 0) items.push({ id: gem.id, name: gem.name, kind: "find", count, icon: null });
+  }
   return items;
 }
 
