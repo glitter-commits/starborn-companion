@@ -338,3 +338,6 @@ button.isl-preview-btn { padding:0; background:none; border:0; cursor:zoom-in }
 /* Outer Shore Portal Pass at Send it with Scout. */
 .isl-portals { display: grid; gap: 4px; margin-top: 6px; }
 .isl-portal { display: flex; align-items: center; gap: 8px; margin: 0; }
+
+/* Mystery Tidepool Crate finds at Tidepool Trade. */
+.isl-crates { display: grid; gap: 4px; margin-top: 6px; }

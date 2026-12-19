@@ -128,9 +128,16 @@ Rebuild map into v2 clusters, rename "Deadmau5 Head" keepsake, Cherry Cove clust
 - Tests: tests/auras.test.ts, tests/portals.test.ts. Neither has been looked at in a browser or on a phone; tune aura colours in style.css if too strong or faint.
 - Still to build from v2: Celestial Transit Charm (12 shards, natal Sun coin, +1 daily goal shards), Luminous Rising Pin (8 shards, Rising sign coin), crate contents, robe effects, earning rules. Then Stella's voice and the v2 clustered map.
 
-## 19/12/2026: Celestial Transit Charm + Luminous Rising Pin (PR open, not merged, needs Ruby's go)
+## 19/12/2026: Celestial Transit Charm + Luminous Rising Pin (PR 126, merged 19/12 on Ruby's go, auto-deploys)
 - Transit Charm (The Mint, 12 shards): needs the coin of the Starling's own Sun sign. From the day it is bought, every daily goal reward earns 1 extra shard (a "|charm" receipt added in walletWithBazaar, src/islands/bazaarStore.ts).
 - Rising Pin (Tidepool Trade, 8 shards): needs the Rising sign coin. The Rising charm in the painted room glows pearl (data-rising-pin on .pr-frame, src/style.css).
 - Wares use `natal: "sun" | "rising"` in src/islands/bazaar.ts; isUnlocked / purchaseProduct take the Starling's signs (ActivityDeps.natal, set in roomUi.ts). camp-demo.html passes no signs, so both stay locked there.
 - Tests: tests/natal-wares.test.ts. Vitest 969/969, build green. Not looked at in a browser or on a phone.
 - Still to build: Mystery Tidepool Crate contents, Zodiac robe effect, Stella's voice, v2 clustered map. Free branch previews: https://claude-project-thread-k5qeie.starborn-companion.pages.dev shows whatever is on this thread's branch.
+
+## 19/12/2026: Mystery Tidepool Crate contents (PR open, not merged, needs Ruby's go)
+- Each crate (10 shards at Tidepool Trade) now holds one of twelve named finds: 4 furniture, 4 rugs, 4 wall art (src/islands/crates.ts). The find is worked out from the purchase record, so nothing new is saved and it never changes on reload.
+- Buying one says "Inside: <name> (<kind>)". Pearl's tab shows "Crate finds · n / 12" with the names and counts.
+- No room art exists for the finds, so they are collected by name only. Showing them in the Starling's room needs painted or 3D art (see docs/3D-MODEL-WISHLIST.md, props).
+- Tests: tests/crates.test.ts. Vitest 972/972, build green. Not looked at in a browser or on a phone.
+- Still to build: Zodiac robe effect, Stella's voice, v2 clustered map.
