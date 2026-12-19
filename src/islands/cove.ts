@@ -2,6 +2,55 @@ import type { KeyValueStore } from "../storage";
 export const coveKey="starborn.cove.v1";
 export const shells=["Moon scallop","Spiral conch","Sunrise cockle"];
 export const fishing=["Silver bream","Ribbonfish","Starlight ray"];
+/** Cherry Cove flavour lines (19/12/2026): one pool per stop, picked at random in islandActivityUi. Cosy, anti-grind: a short visit always counts. */
+export const COVE_LINES={
+  jetty:[
+    "Salt on the breeze, pink cherry blossom petals drifting past the posts — the jetty is showing off a bit tonight.",
+    "The water under the jetty is that deep Perth-coast blue that makes every ripple look deliberate.",
+    "A short sesh off the jetty still counts. The tide is not keeping score, and neither is the cove.",
+    "Something small keeps investigating the float, then thinking better of it. Fair enough.",
+    "The lanterns make little gold roads on the water. The fish appear unimpressed, which feels on brand.",
+    "Bare feet, warm planks, no rush. If nothing bites, the sunset has still done its job.",
+  ],
+  shells:[
+    "The rock pool holds a whole sky in miniature, plus one shell that clearly wanted to be found.",
+    "Tide-pool rules: look closely, tread gently, leave the residents to their tiny dramas.",
+    "Pink crystal glints in the wet sand nearby — pretty, but the shells are the ones with the story.",
+    "This one has been polished by every tide that bothered to visit. It wears it well.",
+    "A hermit crab gives you the side-eye from two pools over. No hard feelings; you are only borrowing the view.",
+    "Three shells is the whole set, not a starting point for a hundred. The cove believes in finishing things.",
+  ],
+  chest:[
+    "The cottage chest smells faintly of cedar, sea salt and somebody's good intentions.",
+    "Three shell-shaped hollows, exactly shell-sized. Subtlety was never the chest's strong suit.",
+    "The lid creaks like it has been practising that entrance all week.",
+    "Inside the cottage, everything is soft light and quiet ticking — the chest fits right in.",
+    "No lock, no riddle, no timer. Just three shells and a lid that trusts you.",
+    "The chest opens once and means it. Some treasures prefer a single good reveal.",
+  ],
+  listeningShell:[
+    "Hold the Listening Shell to your ear and the cove plays back its favourite tide, on loop, forever.",
+    "It does not predict anything. It just remembers the sea very, very well.",
+    "Somewhere inside that spiral, a wave is still arriving. It never quite lands, and that is the point.",
+    "The shell hums a note lower than the lanterns and warmer than the breeze.",
+    "Listen long enough and your breathing slows to tide pace. The shell takes full credit.",
+    "Every so often it throws in a gull for realism. Cheeky, but accurate.",
+  ],
+  cosmicPaintbrush:[
+    "The Cosmic Paintbrush leaves a faint sparkle wherever it points, as if the stars are taking notes.",
+    "One stroke and the dusk goes a shade deeper. Two, and you are showing off.",
+    "It paints best slowly. Rush it and the bristles go all comet-tail about it.",
+    "Pink cherry blossom petals stick to the ferrule no matter how often you clean it. It has a look now.",
+    "The brush does not need paint, permission or a plan. A wall and a quiet minute will do.",
+    "Somewhere, a constellation is missing a little shine. The brush is not apologising.",
+  ],
+} as const;
+export type CoveLineKind=keyof typeof COVE_LINES;
+/** One line from a pool; roll is injectable for tests and clamped, so any number is safe. */
+export function coveLine(kind:CoveLineKind,roll=Math.random()):string{
+  const pool=COVE_LINES[kind];
+  return pool[Math.min(pool.length-1,Math.max(0,Math.floor(roll*pool.length)))]!;
+}
 export const stops=[
   {x:0,z:5.25,label:"Fish from the jetty"},
   {x:-2.7,z:1.1,label:"Search the strand"},

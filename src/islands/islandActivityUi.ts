@@ -3,7 +3,7 @@
  * the camp on Aries). Builds DOM and reads or writes only its own small saves (garden.ts, camp.ts).
  * The 3D peek is a lazy chunk (modelPeek.ts), loaded only when WebGL is there. Without it the card works the same.
  */
-import { coveComplete, coveKey, readCove, shells, fishing, stops as coveStops } from "./cove";
+import { coveComplete, coveKey, coveLine, readCove, shells, fishing, stops as coveStops } from "./cove";
 import type { KeyValueStore } from "../storage";
 import { CAMP_MODEL, CRATER_SKY, CRYSTAL_MODEL, FLAME, FLAME_MATERIALS, TOAST_MS, VOLCANO_ART, campSky, crackReady, loadCamp, openCrack, recordToast, saveCamp, stoke, stokedTonight, toastResult } from "./camp";
 import { grantKeepsakes, inventoryItems, loadInventory, saveInventory } from "./inventory";
@@ -641,7 +641,7 @@ function renderCove(root:HTMLElement,deps:ActivityDeps):()=>void{
       catch{feedback.textContent="Couldn’t save this find. Please try again.";return false;}
     }
     if(i===0){
-      feedback.textContent="Cast your line. Reel in when the float dips.";
+      feedback.textContent=coveLine("jetty")+" Cast your line. Reel in when the float dips.";
       const cast=button("Cast",()=>{
         cast.disabled=true;
         cast.textContent="Waiting for a bite…";
@@ -667,16 +667,16 @@ function renderCove(root:HTMLElement,deps:ActivityDeps):()=>void{
       });
       actions.append(cast);
     }else if(i===5){
-      if(data.shells.length<3)feedback.textContent="Three shell-shaped hollows. Search the strand, the rock pool and the flowering tree.";
+      if(data.shells.length<3)feedback.textContent=coveLine("chest")+" Three shell-shaped hollows. Search the strand, the rock pool and the flowering tree.";
       else {
         data.chest=true;
-        if(persist())feedback.textContent=grantOnce(store,"cancer")||"The Listening Shell and Cosmic Paintbrush are in your Inventory.";
+        if(persist())feedback.textContent=(grantOnce(store,"cancer")||"The Listening Shell and Cosmic Paintbrush are in your Inventory.")+" "+coveLine(Math.random()<.5?"listeningShell":"cosmicPaintbrush");
       }
     }else{
       const found=data.shells.includes(i-1);
       if(!found)data.shells.push(i-1);
       if(found||persist())feedback.textContent=(found?"Already collected · ":"You found a ")+shells[i-1]+
-        (data.shells.length===3?"! Take all three to the cottage chest.":" · Look for the other shells.");
+        (data.shells.length===3?"! Take all three to the cottage chest.":" · Look for the other shells.")+" "+coveLine("shells");
     }
   }
   coveStops.forEach((stop,i)=>classic.append(button(i===4?"Cottage chest":stop.label,()=>visit(i===4?5:i))));
