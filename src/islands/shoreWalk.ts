@@ -173,7 +173,7 @@ export async function openShore(root:HTMLElement,kind:ShoreWalk,look={moon:11,su
     shape(0,.024,2.13,1.38,.04,.65,0x883951);
   }
   const labels=garden?["Bed 1","Bed 2","Bed 3","Bed 4","Draw water","Enter cottage","Have tea","Outside"]:
-    ["Keepsakes","Seed packets","Postcards","Sell at your stall"];
+    ["The Mint","Vines by Sage","Send it with Scout","Tidepool Trade"];
   return runWalk(root,scene,land,art,{
     ...path,title:garden?"Prosperity Gardens":"Jojo’s Bazaar",home:"Back to start",
     label:i=>labels[i],hint:()=>path.indoors()?"Tea table ↑ · Garden ↓":garden?"Drag or WASD · Well and cottage ↑":"Drag or WASD · Cross the bridges",
