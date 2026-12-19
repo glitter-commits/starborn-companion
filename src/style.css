@@ -1828,6 +1828,18 @@ body:has(#main:not([hidden]) #companion:not([hidden])) .home-nav { display: grid
     height: 44px;
     background: url("/icons/phone/star-swirl-128.webp") center / contain no-repeat;
   }
+  /* Moved in by src/room/desktopSide.ts: the Islands portal card, Dress them, and the three hub cards. */
+  .home-nav .side-extra { display: grid; gap: 8px; }
+  .home-nav .side-extra .islands-teaser { padding: 10px 12px; gap: 10px; }
+  .home-nav .side-extra .islands-teaser-sky { width: 44px; height: 44px; }
+  .home-nav .side-extra .islands-teaser-line { display: none; }
+  .home-nav .side-extra .shade-picker { padding: 10px; }
+  .home-nav .side-extra .side-picker:empty { display: none; }
+  .home-nav .side-extra .home-hub:has(.hub-pic) { grid-template-columns: 1fr; gap: 8px; }
+  .home-nav .side-extra .hub-pic { flex-direction: row; justify-content: flex-start; gap: 12px; padding: 8px 12px; font-size: 15px; text-align: left; }
+  .home-nav .side-extra .hub-art { width: 44px; height: 44px; }
+  /* Leave room at the foot of the sidebar for the Phone pill. */
+  body:has(#main:not([hidden]) #companion:not([hidden])) > .home-nav { max-height: calc(100vh - 100px); }
   /* The room fits the window: no scrolling just to see all of it. */
   .home-stage[data-pilot="true"] {
     width: min(100%, calc((100vh - 240px) * 4 / 3));

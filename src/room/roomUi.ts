@@ -1,3 +1,4 @@
+import { mountDesktopSide } from "./desktopSide";
 import { pilotControlsHere } from "./pilotGate";
 import { tropicalLongitude, castChart } from "../chart";
 import { friendPins, onFriendPins } from "../share/friendCache";
@@ -254,6 +255,7 @@ export function mountRoom(deps: RoomDeps): { refresh(): void; view(): HomeView }
   // A tab left open across a Moon event or a new season catches up on its own.
   window.setInterval(paintSky, 15 * 60 * 1000);
 
+  mountDesktopSide();
   return { refresh: paint, view: () => view };
 }
 

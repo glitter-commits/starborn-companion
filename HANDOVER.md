@@ -282,4 +282,5 @@ Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.de
 ### 19/12/2026 · Claude · Desktop sidebar layout (PR below)
 - PR 146 (browser vs phone note) merged on Ruby's go: 4063919.
 - From 1000 px wide only: Sky & Room controls become a sticky left sidebar (CSS grid on body, end of src/style.css), room stage capped to the window height, Phone pill sits at the sidebar's foot (also on the Islands tab). Islands picture is a CSS ::before so the phone bar and island-map tests stay as they are.
-- Phone (under 1000 px) unchanged; checked at 390, 1100, 1440, 1920. npm test 998/998, build OK. Optional next: right sidebar for the diary/Starlings.
+- Ruby then asked for the Islands portal card, Dress them picker and the three hub cards (The goal, From the chart, Natal chart) in the sidebar too: src/room/desktopSide.ts moves those nodes in at >=1000 px and back below it (watches #homeSide because the picker is re-made each paint).
+- Phone (under 1000 px) unchanged, Islands card stays the hero there; checked at 390, 1100, 1440, 1920 and a live resize. npm test 998/998, tsc OK. Optional next: right sidebar for the diary/Starlings.
