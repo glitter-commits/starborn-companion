@@ -134,7 +134,7 @@
 .isl-activity { display: grid; gap: 8px; margin-top: 10px; padding: 12px; border: 1px solid rgba(228, 211, 174, 0.25); border-radius: 12px; background: color-mix(in srgb, currentColor 5%, transparent); }
 .isl-act-title { margin: 0; font-family: Cinzel, Georgia, serif; font-size: 15px; color: var(--gold); }
 .isl-activity .hint { margin: 0; }
-.isl-peek { width: 100%; max-width: 360px; aspect-ratio: 4 / 3; margin-inline: auto; }
+.isl-peek { position: relative; width: 100%; max-width: 360px; aspect-ratio: 4 / 3; margin-inline: auto; }
 .isl-peek-canvas { width: 100%; height: 100%; display: block; }
 .isl-plots, .isl-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .isl-plots > li:nth-child(odd):last-child { grid-column: 1 / -1; }
@@ -312,3 +312,17 @@ button.isl-preview-btn { padding:0; background:none; border:0; cursor:zoom-in }
   50% { filter: grayscale(0.2) brightness(1) drop-shadow(0 0 16px rgba(255, 196, 92, 0.95)) drop-shadow(0 6px 6px rgba(0, 0, 0, 0.6)); }
 }
 @media (prefers-reduced-motion: reduce) { .isl-pin[data-soon="true"][data-released="false"] .isl-coin { animation: none; } }
+
+/* Watering can that tips over a bed in the classic garden view. */
+.isl-watering { position: absolute; top: 14%; left: 38%; width: 54px; height: 34px; border-radius: 8px 8px 12px 12px; background: #5f9fb3; transform-origin: 80% 100%; animation: isl-tip 1.8s ease-in-out forwards; pointer-events: none; }
+.isl-watering::before { content: ""; position: absolute; right: -26px; top: 2px; width: 30px; height: 6px; border-radius: 3px; background: #5f9fb3; transform: rotate(-28deg); }
+.isl-watering::after { content: ""; position: absolute; left: 8px; top: -14px; width: 22px; height: 16px; border: 4px solid #5f9fb3; border-bottom: none; border-radius: 14px 14px 0 0; }
+.isl-drop { position: absolute; right: -30px; top: 14px; width: 6px; height: 9px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; background: #9fdcff; opacity: 0; animation: isl-drip 0.6s linear 0.4s 2; }
+.isl-drop:nth-child(2) { right: -24px; animation-delay: 0.5s; }
+.isl-drop:nth-child(3) { right: -34px; animation-delay: 0.6s; }
+.isl-drop:nth-child(4) { right: -28px; animation-delay: 0.7s; }
+.isl-drop:nth-child(5) { right: -20px; animation-delay: 0.8s; }
+.isl-drop:nth-child(6) { right: -32px; animation-delay: 0.9s; }
+@keyframes isl-tip { 0% { transform: rotate(0); opacity: 0; } 15% { opacity: 1; } 25%, 75% { transform: rotate(32deg); } 90% { opacity: 1; } 100% { transform: rotate(0); opacity: 0; } }
+@keyframes isl-drip { 0% { opacity: 0.9; transform: translateY(0); } 100% { opacity: 0; transform: translate(-30px, 70px); } }
+@media (prefers-reduced-motion: reduce) { .isl-watering { animation: none; transform: rotate(32deg); } .isl-drop { animation: none; opacity: 0.8; } }
