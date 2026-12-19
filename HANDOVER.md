@@ -221,6 +221,12 @@ Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.de
 - Where: index.html, src/style.css, src/room/roomUi.ts and layout/sky tests. No changes to artwork or saves.
 - Source markup validated; original checks passed per Ruby's screenshot. Re-run npm test and check mobile rendering on the resolved branch before merge. No merge or deploy.
 
+## 19/12/2026: Daily crystals and gems on the Mount Basquiat walk (gem hunt PR)
+- Ruby: "collect the crystals and gems throughout the scene, they respawn each day and can be traded for star shards". Each day 5 of 10 trail spots hold a glowing gem (picked by date, same for everyone). Walk up, tap "Pick up …" (or E). Gone for the day, back tomorrow. Nothing expires or is lost.
+- Rules and save: src/islands/gems.ts (key starborn.gems.v1). Scene: src/islands/campGems.ts (campWalk.ts only wires it in, so it merges cleanly with the Aries terrain PR 149).
+- Trade at Pearl's Tidepool Trade (the stall tab): gems 2 to 4 shards each, shown only once you have one; never the visitor's wanted good. Gems show in the Inventory as finds.
+- Models: public/models/camp/gems/*.glb, 10 stones from Ruby's crystal_glb_pack, ~20 to 67 KB each. No author or licence in the files (trimesh-made, procedural textures); noted in CREDITS.md. Tests: tests/gems.test.ts; npm test 1005/1005.
+
 ## 19/12/2026: Earning rules spec (docs only)
 - New docs/EARNING-RULES.md: the Bible v2 earning rules (chart goal +5 to +8, noon check-in +3, mini-games +2 to +4, sell +2 to +5), what the code pays today, and the three gaps for Ruby to decide.
 - No payout changed in this PR. Next step waits on Ruby's choice of numbers.
