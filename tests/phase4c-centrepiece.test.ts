@@ -288,7 +288,7 @@ describe("Phase 4C: the sculpture is decoration only", () => {
     expect(scene).toMatch(/hit\.visible = false/);
     const css = readFileSync(path.resolve("src/style.css"), "utf8");
     expect(css).toMatch(/\.globe-veil \{[^}]*pointer-events: none/);
-    expect(css).toMatch(/\.home-tabs #homeFlat \{[^}]*border-style: dashed/);
+    expect(css).toMatch(/\.home-nav #homeFlat \{[^}]*border-style: dashed/);
   });
 
   it("uses a parchment globe in the light theme and keeps the dark panel colour", () => {

@@ -230,3 +230,5 @@ Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.de
 - Chart-goal steps keep their +10 calm milestone. Not changed.
 - Mini-games are not built, so no payout for them.
 - Known: 5 browser and layout tests fail on main without this change (companion-layout x2, phase4c-centrepiece x1, starling-roster-gallery x2). Not fixed in this PR.
+- Also in this PR: the room-first rule (`#homeCard { order: -1 }`) was missing on main after PR 134, so it is restored here. The flat-view style test now points at `.home-nav #homeFlat`.
+- Still failing on main, not fixed: 2 tests in tests/starling-roster-gallery.browser.test.ts (390px horizontal overflow and a swipe-hint wait). Likely from the PR 134 top-bar change; needs a look before merge.
