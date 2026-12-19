@@ -264,6 +264,20 @@ export const LANGUAGE_BYE: readonly string[] = [
   "That's three. I'm off for now. We can try again later.",
   "I need a little quiet after that. Bye for now, call me when you're ready.",
 ];
+/**
+ * The listening lines: what a Starling says when you tell it how you feel. They are fixed lines, so the
+ * server voice can say them (19/12/2026). Only the line's id is sent, never what the player said.
+ */
+export const LISTENING = {
+  rough: "That sounds hard. Want to talk it through, or shall I distract you with a story?",
+  tired: "We can take it slow. Want to hear about the sky, or say goodnight?",
+  good: "Oh, I like the sound of that! What was the best bit?",
+  listen: "I\u2019m listening. What part of today was the hardest?",
+  thanks: "Thanks for telling me. We can keep talking or switch to a story.",
+  celebrate: "That sounds worth celebrating. Want to hear my highlight too?",
+  yours: "All yours. What else is on your mind?",
+} as const;
+registerPool("p.listening", Object.values(LISTENING));
 registerPool("p.languageFirm", LANGUAGE_FIRM);
 registerPool("p.languageBye", LANGUAGE_BYE);
 

@@ -135,9 +135,17 @@ Rebuild map into v2 clusters, rename "Deadmau5 Head" keepsake, Cherry Cove clust
 - Tests: tests/natal-wares.test.ts. Vitest 969/969, build green. Not looked at in a browser or on a phone.
 - Still to build: Mystery Tidepool Crate contents, Zodiac robe effect, Stella's voice, v2 clustered map. Free branch previews: https://claude-project-thread-k5qeie.starborn-companion.pages.dev shows whatever is on this thread's branch.
 
-## 19/12/2026: Mystery Tidepool Crate contents (PR open, not merged, needs Ruby's go)
+## 19/12/2026: Mystery Tidepool Crate contents (PR 127, merged 19/12 on Ruby's go, auto-deploys)
 - Each crate (10 shards at Tidepool Trade) now holds one of twelve named finds: 4 furniture, 4 rugs, 4 wall art (src/islands/crates.ts). The find is worked out from the purchase record, so nothing new is saved and it never changes on reload.
 - Buying one says "Inside: <name> (<kind>)". Pearl's tab shows "Crate finds · n / 12" with the names and counts.
 - No room art exists for the finds, so they are collected by name only. Showing them in the Starling's room needs painted or 3D art (see docs/3D-MODEL-WISHLIST.md, props).
 - Tests: tests/crates.test.ts. Vitest 972/972, build green. Not looked at in a browser or on a phone.
 - Still to build: Zodiac robe effect, Stella's voice, v2 clustered map.
+
+## 19/12/2026: Stella's robotic voice: what was found, and listening lines on the server voice (PR open, needs Ruby's go)
+- Why she sounded robotic: until commit 7577ebb (19/12 00:24 UTC) the Android app spoke with the phone's own text-to-speech first. That fix (server xAI voice first, phone voice only as the safety net) is on main, but the APKs in project files are from 18/12, so Ruby's installed app still has the old order. She needs a fresh APK: every PR builds one (Actions > Android APK > artifact).
+- The server voice itself works: D1 voice_budget shows xAI characters used on 17/12 and 18/12 (850 in total), far under the caps.
+- This PR: the seven "listening" replies (what a Starling says when you tell it how you feel) were always spoken by the phone or browser voice. They are now registered templates (LISTENING in src/call/lineParts.ts, ids p.listening.N), so the server voice says them. Only the line id is sent, never the player's words.
+- Still on the phone or browser voice by design: diary lines, lines that say the birth place, lines over 320 characters, Mercury retrograde wobble lines, and any line when xAI is slow (6 s) or the budget is spent. After one failure the server voice rests for 2 minutes (VOICE_REST_MS).
+- Tests: tests/listening-voice.test.ts. Vitest 974/974, build green. Not heard on a real phone.
+- Still to build: Zodiac robe effect, v2 clustered map.

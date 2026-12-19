@@ -5,7 +5,7 @@ import { awayPhraseOfLine, presenceOfLine, type Presence } from "../status";
 import { fillGossip, GOSSIP } from "../synastry";
 import {
   AMBIENT, AMBIENT_ANY, AWAY_WHAT, ambientSentence, ASLEEP_ASIDE, COMPLETED_GOAL, EVENT_LINE, GOSSIP_INTROS, INTEREST_LINE, isLocalOnly, LANGUAGE_BYE, LANGUAGE_FIRM, MAX_SEGS, NO_DIARY, NO_FRIEND, NUDGES, OPENING_ASLEEP, OPENING_AWAY, OPENING_HOME,
-  PICK_UP, POOLS, segFor, SKY_EVENT_TAIL, SKY_FORWARD, SKY_RETRO, SLEEPY_WHAT, type LineSpec, type PooledIntent, type Seg,
+  LISTENING, PICK_UP, POOLS, segFor, SKY_EVENT_TAIL, SKY_FORWARD, SKY_RETRO, SLEEPY_WHAT, type LineSpec, type PooledIntent, type Seg,
 } from "./lineParts";
 import { dress, dressParts, greeting, mercuryVoice, REDO, retrogradeQuirk, signOff, type MercuryVoice } from "./mercurySpeech";
 
@@ -320,7 +320,7 @@ export function respond(ctx: CallContext, state: CallState, raw: string): CallRe
   const local = (text: string): CallReply => {
     state.turn++;
     state.last = "smalltalk";
-    return { intent: "smalltalk", text, spoken: text, line: null, quirk: false };
+    return { intent: "smalltalk", text, spoken: text, line: specOf([segFor(text, {})], {}), quirk: false };
   };
   const lower = said.toLowerCase().replace(/’/g, "'")
     .replace(/\bi(?:'m|m| am) feeling\b/g, "i feel")
@@ -331,28 +331,28 @@ export function respond(ctx: CallContext, state: CallState, raw: string): CallRe
   if (intent !== "goodbye") {
     if (/\b(?:i(?:'m| am| feel| felt) (?:really |so )?(?:sad|upset|anxious|stressed|lonely|angry|not ok(?:ay)?|not happy)|(?:rough|bad|hard|awful) day|not a good day)\b/.test(lower)) {
       state.prompt = "rough";
-      return local("That sounds hard. Want to talk it through, or shall I distract you with a story?");
+      return local(LISTENING.rough);
     }
     if (/\bi(?:'m| am| feel) (?:really |so )?(?:tired|exhausted|sleepy)\b/.test(lower)) {
       state.prompt = "tired";
-      return local("We can take it slow. Want to hear about the sky, or say goodnight?");
+      return local(LISTENING.tired);
     }
     if (/\b(?:i(?:'m| am| feel) (?:really |so )?(?:happy|excited)|(?:great|amazing|good) day)\b/.test(lower)) {
       state.prompt = "good";
-      return local("Oh, I like the sound of that! What was the best bit?");
+      return local(LISTENING.good);
     }
     if (prompt === "rough" && /\b(?:story|distract|distraction)\b/.test(lower)) intent = "dayStory";
     else if (prompt === "rough" && /\b(?:talk|listen|vent)\b/.test(lower)) {
       state.prompt = "listen";
-      return local("I’m listening. What part of today was the hardest?");
+      return local(LISTENING.listen);
     } else if (prompt === "listen" && (intent === "smalltalk" || intent === "dayStory")) {
       state.prompt = "rough";
-      return local("Thanks for telling me. We can keep talking or switch to a story.");
+      return local(LISTENING.thanks);
     } else if (prompt === "good" && ["smalltalk", "dayStory", "gossip"].includes(intent)) {
       state.prompt = "highlight";
-      return local("That sounds worth celebrating. Want to hear my highlight too?");
+      return local(LISTENING.celebrate);
     } else if (prompt === "highlight" && /^(?:yes|yeah|sure|please|yep)\b/.test(lower)) intent = "dayStory";
-    else if (prompt === "highlight" && /\b(?:no|nah|nope)\b/.test(lower)) return local("All yours. What else is on your mind?");
+    else if (prompt === "highlight" && /\b(?:no|nah|nope)\b/.test(lower)) return local(LISTENING.yours);
     else if (state.last && /^(?:tell me more|more|go on|what else|and then|another one)[.!? ]*$/.test(lower) &&
       ["sky", "dayStory", "goal", "gossip", "about", "whatDoing", "howAreYou"].includes(state.last)) intent = state.last;
   }
