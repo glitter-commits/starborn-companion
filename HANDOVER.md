@@ -1,0 +1,74 @@
+> **Any AI (Claude, GPT, Codex, Copilot, Gemini): read this file first, and update it at the end of your work.** Never put secret values here (token names only).
+
+# Starborn handover (18/12/2026)
+
+Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.dev.
+
+## State
+- Merged to main: PR 89 (Aries + Taurus open), PR 90 (layout fix + Aries Inventory), PR 96 (volcano camp: lava-glow campfire, marshmallows, ember crystal hunt, crater stargazing, obsidian; Taurus meadow + mushrooms; ember crystals).
+- Merged 18/12: PR 97 — Taurus stone well, cottage, cottage Inside tab, tea treats (biscuits + cake), deep-space night sky behind Aries stargazing.
+- Merged 18/12 (7392ffa, not deployed yet): PR 100 — removes Rant at Ruby card + inline phone mock (Copilot work, saved from C:\Users\kimij\starborn-companion).
+- Live (18/12 ~18:00 UTC): main cf02d81 (includes PRs 89, 90, 96, 97 and "Balance desktop companion layout"), with /admin.
+- Merged and deployed 19/12 (main 66df82f live, https://07fd1199.starborn-companion.pages.dev): PR 108 + PR 109 - Jojo's Bazaar shops from Ruby's Shop & Shopkeeper Bible: The Mint (Penny Lane), Vines by Sage (Sage), Send it with Scout (Scout), Tidepool Trade (Pearl, beside your stall). Each has a sign, keeper lines, quest hook (hint only) and 4 wares (src/islands/shops.ts). The 3D Bazaar walk shows a sign and keeper at each stall; walking up opens that shop. Not done: PDF sign/character art, real quests.
+- Merged and deployed 19/12 (main dcb0d24 live): PR 110 (deployed 19/12, https://8aa5cd75.starborn-companion.pages.dev) - big gold OPENING SOON ribbon over Castle Freyjania on the Islands map (OPENING_SOON_ISLANDS = [5] in src/islands/islandRelease.ts; drops off by itself once Leo is on RELEASED_ISLANDS).
+- Merged 19/12 (main 853d71b, auto-deploys via Cloudflare Pages Git build): PR 111 - "Save my Starling" four-word backup code, no login (src/backup/*, server/backup.ts). D1 table `backups` (0007_backups.sql) was applied to starborn-friends by hand and recorded in d1_migrations. Never reorder src/backup/words.ts.
+
+## Deploy (only when Ruby says "deploy")
+Remote Control on Ruby's PC RUBYNOVA, clone C:\Users\kimij\ai-playground\starborn-companion (never touch la-robotica).
+1. git pull on main, npm ci
+2. Run the build:admin steps in bash (cmd.exe breaks its env var syntax)
+3. wrangler pages deploy dist --project-name starborn-companion --branch main --commit-hash <SHA>
+Token: CF_GREENXGLITTER_TOKEN (Windows system env var, never print it). CF account 213a9aa1c2de7e104cbb5ac6d2329152. No DNS/settings changes.
+
+## Rules
+- No merge or deploy without Ruby's explicit go/deploy. Starborn stays 100% separate from LaRobotica.
+- en-AU dates DD/MM/YYYY. Pink cherry blossoms ARE allowed (18/12), pink crystal OK. Never "Chaos", "Kimba", real or kids' names. Keep existing witch-hat icon.
+- Browser tests that need the Starling at home must pin the clock (page.clock) — presence is date based.
+- Run vitest before merging any Muse/Copilot content PR.
+
+## Assets (Ruby: "use all usable", sort them yourself)
+Shrink with: npx @gltf-transform/cli optimize in.glb out.glb --compress meshopt --texture-compress webp --texture-size 256-512 --simplify-ratio 0.3-0.5. Caps: props < 250 KB, scenes < 650 KB. Credit CC-BY artists on the card + public/models/CREDITS.md.
+
+In app (see assets-in-app/CREDITS.md):
+- Taurus: meadow backdrop (nico_hartl), mushroom empty beds (QumoDone), stone well on Water (Pigcraft), cottage (Jungle Jim), cottage inside (dasy444, Sketchfab Standard), biscuits (Bagel, Sketchfab Standard), cake (charalamboscharalambous8).
+- Aries: ember crystals (sofyamakingart), crater night sky (Jungle Jim).
+
+Saved for later islands (assets-saved-for-later/):
+- Enchanted forest diorama (nico_hartl, CC-BY) — a future forest shore.
+- Village buildings (jeebs, CC-BY) — Jojo's Bazaar.
+- Alchemist's workshop (Azura_SQ, CC-BY) — a future potion island (original 149 MB in project files).
+- Deep space skybox planets — the Observatory island later (Ruby: "that space for observatory").
+
+Set aside (can't use): Mario Kart 8 Sweet Sweet Canyon (ripped Nintendo asset).
+
+## Next ideas
+Rebuild map into v2 clusters, five Taurus plots, rename "Deadmau5 Head" keepsake, Cherry Cove cluster placement.
+
+## 19/12/2026 update: walkable 3D islands (PR 104, open, not merged)
+
+- PR: https://github.com/glitter-commits/starborn-companion/pull/104 (branch claude/project-thread-qzdv1m). Needs Ruby's "go" to merge.
+- Brings in the local mount-basquiat-walk build (9552a43 + 6269541): walkable Mount Basquiat, Prosperity Gardens, Jojo's Bazaar, twelve Gemini postcards.
+- Added: walk-in tent on Mount Basquiat (Inventory at the back, flap to go out). Code: src/islands/campWalk.ts (tentRoom, TENT_ROOM), shared walker src/islands/runWalk.ts.
+- Practice page: camp-demo.html (npx vite, then /camp-demo.html#camp, #garden, #market).
+- The Eternal model (Meleagors, CC BY) only has a "GalaxyBuilding" animation, no walk cycle: not used as the walker. The Starling sprite walks.
+- Next: test touch and speed on a real Android phone; then the archipelago map (deep-space sky suits Sienna's Comet).
+
+## 19/12/2026 deploy
+
+- Live = main at 9ad45d6 (PRs 104 walkable islands + tent, 105, 106 twelve island coins). Deployed by Cloudflare Pages' Git build of main (check run "Deployed successfully", deployment 43d5e1a3).
+- Coin art: public/art/coins/token-<sign>.webp; products in islandCoins (src/islands/bazaar.ts).
+
+## 19/12/2026 03:13 UTC: PR 107 merged and live
+
+- Live = main 44497d8 (Cloudflare Pages Git build: success).
+- All three open islands (Aries, Taurus, Gemini) open straight into the 3D walk when picked. The old panels sit under "Classic view (no 3D)". Code: walkFirst() in src/islands/islandActivityUi.ts.
+- The home "Now open: The islands" teaser is a swirling portal with a warp animation (index.html, src/chrome.css, portalWarp() in src/room/roomUi.ts).
+
+## 19/12/2026 07:00 UTC: Cherry Cove rescued (PR 112)
+
+- GPT/Codex built it locally and ran out before writing a handover. Working copy: C:\Users\kimij\Documents\ChatGPT\STARBORN-COMPANION\islands, local branch bazaar-archipelago (commits c05be20 sea chart + walk-in shops, then Cherry Cove), based on 44497d8. Desktop\STARBORN-COMPANION\CODEX is the older walk work.
+- PR: https://github.com/glitter-commits/starborn-companion/pull/112 (branch claude/project-thread-0jzeix), merged with main PRs 108-110. Ruby said go.
+- Cherry Cove (Cancer, island 4, RELEASED_ISLANDS [1,2,3,4]): jetty fishing, tide-pool shells, cottage chest, Listening Shell + Cosmic Paintbrush. src/islands/cove.ts, coveWalk.ts; tests/cove.test.ts. Lit up with a dusk sky and six lanterns.
+- Sail the Twelve Shores sea chart: src/islands/voyage.ts (+voyage.css). Village GLB at public/models/bazaar/village.glb (jeebs, CC BY).
+- Bazaar: walk-in shop interiors, keeper inside; daily activities in islandActivityUi.ts renderBazaar (dailyMarket, shopPrice, coinCount, scoutLetter in bazaar.ts). Shop names/lines from src/islands/shops.ts (main). Seeds keeper is Sage (GPT's note said Poppy; code and main say Sage).
+- Full vitest 943/943 green.
