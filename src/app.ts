@@ -730,6 +730,15 @@ function mount(): void {
       .then((mod) => mod.openFriends(friendsDeps))
       .catch(() => announce("Friends did not load. Reload the page to try again."));
   });
+  const backupButton = qs<HTMLButtonElement>("#backupBtn");
+  const openBackupPanel = (trigger: HTMLElement, focusRestore: boolean): void => {
+    import("./backup/backupUi")
+      .then((mod) => mod.openBackup({ trigger, focusRestore }))
+      .catch(() => announce("Save my Starling did not load. Reload the page and try again."));
+  };
+  backupButton.addEventListener("click", () => openBackupPanel(backupButton, false));
+  const restoreLink = document.querySelector<HTMLButtonElement>("#restoreBtn");
+  restoreLink?.addEventListener("click", () => openBackupPanel(restoreLink, true));
   const bugButton = qs<HTMLButtonElement>("#bugBtn");
   bugButton.addEventListener("click", () => {
     import("./bugReport")

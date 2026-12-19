@@ -16,7 +16,8 @@ describe("Phase 4A leaves the player bundle alone", () => {
       expect(source, file).not.toMatch(/from\s+["'][./]*\.\.\/server/);
       // callVoice.ts is the one other caller: Starling call voices go through POST /api/v1/voice, never to xAI directly.
       // bugReport.ts posts to POST /api/v1/bug-report and stays out of the entry chunk.
-      const allowed = [path.join("share", "api.ts"), path.join("call", "callVoice.ts"), path.join("src", "bugReport.ts")];
+      // backup/backup.ts posts word-code backups (already locked on the device) to /api/v1/backup; also lazy-loaded.
+      const allowed = [path.join("share", "api.ts"), path.join("call", "callVoice.ts"), path.join("src", "bugReport.ts"), path.join("backup", "backup.ts")];
       if (!allowed.some((suffix) => file.endsWith(suffix))) expect(source, file).not.toMatch(/\/api\/v1|fetch\(\s*["'`]\/api/);
     }
   });
