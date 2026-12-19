@@ -10,7 +10,8 @@ import { grantKeepsakes, inventoryItems, loadInventory, saveInventory } from "./
 import { islandFor } from "./islandConfig";
 import { BACKDROP_MODEL, CAKE_MODEL, COOKIE_MODEL, INSIDE_MODEL, COTTAGE_MODEL, CROPS, WELL_MODEL, cropFor, dayKey, harvest, loadGarden, plant, plotView, saveGarden, water, type CropId, type GardenSave } from "./garden";
 import * as C from "./islandActivityCopy";
-import { BAZAAR_CATEGORIES, BAZAAR_PRODUCTS, dailyMarket, scoutLetter, shopPrice, coinCount, productFor, WANTED_BONUS, postcards, postcardSheet, STALL_GOODS, availableSeedPackets, isProductOwned, isUnlocked, needLabel, purchaseProduct, sellGood, stallPrice, stallStock, wantedToday, type BazaarProduct, type StallGood } from "./bazaar";
+import { BAZAAR_CATEGORIES, BAZAAR_PRODUCTS, dailyMarket, scoutLetter, shopPrice, coinCount, productFor, WANTED_BONUS, postcards, postcardSheet, STALL_GOODS, availableSeedPackets, isProductOwned, isUnlocked, needLabel, purchaseProduct, sellGood, stallPrice, stallStock, wantedToday, isGemGood, type BazaarProduct, type StallGood } from "./bazaar";
+import { loadGems } from "./gems";
 import { loadBazaar, saveBazaar, type BazaarWallet } from "./bazaarStore";
 import { auraProgress, chooseAura, wornAura } from "./auras";
 import { portalPasses } from "./portals";
@@ -344,7 +345,7 @@ function renderInventory(root: HTMLElement, store: KeyValueStore): () => void {
   section.append(el("h4", "isl-act-title", C.INVENTORY_TITLE), el("p", "hint", C.INVENTORY_INTRO), grid, empty);
   root.append(section);
   const draw = (): void => {
-    const items = inventoryItems(loadInventory(store), loadGarden(store), loadCamp(store), loadBazaar(store));
+    const items = inventoryItems(loadInventory(store), loadGarden(store), loadCamp(store), loadBazaar(store), loadGems(store));
     empty.hidden = items.length > 0;
     grid.hidden = items.length === 0;
     grid.replaceChildren(...items.map((item) => {
@@ -404,7 +405,7 @@ function renderBazaar(root: HTMLElement, deps: ActivityDeps): () => void {
       return;
     }
     const store = deps.store ?? memoryStore;
-    const result = sellGood(saved, good.id, deps.companionId, dayKey(deps.now()), loadGarden(store), loadCamp(store), readCove(store));
+    const result = sellGood(saved, good.id, deps.companionId, dayKey(deps.now()), loadGarden(store), loadCamp(store), readCove(store), loadGems(store));
     if (!result.ok) {
       message = result.reason === "stock" ? C.STALL_NONE_LEFT : C.BAZAAR_PURCHASE_INVALID;
       draw();
@@ -427,9 +428,12 @@ function renderBazaar(root: HTMLElement, deps: ActivityDeps): () => void {
     const garden = loadGarden(store);
     const camp = loadCamp(store);
     const cove = readCove(store);
+    const gems = loadGems(store);
     const head = el("li", "isl-bazaar-product isl-stall-wanted");
     head.append(el("p", "hint", C.fill(C.STALL_WANTED, { visitor: wanted.visitor, good: wanted.good.name })));
-    const rows = STALL_GOODS.map((good) => {
+    // Gems from the Mount Basquiat walk only get a row once you have one to trade.
+    const goods = STALL_GOODS.filter((good) => !isGemGood(good.id) || (saved ? stallStock(saved, garden, camp, good.id, cove, gems) : 0) > 0);
+    const rows = goods.map((good) => {
       const item = el("li", "isl-bazaar-product");
       item.dataset.category = "stall";
       const image = el("img", "isl-bazaar-image");
@@ -439,7 +443,7 @@ function renderBazaar(root: HTMLElement, deps: ActivityDeps): () => void {
       image.height = 56;
       image.loading = "lazy";
       image.decoding = "async";
-      const stock = saved ? stallStock(saved, garden, camp, good.id, cove) : 0;
+      const stock = saved ? stallStock(saved, garden, camp, good.id, cove, gems) : 0;
       const price = stallPrice(good, today);
       const copy = el("div", "isl-bazaar-copy");
       copy.append(el("h5", "isl-bazaar-name", good.name), el("p", "hint isl-bazaar-stock", C.fill(C.BAZAAR_STOCK, { count: stock })));
@@ -863,7 +867,8 @@ function renderCamp(root: HTMLElement, deps: ActivityDeps): () => void {
     enter.disabled = true;
     enter.textContent = "Loading the trail…";
     try {
-      const { openWalk } = await import("./campWalk");
+      const [{ openWalk }, { configureGemHunt }] = await Promise.all([import("./campWalk"), import("./campGems")]);
+      configureGemHunt({ store, today: () => dayKey(deps.now()), onPick: redrawInventory });
       if (disposed) return;
       closeWalk = await openWalk(root, deps.walker, [fire.box, toast.box, crack.box, gaze.box, root.querySelector<HTMLElement>(".isl-inventory")!]);
       if (disposed) closeWalk();
