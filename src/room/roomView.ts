@@ -67,7 +67,8 @@ type Disposer = { dispose(): void };
 let active: Disposer | null = null;
 let lostOnce = false;
 /** Whether the Colours picker is unfolded. Remembered for this visit only, so a redraw (theme, flat view) keeps the close-up. */
-let pickerOpen = true;
+/** Folded shut on load so the room and islands come first (Families of fun review, 19/12/2026). Remembered while the page is open. */
+let pickerOpen = false;
 /** The open Phase 5A visit. Nothing is saved. A redraw (theme, flat view) keeps the same room. */
 const visitSession: { cardId: string | null; focusBack: boolean; restoreId: string | null; closedLine: string | null; fromGallery: boolean } = {
   fromGallery: false,
