@@ -14,6 +14,7 @@ import { BAZAAR_CATEGORIES, BAZAAR_PRODUCTS, dailyMarket, scoutLetter, shopPrice
 import { loadBazaar, saveBazaar, type BazaarWallet } from "./bazaarStore";
 import { auraProgress, chooseAura, wornAura } from "./auras";
 import { portalPasses } from "./portals";
+import { CRATE_FINDS, CRATE_ID, crateFind, crateFinds } from "./crates";
 import { SHOPS, keeperLine, type ShopId } from "./shops";
 import type { ModelPeek } from "./modelPeek";
 import { ARCHIPELAGO_NAME, type IslandActivity, type Shore, zoneFor } from "./shores";
@@ -475,6 +476,7 @@ function renderBazaar(root: HTMLElement, deps: ActivityDeps): () => void {
     const actual=productFor(result.save.purchases[result.save.purchases.length-1].productId)!;
     message=SHOPS[actual.category==="curios"?"stall":actual.category].purchase+" "+C.fill(C.BAZAAR_PURCHASED,{product:actual.name});
     if(actual.category==="postcards") message+=" “"+scoutLetter(actual.id)+"” — Scout";
+    if(actual.id===CRATE_ID){const find=crateFind(result.save.purchases[result.save.purchases.length-1]);message+=" Inside: "+find.name+" ("+find.kind+").";}
     draw();
   };
 
@@ -535,6 +537,13 @@ function renderBazaar(root: HTMLElement, deps: ActivityDeps): () => void {
       }
     }else if(category==="stall"){
       offer.append(el("strong","","Pearl’s request · "+wantedToday(today).good.name+" earns "+WANTED_BONUS+" extra shards today."));
+      if(saved){
+        const finds=crateFinds(saved,deps.companionId??"");
+        const box=el("div","isl-crates");
+        box.append(el("strong","","Crate finds · "+finds.length+" / "+CRATE_FINDS.length),
+          el("span","",finds.length?finds.map(({find,count})=>find.name+(count>1?" ×"+count:"")).join(" · "):"Open a Mystery Tidepool Crate to start your collection of furniture, rugs and wall art."));
+        offer.append(box);
+      }
     }
     const shop = SHOPS[category];
     keeper.replaceChildren(
