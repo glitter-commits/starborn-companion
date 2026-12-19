@@ -523,7 +523,7 @@ function renderBazaar(root: HTMLElement, deps: ActivityDeps): () => void {
     category=market[i];
     message="";
     draw();
-    return [balance,note,products];
+    return [keeper,balance,note,products];
   });
 }
 

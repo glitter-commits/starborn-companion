@@ -2,8 +2,26 @@ import * as T from "three";
 import { wearableSprite } from "../room/spriteArt";
 import { loadPart } from "../room/gltfParts";
 import { COTTAGE_MODEL, WELL_MODEL } from "./garden";
-import { beds, stalls, shorePath, type ShoreWalk } from "./shorePath";
+import { beds, market, stalls, shorePath, type ShoreWalk } from "./shorePath";
 import { runWalk } from "./runWalk";
+import { SHOPS } from "./shops";
+
+/** A hanging wooden sign with the shop and keeper names, drawn on a canvas. */
+function shopSign(name:string,keeper:string,tint:string){
+  const canvas=document.createElement("canvas");
+  canvas.width=512; canvas.height=192;
+  const g=canvas.getContext("2d");
+  if(g){
+    g.fillStyle="#6b3a22"; g.fillRect(0,0,512,192);
+    g.strokeStyle=tint; g.lineWidth=14; g.strokeRect(7,7,498,178);
+    g.fillStyle="#ffe6ad"; g.textAlign="center";
+    g.font="bold 54px Georgia, serif"; g.fillText(name,256,92,470);
+    g.font="italic 34px Georgia, serif"; g.fillText(keeper,256,150,470);
+  }
+  const sprite=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(canvas),depthWrite:false}));
+  sprite.scale.set(1.9,.71,1);
+  return sprite;
+}
 
 export async function openShore(root:HTMLElement,kind:ShoreWalk,look={moon:11,sun:8},
   interact:(index:number)=>HTMLElement[],models:()=>string[]) {
@@ -135,6 +153,14 @@ export async function openShore(root:HTMLElement,kind:ShoreWalk,look={moon:11,su
         shape(x+j*.23,1.91,z+.78,.13,.15,.09,c,true);
         shape(x+j*.18,.86,z+.23,.105,.14,.11,[0xffbd25,0x87cf44,0xefa7cc][(j+4)%3],i!==2);
       }
+      const shop=SHOPS[market[i]];
+      const sign=shopSign(shop.name,shop.keeper,"#"+tint.toString(16).padStart(6,"0"));
+      sign.position.set(x,2.75,z+.3);
+      building.add(sign);
+      // The keeper stands behind the counter: body, apron and head in the shop's colour.
+      shape(x,1.02,z-.3,.34,.62,.3,tint);
+      shape(x,1.02,z-.13,.26,.4,.04,0xffe6ad);
+      shape(x,1.5,z-.3,.17,.17,.17,0xf2c4a0,true);
       const lamp=new T.PointLight(0xff9936,2.8,3.6);
       lamp.position.set(x,1.45,z+.53);
       scene.add(lamp);
@@ -176,7 +202,7 @@ export async function openShore(root:HTMLElement,kind:ShoreWalk,look={moon:11,su
     ["The Mint","Vines by Sage","Send it with Scout","Tidepool Trade"];
   return runWalk(root,scene,land,art,{
     ...path,title:garden?"Prosperity Gardens":"Jojo’s Bazaar",home:"Back to start",
-    label:i=>labels[i],hint:()=>path.indoors()?"Tea table ↑ · Garden ↓":garden?"Drag or WASD · Well and cottage ↑":"Drag or WASD · Cross the bridges",
+    label:i=>labels[i],hint:()=>path.indoors()?"Tea table ↑ · Garden ↓":garden?"Drag or WASD · Well and cottage ↑":"Drag or WASD · Walk up to a shop",
     reset:()=>interior(false),
     transition(i,p){
       if(i!==5 && i!==7) return false;
