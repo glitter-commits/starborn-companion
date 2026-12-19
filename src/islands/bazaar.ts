@@ -33,6 +33,25 @@ const keepsakes: BazaarProduct[] = gemini.keepsakes.map((item) => ({
   repeatable: false,
 }));
 
+/** The twelve island coins, one per zodiac shore, from Ruby's collectible token sheet. */
+export const islandCoins: BazaarProduct[] = ([
+  ["aries", "Mount Basquiat", 10, "Still warm from the volcano. Tuck it in a pocket on a cold night."],
+  ["taurus", "Prosperity Gardens", 9, "A ladybug coin from the garden beds, said to bring a good harvest."],
+  ["gemini", "Jojo's Bazaar", 8, "Two paper lanterns, one for each village. Swapped between friends at the bridge."],
+  ["cancer", "Cherry Cove", 11, "Cherry blossom under a crescent Moon, pressed where the petals meet the jetty."],
+  ["leo", "Castle Freyjania", 14, "A crowned sun in gold. It catches the light even indoors."],
+  ["virgo", "Karri Tall Timbers", 10, "A karri sapling and an acorn, for the patient makers of the woodland workshop."],
+  ["libra", "Diemond Valley", 13, "Rose-quartz spires that shimmer pink when you tilt it."],
+  ["scorpio", "Blackwood Abyss", 15, "Amethyst under a dark Moon. Collectors keep it face down until midnight."],
+  ["sagittarius", "Sienna's Comet", 12, "A comet streaking past the observatory, minted for wanderers."],
+  ["capricorn", "Waratah Summit", 13, "A scarlet waratah that blooms in the snow beneath the tower."],
+  ["aquarius", "Nova Atoll", 11, "A palm under a neon sun, struck in the glass city on the tide."],
+  ["pisces", "Silverfin Lagoon", 14, "An opal shell with a pearl inside. Hold it still and hear the lagoon."],
+] as const).map(([sign, island, price, description]) => ({
+  id: "token-" + sign, name: island + " coin", description, category: "keepsakes" as const, price,
+  image: "art/coins/token-" + sign + ".webp", repeatable: false,
+}));
+
 /** Seed packets cost more for the slower, showier crops. */
 const SEED_PRICES: Partial<Record<CropId, number>> = { cabbage: 2, carrot: 3, wheat: 3, tomato: 4, pumpkin: 5 };
 
@@ -73,7 +92,7 @@ export const BAZAAR_CATEGORIES: readonly { id: BazaarCategory; label: string }[]
   { id: "postcards", label: "Postcards" },
 ];
 
-export const BAZAAR_PRODUCTS: readonly BazaarProduct[] = [...keepsakes, ...seeds, ...postcards];
+export const BAZAAR_PRODUCTS: readonly BazaarProduct[] = [...keepsakes, ...islandCoins, ...seeds, ...postcards];
 
 export function productFor(id: string): BazaarProduct | undefined {
   return BAZAAR_PRODUCTS.find((product) => product.id === id);
