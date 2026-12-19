@@ -22,7 +22,7 @@ The well was heavily simplified, the harbour village was converted from spec-glo
 
 ## Mount Basquiat gems (camp/gems/*.glb)
 
-Ten gem stones (opal, rainbow obsidian, turquoise, amethyst, malachite, green jade, labradorite, banded agate, rhodochrosite, black obsidian) from the crystal_glb_pack Ruby uploaded on 19/12/2026. The files carry no author or licence: they were generated with trimesh, with procedural noise textures, not taken from Sketchfab. Shrunk for the web (meshopt, 128 px WebP, simplified).
+Ten gem stones (opal, rainbow obsidian, turquoise, amethyst, malachite, green jade, labradorite, banded agate, rhodochrosite, black obsidian) made by Ruby for Starborn (crystal_glb_pack, 19/12/2026). Original work, no outside credit needed. Shrunk for the web (meshopt, 128 px WebP, simplified).
 
 ## Sketchfab Standard licence
 
