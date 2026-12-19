@@ -203,19 +203,20 @@ describe("island cards", () => {
     const side = tap(2, deps);
     expect(side.querySelector(".isl-activity").dataset.activity).toBe("bazaar");
     expect(side.querySelector(".isl-act-title").textContent).toBe("Jojo's Bazaar");
-    expect(side.querySelectorAll(".isl-bazaar-product")).toHaveLength(15) // 14 keepsakes and coins + the wall coin case;
+    expect(side.querySelectorAll(".isl-bazaar-product")).toHaveLength(13); // 12 island coins + the wall coin case
     side.querySelectorAll(".isl-bazaar-tabs button")[1].click();
     expect(side.querySelectorAll(".isl-bazaar-product")).toHaveLength(CROPS.length + 4);
     side.querySelectorAll(".isl-bazaar-tabs button")[0].click();
-    [...side.querySelectorAll(".isl-bazaar-buy")].find((button) => button.textContent.includes("12")).click();
+    [...side.querySelectorAll(".isl-bazaar-buy")][0].click();
     const bazaar = loadBazaar(store);
     expect(bazaar.purchases).toHaveLength(1);
-    expect(bazaar.purchases[0].productId).toBe("gemini-ladybug-coin");
-    expect(walletWithBazaar(baseWallet, bazaar, "raven").balance).toBe(8);
+    const bought = bazaar.purchases[0];
+    expect(bought.productId).toMatch(/^token-/);
+    expect(walletWithBazaar(baseWallet, bazaar, "raven").balance).toBe(20 - bought.shards);
     expect(side.querySelector(".isl-act-caption").textContent).toContain("receipt is in the Wallet");
     expect(loadBazaar(store)).toEqual(JSON.parse(store.getItem(BAZAAR_KEY)));
     const camp = tap(0, deps);
-    expect(camp.querySelector('[data-item="gemini-ladybug-coin"]')).not.toBeNull();
+    expect(camp.querySelector('[data-item="' + bought.productId + '"]')).not.toBeNull();
   });
 
   it("Aries shows the Inventory, the volcano and the four camp activities; stoking adds its keepsakes", () => {

@@ -35,6 +35,8 @@ const keepsakes: BazaarProduct[] = gemini.keepsakes.map((item) => ({
   description: KEEPSAKE_DETAILS[item.id]?.description ?? "A hand-finished keepsake from Jojo's twin villages.",
   image: keepsakeArtUrl(item.id, "art/keepsakes/"),
   repeatable: false,
+  // The twelve island coins replaced these at The Mint. Old purchases still show in the Inventory.
+  retired: true,
 }));
 
 /** The twelve island coins, one per zodiac shore, from Ruby's collectible token sheet. */

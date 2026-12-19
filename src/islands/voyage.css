@@ -3,9 +3,8 @@
 .sea-chart header,.sea-chart footer{position:absolute;display:flex;align-items:center;justify-content:space-between;gap:8px;z-index:1;left:0;right:0;padding:10px 14px;background:#110c2adb}
 .sea-chart header{top:0;font:small-caps bold clamp(18px,4vw,26px) Georgia}
 .sea-chart footer{bottom:0;font-size:15px}
-.sea-chart button,.sea-start{min-height:44px;cursor:pointer;color:#ffe5a9;background:#211733;border:1px solid #e8b463;border-radius:24px;padding:8px 15px;font:600 14px system-ui}
-.sea-chart footer button,.sea-start{color:#261531;background:#ffcf80;flex-shrink:0}
-.sea-start{width:100%;margin:8px auto}
+.sea-chart button{min-height:44px;cursor:pointer;color:#ffe5a9;background:#211733;border:1px solid #e8b463;border-radius:24px;padding:8px 15px;font:600 14px system-ui}
+.sea-chart footer button{color:#261531;background:#ffcf80;flex-shrink:0}
 .sea-chart button:disabled{opacity:.7;cursor:default}
 .sea-chart button.sea-pin{position:absolute;transform:translate(-50%,-50%);border:none;background:none;padding:0 1px 1%;display:flex;align-items:flex-end;justify-content:center;text-shadow:0 1px 3px black,0 1px 5px black;color:#fff4d3;font-size:clamp(12px,2vw,16px);line-height:1.1}
 .sea-chart .sea-pin[data-open=false]{color:#cad5ec}

@@ -326,3 +326,6 @@ button.isl-preview-btn { padding:0; background:none; border:0; cursor:zoom-in }
 @keyframes isl-tip { 0% { transform: rotate(0); opacity: 0; } 15% { opacity: 1; } 25%, 75% { transform: rotate(32deg); } 90% { opacity: 1; } 100% { transform: rotate(0); opacity: 0; } }
 @keyframes isl-drip { 0% { opacity: 0.9; transform: translateY(0); } 100% { opacity: 0; transform: translate(-30px, 70px); } }
 @media (prefers-reduced-motion: reduce) { .isl-watering { animation: none; transform: rotate(32deg); } .isl-drop { animation: none; opacity: 0.8; } }
+
+/* The sea chart button. Styled here so it looks right before the chart (voyage.css) has loaded. */
+.sea-start { width: 100%; min-height: 44px; margin: 8px auto; padding: 8px 15px; cursor: pointer; color: #261531; background: #ffcf80; border: 1px solid #e8b463; border-radius: 24px; font: 600 14px system-ui; }
