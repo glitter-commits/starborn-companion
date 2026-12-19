@@ -251,7 +251,10 @@ function renderGarden(root: HTMLElement, deps: ActivityDeps): () => void {
           return;
         }
         showScene(WELL_MODEL);
-        commit(water(save, selected, dayKey(deps.now())), C.FROM_WELL + " " + C.wateredLine(dayKey(deps.now())));
+        const bed = selected;
+        if (!commit(water(save, selected, dayKey(deps.now())), C.FROM_WELL + " " + C.wateredLine(dayKey(deps.now())))) return;
+        root.dispatchEvent(new CustomEvent("garden-water", { detail: bed }));
+        if (!actions.closest(".camp-walk")) pourOver(peek.node);
       }));
       else if (!note.includes(C.wateredLine(today))) actions.append(el("p", "hint", C.wateredLine(today)));
     }
@@ -281,6 +284,16 @@ function renderGarden(root: HTMLElement, deps: ActivityDeps): () => void {
     backdrop.dispose();
     peek.dispose();
   };
+}
+
+/** A little watering can that tips over the bed in the classic view, then tidies itself away. */
+function pourOver(box: HTMLElement): void {
+  box.querySelector(".isl-watering")?.remove();
+  const can = el("span", "isl-watering");
+  can.setAttribute("aria-hidden", "true");
+  for (let i = 0; i < 6; i++) can.append(el("i", "isl-drop"));
+  box.append(can);
+  setTimeout(() => can.remove(), 1900);
 }
 
 /** Gives an island's keepsakes the first time; returns the line to show, or "" when they were already there. */

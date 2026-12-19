@@ -7,7 +7,7 @@
 .camp-walk footer button { background:#ffd184; color:#301838; min-width:180px }
 .camp-walk > section { position:absolute; inset:auto 0 0; max-height:80%; overflow:auto; margin:auto; max-width:520px; background:#241831f7; border-radius:24px 24px 0 0; padding:18px 18px max(20px,env(safe-area-inset-bottom)); color:#fff }
 .camp-walk section > button { margin-top:12px }
-.camp-walk[data-busy] footer,.camp-walk[data-busy] header,.camp-walk [hidden] { display:none }
+.camp-walk[data-busy] footer,.camp-walk[data-busy] header,.camp-walk[data-busy] .walk-stick,.camp-walk [hidden] { display:none }
 .camp-walk[data-busy] canvas { pointer-events:none }
 .camp-walk .isl-bazaar-list { grid-template-columns:1fr }
 .camp-walk button:disabled { opacity:.55 }
@@ -16,3 +16,6 @@
 .camp-walk .isl-bazaar-list button.isl-preview-btn { padding:0; background:none }
 .camp-walk .isl-bazaar-list .isl-bazaar-buy { background:#ffd184; color:#301838 }
 .camp-walk .isl-bazaar-list .isl-bazaar-name { color:#ffe6b6 }
+.camp-walk .walk-stick { position:absolute; left:max(18px,env(safe-area-inset-left)); bottom:calc(max(18px,env(safe-area-inset-bottom)) + 120px); width:112px; height:112px; border-radius:50%; background:#190f2899; border:2px solid #efb96c; touch-action:none; cursor:pointer }
+.camp-walk .walk-stick i { position:absolute; left:31px; top:31px; width:50px; height:50px; border-radius:50%; background:#ffd184; box-shadow:0 2px 8px #0008; pointer-events:none }
+.camp-walk section > button.walk-on { position:sticky; bottom:0; width:100%; background:#ffd184; color:#301838; font-size:17px; box-shadow:0 -6px 14px #241831 }
