@@ -1,6 +1,7 @@
 import type { AspectFamily } from "./aspects";
 import type { BodyName } from "./chart";
 import { rotatingIndex } from "./seed";
+import type { TendKind } from "./tended";
 
 type EventBody = Exclude<BodyName, "Moon">;
 /** A family of interchangeable lines. Keep at least NO_REPEAT_DAYS (7) per family so no line repeats inside a 7-day window. */
@@ -335,8 +336,23 @@ export function goalNoteLine(ownerId: string, date: string): string {
   return GOAL_NOTES[rotatingIndex(`${ownerId}|goalnote`, date, GOAL_NOTES.length)] ?? GOAL_NOTES[0] ?? "";
 }
 
+/** Their thank-you when you did an island chore that day (src/tended.ts). Three per chore, rotated by date. */
+const TEND_NOTES: Record<TendKind, readonly [string, string, string]> = {
+  water: ["You watered my garden today. I saw.", "Someone filled the can at the well for me. The beds looked happier.", "The soil was dark and damp when I checked. That was you."],
+  stoke: ["You lit the camp fire. I sat by it a while.", "The fire on the mountain was going when I got there. Thank you.", "Somebody stoked the embers for me. Warm all the way down."],
+  crack: ["You opened the ember crack. I keep turning the find over in my hands.", "A new crystal from the crater, thanks to you.", "You checked the crack in the rock. It was worth it."],
+  sell: ["You sold some of our goods at Pearl's stall. The jar is a little heavier.", "Pearl said you stopped by the stall. Business is good.", "A few more star-shards in the jar, thanks to your trip to the market."],
+  fish: ["You went fishing off the jetty for me. I could smell the sea on everything.", "A catch from Cherry Cove! I've already given it a name.", "You cast a line at the cove. Patient of you."],
+  shell: ["You found a shell at the cove. It's on the windowsill now.", "Sand in the shell means you found it today. I like that.", "A tide-pool shell, still cold. Thank you for looking."],
+};
+
+export function tendLine(kind: TendKind, ownerId: string, date: string): string {
+  const lines = TEND_NOTES[kind] ?? TEND_NOTES.water;
+  return lines[rotatingIndex(`${ownerId}|tend|${kind}`, date, lines.length)] ?? lines[0];
+}
+
 export function allDiaryLines(): string[] {
-  const lines: string[] = [...QUIET_STRETCH, ...GOAL_NOTES];
+  const lines: string[] = [...QUIET_STRETCH, ...GOAL_NOTES, ...Object.values(TEND_NOTES).flat()];
   for (const families of Object.values(EVENT_LINES)) {
     for (const trio of Object.values(families)) lines.push(...trio);
   }

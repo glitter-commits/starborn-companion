@@ -6,6 +6,8 @@
  * and the dates the player chose to cheer. v1 saves migrate on first load.
  */
 
+import { cleanTended, type TendKind } from "./tended";
+
 export const ROSTER_KEY_V1 = "starborn.companions.v1";
 export const ROSTER_KEY = "starborn.companions.v2";
 export const THEME_KEY = "starborn.theme";
@@ -28,6 +30,8 @@ export type Companion = {
   lastSeen: string;
   /** Local dates (YYYY-MM-DD in the companion's zone) the player cheered. */
   cheeredDates: string[];
+  /** Local dates an island chore was done for them, and which chore (the first of the day). See src/tended.ts. */
+  tendedDates?: Record<string, TendKind>;
 };
 
 export type Roster = {
@@ -70,6 +74,7 @@ function isCompanion(value: unknown, migratedAt: string): value is Companion {
   if (!isIso(record.lastSeen)) record.lastSeen = migratedAt;
   const dates: unknown[] = Array.isArray(record.cheeredDates) ? record.cheeredDates : [];
   record.cheeredDates = dates.filter((date): date is string => typeof date === "string" && DATE_KEY.test(date));
+  if (record.tendedDates !== undefined) record.tendedDates = cleanTended(record.tendedDates);
   return true;
 }
 

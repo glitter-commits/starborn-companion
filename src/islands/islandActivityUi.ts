@@ -93,6 +93,7 @@ function peekBox(alt: string): { node: HTMLElement; show(url: string, tints?: Re
 }
 
 import { COTTAGE, WELL, market, type ShoreWalk } from "./shorePath";
+import { announceTended } from "../tended";
 
 function addTrail(root:HTMLElement,deps:ActivityDeps,kind:ShoreWalk|"cove",interact:(i:number)=>HTMLElement[],models=():string[]=>[]){
   if(!hasWebGL()) return ()=>{};
@@ -261,6 +262,7 @@ function renderGarden(root: HTMLElement, deps: ActivityDeps): () => void {
         const bed = selected;
         if (!commit(water(save, selected, dayKey(deps.now())), C.FROM_WELL + " " + C.wateredLine(dayKey(deps.now())))) return;
         root.dispatchEvent(new CustomEvent("garden-water", { detail: bed }));
+        announceTended("water");
         if (!actions.closest(".camp-walk")) pourOver(peek.node);
       }));
       else if (!note.includes(C.wateredLine(today))) actions.append(el("p", "hint", C.wateredLine(today)));
@@ -408,6 +410,7 @@ function renderBazaar(root: HTMLElement, deps: ActivityDeps): () => void {
       draw();
       return;
     }
+    announceTended("sell");
     if (!saveBazaar(deps.store, result.save)) {
       message = C.STALL_SAVE_FAILED;
       draw();
@@ -674,7 +677,7 @@ function renderCove(root:HTMLElement,deps:ActivityDeps):()=>void{
             clearTimeout(timer);
             const fish=Math.floor(Math.random()*fishing.length);
             data.catches[fish]++;
-            if(persist())feedback.textContent="You landed a "+fishing[fish]+"!";
+            if(persist()){feedback.textContent="You landed a "+fishing[fish]+"!";announceTended("fish");}
             actions.replaceChildren(button("Fish again",retry));
           }));
           timer=setTimeout(()=>{
@@ -692,7 +695,7 @@ function renderCove(root:HTMLElement,deps:ActivityDeps):()=>void{
       }
     }else{
       const found=data.shells.includes(i-1);
-      if(!found)data.shells.push(i-1);
+      if(!found){data.shells.push(i-1);announceTended("shell");}
       if(found||persist())feedback.textContent=(found?"Already collected · ":"You found a ")+shells[i-1]+
         (data.shells.length===3?"! Take all three to the cottage chest.":" · Look for the other shells.")+" "+coveLine("shells");
     }
@@ -762,6 +765,7 @@ function renderCamp(root: HTMLElement, deps: ActivityDeps): () => void {
       " " + C.campCosyLine(today()) + (extra ? " " + extra : "");
     fire.actions.replaceChildren(...(lit ? [] : [button(C.FIRE_STOKE, () => {
       persist(stoke(save, today()));
+      announceTended("stoke");
       const found = grantOnce(store, "aries");
       redrawInventory();
       drawFire(found);
@@ -828,6 +832,7 @@ function renderCamp(root: HTMLElement, deps: ActivityDeps): () => void {
     crack.actions.replaceChildren(...(ready ? [button(C.CRACK_OPEN, () => {
       const result = openCrack(save, today());
       persist(result.save);
+      announceTended("crack");
       drawCrack(result.obsidian ? C.CRACK_OBSIDIAN : C.CRACK_FOUND);
     })] : []));
   }

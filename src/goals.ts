@@ -26,6 +26,8 @@ export const MILESTONES: readonly (readonly [string, string, string, string])[] 
 export const DAY_FLOOR = 0.037;
 export const TRANSIT_BONUS = 0.045;
 export const CHEER_BONUS = 0.02;
+/** A day you did an island chore for them (src/tended.ts). Stacks with a cheer. */
+export const TEND_BONUS = 0.02;
 export const MAX_DAY_CREDIT = DAY_FLOOR + TRANSIT_BONUS + CHEER_BONUS;
 export const REPLAY_CAP = 120;
 
@@ -46,9 +48,9 @@ export function favourableTightness(sky: Record<BodyName, number>, natal: NatalC
   return best;
 }
 
-export function dayCredit(tightness: number, cheered: boolean): number {
+export function dayCredit(tightness: number, cheered: boolean, tended = false): number {
   const transit = tightness > 0 ? TRANSIT_BONUS * tightness : 0;
-  return DAY_FLOOR + transit + (cheered ? CHEER_BONUS : 0);
+  return DAY_FLOOR + transit + (cheered ? CHEER_BONUS : 0) + (tended ? TEND_BONUS : 0);
 }
 
 export type GoalView = {

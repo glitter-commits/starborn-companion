@@ -252,3 +252,9 @@ Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.de
 - The floating Phone pill tucks away while you scroll down and comes back on scroll up, near the top or at the bottom (tuckDockOnScroll in src/phone/phoneUi.ts, .phone-dock-tucked in style.css).
 - "Venus rooms (dev)" was already hidden on the live site (pilotGate.ts shows it only on localhost, previews and ?dev=1); no change.
 - Review: /mnt/project-files/reviews/Families-of-fun-Starborn.md. Next: chore nudge + diary line (own PR). Coming Soon card waits for the Leo opening.
+
+### 19/12/2026 · Claude · Island chores your Starling notices + Coming Soon card (PR below)
+- PR 141 (walk hint, Phone pill fade) merged on Ruby's go: 1e4bfa9.
+- Doing an island chore (water, stoke, crack, sell, fish, new shell) gives that day +0.02 goal credit (TEND_BONUS, stacks with a cheer) and a thank-you line in that day's diary (.care-note). First chore per day per Starling. Code: src/tended.ts, island screens fire a "starborn:tended" window event, app.ts saves it on the showing Starling as companion.tendedDates (optional field, cleaned in storage.ts). Tests: tests/tended.test.ts.
+- Coming Soon cards IV and V reworded (robes and friend visits are live): "More outfits & a wardrobe", "Gifts for friends".
+- Next from the review: Cherry Cove daily rare catch, then shorter first scroll. Room art for purchases needs art from Ruby.
