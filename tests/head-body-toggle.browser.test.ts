@@ -48,6 +48,8 @@ async function openRoom() {
   await page.goto(BASE, { waitUntil: "load" });
   await page.locator("#roomTab").click();
   await page.locator("canvas.pr-sprite[data-ready='true']").waitFor();
+  // The Dress them panel starts folded shut, so the room comes first: open it to reach the choices.
+  await page.locator("summary.shade-title").click();
   return { context, page, errors };
 }
 
