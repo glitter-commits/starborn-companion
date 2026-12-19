@@ -5,17 +5,17 @@ import { loadPart } from "../room/gltfParts";
 import { COTTAGE_MODEL } from "./garden";
 import { runWalk } from "./runWalk";
 import { stops,covePath } from "./cove";
+import { MOODS, applyMood, oceanMaterial, shadeForShadows } from "./atmosphere";
 
 export async function openCove(root:HTMLElement,look:{moon:number;sun:number;robe?:string|null}={moon:11,sun:8},interact:(i:number)=>HTMLElement[]){
   const [art,house]=await Promise.all([wearableSprite(look.moon,"standing",look.sun).then(art=>robedSprite(art,look.robe)),loadPart("./"+COTTAGE_MODEL)]);
   if(!root.isConnected)return ()=>{};
   const scene=new T.Scene(),land=new T.Group(),beach=new T.Group(),room=new T.Group();
-  scene.background=new T.Color(0x3a3f86);
-  scene.fog=new T.FogExp2(0x5a5292,.024);
-  const moon=new T.DirectionalLight(0xe4eeff,2.9);
-  moon.position.set(-4,9,-3);
-  scene.add(land,moon,new T.HemisphereLight(0xfff0f6,0xb9a6ee,2));
+  // Warm low sun with soft shadows, cool sky bounce, rim light, a dusk sky dome and fog in its horizon colour (atmosphere.ts).
+  applyMood(scene,MOODS.cove);
+  scene.add(land);
   land.add(beach,room);
+  room.userData.shadow=false;
   const block=new T.BoxGeometry(),round=new T.IcosahedronGeometry(1);
   const paints=new Map<number,T.Material>();
   let parent=beach;
@@ -28,21 +28,8 @@ export async function openCove(root:HTMLElement,look:{moon:number;sun:number;rob
     return m;
   }
   const sea=shape(0,-.62,0,80,.6,80,0x16548a);
-  const waves=new T.ShaderMaterial({
-    uniforms:{clock:{value:0}},
-    vertexShader:`varying vec2 p;
-      void main(){ p=(modelMatrix*vec4(position,1.)).xz;
-        gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
-    fragmentShader:`varying vec2 p; uniform float clock;
-      void main(){
-        float tide=sin(11.*p.y+sin(p.x*3.+clock)+.34*sin(7.*p.x-clock)+clock);
-        float line=abs(p.y-2.2+.12*tide);
-        float foam=1.-smoothstep(.1,.29,abs(line-.59));
-        float shine=pow(max(0.,tide),8.)*(.14+exp(-abs(p.x+1.)*.95));
-        vec3 sea=mix(vec3(.045,.12,.33),vec3(.04,.68,.74),exp(-line*.42));
-        gl_FragColor=vec4(sea+vec3(.48,.77,.9)*foam+vec3(.85,.82,.53)*shine,1.);
-      }`
-  });
+  // Rippling sea with foam along the beach and round the jetty.
+  const waves=oceanMaterial(MOODS.cove,{deep:0x0b2a5c,shallow:0x1fa3b0,shores:[[0,-1.42,4.65,3.75],[0,3.75,.88,2.1]]});
   sea.material=waves;
   const gleams:T.Mesh[]=[];
   for(let i=0;i<96;i++){
@@ -98,6 +85,7 @@ export async function openCove(root:HTMLElement,look:{moon:number;sun:number;rob
   const centre=bounds.getCenter(new T.Vector3());
   cottage.position.add(new T.Vector3(2.14-centre.x,-bounds.min.y,-3.79-centre.z));
   scene.add(cottage);
+  shadeForShadows(cottage);
   const lamp=new T.PointLight(0xffaf59,6,4);
   lamp.position.set(2.05,1,-2.25);beach.add(lamp);
   // Lanterns light the beach path from the cottage to the jetty.
@@ -150,7 +138,7 @@ export async function openCove(root:HTMLElement,look:{moon:number;sun:number;rob
     interact,
     animate(t,motion){
       if(!motion||path.indoors())return;
-      waves.uniforms.clock.value=t*.00082;
+      waves.uniforms.time.value=(t*.001)%628.3;
       sea.position.y=-.62+.017*Math.cos(t*.002);
       gleams.forEach((m,i)=>m.scale.x=.27+.21*Math.sin(t*.002+i));
     }

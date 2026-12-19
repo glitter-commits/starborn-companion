@@ -1,6 +1,7 @@
 import * as T from "three";
 import type { Position } from "./campPath";
 import { buildWalker, tonesFromArt, turnToward, walker3dOn } from "./walker3d";
+import { rigOf, shadeForShadows, skyReflections } from "./atmosphere";
 import "./campWalk.css";
 
 export interface Trail {
@@ -23,13 +24,22 @@ export function runWalk(root:HTMLElement,scene:T.Scene,land:T.Group,art:HTMLCanv
   const {start:trailStart,nearby,elevation,walkStep}=trail;
   const renderer=new T.WebGLRenderer({antialias:true});
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));
+  // Soft sun shadows when the walk set up a light rig (atmosphere.ts). Switched off below if the phone struggles.
+  const rig=rigOf(scene);
+  renderer.shadowMap.enabled=!!rig;
+  renderer.shadowMap.type=T.PCFShadowMap;
   const camera=new T.PerspectiveCamera(51,1,.05,55);
-  const shadow=new T.Mesh(new T.CircleGeometry(.29,22),new T.MeshBasicMaterial({color:0x190d28,transparent:true,opacity:.46}));
+  // A soft contact blob under the feet; lighter when the sun also casts a real shadow.
+  const shadow=new T.Mesh(new T.CircleGeometry(.29,22),new T.MeshBasicMaterial({color:0x190d28,transparent:true,opacity:rig?.3:.46}));
   land.add(shadow);
   // The Starling: the painted sprite, or the jointed 3D figure when the switch in walker3d.ts is on.
   const hero=walker3dOn()?buildWalker(tonesFromArt(art)):null;
   let texture:T.CanvasTexture|undefined, sprite:T.Sprite|undefined;
-  if(hero) scene.add(hero.group);
+  let caster:T.Mesh|undefined;
+  if(hero){
+    scene.add(hero.group);
+    hero.group.traverse(o=>{ if(o instanceof T.Mesh) o.castShadow=true; });
+  }
   else{
     texture=new T.CanvasTexture(art);
     texture.colorSpace=T.SRGBColorSpace;
@@ -39,6 +49,32 @@ export function runWalk(root:HTMLElement,scene:T.Scene,land:T.Group,art:HTMLCanv
     sprite.center.set(.5,0);
     sprite.scale.set(1.14*art.width/art.height,1.14,1);
     scene.add(sprite);
+    if(rig){
+      // The painted sprite cannot cast a shadow itself, so an unseen card cut to its outline casts it for it.
+      const w=sprite.scale.x,h=sprite.scale.y;
+      caster=new T.Mesh(new T.PlaneGeometry(w,h).translate(0,h/2,0),new T.MeshBasicMaterial({colorWrite:false,depthWrite:false,side:T.DoubleSide}));
+      caster.customDepthMaterial=new T.MeshDepthMaterial({map:texture,alphaTest:.5,depthPacking:T.RGBADepthPacking});
+      caster.castShadow=true;
+      scene.add(caster);
+    }
+  }
+  shadeForShadows(land);
+  const sky=rig?skyReflections(renderer,scene,rig.mood):null;
+  let lowFx=!rig, slow=0, counted=0;
+  const begun=performance.now();
+  /** One check, a couple of seconds in: if most frames take longer than 34 ms, drop the shadows for the rest of the walk. */
+  function watchSpeed(t:number,dt:number){
+    if(lowFx || t-begun<1500) return;
+    counted++;
+    if(dt>.034) slow++;
+    if(counted<90) return;
+    lowFx=true;
+    if(slow<60) return;
+    renderer.shadowMap.enabled=false;
+    rig!.sun.castShadow=false;
+    shadow.material.opacity=.46;
+    if(caster) caster.visible=false;
+    scene.traverse(o=>{ if(o instanceof T.Mesh) for(const m of [o.material].flat()) m.needsUpdate=true; });
   }
   let facing=0, stride=0, phase=0, lean=0;
   const dialog=document.createElement("dialog");
@@ -155,6 +191,11 @@ export function runWalk(root:HTMLElement,scene:T.Scene,land:T.Group,art:HTMLCanv
       if(o instanceof T.Mesh){o.geometry.dispose();o.material.dispose();}
     });
     hero?.dispose();
+    caster?.geometry.dispose();
+    (caster?.material as T.Material|undefined)?.dispose();
+    caster?.customDepthMaterial?.dispose();
+    sky?.dispose();
+    rig?.dispose();
     sprite?.material.dispose();
     texture?.dispose();
     trail.dispose?.();
@@ -168,6 +209,7 @@ export function runWalk(root:HTMLElement,scene:T.Scene,land:T.Group,art:HTMLCanv
     frame=requestAnimationFrame(tick);
     const dt=(t-last)/1000;
     last=t;
+    watchSpeed(t,dt);
     const old=p;
     if(!restore) p=walkStep(p,dx+held("d","arrowright")-held("a","arrowleft"),dz+held("s","arrowdown")-held("w","arrowup"),dt);
     const {x,z}=p, y=elevation(x,z);
@@ -185,6 +227,12 @@ export function runWalk(root:HTMLElement,scene:T.Scene,land:T.Group,art:HTMLCanv
       sprite.position.set(x,y+(step2?.085*Math.abs(Math.sin(t*.012)):0),z);
       sprite.material.rotation=step2?.08*Math.sin(t*.012):0;
     }
+    if(caster){
+      caster.visible=!!sprite?.visible;
+      caster.position.set(x,y,z);
+      caster.rotation.y=Math.atan2(camera.position.x-x,camera.position.z-z);
+    }
+    rig?.follow(x,y,z);
     shadow.position.set(x,y+.05,z);
     shadow.quaternion.setFromUnitVectors(new T.Vector3(0,0,1),new T.Vector3(
       elevation(x-.1,z)-elevation(x+.1,z),.2,elevation(x,z-.1)-elevation(x,z+.1)

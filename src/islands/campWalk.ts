@@ -7,7 +7,8 @@ import { CAMP_MODEL, CLIMB_CRYSTALS, CRYSTAL_MODEL } from "./camp";
 import { elevation, nearby, stops, trailStart, walkStep } from "./campPath";
 import { runWalk } from "./runWalk";
 import { walkHow } from "./walkHint";
-import { CLIMB_SPOTS, HORIZON, crystalClusters, groundHeight, nightSky, smokePlume, surroundings } from "./campTerrain";
+import { MOODS, applyMood, shadeForShadows } from "./atmosphere";
+import { CLIMB_SPOTS, crystalClusters, groundHeight, nightSky, smokePlume, surroundings } from "./campTerrain";
 
 /** Inside the tent: an open-fronted A-frame far from the ledge, so the trail camera looks in through the flap. */
 export const TENT_ROOM = { x: 0, z: 20, halfWidth: 1.45, back: 18.75, front: 21.3 };
@@ -148,8 +149,8 @@ export async function openWalk(root: HTMLElement, look:{moon:number;sun:number;r
   if(!root.isConnected) return () => {};
   const scene=new T.Scene();
   const sky=nightSky();
-  scene.background=new T.Color(HORIZON);
-  scene.fog=new T.FogExp2(HORIZON,.034);
+  // Sun, sky bounce and rim light, with fog in the night dome's horizon colour (atmosphere.ts). The dome is the volcano's own.
+  applyMood(scene,MOODS.camp,{dome:false});
   scene.add(sky);
   const {land,lava}=terrain(scene);
   if(pack){
@@ -170,8 +171,6 @@ export async function openWalk(root: HTMLElement, look:{moon:number;sun:number;r
   crystal.scale.multiplyScalar(.85/new T.Box3().setFromObject(crystal).getSize(new T.Vector3()).y);
   const bounds=new T.Box3().setFromObject(crystal);
   crystal.position.sub(bounds.getCenter(new T.Vector3())).add(new T.Vector3(2.5,.01,1.43));
-  const light=new T.DirectionalLight(0xffe3bd,2);
-  light.position.set(4,7,3);
   const fire=new T.PointLight(0xff862e,4,4);
   fire.position.set(-1.16,.2,1.2);
   const magma=new T.PointLight(0xff6024,24,6);
@@ -179,8 +178,10 @@ export async function openWalk(root: HTMLElement, look:{moon:number;sun:number;r
   const outside=new T.Group();
   outside.add(camp.clone(),crystal);
   const room=tentRoom();
+  room.userData.shadow=false; // the tent's own canvas must not shade the snug inside
   land.add(room);
-  scene.add(outside,light,fire,magma,new T.HemisphereLight(0xffedee,0xaa80ff,1.65));
+  scene.add(outside,fire,magma);
+  shadeForShadows(outside);
   // Walking into the tent: indices 5 (Inventory, at the back) and 6 (the flap) exist only inside.
   let inside=false;
   const setInside=(value:boolean)=>{
