@@ -224,3 +224,9 @@ Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.de
 ## 19/12/2026: Earning rules spec (docs only)
 - New docs/EARNING-RULES.md: the Bible v2 earning rules (chart goal +5 to +8, noon check-in +3, mini-games +2 to +4, sell +2 to +5), what the code pays today, and the three gaps for Ruby to decide.
 - No payout changed in this PR. Next step waits on Ruby's choice of numbers.
+
+### 20/12/2026 · Claude · Earning rules paid (Bible v2)
+- Changed: from 20/12/2026 each day pays a +3 noon sky check-in (was 2 to 4) and each chart-goal step pays 5, 6, 7, then 8 on the step that finishes a goal (was a flat 10). Older days keep their old payouts, so no balance drops. Transit Charm still adds +1 to the noon check-in. Mini-games: still none to pay.
+- Where: src/phone/phoneLife.ts (EARNING_RULES_FROM, NOON_CHECK_IN, goalStepShards), src/phone/phoneCopy.ts, docs/EARNING-RULES.md; tests/earning-rules.test.ts.
+- Tested: tsc clean; vitest 985 passed, 5 failed. The same 5 fail on main without this change (companion-layout and starling-roster-gallery browser tests, phase4c-centrepiece), likely from PR 134's layout.
+- Next: fix those 5 tests; room art for crate finds.

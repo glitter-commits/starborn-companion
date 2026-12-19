@@ -1,6 +1,6 @@
 import { castChart, isRetrograde, tropicalLongitude, type BodyName, type NatalChart } from "../chart";
 import { elementOf, signOf, type ElementName } from "../format";
-import { DAY_FLOOR, MAX_DAY_CREDIT, REPLAY_CAP, dayCredit, favourableTightness } from "../goals";
+import { DAY_FLOOR, MAX_DAY_CREDIT, GOAL_SPAN, REPLAY_CAP, dayCredit, favourableTightness } from "../goals";
 import type { IslandLife } from "../island";
 import { pickSkyAspect } from "../reading";
 import { dayNumber, pickIndex, rotatingIndex } from "../seed";
@@ -12,6 +12,8 @@ import {
   EARN_EARLY,
   EARN_LINE,
   EARN_MILESTONE,
+  EARN_NOON,
+  EARN_NOON_REASON,
   EARN_REASON,
   FEED_AUTHORS,
   fill,
@@ -30,6 +32,20 @@ import {
   type TopicId,
 } from "./phoneCopy";
 
+
+/** First day (YYYY-MM-DD) paid by the Bible v2 earning rules (docs/EARNING-RULES.md). */
+export const EARNING_RULES_FROM = "2026-12-20";
+/** Bible v2: a daily noon sky check-in is worth 3 star-shards. */
+export const NOON_CHECK_IN = 3;
+
+/**
+ * Bible v2: each step of a Starling's 4-step chart goal pays +5 to +8. Step 1 pays 5 and the step that finishes the
+ * goal pays 8. `point` is the whole progress point just reached (1 = first step of the first goal).
+ */
+export function goalStepShards(point: number): number {
+  const step = ((point - 1) % GOAL_SPAN + GOAL_SPAN) % GOAL_SPAN;
+  return 5 + step;
+}
 export type PhoneNote = { id: string; date: string; text: string; state: "open" | "half" | "done"; link: "diary" | "goal" | null };
 export type CalendarItem = { id: string; date: string; kind: "transit" | "retrograde" | "milestone" | "goal-done" | "planned"; title: string; approx: boolean; withName?: string };
 export type PhotoCard = { id: string; date: string; scene: "horizon" | "still-life" | "pair" | "night-sky"; moonSign: string; element: ElementName; caption: string; diaryDate: string | null };
@@ -148,16 +164,22 @@ export function phoneLife(companion: Companion, roster: readonly Companion[], li
     }
     if (date >= recentStart) freshByDate.set(date, { discovered: newTopic, bookmark: firstBookmark });
 
-    const earn = 2 + pickIndex(`${seed}|wallet|earn`, 3);
-    receipts.push({ id: `${seed}|wallet|earn`, date, item: EARN_LINE, shards: earn, reason: EARN_REASON });
+    // Bible v2 rules from EARNING_RULES_FROM: a +3 noon sky check-in. Older days keep their old 2 to 4 earn so no
+    // saved balance changes. The id stays "|wallet|earn" so the Celestial Transit Charm still boosts it.
+    const bible = date >= EARNING_RULES_FROM;
+    const earn = bible ? NOON_CHECK_IN : 2 + pickIndex(`${seed}|wallet|earn`, 3);
+    receipts.push(bible
+      ? { id: `${seed}|wallet|earn`, date, item: EARN_NOON, shards: earn, reason: EARN_NOON_REASON }
+      : { id: `${seed}|wallet|earn`, date, item: EARN_LINE, shards: earn, reason: EARN_REASON });
     balance += earn;
     const at = noonOf(date, timeZone);
     const sky = { Sun: tropicalLongitude("Sun", at), Mars: tropicalLongitude("Mars", at), Jupiter: tropicalLongitude("Jupiter", at) } as Record<BodyName, number>;
     const calmBefore = calmProgress;
     calmProgress += dayCredit(favourableTightness(sky, natal), false);
     if (Math.floor(calmProgress) > Math.floor(calmBefore)) {
-      receipts.push({ id: `${seed}|wallet|bonus`, date, item: EARN_MILESTONE, shards: 10, reason: NOTE_DONE });
-      balance += 10;
+      const bonus = bible ? goalStepShards(Math.floor(calmProgress)) : 10;
+      receipts.push({ id: `${seed}|wallet|bonus`, date, item: EARN_MILESTONE, shards: bonus, reason: NOTE_DONE });
+      balance += bonus;
     }
   }
 

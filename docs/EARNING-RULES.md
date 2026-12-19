@@ -14,18 +14,11 @@ Source: Island Shop & Economy Bible v2, section 3 (Two-Tier Economy) and the sel
 
 Tier 2 (Zodiac Island Tokens) is not earned by daily play. Tokens come from The Mint (16 star-shards each) or from rare real-sky transit events (full moons, eclipses).
 
-## What the code does today (checked 19/12/2026)
+## What the code does (from 20/12/2026, PR for earning rules)
 
-- Daily wallet earn: `src/phone/phoneLife.ts` pays 2 to 4 shards per day (`wallet|earn`). The Bible has no daily earn of this size. It also has no noon check-in payout.
-- Calm milestone: when calm progress crosses a whole number, `phoneLife.ts` pays 10 shards (`wallet|bonus`). This is not the chart-goal step payout (+5 to +8) in the Bible.
-- Goal progress: `src/goals.ts` tracks the 4-step goal (`goalView`, `finishedGoalCount`). No shards are paid per finished step.
-- Mini-games: no shard payout found.
-- Noon check-in: no payout found. `src/reading.ts` computes the noon sky, but nothing pays for it.
-
-## Gaps to decide (Ruby)
-
-1. Pay +5 to +8 per finished chart-goal step? Which number, and does the existing 10-shard calm bonus stay?
-2. Replace the daily 2 to 4 shard earn with a noon check-in worth +3, or keep both?
-3. Pay mini-games +2 to +4? No mini-game payout exists yet.
-
-Proposed next PR, once Ruby picks: pay goal steps and noon check-ins, with tests for the receipts (`tests/phone-life*` style) and a HANDOVER note.
+- Switch-over: `EARNING_RULES_FROM = "2026-12-20"` in `src/phone/phoneLife.ts`. Days before it keep their old payouts, so no saved balance changes.
+- Noon sky check-in: +3 every day (`NOON_CHECK_IN`), receipt "Noon sky check-in". It replaces the old 2 to 4 daily earn and keeps the `|wallet|earn` id, so the Celestial Transit Charm still adds +1.
+- Chart-goal steps: each milestone step pays 5, 6, 7, then 8 for the step that finishes the goal (`goalStepShards`). This replaces the old flat 10-shard milestone bonus.
+- Mini-games: still no payout (no mini-game exists yet).
+- Selling to Pearl: unchanged (`src/islands/bazaar.ts`).
+- Tests: `tests/earning-rules.test.ts`.

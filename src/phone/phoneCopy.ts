@@ -165,6 +165,8 @@ export const EARN_LINE = "A day's work on the goal";
 export const EARN_MILESTONE = "Milestone bonus";
 export const EARN_EARLY = "Shards from the early days";
 export const EARN_REASON = "Steady work on the island.";
+export const EARN_NOON = "Noon sky check-in";
+export const EARN_NOON_REASON = "Looked up at the noon sky.";
 
 export const WALLET_NOTE = "Star-shards have no real-world value. Jojo's Bazaar takes them for keepsakes, seeds and postcards; cheering never changes the balance.";
 
@@ -231,7 +233,7 @@ export function allPhoneLines(): string[] {
   for (const topic of Object.values(TOPICS)) lines.push(topic.label, topic.clipping, ...topic.posts);
   lines.push(...FEED_AUTHORS, ...NOTE_THOUGHTS, NOTE_TODO, NOTE_DONE, ...PLANNED_SOLO, ...PLANNED_WITH);
   for (const list of Object.values(NOTE_REMINDERS)) lines.push(...list);
-  lines.push(EARN_LINE, EARN_MILESTONE, EARN_EARLY, EARN_REASON, WALLET_NOTE);
+  lines.push(EARN_LINE, EARN_MILESTONE, EARN_EARLY, EARN_REASON, EARN_NOON, EARN_NOON_REASON, WALLET_NOTE);
   lines.push(...Object.values(PHOTO_CAPTIONS), MESSAGE_INTEREST, MESSAGE_BOOKMARK, DIARY_INTEREST, DIARY_BOOKMARK);
   lines.push(LOCK_NEW_ONE, LOCK_NEW_MANY, LOCK_NOTHING_NEW, LOCK_FIRST, PHONE_BUTTON_NEW, LOCK_MORE, HOME_LATEST, HOME_PHOTO);
   return lines;
