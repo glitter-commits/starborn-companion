@@ -310,3 +310,7 @@ Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.de
 - Files only, not wired into any scene yet. If you load a camp or bazaar one, add its name to the regex in tests/dev-bundle.test.ts.
 - Dropped (too big after shrinking, off-theme, or non-commercial licence): candy, cookies, a large meal, boulevard, technical difficulties, hypno disco, free low poly forest, iridescent waves, green screen backdrop, greenhouse park (CC BY-NC).
 - npm test 998/998. No merge without Ruby's go.
+### 19/12/2026 · Claude · Phone button is a little phone, Inventory pop-up + pick-up pings (PR below)
+- Ruby: phone button should look more like a phone. #phoneBtn is now a small gold-rimmed handset bottom right (speaker, glowing screen with the time, star and "<Name>'s Phone", home button). Smaller on the Islands tab; at the sidebar foot on desktop. CSS in src/style.css, time set in phoneUi.ts (#phoneMiniTime).
+- Ruby: "where is inventory?" It only lived on the Mount Basquiat card (inside Classic view once the walk opens). Every open island now has an "Open your Inventory" button that opens it in a pop-up.
+- Pick-up pings: src/islands/pickupPing.ts wraps the island store; after each save, anything new in the Inventory pops "+1 Ember crystal" at the top (tap opens the Inventory). Tests: tests/pickup-ping.test.ts. Gems from the Aries walk (PR 150) are in the Inventory so they ping too; cove fish do not.
