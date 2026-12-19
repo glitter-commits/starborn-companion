@@ -64,7 +64,7 @@ describe("Your Starlings strip and Gallery tab (unit)", () => {
     expect(room).toBeGreaterThan(0);
     expect(gallery).toBeGreaterThan(room);
     expect(globe).toBeGreaterThan(gallery);
-    expect(html).toContain(">Shared Sky</button>");
+    expect(html).toContain("<span>Shared Sky</span></button>");
   });
 
   it("styles both themes from variables in its own file, with reduced motion and a phone overflow hint", () => {

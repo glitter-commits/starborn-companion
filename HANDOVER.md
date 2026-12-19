@@ -237,3 +237,8 @@ Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.de
 - The three hub buttons (The goal, From the chart, Natal chart) are picture cards with the existing phone art (index.html, `.hub-pic`, styles at the end of src/style.css).
 - The Islands portal is unchanged, as Ruby asked. Other text buttons are not converted yet; the full overhaul is a later PR.
 - Tests: full suite 987/987, build green. Not checked on a real phone.
+
+## 19/12/2026: Picture buttons for Call, Friends and the Sky & Room tabs
+- Call, Friends, Room, Gallery and Shared Sky are picture buttons using the existing phone art (`.pic-btn`, `.pic-art` in src/style.css). Labels are unchanged.
+- The Islands tab and portal are unchanged, as Ruby asked.
+- Tests: full suite 987/987, build green. One unit assertion updated for the new label markup. Not checked on a real phone yet.

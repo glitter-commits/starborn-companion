@@ -1759,3 +1759,10 @@ body:has(#main:not([hidden]) #companion:not([hidden])) .home-nav { display: grid
 .home-hub:has(.hub-pic) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .hub-pic { display: flex; flex-direction: column; align-items: center; gap: 8px; min-height: 0; padding: 12px 6px; border-radius: 16px; font-size: 13px; text-align: center; line-height: 1.2; }
 .hub-art { width: 64px; height: 64px; object-fit: contain; }
+
+/* Picture buttons for Call, Friends and the Sky & Room tabs (Option C style). The Islands tab and portal are unchanged. */
+.pic-btn { display: inline-flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 8px; border-radius: 16px; font-size: 13px; line-height: 1.2; }
+.pic-art { width: 56px; height: 56px; object-fit: contain; }
+.form-actions.phone-entry:has(.pic-btn) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.home-tabs:has(.pic-btn) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.home-tabs:has(.pic-btn) #islandsTab { grid-column: 1 / -1; }
