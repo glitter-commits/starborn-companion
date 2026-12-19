@@ -3,7 +3,7 @@
  * the camp on Aries). Builds DOM and reads or writes only its own small saves (garden.ts, camp.ts).
  * The 3D peek is a lazy chunk (modelPeek.ts), loaded only when WebGL is there. Without it the card works the same.
  */
-import { coveKey, readCove, shells, fishing, stops as coveStops } from "./cove";
+import { coveComplete, coveKey, readCove, shells, fishing, stops as coveStops } from "./cove";
 import type { KeyValueStore } from "../storage";
 import { CAMP_MODEL, CRATER_SKY, CRYSTAL_MODEL, FLAME, FLAME_MATERIALS, TOAST_MS, VOLCANO_ART, campSky, crackReady, loadCamp, openCrack, recordToast, saveCamp, stoke, stokedTonight, toastResult } from "./camp";
 import { grantKeepsakes, inventoryItems, loadInventory, saveInventory } from "./inventory";
@@ -572,6 +572,7 @@ function renderCove(root:HTMLElement,deps:ActivityDeps):()=>void{
   function show(){
     const data=readCove(store);
     summary.textContent=data?"Shells "+data.shells.length+"/3 · "+fishing.map((name,i)=>name+" × "+data.catches[i]).join(" · "):"Couldn’t read your cove collection.";
+    if(data&&coveComplete(data))summary.textContent+=" · Cove collection complete ✦";
   }
   function visit(i:number){
     clearTimeout(timer);

@@ -85,3 +85,8 @@ Rebuild map into v2 clusters, rename "Deadmau5 Head" keepsake, Cherry Cove clust
 - Tests: tests/shore-path.test.ts (reach every bed, way round Bed 5, no overlaps with measured well/cottage footprints), tests/island-activity.test.ts (5 plots, old-save upgrade). Vitest 900 passed; the 11 browser test files need Chrome and weren't run.
 - Not checked: how it looks in 3D. Test the Taurus walk on a real Android phone before merging.
 - Also seen on the live site 19/12: Sail the Twelve Shores button is unstyled until tapped (voyage.css loads with the chart); the floating Phone button covers buttons near the bottom; The Mint still lists Ladybug (12) and Palm tree (16) coins above the 12 island coins.
+
+## 19/12/2026: Cherry Cove collection badge (PR 118, merged + deployed 19/12 on Ruby's go)
+- Cherry Cove shows "Cove collection complete ✦" once all 3 shells and all 3 fish are found (coveComplete in src/islands/cove.ts).
+- PR 118 also had a fifth Taurus bed, but PR 117 landed first, so main's version of the fifth plot was kept.
+- Deployed by the Cloudflare Pages Git build of main.
