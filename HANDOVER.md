@@ -94,3 +94,4 @@ Rebuild map into v2 clusters, rename "Deadmau5 Head" keepsake, Cherry Cove clust
 ## 19/12/2026: Watering animations on the Taurus beds (draft PR, not merged)
 - Watering a bed now plays a short animation: in the 3D walk a little blue watering can tips over that bed with falling drops (pourFrame in src/islands/shoreWalk.ts, triggered by a "garden-water" event); in the classic view a CSS can tips over the garden peek (pourOver in src/islands/islandActivityUi.ts, .isl-watering in islandMap.css). Reduced motion shows it still.
 - Vitest 955/955, tsc and build green. Not checked on a real phone yet.
+- Same PR 120: every 3D walk (camp, garden, bazaar, cove) now has an on-screen joystick bottom-left (.walk-stick in runWalk.ts/campWalk.css); drag and WASD still work. "Keep walking ↩" is now a big gold button stuck to the bottom of each activity panel.

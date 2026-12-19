@@ -36,7 +36,7 @@ export function runWalk(root:HTMLElement,scene:T.Scene,land:T.Group,art:HTMLCanv
   const dialog=document.createElement("dialog");
   dialog.className="camp-walk";
   dialog.setAttribute("aria-label",trail.title);
-  dialog.innerHTML='<header><button>Back to tent</button><button>Leave trail</button></header><footer><span></span><button></button></footer><section hidden><button>Keep walking</button></section>';
+  dialog.innerHTML='<header><button>Back to tent</button><button>Leave trail</button></header><footer><span></span><button></button></footer><section hidden><button class="walk-on">Keep walking ↩</button></section><div class="walk-stick" aria-hidden="true"><i></i></div>';
   const [home,exit,use,back]=dialog.querySelectorAll("button");
   home.textContent=trail.home;
   const hint=dialog.querySelector("span")!;
@@ -59,6 +59,19 @@ export function runWalk(root:HTMLElement,scene:T.Scene,land:T.Group,art:HTMLCanv
     dx=(e.clientX-drag.x)/40;
     dz=(e.clientY-drag.z)/40;
   };
+  // An on-screen joystick: push the knob the way you want to walk. Drag and WASD still work.
+  const stick=dialog.querySelector<HTMLElement>(".walk-stick")!,knob=stick.firstElementChild as HTMLElement;
+  const steer=(e:PointerEvent)=>{
+    const r=stick.getBoundingClientRect(),max=r.width/2;
+    let x=e.clientX-r.left-max,y=e.clientY-r.top-max;
+    const len=Math.hypot(x,y);
+    if(len>max){x*=max/len;y*=max/len;}
+    knob.style.transform=`translate(${x}px,${y}px)`;
+    dx=x/max*1.4;dz=y/max*1.4;
+  };
+  stick.onpointerdown=e=>{stick.setPointerCapture(e.pointerId);drag=undefined;steer(e);};
+  stick.onpointermove=e=>{if(stick.hasPointerCapture(e.pointerId)) steer(e);};
+  stick.onpointerup=stick.onpointercancel=stick.onlostpointercapture=()=>{knob.style.transform="";stop();};
   canvas.onlostpointercapture=stop;
   canvas.onpointerup=canvas.onpointercancel=stop;
   window.addEventListener("blur",stop);
