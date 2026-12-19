@@ -233,6 +233,10 @@ Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.de
 - Also in this PR: the room-first rule (`#homeCard { order: -1 }`) was missing on main after PR 134, so it is restored here. The flat-view style test now points at `.home-nav #homeFlat`.
 - Fixed: the 390px sideways scroll came from the companion column sizing to the room scene (726px). `.layout` now uses `minmax(0, 1fr)`. Both roster-gallery tests pass.
 
+## 19/12/2026: Starling page cleanup (CSS)
+- The Colours picker's outfit preview is centred in its card (it sat left with empty space beside it on a phone).
+- The Starling page has bottom padding so the last row of buttons ("The goal", "Enter the chart", "Natal chart") clears the floating Phone pill.
+- Tests: companion layout, roster gallery and phone files pass (34/34). Full suite and a real phone check still to do.
 ## 19/12/2026: Picture cards for the Sky & Room hub (Option C)
 - The three hub buttons (The goal, From the chart, Natal chart) are picture cards with the existing phone art (index.html, `.hub-pic`, styles at the end of src/style.css).
 - The Islands portal is unchanged, as Ruby asked. Other text buttons are not converted yet; the full overhaul is a later PR.
