@@ -71,3 +71,22 @@ export function tintRobe(ctx: Pick<CanvasRenderingContext2D, "save" | "restore" 
   ctx.fillRect(0, top, width, height - top);
   ctx.restore();
 }
+
+type SpriteCanvas = { width: number; height: number; getContext(kind: "2d"): CanvasRenderingContext2D | null };
+
+/**
+ * The walks' copy of a painted sprite, wearing the robe. The sprite cache shares one canvas between the room and every
+ * walk, so this never tints the cached canvas: it draws a fresh copy and tints that. No colour, or no 2D context: the
+ * original comes back unchanged.
+ */
+export function robedSprite<C extends SpriteCanvas>(art: C, colour: string | null | undefined, make: () => C = () => document.createElement("canvas") as unknown as C): C {
+  if (!colour) return art;
+  const copy = make();
+  copy.width = art.width;
+  copy.height = art.height;
+  const ctx = copy.getContext("2d");
+  if (!ctx) return art;
+  ctx.drawImage(art as unknown as CanvasImageSource, 0, 0);
+  tintRobe(ctx, art.width, art.height, colour);
+  return copy;
+}

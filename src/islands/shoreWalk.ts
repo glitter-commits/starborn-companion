@@ -1,5 +1,6 @@
 import * as T from "three";
 import { wearableSprite } from "../room/spriteArt";
+import { robedSprite } from "./robes";
 import { loadPart } from "../room/gltfParts";
 import { COTTAGE_MODEL, WELL_MODEL } from "./garden";
 import { COTTAGE, GARDEN_PLOTS, bedSoil, beds, market, stalls, shorePath, type ShoreWalk } from "./shorePath";
@@ -23,10 +24,10 @@ function shopSign(name:string,keeper:string,tint:string){
   return sprite;
 }
 
-export async function openShore(root:HTMLElement,kind:ShoreWalk,look={moon:11,sun:8},
+export async function openShore(root:HTMLElement,kind:ShoreWalk,look:{moon:number;sun:number;robe?:string|null}={moon:11,sun:8},
   interact:(index:number)=>HTMLElement[],models:()=>string[]) {
   const garden=kind==="garden";
-  const [art,props]=await Promise.all([wearableSprite(look.moon,"standing",look.sun),
+  const [art,props]=await Promise.all([wearableSprite(look.moon,"standing",look.sun).then(art=>robedSprite(art,look.robe)),
     Promise.all((garden?[WELL_MODEL,COTTAGE_MODEL]:['models/bazaar/village.glb']).map(path=>loadPart("./"+path)))]);
   const portraits=garden?[]:await Promise.all([3,1,10,11].map((moon,i)=>wearableSprite(moon,"standing",[4,5,2,8][i])));
   if(!root.isConnected) return ()=>{};

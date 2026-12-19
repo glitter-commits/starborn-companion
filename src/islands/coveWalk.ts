@@ -1,12 +1,13 @@
 import * as T from "three";
 import { wearableSprite } from "../room/spriteArt";
+import { robedSprite } from "./robes";
 import { loadPart } from "../room/gltfParts";
 import { COTTAGE_MODEL } from "./garden";
 import { runWalk } from "./runWalk";
 import { stops,covePath } from "./cove";
 
-export async function openCove(root:HTMLElement,look={moon:11,sun:8},interact:(i:number)=>HTMLElement[]){
-  const [art,house]=await Promise.all([wearableSprite(look.moon,"standing",look.sun),loadPart("./"+COTTAGE_MODEL)]);
+export async function openCove(root:HTMLElement,look:{moon:number;sun:number;robe?:string|null}={moon:11,sun:8},interact:(i:number)=>HTMLElement[]){
+  const [art,house]=await Promise.all([wearableSprite(look.moon,"standing",look.sun).then(art=>robedSprite(art,look.robe)),loadPart("./"+COTTAGE_MODEL)]);
   if(!root.isConnected)return ()=>{};
   const scene=new T.Scene(),land=new T.Group(),beach=new T.Group(),room=new T.Group();
   scene.background=new T.Color(0x3a3f86);

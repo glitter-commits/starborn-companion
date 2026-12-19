@@ -137,7 +137,7 @@ export function mountRoom(deps: RoomDeps): { refresh(): void; view(): HomeView }
             now: deps.now,
             companionId: companion.id,
             natal: { sun: Math.floor(natal.planets.Sun.lon / 30), rising: Math.floor(natal.ascendant / 30) },
-            walker: { moon: Math.floor(natal.planets.Moon.lon / 30), sun: Math.floor(natal.planets.Sun.lon / 30) },
+            walker: { moon: Math.floor(natal.planets.Moon.lon / 30), sun: Math.floor(natal.planets.Sun.lon / 30), robe: wornRobe(store ?? undefined, companion.id)?.colour ?? null },
             wallet: () => {
               const bazaar = loadBazaar(store);
               if (!bazaar) return null;

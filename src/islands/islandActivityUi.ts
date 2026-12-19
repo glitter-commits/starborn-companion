@@ -21,7 +21,8 @@ import type { ModelPeek } from "./modelPeek";
 import { ARCHIPELAGO_NAME, type IslandActivity, type Shore, zoneFor } from "./shores";
 
 export type ActivityDeps = {
-  walker?: { moon: number; sun: number };
+  /** The Starling who walks the islands: head and body signs, and the robe colour it wears (Zodiac Starling Robe). */
+  walker?: { moon: number; sun: number; robe?: string | null };
   /** This Starling's Sun and Rising signs, for the wares that need its own sign coin. */
   natal?: { sun: number; rising: number };
   store: KeyValueStore | null;
