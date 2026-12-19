@@ -323,3 +323,10 @@ Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.de
 - Ruby: "make it so we can look UP at the volcano with the camera". Every 3D walk now has a "Look up ⬆" button (bottom right, above the trail hint). It lowers the chase camera to shoulder height and tilts the view up, so on Aries you see the summit and its smoke above the Starling. Tap again ("Look down ⬇") to go back.
 - Free look (Ruby's real ask): hold the right mouse button and drag to swing the camera round and up/down; on touch, drag on the right half of the screen (left half and the joystick still walk). Walking steers relative to the camera. "Back to tent" resets the view. Mouse wheel fine-tunes the tilt, Q flips it. Code: tilt/tiltGoal in src/islands/runWalk.ts, button style in campWalk.css. Shots: /mnt/project-files/starborn-feature-shots/look-up-20-12/
 - npm test 1010/1010. No merge without Ruby's go.
+
+
+### 20/12/2026 · Claude · Island lighting and atmosphere upgrade (PR below)
+- New src/islands/atmosphere.ts, used by all four walks: warm sun with soft PCF shadows (one 1024 map, 512 on low-end phones, follows the Starling), cool sky-blue hemisphere bounce, warm rim light. The painted Starling casts a real shadow through an unseen outline card. runWalk drops shadows by itself if most frames take over 34 ms.
+- FogExp2 density now set from each mood's haze distance and tinted with its sky horizon; garden, bazaar and cove get a matching gradient sky dome (Aries keeps its own night dome).
+- Shared ocean shader on the garden, bazaar and cove seas: animated ripple normals, foam hugging each island's footprint (box list in each walk), Fresnel sky reflections, sun glint.
+- Gems (PR 150) and climb crystals (PR 149) use gemFinish: glowing, clear-coated, with a tiny sky reflection map. PR 152 props are still files only; when wired in, place() / shadeForShadows() gives them shadows. No new assets; atmosphere chunk is 6.5 kB (2.8 kB gzip). npm test 1015/1015. No merge without Ruby's go.

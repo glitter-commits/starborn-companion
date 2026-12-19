@@ -4,6 +4,7 @@
  */
 import * as T from "three";
 import { loadPart } from "../room/gltfParts";
+import { gemFinish } from "./atmosphere";
 import type { KeyValueStore } from "../storage";
 import type { Position } from "./campPath";
 import { gemsWaiting, loadGems, pickGem, saveGems, type GemDrop } from "./gems";
@@ -39,6 +40,16 @@ export async function campGems(land: T.Group, elevation: (x: number, z: number) 
       const box = new T.Box3().setFromObject(model);
       model.scale.multiplyScalar(SIZE / Math.max(.001, box.getSize(new T.Vector3()).y));
       model.position.sub(new T.Box3().setFromObject(model).getCenter(new T.Vector3()));
+      // Clear-coated, glowing finish in the gem's own colour; the model keeps its texture. Casts a soft shadow on the trail.
+      const finishes: T.MeshPhysicalMaterial[] = [];
+      model.traverse((o) => {
+        if (!(o instanceof T.Mesh)) return;
+        const old = o.material as T.MeshStandardMaterial;
+        o.material = gemFinish(drop.gem.glow, { map: old.map ?? null, glow: .35 });
+        o.castShadow = true;
+        finishes.push(o.material);
+      });
+      holder.userData.finishes = finishes;
       holder.add(model);
     }
     const glow = new T.Mesh(halo, new T.MeshBasicMaterial({ color: drop.gem.glow, transparent: true, opacity: .45, depthWrite: false }));
@@ -53,6 +64,7 @@ export async function campGems(land: T.Group, elevation: (x: number, z: number) 
       const t = performance.now();
       holder.rotation.y = t * .0011;
       holder.position.y = baseY + .05 * Math.sin(t * .003 + drop.x);
+      for (const m of holder.userData.finishes ?? []) m.emissiveIntensity = .35 + .15 * Math.sin(t * .0025 + drop.z);
     };
     land.add(holder);
     meshes.set(drop.spot, holder);

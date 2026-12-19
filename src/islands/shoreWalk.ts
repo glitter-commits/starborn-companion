@@ -7,6 +7,7 @@ import { COTTAGE, GARDEN_PLOTS, bedSoil, beds, market, stalls, shorePath, type S
 import { runWalk } from "./runWalk";
 import { SHOPS } from "./shops";
 import { walkHow } from "./walkHint";
+import { MOODS, applyMood, oceanMaterial, shadeForShadows } from "./atmosphere";
 
 /** A painted wooden shop sign with the shop and keeper names, drawn on a canvas.
  *  It ignores fog and tone mapping so the paint stays bright and readable at night. */
@@ -54,12 +55,12 @@ export async function openShore(root:HTMLElement,kind:ShoreWalk,look:{moon:numbe
   if(!root.isConnected) return ()=>{};
   const path=shorePath(kind);
   const scene=new T.Scene(),land=new T.Group();
-  scene.background=new T.Color(garden?0xffd39f:0x303061);
-  scene.fog=new T.FogExp2(scene.background,.04);
-  const sun=new T.DirectionalLight(0xffda9a,garden?2:1.25);
-  sun.position.set(-3,6,3);
-  scene.add(land,sun,new T.HemisphereLight(garden?0xfff7ed:0xffd9ff,0xaf98ff,1.65));
+  // Warm sun with soft shadows, cool sky bounce, rim light, a sky dome and fog in its horizon colour (atmosphere.ts).
+  const mood=garden?MOODS.garden:MOODS.bazaar;
+  applyMood(scene,mood);
+  scene.add(land);
   const outdoors=new T.Group(),room=new T.Group();
+  room.userData.shadow=false;
   land.add(outdoors,room);
   const assets=new T.Group();
   scene.add(assets);
@@ -90,6 +91,7 @@ export async function openShore(root:HTMLElement,kind:ShoreWalk,look:{moon:numbe
     const centre=bounds.getCenter(new T.Vector3());
     model.position.add(new T.Vector3(x-centre.x,y-bounds.min.y,z-centre.z));
     assets.add(model);
+    shadeForShadows(model);
     return model;
   }
   let shop=0;
@@ -103,6 +105,10 @@ export async function openShore(root:HTMLElement,kind:ShoreWalk,look:{moon:numbe
     return sprite;
   });
   const water=shape(0,-.57,0,65,.3,65,garden?0x329aa3:0x205782);
+  // Rippling sea with foam round the garden island, or round the bazaar's two market quays and back terrace.
+  const ocean=oceanMaterial(mood,garden?{deep:0x1d6f86,shallow:0x5cc7c0,shores:[[0,-1.4,4.95,5.8]]}:
+    {deep:0x10305e,shallow:0x2f7a9a,shores:[[-3.9,0,2.72,4.3],[3.9,0,2.72,4.3],[0,-5.7,4.8,1.5]]});
+  water.material=ocean;
   for(let i=0;i<70;i++){
     const x=10*Math.sin(i*72),z=11*Math.cos(i*14);
     shape(x,-.41,z,.14+.28*(i%3),.012,.045,0x72d6cd);
@@ -355,6 +361,7 @@ export async function openShore(root:HTMLElement,kind:ShoreWalk,look:{moon:numbe
     interact:i=>interact(garden?i:shop),animate(t,motion){
       if(!garden&&motion) keepers[shop].position.y=1.22+.036*Math.sin(t*.003);
       water.position.y=-.57+(motion ? .008*Math.sin(t*.002):0);
+      if(motion) ocean.uniforms.time.value=(t*.001)%628.3;
       if(garden){refresh();pourFrame(t,motion);}
     },dispose(){alive=false;root.removeEventListener("garden-water",onWater);for(const k of keepers){k.material.map?.dispose();k.material.dispose();}}
   });

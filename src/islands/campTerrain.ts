@@ -1,4 +1,5 @@
 import * as T from "three";
+import { gemFinish } from "./atmosphere";
 import { crater } from "./campPath";
 
 /** The camp ledge (where the old flat slab sat) and the volcano's foot keep the walk height; past them the rock falls away to a lava plain. */
@@ -198,9 +199,8 @@ export function crystalClusters(pack: T.Object3D): Map<string, T.Group> {
     const piece = new T.Mesh(o.geometry, o.material);
     piece.applyMatrix4(o.matrixWorld);
     if (!m[2]) { // the pack ships its gems uncoloured, so each cluster gets its own glowing colour
-      const colour = new T.Color(GEM_COLOURS[m[1]] ?? 0xffffff);
-      piece.material = new T.MeshStandardMaterial({ color: colour, emissive: colour, emissiveIntensity: 0.4, roughness: 0.25, metalness: 0.1, flatShading: true,
-        transparent: m[1] === "clear", opacity: m[1] === "clear" ? 0.8 : 1 });
+      // Glowing, clear-coated crystal with a sky glint (atmosphere.ts gemFinish).
+      piece.material = gemFinish(GEM_COLOURS[m[1]] ?? 0xffffff, { glow: 0.45, clear: m[1] === "clear" });
     }
     set.add(piece);
   });
