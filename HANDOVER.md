@@ -264,3 +264,8 @@ Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.de
 - One rare fish a day (RARE_FISH, rareToday in src/islands/cove.ts, 7-day cycle, same for everyone). The first fish you land each day is it; saved as cove save `rare` (dates). Old saves load with rare: [].
 - Pearl's stall sells "Rare catch from Cherry Cove" for 8 star-shards (STALL_GOODS, stallStock/sellGood take an optional cove). Adding the good shifts which good is "wanted" each day.
 - Tests: tests/cove-rare.test.ts. Next: shorter first scroll.
+
+### 19/12/2026 · Claude · Browser vs phone note (PR below)
+- New docs/BROWSER-VS-PHONE.md with desktop (1440) vs phone (390) screenshot pairs in docs/browser-vs-phone/. No app code changed.
+- Main gaps: desktop is one wide column, room scene is taller than the window, picture cards look empty, Phone pill covers the room art, joystick shows with a mouse.
+- Proposed (Ruby: "use sidebars for desktop"): left sidebar nav from ~1000 px, room capped to window height, phone layout unchanged. Not built; waiting on Ruby.
