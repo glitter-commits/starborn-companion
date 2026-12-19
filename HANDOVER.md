@@ -290,3 +290,9 @@ Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.de
 - Sail the Twelve Shores (src/islands/voyage.ts) now shows the same painted coin art as the map as sprites (drawn at 2x), not low-poly shapes. Locked islands are grey with a dim ring and a "Locked" / "Opening soon" line; open ones keep the gold ring.
 - Dress them: Head/Body and Sun/Moon/Rising choices are picture tiles (CSS mask icons keyed on data-mode/data-source, so button text and tests are unchanged); the summary has a picture and matches the sidebar rows. Applies on phone too.
 - npm test 998/998, tsc OK. No merge without Ruby's go.
+
+### 19/12/2026 · Claude · Sorted Ruby's 3D model dump (PR below)
+- Kept 4 of 17 (all CC BY 4.0, credited in public/models/CREDITS.md), shrunk with gltf-transform (meshopt + WebP): bazaar/harbour-village.glb (641 KB village scene), bazaar/balloons.glb (227 KB), garden/foliage.glb (529 KB flower/mushroom pack), camp/sandwich-picnic.glb (228 KB).
+- Files only, not wired into any scene yet. If you load a camp or bazaar one, add its name to the regex in tests/dev-bundle.test.ts.
+- Dropped (too big after shrinking, off-theme, or non-commercial licence): candy, cookies, a large meal, boulevard, technical difficulties, hypno disco, free low poly forest, iridescent waves, green screen backdrop, greenhouse park (CC BY-NC).
+- npm test 998/998. No merge without Ruby's go.

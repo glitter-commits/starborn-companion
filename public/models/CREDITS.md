@@ -12,8 +12,12 @@ Changes: all three were optimised for the web (meshes simplified, textures resiz
 | garden/cake.glb | Cake | charalamboscharalambous8 | https://sketchfab.com/charalamboscharalambous8 |
 | ../art/islands/crater-sky.webp | Deep Space skybox (16k) with planets (sky texture, cropped) | Jungle Jim | https://sketchfab.com/jungle_jim |
 | garden/cottage.glb | Stylized Medieval House Scene by Jungle Jim | Jungle Jim | https://sketchfab.com/jungle_jim |
+| bazaar/harbour-village.glb | Low poly environment | BigPo | https://sketchfab.com/3d-models/low-poly-environment-2e18c1baa9164093ad2e99e0a904363a |
+| bazaar/balloons.glb | Air Balloons | leha_pu | https://sketchfab.com/3d-models/air-balloons-72fedbfe779d475586e31f2ef2920d2e |
+| garden/foliage.glb | Stylized Foliage | soidev | https://sketchfab.com/3d-models/stylized-foliage-29120d6ee48843319a4a215fcee071a3 |
+| camp/sandwich-picnic.glb | Sandwich assembly | charalamboscharalambous8 | https://sketchfab.com/3d-models/sandwich-assembly-2ee0a6ea4b7547ad9ced7ec5aade37c9 |
 
-The well was heavily simplified, and the cottage scene had its ground plane and sky sphere removed.
+The well was heavily simplified, the harbour village was converted from spec-gloss to metal-rough materials, and the cottage scene had its ground plane and sky sphere removed.
 
 ## Sketchfab Standard licence
 
