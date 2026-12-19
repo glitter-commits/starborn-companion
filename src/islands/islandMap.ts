@@ -125,8 +125,22 @@ export function renderIslandMap(stage: HTMLElement, side: HTMLElement, model: Is
   detail.setAttribute("aria-live", "polite");
   panel.append(heading, el("p", "hint isl-intro", MAP_INTRO), detail);
 
+  let port=1;
+  const sea=el("button","sea-start","Sail the Twelve Shores");
+  sea.type="button";
+  sea.onclick=async()=>{
+    sea.disabled=true;
+    try{
+      const {sail}=await import("./voyage");
+      if(panel.isConnected)sail(panel,model,select,port,activityDeps?.walker);
+    }catch{
+      sea.textContent="3D unavailable · use the island coins";
+    }finally{sea.disabled=false;}
+  };
+  if(typeof WebGL2RenderingContext!=="undefined")heading.after(sea);
   let freeActivity = (): void => undefined;
   const select = (pin: IslandPin): void => {
+    if(pin.released)port=pin.index;
     for (const [id, button] of buttons) button.setAttribute("aria-pressed", id === pin.id ? "true" : "false");
     freeActivity();
     freeActivity = () => undefined;

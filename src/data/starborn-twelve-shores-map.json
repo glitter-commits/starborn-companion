@@ -60,8 +60,7 @@
       "sign": "cancer",
       "element": "water",
       "coinAsset": "art/islands/coin-04.webp",
-      "status": "locked",
-      "statusLabel": "NOT OPEN YET",
+      "status": "unlocked",
       "feature": "tidal-jetty",
       "description": "Crescent moonlit harbour and wooden jetty for quiet tidal reflections and coastal preserves."
     },

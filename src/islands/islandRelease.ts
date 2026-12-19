@@ -12,7 +12,7 @@
  *
  * 19/12/2026: Gemini (Jojo's Bazaar, trading keepsakes, seeds and postcards) joins Aries and Taurus.
  */
-export const RELEASED_ISLANDS: readonly number[] = [1, 2, 3];
+export const RELEASED_ISLANDS: readonly number[] = [1, 2, 3, 4];
 
 /**
  * Islands teased as next, by number. Their coin stays closed but wears a big "Opening soon" ribbon on the map.

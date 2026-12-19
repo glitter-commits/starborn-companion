@@ -23,3 +23,5 @@ The well was heavily simplified, and the cottage scene had its ground plane and 
 | garden/inside.glb | Interior isometric type | dasy444 | https://sketchfab.com/dasy444 |
 
 The Standard licence needs no credit, but the model may only be used inside the app, never shared as a file on its own.
+
+Village buildings by jeebs, [simple low poly village buildings](https://sketchfab.com/3d-models/simple-low-poly-village-buildings-e38eae59fb714c9fa56e55f24298a566), CC BY 4.0. Four buildings extracted, repositioned and scaled in village.glb.

@@ -28,14 +28,14 @@ export function emptyInventory(): InventorySave {
 }
 
 /** Adds an island's two keepsakes, once. */
-export function grantKeepsakes(save: InventorySave, islandId: "aries" | "taurus"): InventorySave {
+export function grantKeepsakes(save: InventorySave, islandId: "aries" | "taurus" | "cancer"): InventorySave {
   const ids = islandFor(islandId).keepsakes.map((k) => k.id);
   if (ids.every((id) => save.keepsakes.includes(id))) return save;
   return { v: 1, keepsakes: [...save.keepsakes, ...ids.filter((id) => !save.keepsakes.includes(id))] };
 }
 
 function keepsakeName(id: string): string {
-  for (const islandId of ["aries", "taurus"] as const) {
+  for (const islandId of ["aries", "taurus", "cancer"] as const) {
     const found = islandFor(islandId).keepsakes.find((k) => k.id === id);
     if (found) return found.name;
   }
@@ -81,7 +81,7 @@ export function loadInventory(store: KeyValueStore): InventorySave {
   try {
     const raw = JSON.parse(store.getItem(INVENTORY_KEY) ?? "null") as { v?: number; keepsakes?: unknown } | null;
     if (!raw || raw.v !== 1 || !Array.isArray(raw.keepsakes)) return emptyInventory();
-    const known = new Set(["aries", "taurus"].flatMap((id) => islandFor(id as "aries").keepsakes.map((k) => k.id)));
+    const known = new Set(["aries", "taurus", "cancer"].flatMap((id) => islandFor(id as "aries").keepsakes.map((k) => k.id)));
     return { v: 1, keepsakes: [...new Set(raw.keepsakes.filter((id): id is string => typeof id === "string" && known.has(id)))] };
   } catch {
     return emptyInventory();

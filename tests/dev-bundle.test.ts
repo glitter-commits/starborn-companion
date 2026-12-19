@@ -39,7 +39,7 @@ describe("production bundle", () => {
     for (const name of assets) {
       const source = readFileSync(path.resolve("dist/assets", name), "utf8")
         .replace(/crescent-moon-draco\.glb/g, "")
-        .replace(/models\/(garden\/[a-z0-9-]+|camp\/(camp|crystals))\.glb/g, "");
+        .replace(/models\/(garden\/[a-z0-9-]+|camp\/(camp|crystals)|bazaar\/village)\.glb/g, "");
       expect(source, name).not.toMatch(/\.(glb|gltf|hdr|ktx2)["'\`]|cdn\.jsdelivr|unpkg\.com/);
     }
   }, 60_000);

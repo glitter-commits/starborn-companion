@@ -17,7 +17,7 @@ export function shorePath(kind:ShoreWalk) {
   }
   return {
     start:{x:garden?0:-1.65,z:3.25},
-    elevation:(x:number,_z:number)=>garden?0:Math.max(0,.28*(1-(x/1.47)**2)),
+    elevation:(x:number,_z:number)=>garden||inside?0:Math.max(0,.28*(1-(x/1.47)**2)),
     indoors:()=>inside,
     setInside(value:boolean){ inside=value; },
     nearby:({x,z}:Position)=>inside ? (Math.hypot(x,z+1)<1.55?6:z>1.75?7:-1) : spots.findIndex(([sx,sz])=>Math.hypot(sx-x,sz-z)<1.54),

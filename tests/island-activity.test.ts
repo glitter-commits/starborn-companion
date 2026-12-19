@@ -35,7 +35,8 @@ describe("twelve shores and the archipelago", () => {
     expect(activityFor(ISLANDS[1])).toBe("garden");
     expect(activityFor(ISLANDS[0])).toBe("camp");
     expect(activityFor(ISLANDS[2])).toBe("bazaar");
-    for (const island of ISLANDS.slice(3)) expect(activityFor(island)).toBeUndefined();
+    expect(activityFor(ISLANDS[3])).toBe("cove");
+    for (const island of ISLANDS.slice(4)) expect(activityFor(island)).toBeUndefined();
   });
 });
 
