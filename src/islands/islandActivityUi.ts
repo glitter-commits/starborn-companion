@@ -104,7 +104,7 @@ function addTrail(root:HTMLElement,deps:ActivityDeps,kind:ShoreWalk,interact:(i:
       enter.disabled=false;
       enter.textContent=title;
     }
-  });
+  },"isl-act-btn isl-walk-enter");
   root.prepend(enter);
   return ()=>{disposed=true;close?.();};
 }
@@ -676,7 +676,7 @@ function renderCamp(root: HTMLElement, deps: ActivityDeps): () => void {
     } finally {
       enter.disabled = false;
     }
-  });
+  }, "isl-act-btn isl-walk-enter");
   if (hasWebGL()) {
     fallback.hidden = true;
     root.prepend(enter);
@@ -712,7 +712,21 @@ export function renderIslandActivity(root: HTMLElement, shore: Shore | undefined
   const card = el("section", "isl-activity");
   card.dataset.activity = activity;
   root.append(card);
-  if (activity === "garden") return renderGarden(card, deps);
-  if (activity === "camp") return renderCamp(card, deps);
-  return renderBazaar(card, deps);
+  const free = activity === "garden" ? renderGarden(card, deps) : activity === "camp" ? renderCamp(card, deps) : renderBazaar(card, deps);
+  walkFirst(card);
+  return free;
+}
+
+/**
+ * Islands are walked, not clicked: with WebGL, the walk opens as soon as the island is picked, and the old panels are
+ * tucked into a closed "Classic view" (the walk still borrows their blocks for its activities). Without WebGL nothing changes.
+ */
+function walkFirst(card: HTMLElement): void {
+  const enter = card.querySelector<HTMLButtonElement>(":scope > .isl-walk-enter");
+  if (!enter) return;
+  const classic = el("details", "isl-classic");
+  classic.append(el("summary", undefined, C.CLASSIC_VIEW));
+  for (const node of [...card.childNodes]) if (node !== enter) classic.append(node);
+  card.append(classic);
+  setTimeout(() => { if (enter.isConnected && !enter.disabled) enter.click(); }, 0);
 }

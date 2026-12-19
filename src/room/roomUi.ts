@@ -218,6 +218,7 @@ export function mountRoom(deps: RoomDeps): { refresh(): void; view(): HomeView }
     paint();
   }
 
+  teaser?.addEventListener("click", () => portalWarp(teaser));
   teaser?.addEventListener("click", () => open("islands"));
   for (const tab of tabs) {
     tab.addEventListener("click", () => {
@@ -247,4 +248,19 @@ export function mountRoom(deps: RoomDeps): { refresh(): void; view(): HomeView }
   window.setInterval(paintSky, 15 * 60 * 1000);
 
   return { refresh: paint, view: () => view };
+}
+
+/** The islands teaser is a portal: tapping it plays a swirl that grows from the portal and fades over the island map. */
+function portalWarp(from: HTMLElement): void {
+  if (typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const ring = from.querySelector(".islands-portal")?.getBoundingClientRect();
+  if (!ring) return;
+  const warp = document.createElement("div");
+  warp.className = "portal-warp";
+  warp.setAttribute("aria-hidden", "true");
+  warp.style.setProperty("--x", ring.left + ring.width / 2 + "px");
+  warp.style.setProperty("--y", ring.top + ring.height / 2 + "px");
+  document.body.append(warp);
+  warp.addEventListener("animationend", () => warp.remove(), { once: true });
+  window.setTimeout(() => warp.remove(), 1600);
 }
