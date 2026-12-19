@@ -8,6 +8,16 @@ import * as T from "three";
 
 const TAU = Math.PI * 2;
 
+/**
+ * The switch. false (19/12/2026, Ruby: "put them back til we upgrade"): the walks show the painted Starling sprite.
+ * Set to true to walk the 3D figure instead, once sculpted Starling models exist (docs/3D-MODEL-WISHLIST.md).
+ * To preview it on one device without changing this, set localStorage "starborn.walker3d" to "1".
+ */
+export const WALKER_3D = false;
+export function walker3dOn(): boolean {
+  try { return WALKER_3D || localStorage.getItem("starborn.walker3d") === "1"; } catch { return WALKER_3D; }
+}
+
 /** Turn `from` toward `to` by at most `step` radians, the short way round. */
 export function turnToward(from: number, to: number, step: number): number {
   const gap = ((to - from) % TAU + TAU + Math.PI) % TAU - Math.PI;

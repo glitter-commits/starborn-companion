@@ -1,6 +1,6 @@
 import * as T from "three";
 import type { Position } from "./campPath";
-import { buildWalker, tonesFromArt, turnToward } from "./walker3d";
+import { buildWalker, tonesFromArt, turnToward, walker3dOn } from "./walker3d";
 import "./campWalk.css";
 
 export interface Trail {
@@ -26,9 +26,20 @@ export function runWalk(root:HTMLElement,scene:T.Scene,land:T.Group,art:HTMLCanv
   const camera=new T.PerspectiveCamera(51,1,.05,55);
   const shadow=new T.Mesh(new T.CircleGeometry(.29,22),new T.MeshBasicMaterial({color:0x190d28,transparent:true,opacity:.46}));
   land.add(shadow);
-  // The Starling is a jointed 3D figure that turns and walks, coloured from its own painted art.
-  const hero=buildWalker(tonesFromArt(art));
-  scene.add(hero.group);
+  // The Starling: the painted sprite, or the jointed 3D figure when the switch in walker3d.ts is on.
+  const hero=walker3dOn()?buildWalker(tonesFromArt(art)):null;
+  let texture:T.CanvasTexture|undefined, sprite:T.Sprite|undefined;
+  if(hero) scene.add(hero.group);
+  else{
+    texture=new T.CanvasTexture(art);
+    texture.colorSpace=T.SRGBColorSpace;
+    sprite=new T.Sprite(new T.SpriteMaterial({map:texture,transparent:true,depthWrite:false}));
+    sprite.material.depthTest=false;
+    sprite.renderOrder=10;
+    sprite.center.set(.5,0);
+    sprite.scale.set(1.14*art.width/art.height,1.14,1);
+    scene.add(sprite);
+  }
   let facing=0, stride=0, phase=0, lean=0;
   const dialog=document.createElement("dialog");
   dialog.className="camp-walk";
@@ -143,7 +154,9 @@ export function runWalk(root:HTMLElement,scene:T.Scene,land:T.Group,art:HTMLCanv
     land.traverse(o=>{
       if(o instanceof T.Mesh){o.geometry.dispose();o.material.dispose();}
     });
-    hero.dispose();
+    hero?.dispose();
+    sprite?.material.dispose();
+    texture?.dispose();
     trail.dispose?.();
     renderer.dispose();
   }
@@ -163,9 +176,15 @@ export function runWalk(root:HTMLElement,scene:T.Scene,land:T.Group,art:HTMLCanv
     if(moving) facing=turnToward(facing,Math.atan2(x-old.x,z-old.z),dt*9);
     stride+=((moving?1:0)-stride)*Math.min(1,dt*10);
     phase+=step*7.5;
-    hero.group.position.set(x,y,z);
-    hero.group.rotation.y=facing;
-    hero.pose(motion?phase:0,motion?stride:0);
+    if(hero){
+      hero.group.position.set(x,y,z);
+      hero.group.rotation.y=facing;
+      hero.pose(motion?phase:0,motion?stride:0);
+    }else if(sprite){
+      const step2=motion&&moving;
+      sprite.position.set(x,y+(step2?.085*Math.abs(Math.sin(t*.012)):0),z);
+      sprite.material.rotation=step2?.08*Math.sin(t*.012):0;
+    }
     shadow.position.set(x,y+.05,z);
     shadow.quaternion.setFromUnitVectors(new T.Vector3(0,0,1),new T.Vector3(
       elevation(x-.1,z)-elevation(x+.1,z),.2,elevation(x,z-.1)-elevation(x,z+.1)
@@ -173,7 +192,7 @@ export function runWalk(root:HTMLElement,scene:T.Scene,land:T.Group,art:HTMLCanv
     trail.animate?.(t,motion);
     const zoom=(camera.aspect<.8?1.32:1)*(trail.distance?.()??1);
     // A lower chase camera that swings gently round as the Starling turns, so the walk reads as 3D.
-    lean+=((moving?Math.sin(facing)*.32:0)-lean)*Math.min(1,dt*1.6);
+    lean+=((hero&&moving?Math.sin(facing)*.32:0)-lean)*Math.min(1,dt*1.6);
     camera.position.set(x-Math.sin(lean)*4.5*zoom,y+3.3*zoom,z+Math.cos(lean)*4.5*zoom);
     camera.lookAt(x,y+.45,z-.5);
     const i=nearby(p);
