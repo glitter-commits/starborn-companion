@@ -15,6 +15,7 @@ import { loadBazaar, saveBazaar, type BazaarWallet } from "./bazaarStore";
 import { auraProgress, chooseAura, wornAura } from "./auras";
 import { portalPasses } from "./portals";
 import { CRATE_FINDS, CRATE_ID, crateFind, crateFinds } from "./crates";
+import { chooseRobe, ownsRobe, robeThemes, wornRobe } from "./robes";
 import { SHOPS, keeperLine, type ShopId } from "./shops";
 import type { ModelPeek } from "./modelPeek";
 import { ARCHIPELAGO_NAME, type IslandActivity, type Shore, zoneFor } from "./shores";
@@ -543,6 +544,22 @@ function renderBazaar(root: HTMLElement, deps: ActivityDeps): () => void {
         box.append(el("strong","","Crate finds · "+finds.length+" / "+CRATE_FINDS.length),
           el("span","",finds.length?finds.map(({find,count})=>find.name+(count>1?" ×"+count:"")).join(" · "):"Open a Mystery Tidepool Crate to start your collection of furniture, rugs and wall art."));
         offer.append(box);
+        // Zodiac Starling Robe: once bought, pick which owned island coin it is themed after.
+        const who=deps.companionId??"";
+        if(ownsRobe(saved,who)){
+          const worn=wornRobe(deps.store,who);
+          const robes=el("div","isl-robes");
+          robes.append(el("strong","","Zodiac robe · "+(worn?worn.island+" · "+worn.line:"put away")));
+          for(const theme of robeThemes(saved,who)){
+            const on=worn?.sign===theme.sign;
+            const pick=button(on?"Take off":theme.island,()=>{chooseRobe(deps.store,who,on?"off":theme.sign);message=on?"The robe is folded away.":"Your Starling now wears the "+theme.island+" robe in the room.";draw();});
+            pick.setAttribute("aria-pressed",on?"true":"false");
+            pick.dataset.robe=theme.sign;
+            pick.style.setProperty("--robe",theme.colour);
+            robes.append(pick);
+          }
+          offer.append(robes);
+        }
       }
     }
     const shop = SHOPS[category];

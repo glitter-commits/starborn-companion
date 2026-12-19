@@ -15,6 +15,7 @@ import "../islands/tonightsSky.css";
 import { islandMapModel } from "../islands/islandMap";
 import { phoneLife } from "../phone/phoneLife";
 import { RISING_PIN, loadBazaar, walletWithBazaar } from "../islands/bazaarStore";
+import { wornRobe } from "../islands/robes";
 import { wornAura } from "../islands/auras";
 
 /** Same sentence as LOADING_3D. Kept here so the visit lines stay out of this bundle. */
@@ -147,6 +148,7 @@ export function mountRoom(deps: RoomDeps): { refresh(): void; view(): HomeView }
         },
       } : {}),
       aura: wornAura(store ?? undefined),
+      robe: wornRobe(store ?? undefined, companion.id),
       risingPin: !!store && !!loadBazaar(store)?.purchases.some((purchase) => purchase.companionId === companion.id && purchase.productId === RISING_PIN),
       current: companion,
       roster: deps.roster(),

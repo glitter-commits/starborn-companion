@@ -59,6 +59,8 @@ export type HomeContext = {
   aura?: string | null;
   /** This Starling wears the Luminous Rising Pin: its Rising charm glows pearl. */
   risingPin?: boolean;
+  /** The Zodiac Starling Robe being worn: its island sign and colour. */
+  robe?: { sign: string; colour: string } | null;
 };
 
 type Disposer = { dispose(): void };
@@ -482,6 +484,10 @@ function paintRoom(stage: HTMLElement, side: HTMLElement, ctx: HomeContext, mode
   pilotView = paintPilot(stage, scene, name);
   if (ctx.aura) pilotView.frame.dataset.aura = ctx.aura;
   if (ctx.risingPin) pilotView.frame.dataset.risingPin = "true";
+  if (ctx.robe) {
+    pilotView.frame.dataset.robe = ctx.robe.sign;
+    pilotView.frame.dataset.robeColour = ctx.robe.colour;
+  }
   void mode;
 }
 

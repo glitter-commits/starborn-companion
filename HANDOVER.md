@@ -1,34 +1,32 @@
 > **Any AI (Claude, GPT, Codex, Copilot, Gemini): read this file first, and update it at the end of your work.** Never put secret values here (token names only).
 
-# Starborn handover (updated 19/12/2026, 21:55 AWST)
+# Starborn handover (updated 19/12/2026, 22:15 AWST)
 
 Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.dev (Cloudflare Pages builds main by itself after every merge).
 
 ## Start here: where things stand
 
-**Live now:** main at e949e75 (Cloudflare Pages check: success). The last two merges were:
-- PR 128: Stella's listening lines use the server (xAI) voice. Merged 12:53 UTC 19/12.
-- PR 129: island map in four realm cards (fire, earth, air, water) and the room shown first on load. Merged 13:08 UTC 19/12.
+**Live now:** main, built by Cloudflare Pages after each merge. The latest merges, all 19/12:
+- PR 128: Stella's listening lines use the server (xAI) voice. Merged 12:53 UTC.
+- PR 129: island map in four realm cards (fire, earth, air, water) and the room shown first on load. Merged 13:08 UTC.
+- PR 130: this handover rewrite and the Cherry Cove lines. Merged 14:02 UTC. (PRs 116 and 119 closed as folded in.)
+- PR 131: Zodiac Starling Robe effect. Merged on Ruby's go about 14:15 UTC.
 
 **Open PRs, all waiting on Ruby's "go":**
-- PR 130 (this one): this handover rewrite, plus PR 116's Cherry Cove lines with its merge conflicts fixed. Supersedes PR 116 and PR 119, which can be closed once this merges.
-- PR 116 (Cherry Cove lines): could not merge any more (conflicts with PR 118's collection badge). Folded into PR 130.
-- PR 119 (HANDOVER note that PR 117 is merged): folded into PR 130.
 - PR 67 (draft, admin: mark bug reports as read): far behind main, untouched since 14/12.
 
 **Questions only Ruby can answer:**
 1. PR 129 was merged from Ruby's GitHub account at 13:08 UTC, but no "go" for it shows in the chat. Keep it live as it is, or roll it back?
 2. Your Starlings strip: move it below the room (a bigger layout change, its own PR), or leave the room under the strip as it is now?
-3. Merge PR 130 (handover + Cherry Cove lines)? Then close PR 116 and PR 119.
-4. PR 67: finish it, or close it?
+3. PR 67: finish it, or close it?
 
 **Not tested on a real Android phone yet:**
 - The 3D walks (camp, garden, bazaar, cove): touch, joystick, speed.
 - The Taurus garden layout with five beds (PR 117).
 - Stella's voice by ear. Needs a fresh APK: every PR builds one (GitHub Actions > Android APK > artifact). APKs from 18/12 still have the old robotic voice order.
-- Watering animation, auras, Rising pin glow, crate finds, the new realm map and room-first layout.
+- Watering animation, auras, Rising pin glow, crate finds, robe tint, the new realm map and room-first layout.
 
-**Not built yet:** Zodiac robe effect, earning rules (chart goals, noon check-ins), room art for crate finds, rename of the "Deadmau5 Head" keepsake, sculpted Starlings from Tripo (needs credits; see docs/3D-MODEL-WISHLIST.md).
+**Not built yet:** earning rules (chart goals, noon check-ins), room art for crate finds, rename of the "Deadmau5 Head" keepsake, sculpted Starlings from Tripo (needs credits; see docs/3D-MODEL-WISHLIST.md).
 
 **Known gaps:** no CI runs the test suite (only the Android build and the Cloudflare build). Run `npm test` yourself before asking to merge.
 
@@ -195,3 +193,9 @@ Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.de
 - Where: HANDOVER.md, src/islands/cove.ts, src/islands/islandActivityUi.ts, tests/cove.test.ts.
 - Tested: not run here (packages not installed in this container). Run `npm test` before merging.
 - Next: Ruby's answers to the four questions above.
+
+### 19/12/2026 · Claude · Zodiac Starling Robe effect (PR 131, merged 19/12 on Ruby's go, auto-deploys)
+- Changed: a Starling who bought the robe at Tidepool Trade wears it in the colours of one owned island coin. Pearl's tab lists one button per owned coin (and Take off); the room tints the lower half of the painted sprite in that island's colour. Hairstyle not done (needs art).
+- Where: src/islands/robes.ts (themes, pick saved per Starling under starborn.robe.v1, tintRobe), src/room/pilotRoom.ts, roomView.ts, roomUi.ts, islandActivityUi.ts, islandMap.css; tests/robes.test.ts.
+- Tested: tsc clean; vitest 927 passed, 54 skipped; the 11 browser test files couldn't run (no Chrome in the container). Not looked at in a browser or on a phone; tune the 0.34 tint strength or ROBE_TOP if it looks off.
+- Next: earning rules (chart goals, noon check-ins), room art for crate finds.
