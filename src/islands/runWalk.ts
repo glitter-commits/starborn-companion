@@ -6,6 +6,7 @@ import { INVENTORY_COUNT_EVENT, inventoryCount, requestInventory } from "./picku
 import { contactTexture, dustPuffs, glowPipeline, motes, windSway } from "./walkFx";
 import { walkGlowOn } from "./walkGlowSetting";
 import { ambientStart, ambientStop, sfxStep, sfxWhoosh } from "../sfx";
+import { biomeShift, constellation } from "./biomes";
 import "./campWalk.css";
 import { useRenderer } from "../room/gltfParts";
 
@@ -77,7 +78,12 @@ export function runWalk(root:HTMLElement,scene:T.Scene,land:T.Group,art:HTMLCanv
   let glow=walkGlowOn()?glowPipeline(renderer,scene,camera):null;
   const windTime={value:0};
   const wind=motion?windSway(windTime):null;
-  const air=motion?motes(trail.fx?.mote??0xfff1c4):null;
+  // The island's biome (biomes.ts): its own particles, its constellation at twilight, and a short ease from the last island's light.
+  const biome=rig?.mood.biome;
+  const air=motion?(biome?motes(biome.particles.colour,undefined,biome.particles):motes(trail.fx?.mote??0xfff1c4)):null;
+  const stars=biome&&rig.mood.sign&&biome.night>.3?constellation(rig.mood.sign,biome.night):null;
+  if(stars) scene.add(stars.group);
+  let shift=biome&&motion?biomeShift(scene,rig,biome):null;
   if(air) scene.add(air.points);
   const dust=motion?dustPuffs(trail.fx?.dust??0xd9c6a5):null;
   if(dust) scene.add(dust.group);
@@ -274,6 +280,7 @@ export function runWalk(root:HTMLElement,scene:T.Scene,land:T.Group,art:HTMLCanv
     wind?.dispose();
     air?.dispose();
     dust?.dispose();
+    stars?.dispose();
     renderer.dispose();
   }
   exit.onclick=close;
@@ -337,6 +344,7 @@ export function runWalk(root:HTMLElement,scene:T.Scene,land:T.Group,art:HTMLCanv
     if(moving && beat!==heard) sfxStep();
     heard=beat;
     if(air) air.update(t,x,y,z,renderer.getPixelRatio());
+    if(shift&&!shift.update(t)) shift=null;
     if(dust){
       // A little puff of dust at each footfall (half a stride cycle).
       const fall=Math.floor(phase/Math.PI);

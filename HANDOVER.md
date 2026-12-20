@@ -409,3 +409,9 @@ Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.de
 - src/room/gltfParts.ts now has a KTX2Loader beside Draco/meshopt; scene3d, modelPeek and runWalk call `useRenderer(renderer)` so the transcoder picks the phone's GPU format. Transcoder is three's own copy, bundled by Vite into assets/ (no CDN), only fetched when a KTX2 model loads.
 - tests/model-budget.test.ts fails on any raw/uncompressed or PNG/JPEG-textured .glb in public/, or one over budget (650 KB, heroes 1.2 MB; scripts/model-budget.json). The 49 older models are grandfathered byte-for-byte in a `legacy` list that can only shrink.
 - 1,040 tests pass. Aries walk at 390x844: no console errors. No existing model changed. No merge or deploy without Ruby's go.
+
+### 20/12/2026 · Claude · Island biomes: light, sky and particles per element (PR below)
+- New src/islands/biomes.ts: one preset per element (Fire = Aries ember dusk, Earth = Taurus misty emerald, Air = Gemini pastel twilight with cloud bands, Water = Cancer bioluminescent sea + aurora). atmosphere.ts MOODS are now each walk's sun direction + haze dressed in its biome (`biomeMood`), and oceanMaterial takes the biome's sea tint (Water foam glows).
+- Sky dome (atmosphere.ts `skyDome`) is now a four-stop gradient with twinkling stars, aurora/cloud bands; the island's constellation shows at twilight/night (`constellation`). Aries keeps its own night dome (crater stargazing).
+- runWalk eases sun, bounce, rim, fog, dome and sea from the last island visited over ~2.4 s, then stops. PR 168 motes now take a style: embers, petals, wisps, bubbles (same count, same single draw).
+- Shots: docs/screenshots/biomes/. 1,051 tests pass (after merging main). Not checked on a real phone. No merge or deploy without Ruby's go.
