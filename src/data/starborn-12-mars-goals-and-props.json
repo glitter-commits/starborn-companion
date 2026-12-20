@@ -137,9 +137,9 @@
       ],
       "steps": [
         { "step": 1, "roomCopy": "A single smoothed driftwood bar hangs from the hanging sea-glass mobile (step 1 of 4).", "milestone": "Search the shingle cove for tide-frosted cobalt, seafoam, and amber glass." },
-        { "step": 2, "roomCopy": "Matched glass drops tilt on the sea-glass mobile (step 2 of 4).", "milestone": "Drill fine wire loops and pair each piece by weight." },
-        { "step": 3, "roomCopy": "Three tiers sway gently on the sea-glass mobile (step 3 of 4).", "milestone": "Adjust the silk threads until every arm hangs level." },
-        { "step": 4, "roomCopy": "The sea-glass mobile chimes softly in perfect balance (step 4 of 4).", "milestone": "Hang it by the window to catch afternoon sea breezes." }
+        { "step": 2, "roomCopy": "Matched glass drops tilt gently on the hanging sea-glass mobile (step 2 of 4).", "milestone": "Twist fine silver wire loops and pair each shard by colour and weight." },
+        { "step": 3, "roomCopy": "Three balanced tiers turn slowly on the hanging sea-glass mobile (step 3 of 4).", "milestone": "Nudge the silk knots a millimetre at a time until every crossbar floats level." },
+        { "step": 4, "roomCopy": "The hanging sea-glass mobile chimes softly in effortless poise (step 4 of 4).", "milestone": "Hook it beside the open casement to catch the afternoon Fremantle doctor." }
       ]
     },
     {
@@ -155,10 +155,10 @@
         "art/props/goals/scorpio-ink-stand-4.webp"
       ],
       "steps": [
-        { "step": 1, "roomCopy": "A locked leather folio sits beside the obsidian ink stand (step 1 of 4).", "milestone": "Mix iron-gall ink and trace the faint marginalia." },
-        { "step": 2, "roomCopy": "Decoded star-glyph rubbings surround the obsidian ink stand (step 2 of 4).", "milestone": "Match the symbol wheel to midnight eclipse dates." },
-        { "step": 3, "roomCopy": "A brass key rests unlocked on the obsidian ink stand (step 3 of 4).", "milestone": "Translate the hidden final chapter under candlelight." },
-        { "step": 4, "roomCopy": "The open folio gleams beside the obsidian ink stand (step 4 of 4).", "milestone": "Seal your own coded postscript inside the back cover." }
+        { "step": 1, "roomCopy": "A clasped leather folio waits beside the obsidian ink stand (step 1 of 4).", "milestone": "Stir fresh iron-gall ink and take charcoal rubbings of the faint margin notes." },
+        { "step": 2, "roomCopy": "Decoded star-glyph sheets surround the obsidian ink stand (step 2 of 4).", "milestone": "Align the brass cipher wheel to past midnight eclipse dates." },
+        { "step": 3, "roomCopy": "A tarnished key rests beside the open clasp near the obsidian ink stand (step 3 of 4).", "milestone": "Translate the hidden final chapter by the steady glow of a single candle." },
+        { "step": 4, "roomCopy": "The unlocked folio lies open and annotated beside the obsidian ink stand (step 4 of 4).", "milestone": "Write your own coded postscript on the last page and press the wax seal." }
       ]
     },
     {
@@ -174,10 +174,10 @@
         "art/props/goals/sagittarius-map-stand-4.webp"
       ],
       "steps": [
-        { "step": 1, "roomCopy": "A blank vellum scroll waits on the rolled map stand (step 1 of 4).", "milestone": "Take compass bearings from the highest ridge at sunrise." },
-        { "step": 2, "roomCopy": "Coastline contours take shape on the rolled map stand (step 2 of 4).", "milestone": "Plot the reefs, currents, and safe anchorages." },
-        { "step": 3, "roomCopy": "Star-navigation lines crisscross the rolled map stand (step 3 of 4).", "milestone": "Ink the cardinal rose and distance scale." },
-        { "step": 4, "roomCopy": "A full-colour island atlas unrolls on the rolled map stand (step 4 of 4).", "milestone": "Mark the horizon route for the next voyage." }
+        { "step": 1, "roomCopy": "A blank vellum scroll waits unfurled on the rolled map stand (step 1 of 4).", "milestone": "Climb the highest limestone ridge at first light to sight true compass bearings." },
+        { "step": 2, "roomCopy": "Ink coastline contours take shape across the rolled map stand (step 2 of 4).", "milestone": "Sketch the outer bomboras, deep channels, and sheltered anchorages." },
+        { "step": 3, "roomCopy": "Dotted star-navigation lines crisscross the rolled map stand (step 3 of 4).", "milestone": "Rule the cardinal compass rose and mark the league scale along the border." },
+        { "step": 4, "roomCopy": "A full-colour archipelago atlas gleams on the rolled map stand (step 4 of 4).", "milestone": "Pin a red thread along the open-water route for the next voyage." }
       ]
     },
     {
@@ -193,10 +193,10 @@
         "art/props/goals/capricorn-sundial-4.webp"
       ],
       "steps": [
-        { "step": 1, "roomCopy": "Weathered limestone blocks sit on the stone plinth sundial (step 1 of 4).", "milestone": "Scrub salt lichen from the carved Roman numerals." },
-        { "step": 2, "roomCopy": "Freshly chiseled hour lines mark the stone plinth sundial (step 2 of 4).", "milestone": "Level the base slab against true south." },
-        { "step": 3, "roomCopy": "A bronze gnomon blade stands bolted to the stone plinth sundial (step 3 of 4).", "milestone": "Calibrate the shadow angle at solar noon." },
-        { "step": 4, "roomCopy": "The stone plinth sundial casts a razor-sharp shadow to the minute (step 4 of 4).", "milestone": "Record the seasonal solstice markers in stone." }
+        { "step": 1, "roomCopy": "Salt-worn limestone blocks rest on the stone plinth sundial (step 1 of 4).", "milestone": "Scrub decades of sea lichen from the deeply carved Roman numerals." },
+        { "step": 2, "roomCopy": "Freshly dressed hour lines mark the face of the stone plinth sundial (step 2 of 4).", "milestone": "Bed the heavy plinth slab dead-level against true southern bearings." },
+        { "step": 3, "roomCopy": "A green-patina bronze gnomon stands bolted to the stone plinth sundial (step 3 of 4).", "milestone": "Check the shadow edge at local solar noon and tighten the anchor pins." },
+        { "step": 4, "roomCopy": "The stone plinth sundial throws a crisp shadow to the exact minute (step 4 of 4).", "milestone": "Chisel the winter and summer solstice notches permanently into the rim." }
       ]
     },
     {
@@ -212,10 +212,10 @@
         "art/props/goals/aquarius-receiver-4.webp"
       ],
       "steps": [
-        { "step": 1, "roomCopy": "Spools of wire and a crystal diode sit on the copper-coil receiver (step 1 of 4).", "milestone": "Wind the primary copper antenna coil by hand." },
-        { "step": 2, "roomCopy": "Vacuum tubes and dials mount onto the copper-coil receiver (step 2 of 4).", "milestone": "Solder the tuning condenser and ground wire." },
-        { "step": 3, "roomCopy": "A faint blue filament hums inside the copper-coil receiver (step 3 of 4).", "milestone": "Filter out static to isolate high-altitude weather pings." },
-        { "step": 4, "roomCopy": "The copper-coil receiver locks onto crisp celestial signals (step 4 of 4).", "milestone": "Log the first clear transmission from across the water." }
+        { "step": 1, "roomCopy": "Spools of enamelled wire and a galena crystal sit on the copper-coil receiver (step 1 of 4).", "milestone": "Wind the primary copper aerial coil by hand with tight, even turns." },
+        { "step": 2, "roomCopy": "Glass vacuum tubes and brass dials mount onto the copper-coil receiver (step 2 of 4).", "milestone": "Solder the variable tuning condenser and bury the copper earth stake." },
+        { "step": 3, "roomCopy": "A soft cyan filament hums inside the copper-coil receiver (step 3 of 4).", "milestone": "Sweep past the static band to isolate high-altitude weather telemetry." },
+        { "step": 4, "roomCopy": "The copper-coil receiver locks onto clear, rhythmic sky signals (step 4 of 4).", "milestone": "Transcribe the first clean Morse weather ping arriving from across the ocean." }
       ]
     },
     {
@@ -231,10 +231,10 @@
         "art/props/goals/pisces-easel-4.webp"
       ],
       "steps": [
-        { "step": 1, "roomCopy": "Three stretched cotton panels rest on the folding watercolour easel (step 1 of 4).", "milestone": "Grind lapis, sea-foam, and pearl pigments into shells." },
-        { "step": 2, "roomCopy": "Soft indigo washes bloom across the folding watercolour easel (step 2 of 4).", "milestone": "Lay down the twilight horizon and mist layers." },
-        { "step": 3, "roomCopy": "Silver constellation reflections shimmer on the folding watercolour easel (step 3 of 4).", "milestone": "Detail the tide-pool lanterns with a fine sable brush." },
-        { "step": 4, "roomCopy": "The finished triptych glows warmly on the folding watercolour easel (step 4 of 4).", "milestone": "Varnish the panels and sign the corner with a star sigil." }
+        { "step": 1, "roomCopy": "Three stretched cotton panels rest blank on the folding watercolour easel (step 1 of 4).", "milestone": "Grind lapis, sea-foam, and crushed pearl pigments into abalone palette shells." },
+        { "step": 2, "roomCopy": "Misty indigo washes bloom across the folding watercolour easel (step 2 of 4).", "milestone": "Float wet-on-wet twilight gradients across the horizon line." },
+        { "step": 3, "roomCopy": "Silver starlight reflections shimmer on the folding watercolour easel (step 3 of 4).", "milestone": "Pick out the glowing tide-pool lanterns with a fine sable brush." },
+        { "step": 4, "roomCopy": "The finished triptych glows softly on the folding watercolour easel (step 4 of 4).", "milestone": "Brush on a protective beeswax sheen and sign the corner with a tiny star." }
       ]
     }
   ]
