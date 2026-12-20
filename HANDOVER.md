@@ -340,3 +340,7 @@ Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.de
 - Ruby's answers: support email starborncompanion@gmail.com (privacy.html contact + docs/android-release.md Play listing section); no player report button (Block + admin hide stay); speech: keep the phone's own speech service and disclose it.
 - Mic notice before a call now names Google and Android phones; new Settings > Privacy row on the phone with the same note and a privacy policy link.
 - Still open for Play: versionCode/versionName, a real signed AAB run (needs the four STARBORN_* secrets), feature graphic and screenshots, content rating. No merge without Ruby's go.
+
+### 20/12/2026 · Claude · Privacy page: 13+ wording (PR below)
+- Ruby set the Play target audience to 13 and over. privacy.html "For kids" (parent creates the circle) is now "Who Starborn is for": made for 13+, invite codes only to people you know, under-18s check with a parent or carer. Test updated to match.
+- Play prep still open (Ruby): developer account (closed test of 12 testers for 14 days if personal), the four STARBORN_* secrets + manual signed run, Play forms. Use a manual workflow run, not an app-v tag (the repo is public and a tag publishes a debug APK). No merge without Ruby's go.
