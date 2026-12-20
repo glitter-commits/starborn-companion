@@ -340,3 +340,8 @@ Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.de
 - Ruby's answers: support email starborncompanion@gmail.com (privacy.html contact + docs/android-release.md Play listing section); no player report button (Block + admin hide stay); speech: keep the phone's own speech service and disclose it.
 - Mic notice before a call now names Google and Android phones; new Settings > Privacy row on the phone with the same note and a privacy policy link.
 - Still open for Play: versionCode/versionName, a real signed AAB run (needs the four STARBORN_* secrets), feature graphic and screenshots, content rating. No merge without Ruby's go.
+
+### 20/12/2026 · Claude · iPhone: Home Screen card (PR below)
+- Ruby wants Starborn on iPhone for friends. The site was already a Home Screen web app (manifest, apple-touch-icon, apple meta tags). New src/iphoneHint.ts: in an iPhone/iPad browser tab, a dismissible card under the header says how to Add to Home Screen (in-app browsers like Instagram: open Safari first). From the Home Screen it calls navigator.storage.persist() once. Tests: tests/iphone-hint.test.ts.
+- App Store path not started: needs Ruby's Apple Developer Program membership (US$99 a year), @capacitor/ios + an ios/ folder, a macOS build (GitHub Actions macOS runners are free for this public repo, or a cloud build service), and iOS wording in the mic notice (Apple speech, not Google). The server already accepts capacitor://localhost. StarVoice is Android only; iPhone uses the browser voice.
+- Tests not run yet in this PR (waiting on Ruby's yes to install packages). No merge without Ruby's go.
