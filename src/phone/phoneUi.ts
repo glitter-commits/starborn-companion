@@ -1,5 +1,6 @@
 import { castChart, BODIES, type NatalChart } from "../chart";
 import { setWalkGlow, walkGlowOn } from "../islands/walkGlowSetting";
+import { loadSound, saveSound } from "../sfx";
 import { APP_LOCALE, elementOf, formatDateAU, signOf } from "../format";
 import type { IslandLife } from "../island";
 import { dayBand, rosterStatusFor } from "../status";
@@ -741,6 +742,34 @@ export function mountPhone(deps: PhoneDeps): PhoneHandle {
     walkSet.append(glowLabel);
     walkRow.append(walkSet);
     list.append(walkRow);
+    // Sound: one switch for clicks, chimes, footsteps and the walk ambience, plus a volume slider (sfx.ts).
+    const soundRow = el("li", "phone-row");
+    const soundSet = el("fieldset", "phone-fieldset");
+    soundSet.append(el("legend", "phone-legend", "Sound"));
+    const sound = loadSound();
+    const soundLabel = el("label", "phone-radio phone-sound");
+    const soundInput = el("input");
+    soundInput.type = "checkbox";
+    soundInput.checked = sound.on;
+    soundLabel.append(soundInput, el("span", "", "Sound effects and island ambience"));
+    const volumeLabel = el("label", "phone-radio phone-volume");
+    const volumeInput = el("input");
+    volumeInput.type = "range";
+    volumeInput.min = "0";
+    volumeInput.max = "100";
+    volumeInput.step = "5";
+    volumeInput.value = String(Math.round(sound.volume * 100));
+    volumeInput.disabled = !sound.on;
+    volumeLabel.append(el("span", "", "Volume"), volumeInput);
+    const keepSound = () => {
+      volumeInput.disabled = !soundInput.checked;
+      saveSound({ on: soundInput.checked, volume: Number(volumeInput.value) / 100 });
+    };
+    soundInput.addEventListener("change", keepSound);
+    volumeInput.addEventListener("input", keepSound);
+    soundSet.append(soundLabel, volumeLabel);
+    soundRow.append(soundSet);
+    list.append(soundRow);
     const privacyRow = el("li", "phone-row");
     privacyRow.append(el("p", "phone-legend", "Privacy"), el("p", "", SPEECH_PRIVACY_NOTE));
     const link = el("a", "", "Read the privacy policy");

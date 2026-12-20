@@ -96,6 +96,7 @@ function peekBox(alt: string): { node: HTMLElement; show(url: string, tints?: Re
 
 import { COTTAGE, WELL, market, type ShoreWalk } from "./shorePath";
 import { announceTended } from "../tended";
+import { sfxCoin } from "../sfx";
 
 function addTrail(root:HTMLElement,deps:ActivityDeps,kind:ShoreWalk|"cove",interact:(i:number)=>HTMLElement[],models=():string[]=>[]){
   if(!hasWebGL()) return ()=>{};
@@ -489,6 +490,7 @@ function renderBazaar(root: HTMLElement, deps: ActivityDeps): () => void {
       draw();
       return;
     }
+    sfxCoin();
     message = C.fill(C.STALL_SOLD, { good: good.name, price: result.shards });
     draw();
   };
@@ -555,6 +557,7 @@ function renderBazaar(root: HTMLElement, deps: ActivityDeps): () => void {
       draw();
       return;
     }
+    sfxCoin();
     const actual=productFor(result.save.purchases[result.save.purchases.length-1].productId)!;
     message=SHOPS[actual.category==="curios"?"stall":actual.category].purchase+" "+C.fill(C.BAZAAR_PURCHASED,{product:actual.name});
     if(actual.category==="postcards") message+=" “"+scoutLetter(actual.id)+"” — Scout";
