@@ -13,10 +13,12 @@ import "./chrome.css";
 import { startApp } from "./app";
 import { installNativeShell } from "./nativeShell";
 import { installIphoneHint } from "./iphoneHint";
+import { installInstallHint } from "./installHint";
 
 startApp();
 installNativeShell();
 installIphoneHint();
+installInstallHint();
 
 // Dev-only preview clock. Vite drops this branch from the production bundle.
 if (import.meta.env.DEV && new URLSearchParams(window.location.search).get("dev") === "1") {

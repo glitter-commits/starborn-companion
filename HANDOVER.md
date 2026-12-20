@@ -372,3 +372,9 @@ Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.de
 - Ruby saw the iPhone Home Screen card on her Android phone (opened from a Messenger link). src/iphoneHint.ts now also needs navigator.vendor to start with "Apple" and no "Android" in the user agent, because Android "desktop site" mode and some in-app browsers claim to be a Mac with touch.
 - The card is now one small line ("On iPhone? Tap Share, then Add to Home Screen…") with a small Got it button, instead of a big panel. The round skull bubble in her screenshot is Messenger's chat head floating over the phone, not part of Starborn.
 - npm test: same as before plus a new Android test; the 11 browser test files need Chrome. No merge or deploy without Ruby's go.
+
+### 20/12/2026 · Claude · Install card for Android and computers (PR below)
+- New src/installHint.ts: when Chrome, Edge or Samsung Internet offer to install Starborn (beforeinstallprompt), a card under the header says "Install Starborn" with Install (opens the browser's own prompt) and Not now (remembered). Same small one-line look as the iPhone card (PR 164 style).
+- Never on iPhone/iPad (uses PR 164's Apple check, so the two cards never show together), once installed, or in the Android app. Firefox and Mac Safari have no install event, so nothing shows there.
+- Also: PR 161 + the handover were deployed by hand at 00:40 UTC 20/12 (wrangler, deployment 77457236).
+- Tests: tests/install-hint.test.ts passes. tonights-sky.test.ts has 2 failures that are already on main; the *.browser.test.ts files need Chrome at /usr/bin/google-chrome and can't run on Ruby's PC.
