@@ -33,10 +33,14 @@ describe("production bundle", () => {
     const entrySource = readFileSync(path.resolve("dist/assets", entry), "utf8");
     expect(entrySource).not.toContain("WebGLRenderer");
     expect(entrySource).not.toContain("THREE");
-    expect(readFileSync(path.resolve("dist/assets", lazy), "utf8")).toMatch(/WebGL/);
-    // No texture, HDR or CDN fetches in any chunk. The only model is the Shared Sky crescent (public/models/crescent-moon-draco.glb).
+    // three.js may sit in a chunk shared by scene3d and the island model peek; either way it is never the entry.
+    expect(assets.filter((name) => name !== entry).some((name) => /WebGLRenderer|WebGL/.test(readFileSync(path.resolve("dist/assets", name), "utf8")))).toBe(true);
+    // No texture, HDR or CDN fetches in any chunk. The models are the Shared Sky crescent and the island garden and camp models (public/models).
     for (const name of assets) {
-      const source = readFileSync(path.resolve("dist/assets", name), "utf8").replace(/crescent-moon-draco\.glb/g, "");
+      const source = readFileSync(path.resolve("dist/assets", name), "utf8")
+        .replace(/models\/camp\/gems\/[a-z-]+\.glb/g, "") // Mount Basquiat gem pick-ups
+        .replace(/crescent-moon-draco\.glb/g, "")
+        .replace(/models\/(garden\/[a-z0-9-]+|camp\/(camp|crystals|climb-crystals)|bazaar\/(village|balloons))\.glb/g, "");
       expect(source, name).not.toMatch(/\.(glb|gltf|hdr|ktx2)["'\`]|cdn\.jsdelivr|unpkg\.com/);
     }
   }, 60_000);

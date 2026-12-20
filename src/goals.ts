@@ -26,6 +26,8 @@ export const MILESTONES: readonly (readonly [string, string, string, string])[] 
 export const DAY_FLOOR = 0.037;
 export const TRANSIT_BONUS = 0.045;
 export const CHEER_BONUS = 0.02;
+/** A day you did an island chore for them (src/tended.ts). Stacks with a cheer. */
+export const TEND_BONUS = 0.02;
 export const MAX_DAY_CREDIT = DAY_FLOOR + TRANSIT_BONUS + CHEER_BONUS;
 export const REPLAY_CAP = 120;
 
@@ -46,9 +48,9 @@ export function favourableTightness(sky: Record<BodyName, number>, natal: NatalC
   return best;
 }
 
-export function dayCredit(tightness: number, cheered: boolean): number {
+export function dayCredit(tightness: number, cheered: boolean, tended = false): number {
   const transit = tightness > 0 ? TRANSIT_BONUS * tightness : 0;
-  return DAY_FLOOR + transit + (cheered ? CHEER_BONUS : 0);
+  return DAY_FLOOR + transit + (cheered ? CHEER_BONUS : 0) + (tended ? TEND_BONUS : 0);
 }
 
 export type GoalView = {
@@ -150,4 +152,30 @@ export function milestoneSignIndex(natal: NatalChart, progress: number): number 
 
 export function allMilestoneLines(): string[] {
   return MILESTONES.flatMap((row) => [...row]);
+}
+
+/** Days in a row with a cheer, counting back from `today` (YYYY-MM-DD). A gap of a day ends the run. */
+export function cheerStreak(dates: readonly string[], today: string): number {
+  const seen = new Set(dates);
+  const day = new Date(`${today}T12:00:00Z`);
+  if (Number.isNaN(day.getTime())) return 0;
+  let run = 0;
+  while (seen.has(day.toISOString().slice(0, 10))) {
+    run += 1;
+    day.setUTCDate(day.getUTCDate() - 1);
+  }
+  return run;
+}
+
+/** The short line that unfolds under a milestone on the goal card. */
+export function milestoneHint(state: MilestoneState, index: number, name: string): string {
+  if (state === "done") return `Ticked off. ${name} still grins about this one.`;
+  if (state === "now") return `This is what ${name} is working on now. A cheer a day and a kind sky move it along.`;
+  return `Locked for now. It opens once step ${index} is done.`;
+}
+
+/** What the little toast says after a cheer. */
+export function cheerToast(streak: number, already: boolean): string {
+  if (already) return "Already cheered today. They heard you!";
+  return streak > 1 ? `+1 Cheer · ${streak} days in a row` : "+1 Cheer";
 }

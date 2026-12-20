@@ -12,6 +12,7 @@ import { allowRequest, pepperConfigured, type Bucket } from "./rateLimit";
 import { handleAdmin } from "./admin";
 import { BUG_BODY_MAX_BYTES, BugReportFull, storeBugReport, validateBugReport } from "./bugReport";
 import { RANT_BODY_MAX_BYTES, RantFull, storeRant, validateRant } from "./rant";
+import { BACKUP_BODY_MAX_BYTES, BackupFull, loadBackup, storeBackup, validateBackupRestore, validateBackupSave } from "./backup";
 import { deleteCardsWithHandover, planCreatorHandover } from "./handover";
 import { onlyFields, validateCard } from "./validate";
 import { synthesiseLine, validateVoiceRequest, voiceConfigured, VoiceError } from "./voice";
@@ -189,6 +190,7 @@ function bucketFor(method: string, segments: string[]): Bucket {
   if (method === "POST" && segments.length === 1 && segments[0] === "bug-report") return "report";
   if (method === "POST" && segments.length === 1 && segments[0] === "rant") return "rant";
   const path = segments.join("/");
+  if (method === "POST" && path === "backup/restore") return "strict";
   if (method === "POST" && (path === "cards" || path === "circles" || path === "circles/join" || /^circles\/[^/]+\/rotate-code$/.test(path))) return "strict";
   return "write";
 }
@@ -419,6 +421,29 @@ async function createRant(db: D1Database, request: Request, now: Date): Promise<
   }
 }
 
+/** "Save my Starling": store a backup the device already scrambled. Browsers only. */
+async function saveBackupRoute(db: D1Database, request: Request, now: Date): Promise<Response> {
+  if (request.headers.get("Origin") === null) return fail(403, "origin_not_allowed");
+  const parsed = validateBackupSave(await readJson(request, BACKUP_BODY_MAX_BYTES));
+  if (!parsed.ok) return fail(400, parsed.error);
+  try {
+    await storeBackup(db, parsed.value, now);
+    return noContent();
+  } catch (error) {
+    if (error instanceof BackupFull) return fail(503, "backups_full");
+    throw error;
+  }
+}
+
+/** "Save my Starling": hand back the scrambled backup for an id. Only the device holding the code can open it. */
+async function restoreBackupRoute(db: D1Database, request: Request, now: Date): Promise<Response> {
+  if (request.headers.get("Origin") === null) return fail(403, "origin_not_allowed");
+  const parsed = validateBackupRestore(await readJson(request, 256));
+  if (!parsed.ok) return fail(400, parsed.error);
+  const data = await loadBackup(db, parsed.value.id, now);
+  return data === null ? fail(404, "not_found") : json(200, { data });
+}
+
 /** "Report a bug": what the player typed plus a short allow-list of device facts. Browsers only. */
 async function createBugReport(db: D1Database, request: Request, now: Date): Promise<Response> {
   if (request.headers.get("Origin") === null) return fail(403, "origin_not_allowed");
@@ -438,6 +463,8 @@ async function route(db: D1Database, request: Request, segments: string[], now: 
   const n = segments.length;
   if (a === "bug-report" && n === 1 && method === "POST") return createBugReport(db, request, now);
   if (a === "rant" && n === 1 && method === "POST") return createRant(db, request, now);
+  if (a === "backup" && n === 1 && method === "POST") return saveBackupRoute(db, request, now);
+  if (a === "backup" && n === 2 && b === "restore" && method === "POST") return restoreBackupRoute(db, request, now);
   if (a === "cards") {
     if (n === 1 && method === "POST") return createCard(db, request, now);
     if (n === 2 && b === "delete-all" && method === "POST") return deleteAll(db, request, now);

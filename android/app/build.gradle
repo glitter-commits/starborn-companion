@@ -21,7 +21,11 @@ def junitVersion = rootProject.ext.junitVersion
 def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
+def starnetTrialBuild = System.getenv("GITHUB_HEAD_REF") == "starnet-reactive-calls" || project.hasProperty("starnetTrial")
 android {
+    if (starnetTrialBuild) {
+        sourceSets.debug.res.srcDir("src/starnet/res")
+    }
     namespace = "dev.starborn.companion"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
@@ -48,15 +52,32 @@ android {
         }
     }
     buildTypes {
+        debug {
+            // CI debug keys are temporary. Keep the StarNet trial separate from existing saves.
+            if (starnetTrialBuild) {
+                applicationIdSuffix ".starnet.voice"
+                versionNameSuffix "-starnet"
+            }
+        }
         release {
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-            // Without a keystore the release build stays unsigned instead of failing; it cannot be installed until signed.
+            // A release build must be signed with the release keystore. Without it the build stops
+            // (see the check below) instead of quietly producing an unsigned APK or AAB.
             if (hasReleaseSigning) {
                 signingConfig signingConfigs.release
             }
         }
+    }
+}
+
+// Stop any release build (assembleRelease, bundleRelease) when the release keystore is missing,
+// so an unsigned or debug-signed file can never be mistaken for the Play build.
+gradle.taskGraph.whenReady { graph ->
+    def wantsRelease = graph.allTasks.any { it.project == project && it.name ==~ /(assemble|bundle|package)Release/ }
+    if (wantsRelease && !hasReleaseSigning) {
+        throw new GradleException("Release signing is not set up. Add android/keystore.properties or the STARBORN_KEYSTORE_FILE, STARBORN_KEYSTORE_PASSWORD, STARBORN_KEY_ALIAS and STARBORN_KEY_PASSWORD variables. See docs/android-release.md.")
     }
 }
 

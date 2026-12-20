@@ -8,18 +8,22 @@ import {
   formatCoords,
   inputDateAU,
   signOf,
+  SIGNS,
+  type SignName,
   SIGN_GLYPH,
   signIndex,
 } from "./format";
 import { cityLabel, searchCities, type City } from "./places";
-import { goalCardTitle, goalChartRow, milestoneStates } from "./goals";
+import { cheerStreak, cheerToast, goalCardTitle, goalChartRow, milestoneHint, milestoneStates } from "./goals";
+import { sfxCheer } from "./sfx";
+import { playHatch } from "./hatchAnim";
 import { islandLife, voiceBrief, type IslandLife } from "./island";
 import { mountCall } from "./call/callEntry";
-import { TOPICS, withPhoneLine } from "./phone/phoneCopy";
-import { mountPhone, wallpaperSvg } from "./phone/phoneUi";
+import { TOPICS } from "./phone/phoneCopy";
+import { mountPhone } from "./phone/phoneUi";
 import { mountRoom } from "./room/roomUi";
 import { deviceStore, emptyPrefs, loadAvatarPrefs, sourcesForStarling } from "./room/avatarStore";
-import { mountRosterStrip } from "./room/rosterStrip";
+import { mountRosterStrip, placeRosterStrip } from "./room/rosterStrip";
 import { composeDaily } from "./reading";
 import { dayNumber } from "./seed";
 import { rosterStatusFor } from "./status";
@@ -27,9 +31,10 @@ import { loadRoster, saveRoster, THEME_KEY, type Companion, type KeyValueStore }
 import { setFriendPins } from "./share/friendCache";
 import { CHART_VERSION } from "./share/chartCard";
 import { loadShareSave, needsMaintenance, SHARE_KEY } from "./share/shareStore";
-import { civilDateInput, noonInZone, parseCivilDate, shiftCivilDay, skyInstant, TIME_ZONES, zonedClock, zonedToUtc } from "./time";
+import { civilDateInput, noonInZone, parseCivilDate, shiftCivilDay, skyInstant, TIME_ZONES, zonedToUtc } from "./time";
 import { applyThemeMeta } from "./theme";
 import { sigilSvg, wheelSvg } from "./wheel";
+import { addTended, isTendKind, TEND_EVENT } from "./tended";
 
 type View = "hatch" | "companion";
 type PlaceMode = "city" | "coords";
@@ -88,6 +93,11 @@ function mount(): void {
   const opening = roster.list.find((companion) => companion.id === roster.currentId);
   let skyDay = skyInstant(now(), opening?.place.tz ?? browserZone());
   let activeChart: NatalChart | null = null;
+  /** Which milestone rows on the goal card are unfolded, kept across repaints of the same goal. */
+  const openSteps = new Set<number>();
+  let openGoal = "";
+
+  let cheerToastTimer = 0;
 
   const themeButton = qs<HTMLButtonElement>("#themeToggle");
   const rosterNav = qs<HTMLElement>("#roster");
@@ -358,11 +368,6 @@ function mount(): void {
     qs<HTMLElement>("#cBorn").textContent = `Born ${born} · ${companion.place.label}`;
     qs<HTMLElement>("#portrait").textContent = daily.portrait;
     qs<HTMLElement>("#sigil").innerHTML = sigilSvg(natal);
-    qs<HTMLElement>("#letterAvatar").textContent = SIGN_GLYPH[signIndex(natal.planets.Sun.lon)] ?? "";
-    const letterScreen = qs<HTMLElement>("#letterScreen");
-    letterScreen.querySelector(".phone-wallpaper")?.remove();
-    letterScreen.insertAdjacentHTML("afterbegin", wallpaperSvg(natal, "letter"));
-
     const big3 = qs<HTMLElement>("#big3");
     big3.replaceChildren();
     const cards: [string, number][] = [
@@ -381,6 +386,7 @@ function mount(): void {
       glyph.textContent = SIGN_GLYPH[signIndex(longitude)] ?? "";
       const value = document.createElement("b");
       value.textContent = signOf(longitude);
+      cell.dataset.element = ["fire", "earth", "air", "water"][signIndex(longitude) % 4];
       cell.append(caption, glyph, value);
       big3.append(cell);
     }
@@ -399,6 +405,10 @@ function mount(): void {
       const item = document.createElement("li");
       const name = document.createElement("span");
       name.textContent = label;
+      name.className = "trait-label";
+      // The label takes the element colour of the sign in its source, e.g. "Sun in Libra" is air.
+      const signAt = SIGNS.indexOf(source.split(" ").pop() as SignName);
+      if (signAt >= 0) item.dataset.element = ["fire", "earth", "air", "water"][signAt % 4];
       const body = document.createElement("div");
       body.append(document.createTextNode(text));
       const note = document.createElement("span");
@@ -457,6 +467,12 @@ function mount(): void {
         note.textContent = entry.goalNote;
         block.append(note);
       }
+      if (entry.careNote) {
+        const care = document.createElement("p");
+        care.className = "hint care-note";
+        care.textContent = entry.careNote;
+        block.append(care);
+      }
       if (entry.gossip) {
         const gossip = document.createElement("p");
         gossip.className = "gossip";
@@ -493,21 +509,49 @@ function mount(): void {
     const list = qs<HTMLElement>("#milestones");
     list.replaceChildren();
     const states = milestoneStates(life.goal);
-    const star = `<svg class="milestone-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2.2 14.7 8.6 21.6 9.2 16.4 13.6 18 20.4 12 16.8 6 20.4 7.6 13.6 2.4 9.2 9.3 8.6Z"/></svg>`;
+    const star = `<img class="milestone-mark" src="./icons/phone/star.svg" alt="" width="24" height="24">`;
+    // A new goal folds every row back up; the same goal keeps whatever the player opened.
+    if (openGoal !== life.goal.goal) { openGoal = life.goal.goal; openSteps.clear(); }
     life.goal.milestones.forEach((label, index) => {
       const item = document.createElement("li");
       const state = states[index] ?? "ahead";
       item.dataset.state = state;
       if (state === "now") item.setAttribute("aria-current", "step");
+      const row = document.createElement("button");
+      row.type = "button";
+      row.className = "milestone-row";
+      const hintId = `milestoneHint${index}`;
+      row.setAttribute("aria-controls", hintId);
+      row.setAttribute("aria-expanded", openSteps.has(index) ? "true" : "false");
       const labelNode = document.createElement("span");
       labelNode.className = "milestone-label";
       labelNode.textContent = label;
-      item.innerHTML = star;
-      item.append(labelNode);
+      const chevron = document.createElement("span");
+      chevron.className = "milestone-chevron";
+      chevron.setAttribute("aria-hidden", "true");
+      row.innerHTML = star;
+      row.append(labelNode, chevron);
+      const hint = document.createElement("div");
+      hint.className = "milestone-hint";
+      hint.id = hintId;
+      hint.dataset.open = openSteps.has(index) ? "true" : "false";
+      const hintText = document.createElement("p");
+      hintText.textContent = milestoneHint(state, index, companion.name);
+      hint.append(hintText);
+      row.addEventListener("click", () => {
+        const open = !openSteps.has(index);
+        if (open) openSteps.add(index); else openSteps.delete(index);
+        row.setAttribute("aria-expanded", open ? "true" : "false");
+        hint.dataset.open = open ? "true" : "false";
+      });
+      item.append(row, hint);
       list.append(item);
     });
     const shownStep = Math.min(4, Math.max(1, life.goal.step + 1));
     qs<HTMLElement>("#goalProgress").textContent = `Step ${shownStep} of 4`;
+    qs<HTMLElement>("#goalPips").querySelectorAll("i").forEach((pip, index) => {
+      pip.dataset.state = states[index] ?? "ahead";
+    });
     const celebration = qs<HTMLElement>("#celebration");
     if (life.goal.completedGoal) {
       celebration.hidden = false;
@@ -522,18 +566,11 @@ function mount(): void {
     cheer.disabled = false;
     cheer.setAttribute("aria-pressed", cheered ? "true" : "false");
     qs<HTMLElement>("#cheerLabel").textContent = cheered ? "Cheered today" : "Cheer them on";
-    const message = qs<HTMLElement>("#message");
-    const extra = [life.memoryLine ? `Still thinking about ${life.memoryLine}.` : "", todayGossip(life)].filter((line) => line.length > 0);
-    message.textContent = [withPhoneLine(daily.message, phoneDay?.messageLine ?? null, daily.mercuryRetrograde), ...extra].join(" ");
     phone.refresh();
     room.refresh();
   }
 
-  function todayGossip(life: IslandLife): string {
-    return life.textGossip ?? "";
-  }
-
-  function paintSky(companion: Companion, natal: NatalChart): void {
+  function paintSky(companion: Companion, natal: NatalChart) {
     const daily = composeDaily(companion, natal, skyDay, lifeFor(companion).goal.goal);
     qs<HTMLInputElement>("#skyDate").value = civilDateInput(skyDay, companion.place.tz);
     showDateAU("#skyDate", "#skyDateAU");
@@ -544,22 +581,16 @@ function mount(): void {
     qs<HTMLElement>("#skyCivil").textContent = `${formatBirth(daily.brief.skyIso, companion.place.tz).replace(/,.*/, "")}, noon where they were born`;
     qs<HTMLElement>("#moodWhy").textContent = daily.moodReason;
     qs<HTMLElement>("#event").textContent = daily.eventSentence ?? "No sharp transit to the chart today.";
-    qs<HTMLElement>("#letterTitle").textContent = `A text from ${companion.name}`;
-    qs<HTMLElement>("#letterFrom").textContent = companion.name;
-    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
-    const clock = zonedClock(now(), zone);
-    qs<HTMLElement>("#letterTime").textContent = `${String(clock.hour).padStart(2, "0")}:${String(clock.minute).padStart(2, "0")}`;
-    qs<HTMLElement>("#letterStamp").textContent = "Noon";
-    qs<HTMLElement>("#retroNote").hidden = !daily.mercuryRetrograde;
-    qs<HTMLElement>("#message").textContent = daily.message;
-    const whyPrefix = "Why they reached out: ";
-    qs<HTMLElement>("#why").textContent = daily.why.startsWith(whyPrefix) ? daily.why.slice(whyPrefix.length) : daily.why;
-    qs<HTMLElement>("#character").textContent = daily.characterLine;
+    return daily;
   }
+
+  const mainEl = qs<HTMLElement>("#main");
+  const placeRoster = (inRoom: boolean): void => placeRosterStrip(rosterNav, qs<HTMLElement>("#homeCard"), mainEl, inRoom);
 
   function render(): void {
     renderRoster();
     const companion = current();
+    placeRoster(view !== "hatch" && !!companion);
     if (view === "hatch" || !companion) {
       hatch.hidden = false;
       companionSection.hidden = true;
@@ -699,6 +730,7 @@ function mount(): void {
     const rising = natal ? signOf(natal.ascendant) : "";
     announce(`${name} is hatched. Sun in ${sun}, Moon in ${moon}, ${rising} rising.`);
     qs<HTMLElement>("#cName").focus();
+    void playHatch(name, sun);
   });
 
   function readPlace(): Companion["place"] | null {
@@ -752,6 +784,15 @@ function mount(): void {
       .then((mod) => mod.openFriends(friendsDeps))
       .catch(() => announce("Friends did not load. Reload the page to try again."));
   });
+  const backupButton = qs<HTMLButtonElement>("#backupBtn");
+  const openBackupPanel = (trigger: HTMLElement, focusRestore: boolean): void => {
+    import("./backup/backupUi")
+      .then((mod) => mod.openBackup({ trigger, focusRestore }))
+      .catch(() => announce("Save my Starling did not load. Reload the page and try again."));
+  };
+  backupButton.addEventListener("click", () => openBackupPanel(backupButton, false));
+  const restoreLink = document.querySelector<HTMLButtonElement>("#restoreBtn");
+  restoreLink?.addEventListener("click", () => openBackupPanel(restoreLink, true));
   const bugButton = qs<HTMLButtonElement>("#bugBtn");
   bugButton.addEventListener("click", () => {
     import("./bugReport")
@@ -891,9 +932,11 @@ function mount(): void {
     const companion = current();
     if (!companion || !activeChart) return;
     skyDay = next;
-    paintSky(companion, activeChart);
+    const daily = paintSky(companion, activeChart);
     paintLife(companion, activeChart);
-    announce(`${qs<HTMLElement>("#mood").textContent ?? ""} ${qs<HTMLElement>("#moodNote").textContent ?? ""} ${qs<HTMLElement>("#why").textContent ?? ""}`.trim());
+    const whyPrefix = "Why they reached out: ";
+    const why = daily.why.startsWith(whyPrefix) ? daily.why.slice(whyPrefix.length) : daily.why;
+    announce(`${qs<HTMLElement>("#mood").textContent ?? ""} ${qs<HTMLElement>("#moodNote").textContent ?? ""} ${why}`.trim());
   }
 
   function paintStatus(): void {
@@ -908,11 +951,39 @@ function mount(): void {
     if (!companion) return;
     const today = civilDateInput(now(), companion.place.tz);
     const cheer = qs<HTMLButtonElement>("#cheer");
-    cheer.classList.remove("cheer-pop");
+    const already = companion.cheeredDates.includes(today);
+    cheer.classList.remove("cheer-pop", "cheer-burst-on");
     void cheer.offsetWidth;
     cheer.classList.add("cheer-pop");
-    if (companion.cheeredDates.includes(today)) return;
-    companion.cheeredDates = [...companion.cheeredDates, today];
+    if (!already) cheer.classList.add("cheer-burst-on");
+    const toast = qs<HTMLElement>("#cheerToast");
+    const dates = already ? companion.cheeredDates : [...companion.cheeredDates, today];
+    toast.textContent = cheerToast(cheerStreak(dates, today), already);
+    toast.classList.remove("show");
+    void toast.offsetWidth;
+    toast.classList.add("show");
+    window.clearTimeout(cheerToastTimer);
+    cheerToastTimer = window.setTimeout(() => toast.classList.remove("show"), 2000);
+    if (already) return;
+    sfxCheer();
+    companion.cheeredDates = dates;
+    persist();
+    const natal = activeChart;
+    if (natal) {
+      lifeFor(companion, true);
+      paintLife(companion, natal);
+    }
+  });
+
+  // An island chore counts for the Starling showing: a small goal nudge and a diary thank-you (src/tended.ts).
+  window.addEventListener(TEND_EVENT, (event) => {
+    const companion = current();
+    const kind = (event as CustomEvent<{ kind?: unknown }>).detail?.kind;
+    if (!companion || !isTendKind(kind)) return;
+    const today = civilDateInput(now(), companion.place.tz);
+    const next = addTended(companion.tendedDates, today, kind);
+    if (next === companion.tendedDates || companion.tendedDates?.[today]) return;
+    companion.tendedDates = next;
     persist();
     const natal = activeChart;
     if (natal) {
@@ -935,15 +1006,6 @@ function mount(): void {
     }
   });
   armStatusTimer();
-
-  // The note box loads its own chunk, the same way the bug report form does.
-  qs<HTMLFormElement>("#rantForm").addEventListener("submit", (event) => {
-    event.preventDefault();
-    void import("./rant").then((mod) => mod.submitRant());
-  });
-  qs<HTMLButtonElement>("#rantAgain").addEventListener("click", () => {
-    void import("./rant").then((mod) => mod.writeAnother());
-  });
 
   render();
 }

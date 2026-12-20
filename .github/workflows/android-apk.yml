@@ -62,26 +62,57 @@ jobs:
         working-directory: android
         run: ./gradlew assembleDebug --no-daemon
 
-      # Release build: R8 minify + resource shrinking, signed with the release keystore when the four
-      # STARBORN_* repository secrets are set (docs/android-signing-ci.md). Without them it is skipped, not faked.
+      # Release build: R8 minify + resource shrinking, signed with the release keystore from the four
+      # STARBORN_* repository secrets (docs/android-signing-ci.md). It never runs on pull requests, so PR code
+      # cannot reach the keystore. On an app-v* tag or a manual run, missing secrets fail the job, and the
+      # APK and AAB are checked to be signed with the release key (not the debug key) before upload.
       - name: Build the signed release APK and bundle
+        if: github.event_name != 'pull_request'
         env:
           STARBORN_KEYSTORE_BASE64: ${{ secrets.STARBORN_KEYSTORE_BASE64 }}
           STARBORN_KEYSTORE_PASSWORD: ${{ secrets.STARBORN_KEYSTORE_PASSWORD }}
           STARBORN_KEY_ALIAS: ${{ secrets.STARBORN_KEY_ALIAS }}
           STARBORN_KEY_PASSWORD: ${{ secrets.STARBORN_KEY_PASSWORD }}
         run: |
-          if [ -z "$STARBORN_KEYSTORE_BASE64" ]; then
-            echo "No release keystore secrets set; skipping the release build."
-            exit 0
-          fi
+          for name in STARBORN_KEYSTORE_BASE64 STARBORN_KEYSTORE_PASSWORD STARBORN_KEY_ALIAS STARBORN_KEY_PASSWORD; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Repository secret $name is not set, so no signed release can be built. See docs/android-signing-ci.md."
+              exit 1
+            fi
+          done
           export STARBORN_KEYSTORE_FILE="$RUNNER_TEMP/starborn-release.jks"
-          printf '%s' "$STARBORN_KEYSTORE_BASE64" | base64 -d > "$STARBORN_KEYSTORE_FILE"
-          cd android && ./gradlew assembleRelease bundleRelease --no-daemon
-          rm -f "$STARBORN_KEYSTORE_FILE"
+          trap 'rm -f "$STARBORN_KEYSTORE_FILE"' EXIT
+          # Strip spaces and line breaks a copy-paste can add (PowerShell, Notepad, the GitHub box).
+          if ! printf '%s' "$STARBORN_KEYSTORE_BASE64" | tr -d ' \t\r\n' | base64 -d > "$STARBORN_KEYSTORE_FILE" 2>/dev/null || [ ! -s "$STARBORN_KEYSTORE_FILE" ]; then
+            echo "::error::STARBORN_KEYSTORE_BASE64 is not valid base64. Paste the one long line made by the PowerShell step in docs/android-signing-ci.md (not the file path or the password)."
+            exit 1
+          fi
+          if ! keytool -list -keystore "$STARBORN_KEYSTORE_FILE" -storepass "$STARBORN_KEYSTORE_PASSWORD" -alias "$STARBORN_KEY_ALIAS" >/dev/null 2>&1; then
+            echo "::error::The keystore opened, but STARBORN_KEYSTORE_PASSWORD or STARBORN_KEY_ALIAS does not match it."
+            exit 1
+          fi
+          (cd android && ./gradlew assembleRelease bundleRelease --no-daemon)
+
+          apk=android/app/build/outputs/apk/release/app-release.apk
+          aab=android/app/build/outputs/bundle/release/app-release.aab
+          test -f "$apk" && test -f "$aab"
+          sdk="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          release_sha=$(keytool -list -v -keystore "$STARBORN_KEYSTORE_FILE" -storepass "$STARBORN_KEYSTORE_PASSWORD" -alias "$STARBORN_KEY_ALIAS" | awk '/SHA256:/ {print $2; exit}' | tr -d ':' | tr 'A-F' 'a-f')
+          apk_sha=$("$sdk/build-tools/36.0.0/apksigner" verify --print-certs "$apk" | awk -F': ' '/certificate SHA-256 digest/ {print $2; exit}')
+          if [ -z "$release_sha" ] || [ "$apk_sha" != "$release_sha" ]; then
+            echo "::error::The release APK is not signed with the release key."
+            exit 1
+          fi
+          jarsigner -verify "$aab" | grep -q "jar verified" || { echo "::error::The release AAB is not signed."; exit 1; }
+          aab_sha=$(keytool -printcert -jarfile "$aab" | awk '/SHA256:/ {print $2; exit}' | tr -d ':' | tr 'A-F' 'a-f')
+          if [ "$aab_sha" != "$release_sha" ]; then
+            echo "::error::The release AAB is not signed with the release key."
+            exit 1
+          fi
+          echo "Release APK and AAB are signed with the release key (SHA-256 $release_sha)."
 
       - name: Upload the release build
-        if: hashFiles('android/app/build/outputs/apk/release/app-release.apk') != ''
+        if: github.event_name != 'pull_request' && hashFiles('android/app/build/outputs/apk/release/app-release.apk') != ''
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: starborn-companion-release

@@ -265,7 +265,7 @@ describe("Big Three avatar: wording and saves", () => {
       expect(line).not.toMatch(BANNED);
       expect(line).not.toMatch(ILANDS);
     }
-    expect(allRoomLines()).toContain("Colours");
+    expect(allRoomLines()).toContain("Dress them: colours and charms");
   });
 
   it("keeps the avatar geometry out of the entry bundle (roomUi imports only the tiny store)", () => {
@@ -598,10 +598,10 @@ describe("Big Three avatar polish: close-up, sticky room, Sagittarius horse and 
     expect(roomSvg(scene, SIGIL, false)).toBe(wide);
   });
 
-  it("keeps the desktop room panel sticky from 900px, with no clipping ancestor", () => {
+  it("lets the desktop room scroll with the page, since its panel sits under it and a sticky room covered it", () => {
     const css = readFileSync(path.resolve("src/style.css"), "utf8");
     const block = css.slice(css.indexOf("@media (min-width: 900px) {\n  .home-card"));
-    expect(block).toMatch(/\.home-stage \{ position: sticky; top: 16px; align-self: start; \}/);
+    expect(block).not.toMatch(/\.home-stage \{ position: sticky/);
     expect(css).not.toMatch(/box-shadow/);
   });
 

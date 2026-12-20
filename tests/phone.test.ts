@@ -91,6 +91,7 @@ describe("phone life (3A)", () => {
         running += receipt.shards;
         expect(running).toBeGreaterThanOrEqual(0);
       }
+      expect(phone.wallet.receipts.every((receipt) => receipt.shards > 0)).toBe(true);
       expect(running).toBe(phone.wallet.balance);
       expect(phone.wallet.balance).toBeGreaterThanOrEqual(0);
     }
@@ -300,15 +301,17 @@ describe("page wiring and locked design decisions", () => {
     const companion = html.slice(html.indexOf('id="companion"'), html.indexOf('id="comingSoon"'));
     expect(companion).toMatch(/class="phone-dock-pill" id="phoneBtn"[^>]*aria-haspopup="dialog"[^>]*aria-controls="phoneDialog"/);
     expect(companion).toContain('id="phoneDockLabel"');
-    expect(companion).toContain('class="phone-dock-icon-body"');
-    expect(companion).toContain('class="phone-dock-icon-screen"');
-    expect(css).toContain(".phone-dock-icon { width: 30px; height: 30px;");
+    // 19/12/2026: the button is drawn as a little phone (speaker, glowing screen with the time, home button).
+    expect(companion).toContain('class="phone-mini-screen"');
+    expect(companion).toContain('id="phoneMiniTime"');
+    expect(companion).toContain('class="phone-mini-home"');
     expect(companion).toMatch(/id="phoneNew"[^>]*hidden/);
     const pill = css.slice(css.indexOf(".phone-dock-pill {"), css.indexOf("}", css.indexOf(".phone-dock-pill {")));
     expect(pill).toContain("position: fixed");
     expect(pill).toContain("env(safe-area-inset-bottom");
     expect(pill).toContain("border: 2px solid var(--gold)");
-    expect(pill).toContain("border-radius: 999px");
+    expect(pill).toContain("border-radius: 20px");
+    expect(pill).toContain("flex-direction: column");
     expect(html).toMatch(/<dialog id="phoneDialog"[^>]*aria-labelledby="phoneTitle"/);
     expect(html).toMatch(/id="phoneClose"[^>]*aria-label="Close their phone"/);
   });

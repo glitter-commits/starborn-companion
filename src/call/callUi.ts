@@ -1,15 +1,20 @@
+import { withNativeSpeech } from "./nativeSpeech";
+import {hasSwearing, maskSwearing} from "../profanity";
 import type { VoiceBrief } from "../brief";
 import type { NatalChart } from "../chart";
 import { awayLineFor } from "../status";
 import type { Companion } from "../storage";
 import { civilDateInput } from "../time";
 import { sigilSvg } from "../wheel";
-import { buildCallContext, cleanUserText, newCallState, openingLine, respond, type CallContext, type CallReply, type CallState } from "./callEngine";
+import { androidVoice, playDeviceVoice } from "./deviceVoice";
+import { PILOT_SIGNS } from "../room/pilotPrefs";
+import { quickReplies, buildCallContext, cleanUserText, newCallState, openingLine, respond, type CallContext, type CallReply, type CallState } from "./callEngine";
+import { blockedCallLanguage } from "./callLanguage";
 import { canStartMic, choiceAfter, initialMic, micReduce, MIC_DENIED, MIC_NOTICE, MIC_UNSUPPORTED, type MicEvent, type MicState } from "./callMic";
-import { browserSpeechEnv, createRecognizer, speechSupport, type Recognizer, type SpeechEnv } from "./callSpeech";
+import { browserSpeechEnv, createRecognizer, listenFailure, speechSupport, type ListenFailure, type Recognizer, type SpeechEnv } from "./callSpeech";
 import { browserVoiceDeps, speakLine, stopLine, type VoiceDeps } from "./callVoice";
 import { voiceForElement } from "./voiceMap";
-import type { CallEntry, CallSettings } from "./callStore";
+import { RESUME_TOPICS, type ResumeTopic, type CallEntry, type CallSettings } from "./callStore";
 import { summarizeCall } from "./callSummary";
 
 /**
@@ -24,6 +29,8 @@ export type CallHost = {
   snapshot: CallSnapshot;
   now: () => Date;
   settings: CallSettings;
+  nextOpening?: () => number;
+  previousTopic?: ResumeTopic;
   setSettings: (patch: Partial<CallSettings>) => void;
   record: (entry: CallEntry) => void;
   announce: (text: string) => void;
@@ -74,8 +81,10 @@ export function openCall(host: CallHost): void {
   const title: HTMLElement = titleNode;
   const closeButton: HTMLButtonElement = closeNode;
 
-  const env = host.env ?? browserSpeechEnv();
+  const env = host.env ?? withNativeSpeech(browserSpeechEnv());
   const support = speechSupport(env);
+  const device = host.env ? null : androidVoice();
+  let stopDevice: (() => void) | undefined;
   const voiceDeps = host.voice !== undefined ? host.voice : host.env ? null : browserVoiceDeps();
   const { companion, snapshot } = host;
   const timeZone = companion.place.tz;
@@ -93,6 +102,7 @@ export function openCall(host: CallHost): void {
   let phase: Phase = mic.stage === "notice" ? "notice" : "ringing";
   let speaker: Speaker = "ringing";
   let userTurns = 0;
+  let topic: ResumeTopic | undefined;
   let startedAt = 0;
   let startedIso = "";
   let timerId = 0;
@@ -114,6 +124,18 @@ export function openCall(host: CallHost): void {
   const portrait = el("div", "call-portrait");
   portrait.dataset.speaker = speaker;
   portrait.innerHTML = sigilSvg(snapshot.natal);
+  const sign = PILOT_SIGNS[Math.floor(snapshot.natal.planets.Moon.lon / 30)]!;
+  const face = el("div", "call-face");
+  face.dataset.sign = sign;
+  face.setAttribute("aria-hidden", "true");
+  const eyes = el("img");
+  const blink = el("img", "call-blink");
+  eyes.alt = blink.alt = "";
+  eyes.onload = () => portrait.replaceChildren(face);
+  blink.onload = () => face.classList.add("can-blink");
+  face.append(eyes, blink, el("span", "call-mouth"));
+  eyes.src = "./art/items/heads/head-" + sign + ".webp";
+  blink.src = "./art/items/heads/head-" + sign + "-asleep.webp";
   const name = el("h3", "call-name", companion.name);
   const where = el("p", "call-where", whereLine);
   const vibe = el("p", "hint call-vibe", ctx.voice.label);
@@ -126,13 +148,13 @@ export function openCall(host: CallHost): void {
   const noticeHost = el("section", "call-notice");
   noticeHost.setAttribute("aria-labelledby", "callNoticeTitle");
   const caption = el("p", "bubble call-caption");
-  caption.setAttribute("aria-hidden", "true");
+  caption.setAttribute("role", "status");
   caption.hidden = true;
   const transcriptBox = el("section", "call-transcript");
   transcriptBox.setAttribute("aria-label", "Transcript");
-  const transcriptToggle = el("button", "call-transcript-toggle", "Transcript ▴");
+  const transcriptToggle = el("button", "call-transcript-toggle", "Transcript ▾");
   transcriptToggle.type = "button";
-  transcriptToggle.setAttribute("aria-expanded", "true");
+  transcriptToggle.setAttribute("aria-expanded", "false");
   transcriptToggle.setAttribute("aria-controls", "callLog");
   const log = el("ol", "call-log");
   log.id = "callLog";
@@ -140,7 +162,20 @@ export function openCall(host: CallHost): void {
   log.setAttribute("aria-label", "Call transcript");
   log.setAttribute("aria-live", "polite");
   transcriptBox.append(transcriptToggle, log);
-  screen.append(top, noticeHost, caption, transcriptBox);
+  const actions = el("div", "call-choices");
+  const replay = el("button", "button call-quiet", "Hear again");
+  replay.type = "button";
+  replay.addEventListener("click", () => playReply(true));
+  let latest: CallReply | undefined;
+  let playback = 0;
+  let voiceHint = "";
+  const playbackRow = el("div", "call-playback");
+  const nextVoice = el("button", "button call-quiet", "Try another voice");
+  nextVoice.type = "button";
+  nextVoice.hidden = true;
+  nextVoice.addEventListener("click", () => playReply(true, true));
+  playbackRow.append(replay, nextVoice);
+  screen.append(top, noticeHost, caption, playbackRow, actions, transcriptBox);
   // The drawer open shows every line; closed, the big caption shows only the line being said now.
   const syncCaption = (): void => {
     caption.hidden = !log.hidden || caption.textContent === "";
@@ -153,7 +188,8 @@ export function openCall(host: CallHost): void {
     syncCaption();
     if (!log.hidden) log.scrollTop = log.scrollHeight;
   });
-  transcriptBox.dataset.open = "true";
+  log.hidden = true;
+  transcriptBox.dataset.open = "false";
 
   // dock: typed input, talk, voice, end
   const form = el("form", "call-form");
@@ -168,6 +204,7 @@ export function openCall(host: CallHost): void {
   const send = el("button", "button primary", "Send");
   send.type = "submit";
   form.append(typed, send);
+  // Quick replies: one tap says something, so the call feels like a conversation on a phone keyboard.
   const row = el("div", "call-row");
   const talk = el("button", "button", "Talk");
   talk.type = "button";
@@ -181,7 +218,10 @@ export function openCall(host: CallHost): void {
   const end = el("button", "button primary call-end", "End call");
   end.type = "button";
   end.id = "callEnd";
-  row.append(talk, micSwitch, voiceButton, end);
+  const again = el("button", "button call-quiet", "Hear again");
+  again.type = "button";
+  again.id = "callAgain";
+  row.append(talk, micSwitch, voiceButton, again, end);
   const hintLine = el("p", "hint call-hint");
   hintLine.id = "callHint";
   hintLine.setAttribute("role", "status");
@@ -217,7 +257,8 @@ export function openCall(host: CallHost): void {
   }
 
   function paintControls(): void {
-    const live = phase === "live";
+    const live = phase === "live" && !hangingUp;
+    actions.hidden = !live || mic.listening || speaker === "thinking" || !actions.childElementCount;
     form.hidden = phase === "notice";
     transcriptBox.hidden = phase === "notice";
     typed.disabled = !live;
@@ -228,11 +269,14 @@ export function openCall(host: CallHost): void {
     talk.setAttribute("aria-pressed", String(mic.listening));
     micSwitch.hidden = phase === "notice" || !mic.canListen;
     micSwitch.textContent = mic.stage === "mic" ? "Type only" : "Use the mic";
-    voiceButton.hidden = !(support.speak || voiceDeps) || phase === "notice";
+    voiceButton.hidden = !(device || support.speak || voiceDeps) || phase === "notice";
+    again.hidden = voiceButton.hidden || !settings.voice || lastReply === null;
+    again.disabled = !live || speaker === "speaking" || speaker === "thinking";
     voiceButton.textContent = settings.voice ? "Voice on" : "Voice off";
     voiceButton.setAttribute("aria-pressed", String(settings.voice));
     end.hidden = phase === "notice";
-    hintLine.textContent = hint;
+    playbackRow.hidden = !latest || !live || !settings.voice || mic.listening || speaker === "thinking";
+    hintLine.textContent = voiceHint || hint;
     paintState();
   }
 
@@ -241,11 +285,24 @@ export function openCall(host: CallHost): void {
     paintControls();
   }
 
+  let typingRow: HTMLLIElement | null = null;
+  function showTyping(on: boolean): void {
+    typingRow?.remove();
+    typingRow = null;
+    if (!on) return;
+    typingRow = el("li", "call-line call-typing");
+    typingRow.dataset.who = "them";
+    typingRow.setAttribute("aria-label", `${companion.name} is replying`);
+    typingRow.append(el("span", "call-who", companion.name), el("p", "call-bubble call-them call-dots", "• • •"));
+    log.append(typingRow);
+    log.scrollTop = log.scrollHeight;
+  }
+
   function addLine(who: "them" | "you", text: string): void {
     const item = el("li", "call-line");
     item.dataset.who = who;
     const label = el("span", "call-who", who === "them" ? companion.name : "You");
-    const body = el("p", who === "them" ? "bubble call-bubble" : "call-bubble call-you", text);
+    const body = el("p", who === "them" ? "call-bubble call-them" : "call-bubble call-you", text);
     item.append(label, body);
     log.append(item);
     log.scrollTop = log.scrollHeight;
@@ -255,14 +312,92 @@ export function openCall(host: CallHost): void {
     }
   }
 
-  function say(reply: CallReply): void {
+  let lastReply: CallReply | null = null;
+  let hangUpId = 0;
+  let hangingUp = false;
+
+  function say(raw: CallReply): void {
+    showTyping(false);
+    const reply = hasSwearing(raw.text) ? { ...raw, text: maskSwearing(raw.text), spoken: maskSwearing(raw.spoken), line: null } : raw;
+    if (Object.hasOwn(RESUME_TOPICS, reply.intent)) topic = reply.intent as ResumeTopic;
+    const previous = host.previousTopic;
+    const resume = !userTurns && previous && Object.hasOwn(RESUME_TOPICS, previous) ? RESUME_TOPICS[previous] : null;
+    const choices = engine.prompt === "rough" ? ["Let’s talk", "Tell me a story"]
+      : engine.prompt === "highlight" ? ["Yes please", "No thanks"]
+      : engine.prompt === "tired" ? ["The sky", "Goodnight"]
+      : engine.prompt || reply.intent === "goodbye" ? []
+      : ["sky", "dayStory", "goal", "gossip", "about", "whatDoing", "howAreYou"].includes(reply.intent)
+        ? ["Tell me more", reply.intent === "dayStory" ? "How are you?" : "How was your day?"]
+        : [resume ?? quickReplies(engine.topics, userTurns)[0] ?? "How are you?", "I had a rough day"];
+    actions.replaceChildren();
+    for (const label of choices) {
+      const button = el("button", "button", label);
+      button.type = "button";
+      button.addEventListener("click", () => void handleUser(label));
+      actions.append(button);
+    }
     addLine("them", reply.text);
+    latest = reply;
+    lastReply = reply;
+    playReply(false);
+    if (!settings.voice && !window.matchMedia?.("(pointer: coarse)").matches) typed.focus({ preventScroll: true });
+    if (reply.hangUp) {
+      // Three swears: the Starling has said goodbye, so the line goes quiet and the call ends.
+      hangingUp = true;
+      paintControls();
+      hangUpId = window.setTimeout(finish, reducedMotion() ? 1200 : 3200);
+    }
+  }
+
+  function stopReply(): void {
+    playback++;
+    stopDevice?.();
+    stopDevice = undefined;
+    voiceHint = "";
+    stopLine(env);
+  }
+
+  function playReply(manual: boolean, next = false): void {
+    const reply = latest;
+    if (!reply || phase !== "live" || hangingUp) return;
+    stopReply();
+    if (!settings.voice) return setSpeaker("idle");
+    const token = playback;
     const voice = ctx.voice;
-    const talking = speakLine(env, reply.spoken, { rate: voice.rate, pitch: voice.pitch, muted: !settings.voice, voice: voiceForElement(voice.element), line: reply.line }, () => {
-      if (phase === "live" && speaker === "speaking") setSpeaker("idle");
-    }, voiceDeps);
-    setSpeaker(talking ? "speaking" : "idle");
-    if (!talking) typed.focus({ preventScroll: true });
+    setSpeaker("thinking");
+    const start = () => {
+      if (token === playback && phase === "live") setSpeaker("speaking");
+    };
+    const endPlayback = () => {
+      if (token === playback && phase === "live") setSpeaker("idle");
+    };
+    const lineOptions = {
+      onStart: start,
+      rate: voice.rate, pitch: voice.pitch, muted: false,
+      voice: voiceForElement(voice.element), line: reply.line,
+      onUnavailable: () => {
+        if (token === playback) voiceHint = manual
+          ? "Voice playback failed. Check your device’s speech settings or try another browser."
+          : "Voice playback failed. Tap Hear again to retry.";
+      },
+    };
+    const browserVoice = (end: () => void): void => {
+      speakLine(env, reply.spoken, lineOptions, end, null);
+    };
+    // The phone's own voice (Android app). It falls back to the browser voice if the engine fails.
+    const phoneVoice = (end: () => void): void => {
+      if (!device) return browserVoice(end);
+      stopDevice = playDeviceVoice(device, reply.spoken, voice.rate, event => {
+        if (token !== playback) return;
+        nextVoice.hidden = (event.count ?? 0) < 2;
+        nextVoice.textContent = "Next voice (" + ((event.index ?? 0) + 1) + "/" + event.count + ")";
+        start();
+      }, end, () => browserVoice(end), next);
+    };
+    // Next voice steps through the phone's own voices, so it goes straight to them.
+    if (device && next) return phoneVoice(endPlayback);
+    // The server voice comes first, also on Hear again. The phone's own voice (or the browser's) is the safety net.
+    speakLine(env, reply.spoken, { ...lineOptions, fallback: device ? phoneVoice : undefined }, endPlayback, voiceDeps);
   }
 
   // ---- mic consent ----
@@ -293,48 +428,52 @@ export function openCall(host: CallHost): void {
     }
   }
 
+  function micFailed(kind: ListenFailure): void {
+    if (phase !== "live" || !mic.listening) return;
+    recognizer = null;
+    if (kind === "denied") {
+      choose({ type: "denied" });
+      hint = "Mic access is blocked. Check microphone permissions, then tap Use the mic.";
+    } else {
+      mic = micReduce(mic, { type: "stop" });
+      hint = {
+        none: "I didn’t catch that. Tap Talk and try again.",
+        network: "Speech recognition couldn’t connect. Check your connection or type instead.",
+        capture: "No microphone available. Check your mic or close other apps using it, then tap Talk.",
+        unsupported: "Speech recognition isn’t available here. Try Chrome or your keyboard’s mic.",
+        other: "Voice input couldn’t start. Tap Talk to retry or use your keyboard’s mic.",
+      }[kind];
+    }
+    setSpeaker("idle");
+  }
+
   function startTalking(): void {
     if (!canStartMic(mic)) return;
-    stopLine(env);
-    if (!recognizer) {
-      recognizer = createRecognizer(env, {
+    stopReply();
+    mic = micReduce(mic, { type: "start" });
+    hint = "";
+    const session = createRecognizer(env, {
         onText: (text) => {
+          if (session !== recognizer || !mic.listening || phase !== "live") return;
+          recognizer = null;
           choose({ type: "stop" });
           void handleUser(text);
         },
         onEnd: () => {
-          if (mic.listening) {
-            mic = micReduce(mic, { type: "stop" });
-            if (phase === "live" && speaker === "listening") setSpeaker("idle");
-            else paintControls();
-          }
+          if (session === recognizer) micFailed("none");
         },
         onFail: (kind) => {
-          if (kind === "denied") {
-            choose({ type: "denied" });
-          } else {
-            mic = micReduce(mic, { type: "stop" });
-            hint = kind === "none" ? "I didn't catch that. Tap Talk and try again, or type." : "The mic hiccuped. You can tap Talk again, or type.";
-            if (phase === "live") setSpeaker("idle");
-          }
+          if (session === recognizer) micFailed(kind);
         },
       });
-    }
-    if (!recognizer) {
-      choose({ type: "denied" });
-      return;
-    }
-    mic = micReduce(mic, { type: "start" });
-    if (!mic.listening) return;
-    hint = "";
+    recognizer = session;
+    if (!session) return micFailed("unsupported");
     try {
-      recognizer.start();
       setSpeaker("listening");
-      host.announce("Listening.");
-    } catch {
-      mic = micReduce(mic, { type: "stop" });
-      hint = "The mic hiccuped. You can tap Talk again, or type.";
-      setSpeaker("idle");
+      session.start();
+      if (mic.listening) host.announce("Listening.");
+    } catch (error) {
+      micFailed(listenFailure(error instanceof Error ? error.name : ""));
     }
   }
 
@@ -342,16 +481,24 @@ export function openCall(host: CallHost): void {
   async function handleUser(raw: string): Promise<void> {
     const text = cleanUserText(raw);
     if (!text || phase !== "live") return;
+    hint = "";
+    if (mic.listening) {
+      const active = recognizer;
+      recognizer = null;
+      mic = micReduce(mic, { type: "stop" });
+      active?.stop();
+    }
     window.clearTimeout(thinkId);
-    stopLine(env);
+    stopReply();
     userTurns += 1;
-    addLine("you", text);
+    addLine("you", blockedCallLanguage(text) || hasSwearing(text) ? "[Filtered]" : text);
     setSpeaker("thinking");
+    showTyping(true);
     const reply = respond(ctx, engine, text);
     await new Promise<void>((resolve) => {
       thinkId = window.setTimeout(resolve, reducedMotion() ? 120 : 520);
     });
-    if (phase !== "live") return;
+    if (phase !== "live") return showTyping(false);
     say(reply);
   }
 
@@ -370,17 +517,18 @@ export function openCall(host: CallHost): void {
     host.announce(`Connected with ${companion.name}.`);
     timerId = window.setInterval(paintState, 1000);
     paintControls();
-    say(openingLine(ctx, engine));
-    typed.focus({ preventScroll: true });
+    say(openingLine(ctx, engine, host.nextOpening?.() ?? 0));
+    if (!window.matchMedia?.("(pointer: coarse)").matches) typed.focus({ preventScroll: true });
   }
 
   function finish(): void {
     if (finished) return;
     finished = true;
     window.clearTimeout(ringId);
+    window.clearTimeout(hangUpId);
     window.clearTimeout(thinkId);
     window.clearInterval(timerId);
-    stopLine(env);
+    stopReply();
     recognizer?.stop();
     mic = micReduce(mic, { type: "stop" });
     const wasLive = phase === "live";
@@ -394,6 +542,7 @@ export function openCall(host: CallHost): void {
         endedAt: endedIso,
         summary: summarizeCall(engine.topics, `${companion.id}|${date}|${startedIso}`),
         turns: userTurns,
+        ...(topic ? { topic } : {}),
       });
     }
     if (typeof dialog.close === "function" && dialog.open) dialog.close();
@@ -422,8 +571,14 @@ export function openCall(host: CallHost): void {
   voiceButton.addEventListener("click", () => {
     settings = { ...settings, voice: !settings.voice };
     host.setSettings({ voice: settings.voice });
-    if (!settings.voice) stopLine(env);
+    if (!settings.voice) {
+      stopReply();
+      if (speaker === "speaking" || (speaker === "thinking" && latest)) setSpeaker("idle");
+    } else if (latest && !mic.listening && speaker !== "thinking") playReply(true);
     paintControls();
+  });
+  again.addEventListener("click", () => {
+    if (latest && phase === "live") playReply(true);
   });
   end.addEventListener("click", finish);
   closeButton.onclick = finish;

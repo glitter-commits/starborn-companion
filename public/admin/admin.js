@@ -16,8 +16,13 @@
   var MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   var CONFIRM_TEXT = "This deletes the shared card for everyone in its circles. The player keeps their companion.";
 
-  var state = { tab: "cards", cards: [], pending: [], confirming: null, busy: false, more: false, timer: 0, bugFilter: "all", newBugs: 0 };
-  var grid, pill, statusLine, loadMore, tabs, totalsLine;
+  var BACKUP_CONFIRM_TEXT = "This deletes the player's backup from the server for good. Their Starlings on their own phone are not touched, and the code stops working.";
+  /* Same as src/backup/backup.ts: the code is worked out into a lookup id and a lock key in this browser only. Never change these. */
+  var BACKUP_SALT = "starborn-backup-v1", BACKUP_ROUNDS = 200000, CODE_WORDS = 4;
+
+  var state = { tab: "cards", cards: [], pending: [], confirming: null, busy: false, more: false, timer: 0, bugFilter: "all", newBugs: 0, q: "",
+    backup: null, backupTotals: null };
+  var grid, pill, statusLine, loadMore, tabs, totalsLine, searchForm, searchInput, searchClear;
 
   function el(tag, className, text) {
     var node = document.createElement(tag);
@@ -238,10 +243,185 @@
     totalsLine.replaceChildren.apply(totalsLine, chips);
   }
 
+  /* ---------- Starlings tab: word-code backups ----------
+     The player tells Ruby their four-word code (for example in a support email). This page works out the lookup id and
+     lock key from it here in the browser, exactly as the app does, so the code never reaches the server. The server hands
+     back the scrambled backup and this page opens it to show which Starlings are inside. Nothing is shown about birth
+     dates or places: names, the count and the dates only. */
+  function tidyCode(typed) {
+    var words = String(typed || "").toLowerCase().split(/[^a-z]+/).filter(Boolean);
+    return words.length === CODE_WORDS ? words.join(" ") : null;
+  }
+  function hex(bytes) { return Array.prototype.map.call(bytes, function (b) { return (b < 16 ? "0" : "") + b.toString(16); }).join(""); }
+  function deriveFromCode(code) {
+    var enc = new TextEncoder();
+    return crypto.subtle.importKey("raw", enc.encode(code), "PBKDF2", false, ["deriveBits"]).then(function (base) {
+      return crypto.subtle.deriveBits({ name: "PBKDF2", salt: enc.encode(BACKUP_SALT), iterations: BACKUP_ROUNDS, hash: "SHA-256" }, base, 512);
+    }).then(function (buf) {
+      var bits = new Uint8Array(buf);
+      return crypto.subtle.importKey("raw", bits.slice(0, 32), "AES-GCM", false, ["decrypt"]).then(function (key) {
+        return { id: hex(bits.slice(32)), key: key };
+      });
+    });
+  }
+  function openBackup(blob, key) {
+    try {
+      var raw = atob(blob), bytes = new Uint8Array(raw.length);
+      for (var i = 0; i < raw.length; i += 1) bytes[i] = raw.charCodeAt(i);
+      return crypto.subtle.decrypt({ name: "AES-GCM", iv: bytes.slice(0, 12) }, key, bytes.slice(12)).then(function (plain) {
+        return JSON.parse(new TextDecoder().decode(plain));
+      }).catch(function () { return null; });
+    } catch (e) { return Promise.resolve(null); }
+  }
+  /* Starling names only, from the roster key the app uses. */
+  function starlingNames(snapshot) {
+    try {
+      var items = (snapshot && snapshot.items) || {};
+      var roster = JSON.parse(items["starborn.companions.v2"] || items["starborn.companions.v1"] || "null");
+      var list = roster && Array.isArray(roster.list) ? roster.list : [];
+      return list.map(function (c) { return c && typeof c.name === "string" ? c.name : "(no name)"; });
+    } catch (e) { return []; }
+  }
+  function day(iso) {
+    var d = new Date(iso);
+    return isNaN(d.getTime()) ? String(iso || "") : d.toLocaleDateString("en-AU", { day: "2-digit", month: "2-digit", year: "numeric" });
+  }
+
+  function lookUp(typed) {
+    if (state.busy) return;
+    var code = tidyCode(typed);
+    if (!code) { say("A code is four words, for example: amber basil cloud dune."); return; }
+    state.busy = true; state.confirming = null;
+    say("Looking up the code…");
+    deriveFromCode(code).then(function (d) {
+      return call("GET", "backups/" + d.id).then(function (data) {
+        var b = data.backup;
+        return openBackup(b.data, d.key).then(function (snapshot) {
+          state.backup = { id: b.id, savedAt: b.savedAt, usedAt: b.usedAt, removeAfter: b.removeAfter, bytes: b.bytes, data: b.data,
+            opened: !!snapshot, names: starlingNames(snapshot), deleted: false };
+          say("");
+        });
+      }, function (e) {
+        state.backup = null;
+        say(e.status === 404 ? "No backup under that code. Check the spelling of each word. Backups not saved or restored for 12 months are removed by the cleanup." : errorFor(e.status));
+      });
+    }, function () { say("This browser couldn't work out the code."); }).then(function () { state.busy = false; render(); });
+  }
+
+  function keepBackup() {
+    var b = state.backup;
+    if (state.busy || !b) return;
+    state.busy = true;
+    call("POST", "backups/" + b.id + "/keep", {}).then(function (data) {
+      b.usedAt = new Date().toISOString(); b.removeAfter = data.removeAfter;
+      say("Kept. The cleanup won't remove this backup before " + day(b.removeAfter) + ".");
+    }, function (e) { say(errorFor(e.status)); }).then(function () { state.busy = false; render(); });
+  }
+
+  function deleteBackup() {
+    var b = state.backup;
+    if (state.busy || !b) return;
+    state.busy = true;
+    call("DELETE", "backups/" + b.id).then(function () {
+      b.deleted = true; state.confirming = null;
+      say("The backup is deleted from the server. You can undo this until you look up another code or leave this tab.");
+    }, function (e) { say(errorFor(e.status)); }).then(function () { state.busy = false; render(); });
+  }
+
+  /* Undo puts the same scrambled bytes back. They are only held in this page's memory, never saved anywhere else. */
+  function undoDelete() {
+    var b = state.backup;
+    if (state.busy || !b || !b.deleted) return;
+    state.busy = true;
+    call("PUT", "backups/" + b.id, { data: b.data }).then(function () {
+      b.deleted = false; b.savedAt = b.usedAt = new Date().toISOString();
+      var next = new Date(); next.setFullYear(next.getFullYear() + 1); b.removeAfter = next.toISOString();
+      say("The backup is back. The player's code works again.");
+    }, function (e) { say(e.status === 409 ? "A backup under this code already exists again, so nothing was changed." : errorFor(e.status)); })
+      .then(function () { state.busy = false; render(); });
+  }
+
+  function backupPanel() {
+    var wrap = el("div");
+    var form = el("form", "card lookup");
+    form.setAttribute("role", "search");
+    var label = el("label", undefined, "Player's four-word code");
+    label.htmlFor = "backupCode";
+    var input = el("input");
+    input.id = "backupCode"; input.type = "text"; input.autocomplete = "off"; input.spellcheck = false; input.maxLength = 80;
+    input.setAttribute("autocapitalize", "none");
+    form.append(label, input, el("button", undefined, "Look up"));
+    form.querySelector("button").type = "submit";
+    form.append(el("p", "meta", "The code is worked out in this browser. Only the lookup id goes to the server, and the code is never saved."));
+    form.addEventListener("submit", function (ev) { ev.preventDefault(); lookUp(input.value); input.value = ""; });
+    wrap.append(form);
+
+    var b = state.backup;
+    if (!b) return wrap;
+    var node = el("article", "card");
+    node.dataset.hidden = b.deleted ? "true" : "false";
+    var badges = el("div", "badges");
+    badges.append(el("span", b.deleted ? "badge hidden" : "badge", b.deleted ? "Deleted" : "Backup found"));
+    node.append(badges);
+    if (b.opened) {
+      node.append(el("p", "name", b.names.length === 1 ? "1 Starling" : b.names.length + " Starlings"));
+      if (b.names.length) {
+        var list = el("ul", "starlings");
+        b.names.forEach(function (n) { list.append(el("li", undefined, n)); });
+        node.append(list);
+      }
+    } else {
+      node.append(el("p", "meta", "Found, but this code couldn't open it."));
+    }
+    node.append(el("p", "meta", "Last saved " + when(b.savedAt)));
+    node.append(el("p", "meta", "Last saved or restored " + when(b.usedAt)));
+    if (!b.deleted) node.append(el("p", "meta", "The cleanup removes it after " + day(b.removeAfter) + " unless the player uses it"));
+    node.append(el("p", "meta", "Size " + Math.max(1, Math.round(b.bytes / 1024)) + " KB (scrambled)"));
+    node.append(el("p", "meta", "To restore, the player types this code into Save my Starling > Restore on their phone."));
+    var actions = el("div", "actions");
+    if (b.deleted) {
+      actions.append(button("Undo delete", undoDelete));
+    } else {
+      actions.append(button("Keep 12 more months", keepBackup));
+      actions.append(button("Delete backup", function () { state.confirming = "backup"; render(); }, "danger"));
+    }
+    node.append(actions);
+    if (state.confirming === "backup" && !b.deleted) {
+      var box = el("div", "confirm");
+      box.setAttribute("role", "alertdialog");
+      box.append(el("p", undefined, BACKUP_CONFIRM_TEXT));
+      var row = el("div", "actions");
+      var yes = button("Delete backup", deleteBackup, "danger");
+      row.append(yes, button("Keep backup", function () { state.confirming = null; render(); }));
+      box.append(row);
+      node.append(box);
+      queueMicrotask(function () { yes.focus(); });
+    }
+    wrap.append(node);
+    return wrap;
+  }
+
+  function showBackupTotals(t) {
+    if (!t || !totalsLine) return;
+    var n = Number(t.backups) || 0, active = Number(t.active) || 0, expiring = Number(t.expiring) || 0;
+    var chips = [chip(n, plural(n, "word-code backup", "word-code backups")), chip(active, "used in the last 30 days")];
+    if (expiring > 0) chips.push(chip(expiring, "removed by the cleanup within 30 days", "ember"));
+    totalsLine.replaceChildren.apply(totalsLine, chips);
+  }
+
   function render() {
-    grid.replaceChildren.apply(grid, state.cards.map(state.tab === "bugs" ? bugNode : cardNode));
     grid.dataset.tab = state.tab;
-    if (state.cards.length === 0 && !statusLine.textContent) say(state.tab === "bugs" ? (state.bugFilter === "new" ? "No new bug reports." : "No bug reports yet.") : state.tab === "gallery" ? "Nobody has ticked the gallery yet." : "No shared cards yet.");
+    searchForm.hidden = state.tab !== "cards";
+    searchClear.hidden = !state.q;
+    tabs.backups.setAttribute("aria-selected", state.tab === "backups" ? "true" : "false");
+    if (state.tab === "backups") {
+      grid.replaceChildren(backupPanel());
+      pill.hidden = true; loadMore.hidden = true;
+      ["cards", "gallery", "bugs"].forEach(function (t) { tabs[t].setAttribute("aria-selected", "false"); });
+      return;
+    }
+    grid.replaceChildren.apply(grid, state.cards.map(state.tab === "bugs" ? bugNode : cardNode));
+    if (state.cards.length === 0 && !statusLine.textContent) say(state.tab === "bugs" ? (state.bugFilter === "new" ? "No new bug reports." : "No bug reports yet.") : state.tab === "gallery" ? "Nobody has ticked the gallery yet." : state.q ? "No shared card has that name." : "No shared cards yet.");
     var n = state.pending.length;
     pill.hidden = n === 0;
     pill.textContent = n + " new";
@@ -274,7 +454,8 @@
   function listPath(before, poll) {
     var base = state.tab === "bugs" ? "bug-reports" : state.tab === "gallery" ? "gallery" : "cards";
     var filter = state.tab === "bugs" && state.bugFilter === "new" ? "&filter=new" : "";
-    return base + "?limit=50" + filter + (before ? "&before=" + encodeURIComponent(before) : "") + (poll ? "&poll=1" : "");
+    var search = state.tab === "cards" && state.q ? "&q=" + encodeURIComponent(state.q) : "";
+    return base + "?limit=50" + filter + search + (before ? "&before=" + encodeURIComponent(before) : "") + (poll ? "&poll=1" : "");
   }
   function cursor(card) { return state.tab === "bugs" ? card.createdAt : state.tab === "gallery" ? card.galleryAt : card.sharedAt; }
   function items(data) { return (data && (data.reports || data.cards)) || []; }
@@ -283,6 +464,12 @@
     state.pending = []; state.confirming = null;
     say("Loading…");
     var tab = state.tab;
+    if (tab === "backups") {
+      return call("GET", "backups").then(function (data) {
+        if (tab !== state.tab) return;
+        showBackupTotals(data.totals); say(""); render();
+      }, function (e) { render(); say(errorFor(e.status)); });
+    }
     return call("GET", listPath()).then(function (data) {
       if (tab !== state.tab) return;
       state.cards = items(data); state.more = state.cards.length === 50;
@@ -293,7 +480,7 @@
 
   /* Every 30 seconds: cards already on screen update in place; new ones wait behind the "N new" pill. */
   function refresh() {
-    if (document.hidden || state.busy) return;
+    if (document.hidden || state.busy || state.tab === "backups") return;
     var tab = state.tab;
     call("GET", listPath(null, true)).then(function (data) {
       if (tab === "bugs") { state.newBugs = Number(data.newCount) || 0; showBugTotals(); } else showTotals(data.totals);
@@ -358,7 +545,7 @@
 
   function switchTab(tab) {
     if (state.tab === tab) return;
-    state.tab = tab; state.cards = []; say(""); render(); load();
+    state.tab = tab; state.cards = []; state.backup = null; say(""); render(); load();
   }
 
   document.addEventListener("DOMContentLoaded", function () {
@@ -367,7 +554,13 @@
     statusLine = document.getElementById("status");
     totalsLine = document.getElementById("totals");
     loadMore = document.getElementById("loadMore");
-    tabs = { cards: document.getElementById("tab-cards"), gallery: document.getElementById("tab-gallery"), bugs: document.getElementById("tab-bugs") };
+    tabs = { cards: document.getElementById("tab-cards"), gallery: document.getElementById("tab-gallery"), bugs: document.getElementById("tab-bugs"), backups: document.getElementById("tab-backups") };
+    searchForm = document.getElementById("search");
+    searchInput = document.getElementById("searchName");
+    searchClear = document.getElementById("searchClear");
+    searchForm.addEventListener("submit", function (ev) { ev.preventDefault(); state.q = searchInput.value.trim().slice(0, 32); state.cards = []; say(""); load(); });
+    searchClear.addEventListener("click", function () { state.q = ""; searchInput.value = ""; state.cards = []; say(""); load(); });
+    tabs.backups.addEventListener("click", function () { switchTab("backups"); });
     tabs.cards.addEventListener("click", function () { switchTab("cards"); });
     tabs.gallery.addEventListener("click", function () { switchTab("gallery"); });
     tabs.bugs.addEventListener("click", function () { switchTab("bugs"); });

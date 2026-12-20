@@ -235,7 +235,7 @@
       "activities": ["gather", "garden", "stargazing"],
       "keepsakes": [
         { "id": "pisces-pirate-ship-alarm-clock", "name": "Pirate ship alarm clock" },
-        { "id": "pisces-deadmau5-head", "name": "Deadmau5 Head" }
+        { "id": "pisces-strobe-mask", "name": "Strobe Mask" }
       ],
       "unlocks": "Music & dreams"
     }

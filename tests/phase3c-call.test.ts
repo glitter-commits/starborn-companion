@@ -11,7 +11,9 @@ import { composeDaily } from "../src/reading";
 import { allStatusEntries, statusLine } from "../src/status";
 import { loadRoster, ROSTER_KEY, saveRoster, type Companion } from "../src/storage";
 import { PHONE_KEY, savePhone, emptyPhoneSave } from "../src/phone/phoneStore";
-import { allCallLines, buildCallContext, classifyIntent, INTENT_TOPIC, MAX_USER_CHARS, newCallState, openingLine, respond, type Intent } from "../src/call/callEngine";
+import { allCallLines, quickReplies, buildCallContext, classifyIntent, INTENT_TOPIC, MAX_USER_CHARS, newCallState, openingLine, respond, type Intent } from "../src/call/callEngine";
+import { hasSwearing, maskSwearing } from "../src/profanity";
+import { nativeRecognitionCtor } from "../src/call/nativeSpeech";
 import { choiceAfter, canStartMic, initialMic, MIC_DENIED, MIC_NOTICE, MIC_UNSUPPORTED, micReduce } from "../src/call/callMic";
 import { allMercuryLines, mercuryVoice, PITCH_MAX, PITCH_MIN, RATE_MAX, RATE_MIN, retrogradeQuirk, SIGN_VOICES, speechTuning } from "../src/call/mercurySpeech";
 import { createRecognizer, speak, spokenText, speechSupport, stopSpeaking } from "../src/call/callSpeech";
@@ -41,6 +43,33 @@ function briefFor(companion: Companion, when: Date, status: string, roster: Comp
 }
 
 const WHEN = new Date("2026-12-12T07:00:00.000Z");
+it("varies twelve consecutive pickups and remembers the next slot without a transcript", () => {
+  const store = memoryStore();
+  for (const status of ["At home.", "Asleep under the heavy blanket"]) {
+    const ctx = ctxFor(status);
+    const lines = Array.from({ length: 12 }, (_, i) => openingLine(ctx, newCallState(), i).text);
+    expect(new Set(lines).size).toBe(12);
+  }
+  saveCall(store, { ...emptyCallSave(), openings: { nyx: 4, sol: 1 } });
+  const saved = loadCall(store);
+  expect(saved.openings).toEqual({ nyx: 4, sol: 1 });
+  expect(forgetCalls(saved, "nyx").openings).toEqual({ sol: 1 });
+});
+it("reacts to feelings and follows the chosen thread without echoing filtered words", () => {
+  const ctx = ctxFor("At home.");
+  const state = newCallState();
+  const say = (s: string) => respond(ctx, state, s);
+  expect(say("I'm feeling sad today").text).toContain("story");
+  expect(say("f.u.c.k off").intent).toBe("language");
+  expect(say("Tell me a story").intent).toBe("dayStory");
+  expect(say("Tell me more").intent).toBe("dayStory");
+  expect(say("I'm tired").text).toContain("sky");
+  expect(say("The sky").intent).toBe("sky");
+  expect(say("go on").intent).toBe("sky");
+  expect(say("I had a great day").text).toContain("best bit");
+  expect(say("My friends visited").text).toContain("highlight");
+  expect(say("Yes please").intent).toBe("dayStory");
+});
 function ctxFor(status: string, over: Partial<ReturnType<typeof briefFor>["brief"]> = {}, roster: Companion[] = [nyx, sol], interest: string | null = null) {
   const { natal, brief } = briefFor(nyx, WHEN, status, roster);
   return buildCallContext({ id: nyx.id, date: "2026-12-12", brief: { ...brief, ...over }, mercuryLongitude: natal.planets.Mercury.lon, interest });
@@ -57,13 +86,15 @@ describe("Phase 3C: Mercury speech patterns", () => {
     const hellos = new Set(Object.values(SIGN_VOICES).flatMap((voice) => voice.hellos));
     const bye = new Set(Object.values(SIGN_VOICES).flatMap((voice) => voice.signoffs));
     expect(hellos.size).toBe(36);
-    expect(bye.size).toBe(36);
+    // 36 originals plus 72 from starborn-live-content-pack.json (6 per sign).
+    expect(bye.size).toBe(108);
     const leads = new Set(Object.values(SIGN_VOICES).flatMap((voice) => voice.leads));
     expect(leads.size).toBeGreaterThanOrEqual(30);
     for (const sign of SIGNS) {
       const voice = SIGN_VOICES[sign];
       expect(voice.hellos).toHaveLength(3);
-      expect(voice.signoffs).toHaveLength(3);
+      expect(voice.signoffs).toHaveLength(9);
+      expect(voice.tails).toHaveLength(9);
     }
   });
 
@@ -594,6 +625,8 @@ describe("Phase 3C: wiring", () => {
     expect(lazySource).toContain("Allow mic & talk");
     expect(lazySource).toContain("cloud service");
     for (const name of assets) {
+      // three.js's KTX2/Basis transcoder (WASM glue) fetches its own .wasm with XMLHttpRequest; it is not app code (docs/3d-asset-pipeline.md).
+      if (name.startsWith("basis_transcoder-")) continue;
       const source = readFileSync(path.join(out, "assets", name), "utf8");
       // Phase 4B: the lazy sharing chunk sends the card owner token as a Bearer header, per the 4A contract.
       const pattern = name.startsWith("friendsUi-") ? /api[_-]?key|XMLHttpRequest|getUserMedia/i : /api[_-]?key|Authorization|XMLHttpRequest|getUserMedia/i;
@@ -612,5 +645,79 @@ describe("Phase 3C: wiring", () => {
     expect(html).toContain('id="callDialog"');
     expect(html).toContain('id="callBtn"');
     expect(html).not.toMatch(ILANDS);
+  });
+});
+
+describe("Call swear filter and phone chat", () => {
+  it("catches swearing, including disguised spellings, and leaves ordinary words alone", () => {
+    for (const bad of ["fuck off", "sh1t", "what the f*ck", "shitty", "bastards!", "fuuuuck", "twatface"]) expect(hasSwearing(bad), bad).toBe(true);
+    for (const ok of ["Scunthorpe", "class analysis", "I passed my assessment", "cocktail", "titanic", "hello there", "I feel suicidal", "spicy noodles", "I used the hoe"]) expect(hasSwearing(ok), ok).toBe(false);
+    expect(maskSwearing("oh fuck, really?")).toBe("oh f***, really?");
+  });
+
+  it("answers swearing with a kind nudge that never repeats the word", () => {
+    const ctx = ctxFor(HOME_STATUS);
+    const reply = respond(ctx, newCallState(), "fuck you");
+    expect(reply.intent).toBe("language");
+    expect(reply.text.toLowerCase()).not.toContain("fuck");
+    expect(reply.line).not.toBeNull();
+  });
+
+  it("gets firmer on the second swear and hangs up on the third", () => {
+    const ctx = ctxFor(HOME_STATUS);
+    const state = newCallState();
+    const first = respond(ctx, state, "shit");
+    const second = respond(ctx, state, "fuck");
+    const third = respond(ctx, state, "bollocks");
+    expect([first.hangUp, second.hangUp, third.hangUp]).toEqual([undefined, undefined, true]);
+    expect(new Set([first.text, second.text, third.text]).size).toBe(3);
+    expect(third.line).not.toBeNull();
+  });
+
+  it("no scripted call line trips the output filter", () => {
+    const flagged = allCallLines(ctxFor(HOME_STATUS)).filter((line) => hasSwearing(line));
+    expect(flagged).toEqual([]);
+  });
+
+  it("offers quick replies for fresh topics, then a goodbye", () => {
+    expect(quickReplies([], 0)).toEqual(["How are you?", "What are you up to?", "How was your day?"]);
+    const later = quickReplies([INTENT_TOPIC.howAreYou!, INTENT_TOPIC.whatDoing!], 3);
+    expect(later).not.toContain("How are you?");
+    expect(later.at(-1)).toBe("Bye for now");
+  });
+
+  it("the phone's own recogniser feeds the call like the browser one", async () => {
+    const plugin = {
+      available: async () => ({ available: true }),
+      checkPermissions: async () => ({ speechRecognition: "prompt" }),
+      requestPermissions: async () => ({ speechRecognition: "granted" }),
+      start: async () => ({ matches: ["how are you"] }),
+      stop: async () => undefined,
+    };
+    const Ctor = nativeRecognitionCtor(async () => plugin);
+    const rec = new Ctor();
+    const heard: string[] = [];
+    const ended = new Promise<void>((resolve) => { rec.onend = resolve; });
+    rec.onresult = (e) => heard.push(e.results[0][0].transcript);
+    rec.start();
+    await ended;
+    expect(heard).toEqual(["how are you"]);
+  });
+
+  it("reports a denied mic from the phone recogniser", async () => {
+    const plugin = {
+      available: async () => ({ available: true }),
+      checkPermissions: async () => ({ speechRecognition: "denied" }),
+      requestPermissions: async () => ({ speechRecognition: "denied" }),
+      start: async () => ({ matches: [] }),
+      stop: async () => undefined,
+    };
+    const rec = new (nativeRecognitionCtor(async () => plugin))();
+    const errors: string[] = [];
+    const ended = new Promise<void>((resolve) => { rec.onend = resolve; });
+    rec.onerror = (e) => errors.push(e.error ?? "");
+    rec.start();
+    await ended;
+    expect(errors).toEqual(["not-allowed"]);
   });
 });

@@ -41,11 +41,15 @@ async function openRoom() {
     localStorage.setItem("starborn.companions.v2", JSON.stringify({ list: [roster], currentId: roster.id }));
   }, companion);
   const page = await context.newPage();
+  // Pin the clock: whether the Starling is home or away depends on the date, and these tests need it home.
+  await page.clock.setFixedTime(new Date("2026-12-14T03:00:00.000Z"));
   const errors = [];
   page.on("pageerror", (e) => errors.push(String(e)));
   await page.goto(BASE, { waitUntil: "load" });
   await page.locator("#roomTab").click();
   await page.locator("canvas.pr-sprite[data-ready='true']").waitFor();
+  // The Dress them panel starts folded shut, so the room comes first: open it to reach the choices.
+  await page.locator("summary.shade-title").click();
   return { context, page, errors };
 }
 

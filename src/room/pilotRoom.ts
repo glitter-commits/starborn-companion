@@ -7,6 +7,7 @@ import { charmOf } from "./bigThreeAvatar";
 import { wearableSprite } from "./spriteArt";
 import { bodySignOf, headSignOf } from "./signSources";
 import { roomBookControls, roomBookLayer } from "./roomBook";
+import { tintRobe } from "../islands/robes";
 
 /**
  * The bespoke layered Venus room, on one 1024x768 grid (all positions are percentages, so the whole painting scales together).
@@ -194,7 +195,11 @@ export function paintedRoom(scene: RoomScene): PaintedRoom {
         if (!alive || wanted !== key) return;
         sprite.width = canvas.width;
         sprite.height = canvas.height;
-        sprite.getContext("2d")?.drawImage(canvas, 0, 0);
+        const ctx = sprite.getContext("2d");
+        ctx?.drawImage(canvas, 0, 0);
+        // Zodiac Starling Robe: the room sets data-robe-colour on the frame right after painting, before this load resolves.
+        const robe = frame.dataset.robeColour;
+        if (ctx && robe) tintRobe(ctx, canvas.width, canvas.height, robe);
         place(sprite, box.x, box.y, box.w, box.h);
         sprite.dataset.sprite = key;
         sprite.dataset.ready = "true";

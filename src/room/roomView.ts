@@ -27,6 +27,7 @@ import { chooseMode, friendGlobePins, globeArcs, globePins, roomScene, type Fall
 import { friendNatal, visitLine, visitRoomScene } from "./visit";
 import { paintGallery } from "./gallery";
 import { renderIslandMap, type IslandMapModel } from "../islands/islandMap";
+import type { ActivityDeps } from "../islands/islandActivityUi";
 import "../islands/islandMap.css";
 
 /** Lazy chunk (no three.js). Decides 3D or flat, and owns the pin list. Never writes any save. */
@@ -53,14 +54,21 @@ export type HomeContext = {
   onPhone?: (id: string) => void;
   onHatch?: () => void;
   /** Phase 6.4: the island map, drawn when view is "islands". */
-  islands?: { model: IslandMapModel };
+  islands?: { model: IslandMapModel; activityDeps?: ActivityDeps };
+  /** The Elemental Room Aura being worn (fire, earth, air, water), earned with island coins. */
+  aura?: string | null;
+  /** This Starling wears the Luminous Rising Pin: its Rising charm glows pearl. */
+  risingPin?: boolean;
+  /** The Zodiac Starling Robe being worn: its island sign and colour. */
+  robe?: { sign: string; colour: string } | null;
 };
 
 type Disposer = { dispose(): void };
 let active: Disposer | null = null;
 let lostOnce = false;
 /** Whether the Colours picker is unfolded. Remembered for this visit only, so a redraw (theme, flat view) keeps the close-up. */
-let pickerOpen = true;
+/** Folded shut on load so the room and islands come first (Families of fun review, 19/12/2026). Remembered while the page is open. */
+let pickerOpen = false;
 /** The open Phase 5A visit. Nothing is saved. A redraw (theme, flat view) keeps the same room. */
 const visitSession: { cardId: string | null; focusBack: boolean; restoreId: string | null; closedLine: string | null; fromGallery: boolean } = {
   fromGallery: false,
@@ -428,7 +436,7 @@ export function renderHome(stage: HTMLElement, side: HTMLElement, ctx: HomeConte
     return;
   }
   if (ctx.view === "islands") {
-    if (ctx.islands) renderIslandMap(stage, side, ctx.islands.model);
+    if (ctx.islands) renderIslandMap(stage, side, ctx.islands.model, ctx.islands.activityDeps);
     return;
   }
   if (ctx.view === "room") paintRoom(stage, side, ctx, picked.mode, note);
@@ -440,6 +448,26 @@ function fallBack(stage: HTMLElement, side: HTMLElement, ctx: HomeContext, lost:
   renderHome(stage, side, ctx, !lost);
 }
 
+/** The room's goal line. While the Mars goal shows, the Mars-sign prop's own copy (and its stage art, once drawn) is used. */
+export function goalFact(input: RoomInput, step: number): HTMLElement {
+  const prop = input.goalProp;
+  if (!prop) return el("li", "", fillRoom(ROOM_GOAL, { goal: input.goal.toLowerCase(), prop: "planter", step }));
+  const item = el("li", "home-goal-prop", prop.roomCopy);
+  item.dataset.prop = prop.propId;
+  if (prop.stageAsset) {
+    const art = document.createElement("img");
+    art.className = "home-goal-art";
+    art.src = `./${prop.stageAsset}`;
+    art.alt = "";
+    art.width = 48;
+    art.height = 48;
+    art.loading = "lazy";
+    art.decoding = "async";
+    item.prepend(art);
+  }
+  return item;
+}
+
 function paintRoom(stage: HTMLElement, side: HTMLElement, ctx: HomeContext, mode: "3d" | "2d", note: HTMLElement): void {
   const scene = roomScene(ctx.input);
   const name = ctx.input.name;
@@ -449,7 +477,7 @@ function paintRoom(stage: HTMLElement, side: HTMLElement, ctx: HomeContext, mode
   if (scene.avatarVisible) facts.append(el("li", "", scene.poseLine));
   facts.append(
     el("li", "", fillRoom(ROOM_HOME, { decor: scene.decor })),
-    el("li", "", fillRoom(ROOM_GOAL, { goal: ctx.input.goal.toLowerCase(), prop: "planter", step: scene.goalPlants })),
+    goalFact(ctx.input, scene.goalPlants),
   );
   if (scene.letter) facts.append(el("li", "", ROOM_LETTER));
   let pilotView: PaintedRoom | null = null;
@@ -475,6 +503,12 @@ function paintRoom(stage: HTMLElement, side: HTMLElement, ctx: HomeContext, mode
   side.append(facts, picker, note);
   stage.dataset.closeup = picker.open && scene.avatarVisible ? "true" : "false";
   pilotView = paintPilot(stage, scene, name);
+  if (ctx.aura) pilotView.frame.dataset.aura = ctx.aura;
+  if (ctx.risingPin) pilotView.frame.dataset.risingPin = "true";
+  if (ctx.robe) {
+    pilotView.frame.dataset.robe = ctx.robe.sign;
+    pilotView.frame.dataset.robeColour = ctx.robe.colour;
+  }
   void mode;
 }
 

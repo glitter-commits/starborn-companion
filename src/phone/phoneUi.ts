@@ -1,13 +1,19 @@
 import { castChart, BODIES, type NatalChart } from "../chart";
-import { APP_LOCALE, elementOf, signOf } from "../format";
+import { setWalkGlow } from "../islands/walkGlowSetting";
+import { glowFor, loadQuality, QUALITIES, QUALITY_LABEL, saveQuality, startTier } from "../islands/graphicsQuality";
+import { PHASES, PHASE_LABEL, WEATHERS, WEATHER_LABEL, loadSky, saveSky, type SkyPrefs } from "../islands/skyCycleSetting";
+import { loadSound, saveSound } from "../sfx";
+import { APP_LOCALE, elementOf, formatDateAU, signOf } from "../format";
 import type { IslandLife } from "../island";
 import { dayBand, rosterStatusFor } from "../status";
 import type { Companion, KeyValueStore } from "../storage";
 import { zonedClock } from "../time";
+import { SPEECH_PRIVACY_NOTE } from "../speechPrivacy";
 import { LOCK_FIRST, LOCK_SHOWN, lockMoreLine, newCountLine, TOPICS, WALLET_NOTE } from "./phoneCopy";
 import { newSince, phoneLife, type PhoneLife } from "./phoneLife";
 import { forgetCompanion, loadPhone, markOpened, savePhone, type PhoneSave } from "./phoneStore";
 import { loadPhoneTheme, PHONE_THEME_LABEL, PHONE_THEMES, savePhoneTheme, type PhoneTheme } from "./phoneTheme";
+import { loadBazaar, walletWithBazaar } from "../islands/bazaarStore";
 import "./phone.css";
 
 export type PhoneDeps = {
@@ -27,7 +33,8 @@ export type PhoneDeps = {
   openSky: () => void;
 };
 
-type Screen = "lock" | "home" | "notes" | "calendar" | "photos" | "wallet" | "feed" | "settings";
+
+type Screen = "lock" | "home" | "notes" | "calendar" | "photos" | "wallet" | "feed" | "settings" | "diary" | "goal" | "sky";
 type AppScreen = Exclude<Screen, "lock" | "home">;
 const APPS: readonly { id: AppScreen; label: string }[] = [
   { id: "notes", label: "Notes" },
@@ -36,7 +43,13 @@ const APPS: readonly { id: AppScreen; label: string }[] = [
   { id: "wallet", label: "Wallet" },
   { id: "feed", label: "StarFeed" },
   { id: "settings", label: "Settings" },
+  { id: "diary", label: "Diary" },
+  { id: "goal", label: "Goal" },
+  { id: "sky", label: "Sky" },
 ];
+
+/** The page cards Diary, Goal and Sky show inside the phone: the real card is moved in while open and put back after. */
+const HOSTED_CARD: Partial<Record<Screen, string>> = { diary: "diary", goal: "goalCard", sky: "homeCard" };
 
 /** Every icon on the home screen and the dock. Screens open inside the phone; actions leave it. */
 type IconId = "calendar" | "photos" | "wallet" | "diary" | "goal" | "sky" | "settings" | "call" | "notes" | "feed" | "lock";
@@ -53,7 +66,6 @@ const DOCK: readonly { icon: IconId; label: string }[] = [
   { icon: "call", label: "Call" },
   { icon: "notes", label: "Notes" },
   { icon: "feed", label: "StarFeed" },
-  { icon: "lock", label: "Lock" },
 ];
 
 /** Glyphs drawn for this project (32 x 32, stroked in currentColor). No maker artwork and no emoji. */
@@ -126,8 +138,9 @@ function glyphSvg(id: Exclude<IconId, "calendar">): string | null {
 /** A small fixed star field for the wallpaper (same every time, so the screen never flickers). */
 const STARS = [[40, 60], [92, 140], [330, 90], [300, 210], [60, 420], [350, 470], [150, 560], [260, 620], [30, 250], [365, 330], [210, 40], [120, 300]] as const;
 
+/** Every date in the phone reads DD/MM/YYYY (the one app-wide helper, formatDateAU). */
 function shortDate(date: string): string {
-  return new Intl.DateTimeFormat(APP_LOCALE, { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(`${date}T12:00:00Z`));
+  return formatDateAU(date);
 }
 
 /** Wallpaper: the sigil idea, a glow tinted by the Sun's element with the planets placed by longitude. */
@@ -183,10 +196,28 @@ function authorShade(author: string): number {
   return hash % 4;
 }
 
+/**
+ * The floating Phone pill tucks away while the page scrolls down, so it stops sitting on top of buttons,
+ * and comes back on any scroll up, near the top, or at the bottom of the page.
+ */
+function tuckDockOnScroll(pill: HTMLElement | null): void {
+  if (!pill || typeof window === "undefined") return;
+  let lastY = window.scrollY;
+  window.addEventListener("scroll", () => {
+    const y = window.scrollY;
+    const atBottom = window.innerHeight + y >= document.documentElement.scrollHeight - 24;
+    const tuck = y > 120 && y > lastY && !atBottom;
+    if (Math.abs(y - lastY) > 4 || !tuck) pill.classList.toggle("phone-dock-tucked", tuck);
+    lastY = y;
+  }, { passive: true });
+  pill.addEventListener("focus", () => pill.classList.remove("phone-dock-tucked"));
+}
+
 export function mountPhone(deps: PhoneDeps): PhoneHandle {
   const button = document.querySelector<HTMLButtonElement>("#phoneBtn");
   const badge = document.querySelector<HTMLElement>("#phoneNew");
   const dockLabel = document.querySelector<HTMLElement>("#phoneDockLabel");
+  const miniTime = document.querySelector<HTMLElement>("#phoneMiniTime");
   const dialog = document.querySelector<HTMLDialogElement>("#phoneDialog");
   const screenHost = document.querySelector<HTMLElement>("#phoneScreen");
   const title = document.querySelector<HTMLElement>("#phoneTitle");
@@ -206,8 +237,7 @@ export function mountPhone(deps: PhoneDeps): PhoneHandle {
   let openedBefore: string | null = null;
   let clockTimer = 0;
   if (dialog) dialog.dataset.phoneTheme = theme;
-  const textPhone = document.querySelector<HTMLElement>(".text-phone-device");
-  if (textPhone) textPhone.dataset.phoneTheme = theme;
+  tuckDockOnScroll(button);
 
   function persist(): void {
     if (!savePhone(deps.store, save)) deps.announce("This browser did not keep that. It will stay until you close the tab.");
@@ -216,8 +246,6 @@ export function mountPhone(deps: PhoneDeps): PhoneHandle {
   function setTheme(next: PhoneTheme): void {
     theme = next;
     if (dialog) dialog.dataset.phoneTheme = next;
-    const textPhone = document.querySelector<HTMLElement>(".text-phone-device");
-    if (textPhone) textPhone.dataset.phoneTheme = next;
     deps.announce(`Phone theme: ${PHONE_THEME_LABEL[next]}`);
     if (!savePhoneTheme(deps.store, next)) deps.announce("This browser did not keep that. It will stay until you close the tab.");
   }
@@ -238,7 +266,37 @@ export function mountPhone(deps: PhoneDeps): PhoneHandle {
     }
   }
 
+  /** Screens to step back to, newest last. Lock -> home is not kept, so Back on home closes the phone. */
+  let backStack: Screen[] = [];
+  /** Browser history entries this phone visit pushed, so the browser and system Back step inside the phone. */
+  let pushed = 0;
+  let hosted: { node: HTMLElement; marker: Comment } | null = null;
+
+  function returnHostedCard(): void {
+    if (!hosted) return;
+    hosted.marker.replaceWith(hosted.node);
+    hosted = null;
+  }
+
+  function hostCard(host: HTMLElement, id: string): void {
+    const node = document.getElementById(id);
+    if (!node) return;
+    const marker = document.createComment(`phone-hosted:${id}`);
+    node.replaceWith(marker);
+    hosted = { node, marker };
+    host.append(node);
+  }
+
+  function unwindHistory(): void {
+    const steps = pushed;
+    pushed = 0;
+    backStack = [];
+    if (steps > 0) window.history.go(-steps);
+  }
+
   function close(): void {
+    returnHostedCard();
+    unwindHistory();
     window.clearInterval(clockTimer);
     if (!dialog) return;
     if (typeof dialog.close === "function" && dialog.open) dialog.close();
@@ -249,6 +307,29 @@ export function mountPhone(deps: PhoneDeps): PhoneHandle {
   }
 
   function goTo(next: Screen): void {
+    if (next !== screen && screen !== "lock" && next !== "lock") {
+      backStack.push(screen);
+      window.history.pushState({ starbornPhone: true }, "");
+      pushed += 1;
+    }
+    if (next === "lock") backStack = [];
+    show(next);
+  }
+
+  /** One step back inside the phone; from home (or lock) it closes the phone. */
+  function stepBack(): void {
+    const previous = backStack.pop();
+    if (previous) show(previous);
+    else if (screen !== "home" && screen !== "lock") show("home");
+    else close();
+  }
+
+  function goBack(): void {
+    if (pushed > 0) window.history.back();
+    else stepBack();
+  }
+
+  function show(next: Screen): void {
     screen = next;
     paint();
     const focusTarget = screenHost?.querySelector<HTMLElement>("[data-autofocus]") ?? screenHost?.querySelector<HTMLElement>("button");
@@ -258,7 +339,8 @@ export function mountPhone(deps: PhoneDeps): PhoneHandle {
   function clockText(): { time: string; date: string } {
     const zone = browserZone();
     const clock = zonedClock(deps.now(), zone);
-    const date = new Intl.DateTimeFormat(APP_LOCALE, { weekday: "long", day: "numeric", month: "long", timeZone: zone }).format(deps.now());
+    const weekday = new Intl.DateTimeFormat(APP_LOCALE, { weekday: "long", timeZone: zone }).format(deps.now());
+    const date = `${weekday} ${formatDateAU(clock.year, clock.month, clock.day)}`;
     return { time: `${String(clock.hour).padStart(2, "0")}:${String(clock.minute).padStart(2, "0")}`, date };
   }
 
@@ -398,18 +480,21 @@ export function mountPhone(deps: PhoneDeps): PhoneHandle {
   }
 
   function iconAction(icon: IconId): () => void {
-    if (icon === "diary") return () => leave(() => deps.openDiary(null));
-    if (icon === "goal") return () => leave(() => deps.openGoal());
-    if (icon === "sky") return () => leave(() => deps.openSky());
-    if (icon === "call") return () => leave(() => deps.openCall());
+    if (icon === "call") return () => callFromPhone();
     if (icon === "lock") return () => goTo("lock");
     return () => goTo(icon);
   }
 
-  function leave(action: () => void): void {
+  /** Call opens over the page; closing it brings the phone back on its home screen, not the lock screen. */
+  function callFromPhone(): void {
     close();
-    action();
+    deps.openCall();
+    const callDialog = document.querySelector<HTMLDialogElement>("#callDialog");
+    if (callDialog && (callDialog.open || callDialog.hasAttribute("open"))) {
+      callDialog.addEventListener("close", () => open("home"), { once: true });
+    }
   }
+
 
   function paintHome(host: HTMLElement, companion: Companion, life: PhoneLife, natal: NatalChart): void {
     host.insertAdjacentHTML("beforeend", wallpaperSvg(natal));
@@ -454,12 +539,14 @@ export function mountPhone(deps: PhoneDeps): PhoneHandle {
     host.append(inner);
   }
 
-  function linkButton(label: string, action: () => void): HTMLButtonElement {
+
+  /** A link to Diary or Goal that stays inside the phone, then lets the card find the right day. */
+  function phoneLink(label: string, target: Screen, after: () => void): HTMLButtonElement {
     const link = el("button", "button phone-link", label);
     link.type = "button";
     link.addEventListener("click", () => {
-      close();
-      action();
+      goTo(target);
+      after();
     });
     return link;
   }
@@ -476,8 +563,8 @@ export function mountPhone(deps: PhoneDeps): PhoneHandle {
       const meta = el("p", "hint phone-row-meta");
       meta.append(chip, document.createTextNode(` · ${shortDate(note.date)}`));
       row.append(meta, el("p", "phone-note-text", note.text));
-      if (note.link === "diary") row.append(linkButton("Open the diary", () => deps.openDiary(note.date)));
-      if (note.link === "goal") row.append(linkButton("Open the goal", () => deps.openGoal()));
+      if (note.link === "diary") row.append(phoneLink("Open the diary", "diary", () => deps.openDiary(note.date)));
+      if (note.link === "goal") row.append(phoneLink("Open the goal", "goal", () => deps.openGoal()));
       list.append(row);
     }
     host.append(list);
@@ -569,7 +656,7 @@ export function mountPhone(deps: PhoneDeps): PhoneHandle {
       figure.append(caption);
       if (photo.diaryDate) {
         const date = photo.diaryDate;
-        figure.append(linkButton("That day in the diary", () => deps.openDiary(date)));
+        figure.append(phoneLink("That day in the diary", "diary", () => deps.openDiary(date)));
       }
       item.append(figure);
       grid.append(item);
@@ -577,12 +664,18 @@ export function mountPhone(deps: PhoneDeps): PhoneHandle {
     host.append(grid);
   }
 
-  function paintWallet(host: HTMLElement, life: PhoneLife): void {
+  function paintWallet(host: HTMLElement, life: PhoneLife, companionId: string): void {
+    const bazaar = loadBazaar(deps.store);
+    if (!bazaar) {
+      host.append(el("p", "hint", "The Wallet cannot read Jojo's Bazaar purchases from this device. No balance is shown."));
+      return;
+    }
+    const wallet = walletWithBazaar(life.wallet, bazaar, companionId);
     const card = el("div", "phone-leather");
-    card.append(el("p", "phone-leather-label", "Balance"), el("p", "phone-balance", `${life.wallet.balance} star-shards`));
+    card.append(el("p", "phone-leather-label", "Balance"), el("p", "phone-balance", `${wallet.balance} star-shards`));
     host.append(card, el("p", "hint", WALLET_NOTE), el("h4", "phone-app-sub", "Recent receipts"));
     const list = el("ul", "phone-list");
-    for (const receipt of life.wallet.receipts.slice(-10).reverse()) {
+    for (const receipt of wallet.receipts.slice(-10).reverse()) {
       const row = el("li", "phone-row phone-receipt");
       const amount = el("b", "phone-amount", receipt.shards > 0 ? `+${receipt.shards}` : String(receipt.shards));
       amount.dataset.sign = receipt.shards > 0 ? "plus" : "minus";
@@ -638,6 +731,89 @@ export function mountPhone(deps: PhoneDeps): PhoneHandle {
     }
     row.append(set);
     list.append(row);
+    // 3D walks: graphics quality, then bloom glow and richer colours (follows the quality until the player picks).
+    const walkRow = el("li", "phone-row");
+    const walkSet = el("fieldset", "phone-fieldset");
+    walkSet.append(el("legend", "phone-legend", "3D walks"));
+    // Graphics quality (graphicsQuality.ts): Auto by default, which picks for the phone and steps down if a walk stutters.
+    const quality = loadQuality();
+    for (const option of QUALITIES) {
+      const label = el("label", "phone-radio phone-walk-quality");
+      const input = el("input");
+      input.type = "radio";
+      input.name = "walkQuality";
+      input.value = option;
+      input.checked = option === quality;
+      input.addEventListener("change", () => {
+        if (!input.checked) return;
+        saveQuality(option);
+        glowInput.checked = glowFor(startTier(option));
+      });
+      label.append(input, el("span", "", QUALITY_LABEL[option]));
+      walkSet.append(label);
+    }
+    const glowLabel = el("label", "phone-radio phone-walk-glow");
+    const glowInput = el("input");
+    glowInput.type = "checkbox";
+    glowInput.checked = glowFor(startTier(quality));
+    glowInput.addEventListener("change", () => setWalkGlow(glowInput.checked));
+    glowLabel.append(glowInput, el("span", "", "Glow and richer colours (turn off if walks feel slow)"));
+    walkSet.append(glowLabel);
+    // Time of day and weather on the walks (skyCycleSetting.ts): follow the clock / surprise me, or pin one.
+    const sky = loadSky();
+    const skyPick = (cls: string, text: string, key: keyof SkyPrefs, options: [string, string][]) => {
+      const label = el("label", "phone-radio " + cls);
+      const select = el("select");
+      for (const [value, name] of options) {
+        const option = el("option", "", name);
+        option.value = value;
+        option.selected = sky[key] === value;
+        select.append(option);
+      }
+      select.addEventListener("change", () => saveSky({ ...loadSky(), [key]: select.value } as SkyPrefs));
+      label.append(el("span", "", text), select);
+      return label;
+    };
+    walkSet.append(
+      skyPick("phone-walk-time", "Time of day", "time", [["clock", "Match my clock"], ["cycle", "Cycle slowly"], ...PHASES.map(p => [p, PHASE_LABEL[p]] as [string, string])]),
+      skyPick("phone-walk-weather", "Weather", "weather", [["auto", "Surprise me"], ...WEATHERS.map(w => [w, WEATHER_LABEL[w]] as [string, string])]),
+    );
+    walkRow.append(walkSet);
+    list.append(walkRow);
+    // Sound: one switch for clicks, chimes, footsteps and the walk ambience, plus a volume slider (sfx.ts).
+    const soundRow = el("li", "phone-row");
+    const soundSet = el("fieldset", "phone-fieldset");
+    soundSet.append(el("legend", "phone-legend", "Sound"));
+    const sound = loadSound();
+    const soundLabel = el("label", "phone-radio phone-sound");
+    const soundInput = el("input");
+    soundInput.type = "checkbox";
+    soundInput.checked = sound.on;
+    soundLabel.append(soundInput, el("span", "", "Sound effects and island ambience"));
+    const volumeLabel = el("label", "phone-radio phone-volume");
+    const volumeInput = el("input");
+    volumeInput.type = "range";
+    volumeInput.min = "0";
+    volumeInput.max = "100";
+    volumeInput.step = "5";
+    volumeInput.value = String(Math.round(sound.volume * 100));
+    volumeInput.disabled = !sound.on;
+    volumeLabel.append(el("span", "", "Volume"), volumeInput);
+    const keepSound = () => {
+      volumeInput.disabled = !soundInput.checked;
+      saveSound({ on: soundInput.checked, volume: Number(volumeInput.value) / 100 });
+    };
+    soundInput.addEventListener("change", keepSound);
+    volumeInput.addEventListener("input", keepSound);
+    soundSet.append(soundLabel, volumeLabel);
+    soundRow.append(soundSet);
+    list.append(soundRow);
+    const privacyRow = el("li", "phone-row");
+    privacyRow.append(el("p", "phone-legend", "Privacy"), el("p", "", SPEECH_PRIVACY_NOTE));
+    const link = el("a", "", "Read the privacy policy");
+    link.href = "./privacy.html";
+    privacyRow.append(link);
+    list.append(privacyRow);
     host.append(list);
   }
 
@@ -645,13 +821,12 @@ export function mountPhone(deps: PhoneDeps): PhoneHandle {
     const companion = deps.current();
     if (!screenHost || !companion || !title) return;
     const life = lifeOf(companion);
+    returnHostedCard();
     screenHost.replaceChildren();
     screenHost.dataset.screen = screen;
     if (dialog) dialog.dataset.screen = screen;
     const clockNow = clockText().time;
     if (statusTime) statusTime.textContent = clockNow;
-    const letterTime = document.querySelector<HTMLElement>("#letterTime");
-    if (letterTime) letterTime.textContent = clockNow;
     if (!life) {
       screenHost.append(el("p", "", "The phone did not open this time."));
       return;
@@ -678,9 +853,11 @@ export function mountPhone(deps: PhoneDeps): PhoneHandle {
       if (screen === "notes") paintNotes(screenHost, life);
       if (screen === "calendar") paintCalendar(screenHost, life);
       if (screen === "photos") paintPhotos(screenHost, life);
-      if (screen === "wallet") paintWallet(screenHost, life);
+      if (screen === "wallet") paintWallet(screenHost, life, companion.id);
       if (screen === "feed") paintFeed(screenHost, life);
       if (screen === "settings") paintSettings(screenHost);
+      const cardId = HOSTED_CARD[screen];
+      if (cardId) hostCard(screenHost, cardId);
     }
   }
 
@@ -690,8 +867,6 @@ export function mountPhone(deps: PhoneDeps): PhoneHandle {
     clockTimer = window.setInterval(() => {
       const { time } = clockText();
       if (statusTime) statusTime.textContent = time;
-      const letterTime = document.querySelector<HTMLElement>("#letterTime");
-      if (letterTime) letterTime.textContent = time;
       if (screen !== "lock") return;
       const node = document.querySelector<HTMLElement>("#phoneClock");
       if (node) {
@@ -701,7 +876,7 @@ export function mountPhone(deps: PhoneDeps): PhoneHandle {
     }, 60 * 1000);
   }
 
-  function open(): void {
+  function open(startAt: Screen = "lock"): void {
     const companion = deps.current();
     if (!companion || !dialog) return;
     const life = lifeOf(companion);
@@ -711,14 +886,16 @@ export function mountPhone(deps: PhoneDeps): PhoneHandle {
     lockSummary = { line: newCountLine(fresh.length, firstTime), count: fresh.length };
     save = markOpened(save, companion.id, deps.now());
     persist();
-    screen = "lock";
+    screen = startAt;
+    backStack = [];
+    pushed = 0;
     if (typeof dialog.showModal === "function") dialog.showModal();
     else {
       dialog.setAttribute("open", "");
       dialog.setAttribute("role", "dialog");
       dialog.setAttribute("aria-modal", "true");
     }
-    goTo("lock");
+    show(startAt);
     armClock();
     if (lockSummary.line) deps.announce(lockSummary.line);
     refresh();
@@ -734,6 +911,7 @@ export function mountPhone(deps: PhoneDeps): PhoneHandle {
     // "· new" marker used (hidden on the first open and at zero).
     const dockName = `${companion.name}'s Phone`;
     if (dockLabel) dockLabel.textContent = dockName;
+    if (miniTime) miniTime.textContent = clockText().time;
     const newCount = previous === null ? 0 : fresh.length;
     if (badge) {
       badge.hidden = newCount === 0;
@@ -747,11 +925,18 @@ export function mountPhone(deps: PhoneDeps): PhoneHandle {
     if (hadFocus) (screenHost?.querySelector<HTMLElement>("[data-autofocus]") ?? screenHost?.querySelector<HTMLElement>("button"))?.focus();
   }
 
-  button?.addEventListener("click", open);
+  button?.addEventListener("click", () => open());
   closeButton?.addEventListener("click", close);
   homeButton?.addEventListener("click", () => goTo("home"));
-  backButton?.addEventListener("click", () => goTo("home"));
+  backButton?.addEventListener("click", goBack);
+  window.addEventListener("popstate", () => {
+    if (!dialog?.hasAttribute("open") || pushed === 0) return;
+    pushed -= 1;
+    stepBack();
+  });
   dialog?.addEventListener("close", () => {
+    returnHostedCard();
+    unwindHistory();
     window.clearInterval(clockTimer);
     button?.focus();
   });
@@ -759,6 +944,10 @@ export function mountPhone(deps: PhoneDeps): PhoneHandle {
     if (event.key === "Escape" && typeof dialog.showModal !== "function") close();
   });
   document.addEventListener("visibilitychange", armClock);
+  // The little phone button shows the time on its screen, like a real lock screen.
+  window.setInterval(() => {
+    if (miniTime && document.visibilityState !== "hidden") miniTime.textContent = clockText().time;
+  }, 30_000);
 
   return {
     refresh,

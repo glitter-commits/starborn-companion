@@ -32,7 +32,7 @@
       "id": "mercury_virgo",
       "moodTitle": "Lists within lists",
       "texts": [
-        "Sorted the shells, then sorted the list of shells. Chaos, your inbox fears me now."
+        "Sorted the shells, then sorted the list of shells. Your inbox fears me now."
       ],
       "trigger": {
         "planet": "mercury",

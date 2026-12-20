@@ -41,6 +41,7 @@ export async function runCleanup(db: D1Database, now: Date): Promise<CleanupResu
     db.prepare("DELETE FROM admin_audit WHERE at < ?").bind(cutoff),
     db.prepare("DELETE FROM bug_reports WHERE created_at < ?").bind(cutoff),
     db.prepare("DELETE FROM rants WHERE created_at < ?").bind(cutoff),
+    db.prepare("DELETE FROM backups WHERE used_at < ?").bind(cutoff),
   ]);
   return {
     cardsDeleted: inactiveIds.length,

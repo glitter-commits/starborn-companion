@@ -26,8 +26,8 @@ describe("Coming Soon / In Development and the Starlings name", () => {
       ["Mini-games with your Starling", ["stargazing", "constellation puzzles", "tarot pulls", "tea-making"]],
       ["Exploring planets", ["Venus gardens", "Mercury markets", "rings of Saturn", "souvenirs"]],
       ["Room decorating &amp; cosy shop", ["furniture, plants, rugs, and wall art"]],
-      ["Wardrobe &amp; earnable outfits", ["robes, accessories, hairstyles, and Rising charms", "daily check-ins"]],
-      ["Visiting friends' rooms", ["friends' painted rooms", "little gifts", "how your charts click"]],
+      ["More outfits &amp; a wardrobe", ["Zodiac Starling Robe", "accessories, hairstyles", "wardrobe"]],
+      ["Gifts for friends", ["already visit friends' rooms", "little gifts", "Scout's post"]],
       ["Daily transit quests &amp; keepsakes", ["full moons, eclipses, and retrogrades", "seasonal room items"]],
     ];
     expect(section.match(/<li class="coming-soon-card">/g)).toHaveLength(6);

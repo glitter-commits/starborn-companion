@@ -39,7 +39,7 @@ function page(): void {
     <button type="button" id="homeFlat" hidden>Flat view</button>
     <div id="homeStage"></div>
     <div id="homeSide"></div>
-    <button type="button" id="islandsTeaser" aria-pressed="false" aria-label="The islands, coming soon">The islands</button>
+    <button type="button" id="islandsTeaser" aria-pressed="false" aria-label="The islands, two shores open">The islands</button>
   `;
 }
 
@@ -70,7 +70,7 @@ describe("the room shows without a click", () => {
 });
 
 describe("the islands stay closed", () => {
-  it("opens the map from the banner and leaves every island unreleased", async () => {
+  it("opens the map from the banner with only the rolled-out islands open", async () => {
     page();
     let islandWrites = 0;
     const setItem = Storage.prototype.setItem;
@@ -92,20 +92,20 @@ describe("the islands stay closed", () => {
     await vi.waitFor(() => expect(stage.dataset.view).toBe("islands"));
     const pins = [...stage.querySelectorAll<HTMLButtonElement>(".isl-pin")];
     expect(pins).toHaveLength(12);
-    expect(pins.map((pin) => pin.dataset.released)).toEqual(Array(12).fill("false"));
+    expect(pins.map((pin) => pin.dataset.released)).toEqual(ISLANDS.map((_, i) => (i < 4 ? "true" : "false")));
     expect(pins.map((pin) => pin.querySelector(".isl-name")?.textContent)).toEqual(ISLANDS.map((island) => island.name));
-    expect(RELEASED_ISLANDS).toEqual([]);
+    expect(RELEASED_ISLANDS).toEqual([1, 2, 3, 4]);
     expect(islandWrites).toBe(0);
     expect(room.view()).toBe("islands");
     expect(document.querySelector("#islandsTeaser")?.getAttribute("aria-pressed")).toBe("true");
     Storage.prototype.setItem = setItem;
   });
 
-  it("keeps the release list empty and the banner wording free of pressure", () => {
+  it("keeps the release list to the first four islands and the banner wording free of pressure", () => {
     const html = read("index.html");
     const ui = read("src/room/roomUi.ts");
     const release = read("src/islands/islandRelease.ts");
-    expect(release).toContain("export const RELEASED_ISLANDS: readonly number[] = [];");
+    expect(release).toContain("export const RELEASED_ISLANDS: readonly number[] = [1, 2, 3, 4];");
     expect(ui).toContain('teaser?.addEventListener("click", () => open("islands"))');
     expect(ui).not.toMatch(/RELEASED_ISLANDS|wearable|islandSave/);
     const teaser = html.slice(html.indexOf('id="islandsTeaser"'), html.indexOf('class="home-hub"'));
@@ -119,10 +119,11 @@ describe("the islands stay closed", () => {
       expect(text).not.toMatch(/\bunlock|\block(ed)?\b/i);
     }
     expect(teaser).toContain("The islands");
-    expect(teaser).toContain("Coming soon");
-    expect(teaser).toContain("None of them are open yet.");
+    expect(teaser).toContain("Now open");
+    expect(teaser).toContain("Four shores are open");
     expect(hero).toContain("The islands");
-    for (const island of ISLANDS) {
+    expect(teaser).toContain("Jojo's Bazaar");
+    for (const island of ISLANDS.slice(4)) {
       expect(teaser).not.toContain(island.name);
       expect(hero).not.toContain(island.name);
     }

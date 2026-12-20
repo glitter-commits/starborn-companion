@@ -52,7 +52,7 @@ describe("migration 0005_bug_reports.sql", () => {
     expect(names).toContain("0005_bug_reports.sql");
     expect(names.filter((n) => n.startsWith("0004_"))).toEqual(["0004_voice_budget.sql"]);
     const columns = raw.prepare("PRAGMA table_info(bug_reports)").all().map((c) => c.name);
-    expect(columns).toEqual(["id", "created_at", "message", "steps", "context", "status", "read_at"]); // read_at added by 0006
+    expect(columns).toEqual(["id", "created_at", "message", "steps", "context", "status", "read_at"]); // read_at added by 0008
     const status = raw.prepare("PRAGMA table_info(bug_reports)").all().find((c) => c.name === "status");
     expect(status.dflt_value).toBe("'new'");
   });

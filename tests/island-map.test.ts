@@ -7,13 +7,18 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { ISLANDS } from "../src/islands/islandConfig";
-import { ISLAND_BOARD_URL, islandCoinUrl, islandMapModel, pinPosition, renderIslandMap } from "../src/islands/islandMap";
+import { ISLAND_BOARD_URL, islandCoinUrl, islandClusters, islandMapModel, renderIslandMap } from "../src/islands/islandMap";
 import { ISLAND_MAP_COPY, MAP_TAB } from "../src/islands/islandMapCopy";
-import { RELEASED_ISLANDS, isIslandReleased } from "../src/islands/islandRelease";
+import { OPENING_SOON_ISLANDS, RELEASED_ISLANDS, isIslandComingNext, isIslandReleased } from "../src/islands/islandRelease";
 import { roomScene } from "../src/room/roomData";
 import { castChart } from "../src/chart";
 
 const read = (file) => readFileSync(path.resolve(file), "utf8");
+const OPEN = new Set(RELEASED_ISLANDS.map((n) => n - 1));
+const SOON = new Set(OPENING_SOON_ISLANDS.map((n) => n - 1).filter((i) => !OPEN.has(i)));
+const stateOf = (index) => (OPEN.has(index) ? "Open" : SOON.has(index) ? "Opening soon" : "Not open yet");
+const labelOf = (index) => ISLANDS[index].name + (OPEN.has(index) ? ", open" : SOON.has(index) ? ", opening soon" : ", not open yet");
+
 const MAP_BANNED = /\block(ed|s)?\b|\bunlock|you haven't|you have not|missing out|miss out|\bonly\b|\bhurry\b|last chance|limited-time|\bbehind\b|\bmissed\b|\bmiss\b|\bwaiting\b|catch up|neglect|\bstuck\b|\bcan't\b|\bcannot\b|\bmust\b/i;
 const BANNED = /miss you|missed you|\bsad\b|come back|don't leave|do not leave|\bstreak\b|\bdecay\b|abandoned|\blonely\b|\bugly\b|\bfat\b|\bskinny\b|\bstupid\b|\bhate\b|\bworthless\b|\bpathetic\b|you were gone|while you were away/i;
 const EMOJI = /\p{Extended_Pictographic}|\uFE0F/u;
@@ -34,14 +39,14 @@ function allRenderedText() {
 }
 
 describe("island map model", () => {
-  it("shows all twelve islands in zodiac order, every one unnamed with a neutral description", () => {
+  it("shows all twelve islands in zodiac order, the released ones open and the rest not open yet", () => {
     const model = islandMapModel();
     expect(model.pins.map((pin) => pin.id)).toEqual(ISLANDS.map((island) => island.id));
     model.pins.forEach((pin, index) => {
       expect(pin.name).toBe(ISLANDS[index].name);
-      expect(pin.label).toBe(pin.name + ", not open yet");
-      expect(pin.stateText).toBe("Not open yet");
-      expect(Object.keys(pin).sort()).toEqual(["id", "index", "label", "name", "released", "stateText"]);
+      expect(pin.label).toBe(labelOf(index));
+      expect(pin.stateText).toBe(stateOf(index));
+      expect(Object.keys(pin).sort()).toEqual(["id", "index", "label", "name", "released", "soon", "stateText"]);
     });
   });
 
@@ -50,35 +55,44 @@ describe("island map model", () => {
     for (const island of ISLANDS) expect(island.name.length).toBeGreaterThan(0);
   });
 
-  it("places the twelve coins on one ring, the first at the top, going clockwise, inside the map", () => {
-    const spots = ISLANDS.map((island) => pinPosition(island.index));
-    expect(new Set(spots.map((spot) => spot.x + "," + spot.y)).size).toBe(12);
-    for (const spot of spots) {
-      expect(spot.x).toBeGreaterThanOrEqual(8);
-      expect(spot.x).toBeLessThanOrEqual(92);
-      expect(spot.y).toBeGreaterThanOrEqual(8);
-      expect(spot.y).toBeLessThanOrEqual(92);
-    }
-    expect(pinPosition(0)).toEqual({ x: 50, y: 12.4 });
-    expect(pinPosition(3).x).toBeGreaterThan(80);
-    expect(pinPosition(6).y).toBeGreaterThan(80);
-    expect(pinPosition(9).x).toBeLessThan(20);
-    for (const spot of spots) expect(Math.abs(Math.hypot(spot.x - 50, spot.y - 49.4) - 37)).toBeLessThan(0.2);
+  it("groups the twelve shores into the four realms, three each, Fire, Earth, Air, Water", () => {
+    const clusters = islandClusters();
+    expect(clusters.map((cluster) => cluster.element)).toEqual(["fire", "earth", "air", "water"]);
+    expect(clusters.map((cluster) => cluster.indices)).toEqual([[0, 4, 8], [1, 5, 9], [2, 6, 10], [3, 7, 11]]);
+    expect(clusters[0].name).toBe("Volcanic Ridge & Dragon Spine");
+    expect(new Set(clusters.flatMap((cluster) => cluster.indices)).size).toBe(12);
+  });
+
+  it("draws one card per realm and places each coin in its realm, keeping the coins in zodiac order", () => {
+    const stage = document.createElement("div");
+    const side = document.createElement("div");
+    renderIslandMap(stage, side, islandMapModel());
+    expect(stage.querySelectorAll(".isl-cluster")).toHaveLength(4);
+    const names = [...stage.querySelectorAll(".isl-cluster-name")].map((node) => node.textContent);
+    expect(names[0]).toContain("Volcanic Ridge");
+    expect(names[3]).toContain("Enchanted Waterfall Canopy");
+    const pins = [...stage.querySelectorAll<HTMLElement>(".isl-pin")];
+    expect(pins.map((pin) => pin.dataset.island)).toEqual(ISLANDS.map((island) => island.id));
+    const place = (pin: HTMLElement) => [pin.parentElement!.style.getPropertyValue("--c"), pin.parentElement!.style.getPropertyValue("--k")];
+    expect(place(pins[0])).toEqual(["0", "0"]); // Aries: Fire, first
+    expect(place(pins[3])).toEqual(["3", "0"]); // Cancer: Water, first
+    expect(place(pins[8])).toEqual(["0", "2"]); // Sagittarius: Fire, third
+    expect(place(pins[10])).toEqual(["2", "2"]); // Aquarius: Air, third
   });
 });
 
 describe("island release list", () => {
   const releasedOf = (root) => [...root.querySelectorAll(".isl-pin")].map((tile) => tile.dataset.released);
 
-  it("starts empty, and nothing is rolled out until it is added to the list", () => {
-    expect(RELEASED_ISLANDS).toEqual([]);
-    for (let index = 0; index < 12; index += 1) expect(isIslandReleased(index)).toBe(false);
+  it("rolls out Aries, Taurus and Gemini (19/12/2026), and nothing else until it is added to the list", () => {
+    expect(RELEASED_ISLANDS).toEqual([1, 2, 3, 4]);
+    for (let index = 0; index < 12; index += 1) expect(isIslandReleased(index)).toBe(index < 4);
     expect(isIslandReleased(0, [1])).toBe(true);
     expect(isIslandReleased(1, [1])).toBe(false);
   });
 
   it("with an empty list, all twelve coins are pewter, named, and say they are not open yet", () => {
-    const model = islandMapModel([]);
+    const model = islandMapModel([], []);
     expect(model.pins.map((pin) => pin.released)).toEqual(Array(12).fill(false));
     expect(model.pins.map((pin) => pin.stateText)).toEqual(Array(12).fill("Not open yet"));
     const stage = document.createElement("div");
@@ -146,7 +160,7 @@ describe("island map art", () => {
 
   it("is not fetched until the map is drawn: nothing outside the map names the art", () => {
     for (const file of ["index.html", "src/style.css", "src/main.ts", "src/app.ts"]) expect(read(file)).not.toContain("art/islands");
-    expect(read("src/islands/islandMap.css")).not.toMatch(/url\(/);
+    expect(read("src/islands/islandMap.css")).not.toMatch(/url\((?!"\/icons\/phone\/)/);
     const stage = document.createElement("div");
     expect(stage.querySelectorAll("img")).toHaveLength(0);
     renderIslandMap(stage, document.createElement("div"), islandMapModel());
@@ -166,7 +180,7 @@ describe("island map drawing", () => {
     tiles.forEach((tile, index) => {
       const coin = tile.querySelector("img.isl-coin");
       expect(tile.tagName).toBe("BUTTON");
-      expect(tile.getAttribute("aria-label")).toBe(ISLANDS[index].name + ", not open yet");
+      expect(tile.getAttribute("aria-label")).toBe(labelOf(index));
       expect(tile.querySelector(".isl-name").textContent).toBe(ISLANDS[index].name);
       expect(coin.getAttribute("alt")).toBe("");
       expect(coin.getAttribute("src")).toBe(islandCoinUrl(index));
@@ -181,10 +195,11 @@ describe("island map drawing", () => {
 
   it("a tap repeats the island's name and state, and does not offer a visit or a goal choice", () => {
     const { stage, side } = draw();
-    const button = stage.querySelector("button.isl-pin");
+    const button = stage.querySelectorAll("button.isl-pin")[5];
     button.click();
     expect(button.getAttribute("aria-pressed")).toBe("true");
-    expect(side.querySelector(".isl-detail-name").textContent).toBe(ISLANDS[0].name);
+    expect(side.querySelector(".isl-detail-name").textContent).toBe(ISLANDS[5].name);
+    expect(side.querySelector(".isl-activity")).toBeNull();
     expect(side.querySelector(".isl-detail-state").textContent).toBe("Not open yet");
     expect(side.querySelectorAll(".isl-choose, .isl-choice-line, a")).toHaveLength(0);
     expect(side.textContent).not.toMatch(/visiting|Back to the island map|Sun, Moon|finished goal/);
@@ -247,5 +262,20 @@ describe("island map copy", () => {
   it("the Islands tab in Sky & Room uses the map's tab label", () => {
     const html = read("index.html");
     expect(html).toContain('data-home-view="islands" id="islandsTab" aria-pressed="false">' + MAP_TAB + "</button>");
+  });
+});
+
+describe("opening soon", () => {
+  it("Castle Freyjania wears a big OPENING SOON ribbon and stays closed", () => {
+    expect(isIslandComingNext(4)).toBe(true);
+    expect(isIslandComingNext(4, [5])).toBe(false);
+    const { stage, side } = draw();
+    const castle = stage.querySelectorAll(".isl-pin")[4];
+    expect(castle.dataset.released).toBe("false");
+    expect(castle.dataset.soon).toBe("true");
+    expect(castle.querySelector(".isl-soon-ribbon").textContent).toBe("OPENING SOON");
+    expect(stage.querySelectorAll(".isl-soon-ribbon")).toHaveLength(1);
+    castle.click();
+    expect(side.querySelector(".isl-soon-banner").textContent).toBe("OPENING SOON");
   });
 });

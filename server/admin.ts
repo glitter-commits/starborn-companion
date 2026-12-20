@@ -7,7 +7,9 @@
  * The admin view never includes owner token hashes or lat/lon.
  */
 import { adminEmail } from "./adminAuth";
+import { validateBackupSave } from "./backup";
 import { bugReportView, type BugReportRow } from "./bugReport";
+import { twelveMonthsBefore } from "./cleanup";
 import { isId } from "./crypto";
 import type { D1Database, Env } from "./env";
 import { deleteCardsWithHandover } from "./handover";
@@ -52,7 +54,7 @@ const json = (body: unknown, status = 200) =>
 export const LOOK_LOG_WINDOW_MS = 10 * 60_000;
 
 /** Log a list or gallery look: skipped for the 30-second poll (?poll=1), and for repeat looks inside the window. Hide, unhide and delete always call audit directly. */
-async function auditLook(db: D1Database, email: string, action: "list" | "gallery" | "bugs", poll: boolean, now: Date) {
+async function auditLook(db: D1Database, email: string, action: "list" | "gallery" | "bugs" | "backups", poll: boolean, now: Date) {
   if (poll) return;
   const since = new Date(now.getTime() - LOOK_LOG_WINDOW_MS).toISOString();
   const recent = await db.prepare("SELECT 1 AS yes FROM admin_audit WHERE admin_email = ? AND action = ? AND at > ? LIMIT 1").bind(email, action, since).first();
@@ -74,6 +76,42 @@ export async function adminDeleteCard(db: D1Database, id: string, now: Date): Pr
   if (!exists) return false;
   await deleteCardsWithHandover(db, [id], now.toISOString());
   return true;
+}
+
+/** A word-code backup id: 64 hex characters worked out from the player's code on a device (never the code itself). */
+const BACKUP_ID = /^[0-9a-f]{64}$/;
+
+/** The day a backup goes in the 12-month cleanup unless it is saved, restored or kept before then. */
+export function backupRemovalDate(usedAt: string): string {
+  const d = new Date(usedAt);
+  d.setUTCFullYear(d.getUTCFullYear() + 1);
+  return d.toISOString();
+}
+
+type BackupRow = { id: string; data: string; updated_at: string; used_at: string };
+
+/**
+ * What the admin page gets for one backup. data stays scrambled: only the admin page, holding the code the player gave,
+ * can open it in the browser. Looking never counts as the player using it (used_at is untouched).
+ */
+export function adminBackupView(r: BackupRow) {
+  return { id: r.id, savedAt: r.updated_at, usedAt: r.used_at, removeAfter: backupRemovalDate(r.used_at), bytes: r.data.length, data: r.data };
+}
+
+/** Counts only for the Starlings tab: how many backups exist, and how many were saved or opened in the last 30 days. */
+async function backupTotals(db: D1Database, now: Date) {
+  const month = new Date(now.getTime() - 30 * 86_400_000).toISOString();
+  const soon = new Date(now.getTime() + 30 * 86_400_000);
+  const row = await db.prepare(`SELECT COUNT(*) AS backups,
+    COALESCE(SUM(CASE WHEN used_at >= ? THEN 1 ELSE 0 END), 0) AS active,
+    COALESCE(SUM(CASE WHEN used_at < ? THEN 1 ELSE 0 END), 0) AS expiring FROM backups`)
+    .bind(month, twelveMonthsBefore(soon)).first<{ backups: number; active: number; expiring: number }>();
+  return { backups: Number(row?.backups ?? 0), active: Number(row?.active ?? 0), expiring: Number(row?.expiring ?? 0) };
+}
+
+/** Name search for the shared-card list: a plain "contains", case-insensitive, with % and _ taken literally. */
+export function nameLike(q: string): string {
+  return "%" + q.replace(/[\\%_]/g, (c) => "\\" + c) + "%";
 }
 
 /** Non-GET admin calls must come from a page on the same origin (the admin page itself). */
@@ -103,8 +141,13 @@ export async function handleAdmin(request: Request, env: Env, segments: string[]
     if (extra !== undefined) return json({ error: "not_found" }, 404);
 
     if (method === "GET" && a === "cards" && !id) {
-      const q = before ? `${SELECT} WHERE c.created_at < ? ORDER BY c.created_at DESC, c.id DESC LIMIT ?` : `${SELECT} ORDER BY c.created_at DESC, c.id DESC LIMIT ?`;
-      const rows = await (before ? db.prepare(q).bind(before, limit) : db.prepare(q).bind(limit)).all<AdminRow>();
+      const search = (url.searchParams.get("q") ?? "").trim().slice(0, 32);
+      const where: string[] = [];
+      const binds: unknown[] = [];
+      if (search) { where.push("c.name LIKE ? ESCAPE '\\'"); binds.push(nameLike(search)); }
+      if (before) { where.push("c.created_at < ?"); binds.push(before); }
+      const q = `${SELECT}${where.length ? " WHERE " + where.join(" AND ") : ""} ORDER BY c.created_at DESC, c.id DESC LIMIT ?`;
+      const rows = await db.prepare(q).bind(...binds, limit).all<AdminRow>();
       await auditLook(db, email, "list", poll, now);
       return json({ cards: rows.results.map(adminView), totals: await totals(db) });
     }
@@ -138,6 +181,43 @@ export async function handleAdmin(request: Request, env: Env, segments: string[]
       if (!r.meta.changes) return json({ error: "not_found" }, 404);
       await audit(db, email, body.read ? "bug_read" : "bug_new", id, now);
       return json({ ok: true, status, readAt });
+    }
+    if (a === "backups") {
+      if (method === "GET" && !id) {
+        await auditLook(db, email, "backups", poll, now);
+        return json({ totals: await backupTotals(db, now) });
+      }
+      if (!id || !BACKUP_ID.test(id)) return json({ error: "not_found" }, 404);
+      if (method === "GET" && !verb) {
+        const r = await db.prepare("SELECT id, data, updated_at, used_at FROM backups WHERE id = ?").bind(id).first<BackupRow>();
+        await audit(db, email, "backup-look", id, now);
+        return r ? json({ backup: adminBackupView(r) }) : json({ error: "not_found" }, 404);
+      }
+      if (method === "POST" && verb === "keep") {
+        const r = await db.prepare("UPDATE backups SET used_at = ? WHERE id = ?").bind(now.toISOString(), id).run();
+        if (!r.meta.changes) return json({ error: "not_found" }, 404);
+        await audit(db, email, "backup-keep", id, now);
+        return json({ ok: true, removeAfter: backupRemovalDate(now.toISOString()) });
+      }
+      if (method === "DELETE" && !verb) {
+        const r = await db.prepare("DELETE FROM backups WHERE id = ?").bind(id).run();
+        if (!r.meta.changes) return json({ error: "not_found" }, 404);
+        await audit(db, email, "backup-delete", id, now);
+        return json({ ok: true });
+      }
+      if (method === "PUT" && !verb) {
+        // Undo a delete made from this page: put the same scrambled backup back. Never overwrites one that exists.
+        const body = (await request.json().catch(() => null)) as { data?: unknown } | null;
+        const checked = validateBackupSave(body && typeof body === "object" ? { id, data: body.data } : null);
+        if (!checked.ok || Object.keys(body ?? {}).some((k) => k !== "data")) return json({ error: "bad_request" }, 400);
+        const exists = await db.prepare("SELECT 1 AS yes FROM backups WHERE id = ?").bind(id).first();
+        if (exists) return json({ error: "exists" }, 409);
+        const stamp = now.toISOString();
+        await db.prepare("INSERT INTO backups (id, data, updated_at, used_at) VALUES (?, ?, ?, ?)").bind(id, checked.value.data, stamp, stamp).run();
+        await audit(db, email, "backup-undo", id, now);
+        return json({ ok: true });
+      }
+      return json({ error: "not_found" }, 404);
     }
     if (method === "POST" && a === "cards" && id && verb === "hide") {
       if (!isId(id)) return json({ error: "not_found" }, 404);

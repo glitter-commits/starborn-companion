@@ -25,6 +25,33 @@ export const ASLEEP_ASIDE = [
   "(speaking softly, the house is asleep)",
 ] as const;
 
+export const PICK_UP = {
+  home: [
+    "Oh, hi! How did your day go?",
+    "Hang on, let me get comfy. There. What's up?",
+    "You’ve got my full attention. What’s on your mind?",
+    "Hi! Good news or a day we need to talk through?",
+    "I was just looking out the window. How’s the sky where you are?",
+    "Hey, you. Should we swap stories?",
+  ],
+  away: [
+    "Hey, can you hear me? I’m {away}.",
+    "One second, I’m {away}. There, that’s better.",
+    "Guess where I ended up? I’m {away}.",
+    "Hi! You’ve caught me {away}. What’s happening?",
+    "I found a quiet spot. I’m {away}, by the way.",
+    "Hey! I’m {away}. Tell me what you’re up to.",
+  ],
+  asleep: [
+    "Mm? Oh, it’s you. I was dreaming.",
+    "Hang on. One eye’s open. That’ll do.",
+    "I just answered the pillow by mistake. Hi.",
+    "Hey. I’m still half in a dream. What’s up?",
+    "Is it morning already? Wait, don’t tell me.",
+    "Oh, hello. Let me find the light.",
+  ],
+} as const;
+
 export const OPENING_HOME = [
   "I'm at home. {Status}.",
   "I'm indoors, and the line's clear. {Status}.",
@@ -110,6 +137,14 @@ export const POOLS: Record<PooledIntent, readonly string[]> = {
     "I'm {name}. Mercury in {mercury} does the talking, which you've probably noticed.",
     "{name}, born under {sun} in {place}. I live on the island either way.",
     "I'm {name}. The sky's short summary of me: {core}.",
+  ],
+  language: [
+    "Ooh, language! Let's keep it kind on the island. What's really on your mind?",
+    "Whoa, salty words. I'll pretend I didn't hear those. Tell me something nicer?",
+    "My ears just went pink. Try that again, gentler?",
+    "Hmm, not those words, please. I'm still listening, though.",
+    "Let's leave those words at the shore. How's your day really going?",
+    "Okay, deep breath. Whatever it is, you can tell me without the swearing.",
   ],
   thanks: [
     "Any time. Really.",
@@ -217,12 +252,44 @@ function registerPool(name: string, pool: readonly string[]): void {
   });
 }
 
+/** Second swear in one call: still kind, but firm. */
+export const LANGUAGE_FIRM: readonly string[] = [
+  "That's twice now. I'd really like us to keep it kind, okay?",
+  "Hey, I mean it. No more of those words, please, or I'll have to go.",
+  "I'm a bit hurt by that, honestly. One more and I'm hanging up.",
+];
+/** Third swear: the Starling says goodbye and the call ends. */
+export const LANGUAGE_BYE: readonly string[] = [
+  "Okay, I'm going to hang up now. Call me back when you're feeling kinder.",
+  "That's three. I'm off for now. We can try again later.",
+  "I need a little quiet after that. Bye for now, call me when you're ready.",
+];
+/**
+ * The listening lines: what a Starling says when you tell it how you feel. They are fixed lines, so the
+ * server voice can say them (19/12/2026). Only the line's id is sent, never what the player said.
+ */
+export const LISTENING = {
+  rough: "That sounds hard. Want to talk it through, or shall I distract you with a story?",
+  tired: "We can take it slow. Want to hear about the sky, or say goodnight?",
+  good: "Oh, I like the sound of that! What was the best bit?",
+  listen: "I\u2019m listening. What part of today was the hardest?",
+  thanks: "Thanks for telling me. We can keep talking or switch to a story.",
+  celebrate: "That sounds worth celebrating. Want to hear my highlight too?",
+  yours: "All yours. What else is on your mind?",
+} as const;
+registerPool("p.listening", Object.values(LISTENING));
+registerPool("p.languageFirm", LANGUAGE_FIRM);
+registerPool("p.languageBye", LANGUAGE_BYE);
+
 // The diary lines carry the Starling's own diary text, which the server cannot rebuild, so the browser voice says them.
 for (const [name, pool] of Object.entries(POOLS)) if (name !== "dayStory") registerPool(`p.${name}`, pool);
 Object.values(AMBIENT).forEach((pool, index) => registerPool(`a.${index}`, pool));
 registerPool("p.ambientAny", AMBIENT_ANY);
 registerPool("p.asleepAside", ASLEEP_ASIDE);
 registerPool("p.openHome", OPENING_HOME);
+registerPool("p.pickHome", PICK_UP.home);
+registerPool("p.pickAway", PICK_UP.away);
+registerPool("p.pickAsleep", PICK_UP.asleep);
 registerPool("p.openAway", OPENING_AWAY);
 registerPool("p.openAsleep", OPENING_ASLEEP);
 registerPool("p.nudges", NUDGES);

@@ -24,9 +24,6 @@ import {
   PHOTO_CAPTIONS,
   PLANNED_SOLO,
   PLANNED_WITH,
-  RECEIPT_ITEMS,
-  RECEIPT_REASONS,
-  RECEIPT_SHARED,
   TOPIC_BY_ELEMENT,
   TOPIC_IDS,
   TOPICS,
@@ -151,7 +148,8 @@ export function phoneLife(companion: Companion, roster: readonly Companion[], li
     }
     if (date >= recentStart) freshByDate.set(date, { discovered: newTopic, bookmark: firstBookmark });
 
-    const earn = 2 + pickIndex(`${seed}|wallet|earn`, 3);
+    // Daily noon sky check-in pays a fixed +3 (Bible v2). Chart-goal steps pay +10 via the calm milestone below.
+    const earn = 3;
     receipts.push({ id: `${seed}|wallet|earn`, date, item: EARN_LINE, shards: earn, reason: EARN_REASON });
     balance += earn;
     const at = noonOf(date, timeZone);
@@ -161,18 +159,6 @@ export function phoneLife(companion: Companion, roster: readonly Companion[], li
     if (Math.floor(calmProgress) > Math.floor(calmBefore)) {
       receipts.push({ id: `${seed}|wallet|bonus`, date, item: EARN_MILESTONE, shards: 10, reason: NOTE_DONE });
       balance += 10;
-    }
-    if (pickIndex(`${seed}|wallet|buy`, 6) === 0) {
-      const cost = 3 + pickIndex(`${seed}|wallet|cost`, 6);
-      if (balance >= cost) {
-        const list = RECEIPT_ITEMS[element];
-        const shared = partners.length > 0 && pickIndex(`${seed}|wallet|share`, 3) === 0;
-        const reason = shared
-          ? fill(RECEIPT_SHARED, { name: partners[pickIndex(`${seed}|wallet|who`, partners.length)] ?? "" })
-          : RECEIPT_REASONS[pickIndex(`${seed}|wallet|why`, RECEIPT_REASONS.length)] ?? RECEIPT_REASONS[0];
-        receipts.push({ id: `${seed}|wallet|buy`, date, item: list[pickIndex(`${seed}|wallet|item`, list.length)] ?? list[0] ?? "", shards: -cost, reason });
-        balance -= cost;
-      }
     }
   }
 

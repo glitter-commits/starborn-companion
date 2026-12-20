@@ -19,15 +19,15 @@ npm run build
 npm run preview
 ```
 
-`npm run build` writes the site to `dist/`. The chart, the week on the island, their phone, calls, and Sky & Room all run in the browser. Companions are saved in this browser only (`localStorage`). There is no account system and no paid API.
+`npm run build` writes the site to `dist/`. The chart, the week on the island, their phone, calls, and Sky & Room all run in the browser. Companions are saved in this browser only (`localStorage`). There is no account system.
 
-Friends is the one part that calls a server, and only after you choose it: sharing a companion, joining a circle, or using a recovery code. Those requests go to the same-origin `/api/v1/` routes (Cloudflare Pages Functions and D1, under `functions/api/v1/` and `wrangler.toml`). A plain static host still runs the hatchery. Sharing then says it is not available, and everything else still works. What a shared card contains is in `public/privacy.html`.
+A few features call the server, and each only when you use it: Friends (sharing a companion, joining a circle, or using a recovery code), call voices (the Starling's own lines go through the server to xAI, a paid API with daily and monthly limits), Save my Starling (a locked word-code backup), and Report a bug. The server also still accepts Rant at Ruby notes (the typed message only) from older versions; the current app no longer shows that card. Those requests go to the same-origin `/api/v1/` routes (Cloudflare Pages Functions and D1, under `functions/api/v1/` and `wrangler.toml`). Speech-to-text on calls uses the browser's or phone's own speech service, which may be Google's. A plain static host still runs the hatchery. Those features then say they are not available, and everything else still works. Exactly what each one sends and how long it is kept is in `public/privacy.html`.
 
 Screenshots in this README were taken from the built site. To take them again, run `npm run build`, then `npm run preview`, then `node scripts/capture.mjs` while the preview is on port 4173. That script needs Chrome and the `playwright-core` dev dependency.
 
 ## Install on Android
 
-The hatchery on the phone is the same site. Companions stay on the device. Friends, call voices, bug reports, and Rant at Ruby call the live site at `https://starborn-companion.pages.dev`.
+The hatchery on the phone is the same site. Companions stay on the device. Friends, call voices, Save my Starling and bug reports call the live site at `https://starborn-companion.pages.dev`.
 
 ### Add to Home screen
 
@@ -67,7 +67,7 @@ git push origin app-v0.1.0
 
 The same workflow can be run by hand from the Actions tab. A tag is what publishes the Release.
 
-Call uses the Android WebView's speech tools when the phone has them, and the typed call when it does not. Friends, voices, bug reports, and Rant at Ruby reach the live API once this server change is deployed to Cloudflare Pages. The app's origin is `https://localhost`, and the API allows that origin.
+Call uses the phone's own speech service (through @capacitor-community/speech-recognition) when the phone has one, and the typed call when it does not. Friends, voices, Save my Starling and bug reports reach the live API. The app's origin is `https://localhost`, and the API allows that origin.
 
 ## Is it fun before anything unlocks?
 
@@ -83,7 +83,7 @@ You can hatch more than one. They stay on this device unless you choose to share
 
 ## How the island lives without a server
 
-Every day is worked out on the device. The chart engine reads the real sky for noon in the companion's birth timezone. A seeded number from the companion's id and that local date picks which sentence is used, so opening the same day twice shows the same story. Nothing about the week is stored on a server. The week is replayed from the hatch time (separate from the birth moment), the last time you opened them, and the dates you chose to cheer. A returning save never replays more than 120 exact days; anything older is one quiet summary line. Old charts migrated from the first save start their story at the moment of migration, not at a birth year in the past. Friends, below, is the only path that sends anything off the device, and it stays off until you turn it on.
+Every day is worked out on the device. The chart engine reads the real sky for noon in the companion's birth timezone. A seeded number from the companion's id and that local date picks which sentence is used, so opening the same day twice shows the same story. Nothing about the week is stored on a server. The week is replayed from the hatch time (separate from the birth moment), the last time you opened them, and the dates you chose to cheer. A returning save never replays more than 120 exact days; anything older is one quiet summary line. Old charts migrated from the first save start their story at the moment of migration, not at a birth year in the past. Nothing about the week leaves the device. The features that do call the server (Friends, call voices, Save my Starling and bug reports) are listed near the top of this README and in `public/privacy.html`.
 
 ## The chart
 

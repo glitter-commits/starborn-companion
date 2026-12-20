@@ -175,3 +175,13 @@ export function mountRosterStrip(deps: RosterStripDeps): { render(): void } {
 
   return { render };
 }
+
+/**
+ * Where the Your Starlings strip sits (Ruby, 19/12/2026: the room goes first). While a Starling is open it sits right
+ * under the Sky & Room card; on the hatch form it sits above the page, as before. Moving the node keeps its listeners.
+ */
+export function placeRosterStrip(nav: HTMLElement, homeCard: HTMLElement, main: HTMLElement, inRoom: boolean): void {
+  if (inRoom) {
+    if (nav.previousElementSibling !== homeCard) homeCard.after(nav);
+  } else if (nav.nextElementSibling !== main) main.before(nav);
+}

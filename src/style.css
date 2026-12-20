@@ -385,11 +385,12 @@ input, select, textarea {
 
 @keyframes twinkle { from { opacity: 0.35; } to { opacity: 1; } }
 
-.layout { display: grid; gap: 16px; }
-/* Below 900px the stack adds nothing: Today's sky and the text stay plain items of the page grid, after the room and before the natal chart. */
-.today-stack { display: contents; }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+/* The room (Sky & Room card) is the first thing on load, above the companion card. */
+#homeCard { order: -1; }
+/* The room (Sky & Room card) is first in the page source, so it is the first thing on load. */
 
-.card, .letter {
+.card {
   border: 1px solid var(--line);
   border-radius: 16px;
   padding: 18px;
@@ -397,13 +398,6 @@ input, select, textarea {
 }
 
 .card { background: var(--panel); }
-
-.letter {
-  background: var(--field);
-  display: grid;
-  gap: 10px;
-  align-content: start;
-}
 
 .who-top {
   display: grid;
@@ -437,6 +431,25 @@ input, select, textarea {
   font-size: 18px;
   line-height: 1;
 }
+/* Sun, Moon and Rising glyphs take their sign's element colour. */
+.big3 div[data-element="fire"] { --el: #ff8a4c; }
+.big3 div[data-element="earth"] { --el: #8fcf6a; }
+.big3 div[data-element="air"] { --el: #f5e27a; }
+.big3 div[data-element="water"] { --el: #5fc8f0; }
+/* Each old WebView drops color-mix() lines, so a plain line sits before each one. */
+.big3 div[data-element] .glyph { color: var(--el); text-shadow: 0 0 10px var(--el); text-shadow: 0 0 10px color-mix(in srgb, var(--el) 55%, transparent); }
+.big3 div[data-element] { border-color: var(--line); border-color: color-mix(in srgb, var(--el) 45%, var(--line)); }
+/* The sign names (Libra, Capricorn...) and the From the chart labels take the same element colour. */
+.big3 div[data-element] b { color: var(--el); }
+.traits li[data-element="fire"] { --el: #ff8a4c; }
+.traits li[data-element="earth"] { --el: #8fcf6a; }
+.traits li[data-element="air"] { --el: #f5e27a; }
+.traits li[data-element="water"] { --el: #5fc8f0; }
+.traits li[data-element] .trait-label { color: var(--el); font-weight: 600; }
+:root[data-theme="light"] .big3 div[data-element="fire"], :root[data-theme="light"] .traits li[data-element="fire"] { --el: #d2521a; }
+:root[data-theme="light"] .big3 div[data-element="earth"], :root[data-theme="light"] .traits li[data-element="earth"] { --el: #3f8a2a; }
+:root[data-theme="light"] .big3 div[data-element="air"], :root[data-theme="light"] .traits li[data-element="air"] { --el: #a88400; }
+:root[data-theme="light"] .big3 div[data-element="water"], :root[data-theme="light"] .traits li[data-element="water"] { --el: #1f7fb0; }
 
 .big3 b {
   display: block;
@@ -465,6 +478,8 @@ input, select, textarea {
 }
 
 .section-title { font-size: 20px; }
+/* Card headings sit in the middle of their card (Today's sky, the week, From the chart, Natal chart, Sky & Room). */
+.card > .section-title, .home-head .section-title { text-align: center; }
 
 .daybar {
   display: flex;
@@ -475,6 +490,8 @@ input, select, textarea {
 }
 
 .daybar .field { flex: 1 1 150px; }
+/* When Today wraps onto its own line (phones), it sits in the middle, not hard left. */
+#todayBtn { margin-inline: auto; }
 
 .mood {
   margin: 12px 0 0;
@@ -499,17 +516,6 @@ input, select, textarea {
 }
 
 .diary { margin: 0; }
-
-.rant-card { display: grid; gap: 8px; align-content: start; }
-.rant-form { display: grid; gap: 10px; }
-.rant-form textarea { min-height: 120px; resize: vertical; }
-.rant-row { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
-.rant-status { flex: 1 1 auto; min-height: 1.4em; }
-.rant-status[data-state="error"] { color: var(--ember); font-weight: 600; }
-.rant-send { width: 44px; height: 44px; border-radius: 50%; padding: 0; color: var(--gold); }
-.rant-send svg { width: 22px; height: 22px; display: block; }
-.rant-sent { display: grid; gap: 10px; align-content: start; }
-.rant-sent p:focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }
 
 .diary .section-title:focus-visible {
   outline: 2px solid var(--ember);
@@ -537,51 +543,7 @@ input, select, textarea {
   color: var(--dim);
 }
 
-.goal-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 12px; }
-.goal-progress { margin: 0; color: var(--gold); font-weight: 600; font-size: 14px; }
-.milestone-trail {
-  list-style: none;
-  margin: 14px 0 0;
-  padding: 0 0 0 4px;
-  display: grid;
-  gap: 0;
-}
-.milestone-trail li {
-  display: grid;
-  grid-template-columns: 28px minmax(0, 1fr);
-  gap: 10px;
-  align-items: start;
-  position: relative;
-  padding: 0 0 14px;
-}
-.milestone-trail li:not(:last-child)::before {
-  content: "";
-  position: absolute;
-  left: 13px;
-  top: 22px;
-  bottom: 0;
-  width: 2px;
-  background: color-mix(in srgb, var(--gold) 45%, var(--line));
-}
-.milestone-mark { width: 22px; height: 22px; color: var(--line); margin-top: 1px; }
-.milestone-trail li[data-state="done"] .milestone-mark { color: var(--gold); }
-.milestone-trail li[data-state="done"] .milestone-label { color: var(--dim); }
-.milestone-trail li[data-state="now"] .milestone-mark { color: var(--ember); }
-.milestone-trail li[data-state="now"] .milestone-label { font-weight: 600; }
-.milestone-trail li[data-state="ahead"] .milestone-mark { color: color-mix(in srgb, var(--gold) 35%, var(--line)); }
-.cheer-button { gap: 8px; }
-.cheer-spark { width: 16px; height: 16px; flex: none; display: block; }
-.cheer-button[aria-pressed="true"] {
-  background: color-mix(in srgb, var(--gold) 18%, var(--panel));
-  color: var(--gold);
-  border-color: var(--gold);
-}
-.cheer-button.cheer-pop .cheer-spark { animation: cheer-pop 0.45s ease; }
-@keyframes cheer-pop {
-  40% { transform: scale(1.35) rotate(16deg); }
-  100% { transform: none; }
-}
-
+/* Goal card look (progress pill, milestone trail, cheer pill) lives in src/goalCard.css: it needs shadows and hover. */
 .celebration {
   margin-top: 12px;
   color: var(--ember);
@@ -605,59 +567,9 @@ input, select, textarea {
   font-weight: 700;
 }
 
-.letter.text-phone {
-  container-type: inline-size;
-  background: transparent;
-  border: 0;
-  padding: 0;
-}
-.text-phone-row {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 18px;
-  width: 100%;
-}
-.text-phone-aside {
-  display: grid;
-  justify-items: center;
-  gap: 1.75rem;
-  max-width: 16rem;
-  text-align: center;
-}
-.text-phone-why { display: grid; justify-items: center; gap: 0.35rem; }
-.text-phone-kicker,
-.letter.text-phone .why {
-  margin: 0;
-  color: var(--ink);
-  font-weight: 700;
-  font-size: 1.35rem;
-  line-height: 1.25;
-  font-style: normal;
-}
-.text-phone-kicker {
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.2em;
-}
-.letter.text-phone .character {
-  margin: 0;
-  width: auto;
-  color: color-mix(in srgb, var(--ink) 88%, transparent);
-  font-weight: 400;
-  font-style: italic;
-  font-size: 1.2rem;
-  line-height: 1.35;
-}
-@container (min-width: 520px) {
-  .text-phone-row { flex-direction: row; align-items: center; justify-content: center; gap: 20px; }
-  .text-phone-aside { order: -1; flex: 1 1 0; min-width: 0; }
-  .text-phone-device { flex: 0 0 auto; }
-}
-
 /* Hatch another and Let them go: a pair, still the app's gold and ember, set apart from the plain outline buttons. */
 .star-button { gap: 8px; }
-.star-button-icon { width: 16px; height: 16px; flex: none; display: block; }
+.star-button-icon { width: 28px; height: 28px; flex: none; display: block; }
 .star-button-hatch {
   border-color: color-mix(in srgb, var(--gold) 72%, white);
   background:
@@ -763,7 +675,7 @@ input, select, textarea {
 }
 
 @media (forced-colors: active) {
-  button, input, select, .card, .letter, .letgo-panel { border: 1px solid ButtonText; }
+  button, input, select, .card, .letgo-panel { border: 1px solid ButtonText; }
   .star-button-hatch, .letgo-confirm { background: ButtonFace; color: ButtonText; }
   .letgo-dialog::backdrop { background: Canvas; }
 }
@@ -771,37 +683,72 @@ input, select, textarea {
 /* Phase 3A: their phone. The frame is the only 28px radius in the app (D2). */
 .phone-entry { margin-top: 14px; }
 
-/* Option B dock: one gold-rimmed floating pill, clear of the home indicator. No shadow (D2). */
+/* The phone button is a little phone (19/12/2026, Ruby: "more noticeably a phone"): a gold-rimmed handset
+   floating bottom right, with a glowing screen showing the time, a star and "<Name>'s Phone". No shadow (D2). */
 .phone-dock-pill {
   position: fixed;
-  left: 50%;
-  transform: translateX(-50%);
+  right: calc(14px + env(safe-area-inset-right, 0px));
   bottom: calc(14px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
   z-index: 4;
-  display: inline-flex;
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 8px;
-  min-height: 52px;
-  max-width: calc(100vw - 24px);
-  padding: 8px 18px;
+  gap: 5px;
+  width: 78px;
+  height: 134px;
+  padding: 7px 6px 6px;
   border: 2px solid var(--gold);
-  border-radius: 999px;
-  background: var(--pill-bg);
+  border-radius: 20px;
+  background: #120a1c;
   color: var(--gold);
   font-weight: 700;
-  letter-spacing: 0.01em;
-  line-height: 1.2;
+  line-height: 1.15;
+  cursor: pointer;
+}
+.phone-dock-pill:focus-visible .phone-mini-screen { filter: brightness(1.18); }
+.phone-mini-speaker { flex: none; width: 22px; height: 4px; border-radius: 4px; background: rgba(228, 211, 174, 0.45); }
+.phone-mini-screen {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 4px 3px;
+  border-radius: 11px;
+  background: radial-gradient(circle at 50% 30%, #6a3fa8 0%, #3a2163 55%, #21123c 100%);
+  color: #fff3d6;
+  overflow: hidden;
+}
+.phone-mini-time { font-size: 15px; letter-spacing: 0.02em; font-variant-numeric: tabular-nums; }
+.phone-mini-time:empty { display: none; }
+.phone-mini-home { flex: none; width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid rgba(228, 211, 174, 0.6); }
+
+/* Tucked while the page scrolls down (tuckDockOnScroll in phoneUi.ts); back on scroll up. */
+.phone-dock-pill { transition: opacity 0.2s ease, transform 0.2s ease; }
+.phone-dock-pill.phone-dock-tucked { opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .phone-dock-pill { transition: none; } }
+
+.phone-dock-icon { width: 22px; height: 22px; flex: none; }
+.phone-dock-icon-star { fill: var(--gold); }
+
+.phone-dock-label {
+  max-width: 100%;
+  font-size: 10.5px;
+  text-align: center;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
 }
 
-.phone-dock-icon { width: 30px; height: 30px; flex: none; }
-.phone-dock-icon-body { fill: currentColor; }
-.phone-dock-icon-screen { fill: var(--pill-bg); }
-.phone-dock-icon-star { fill: currentColor; }
-.phone-dock-icon-speaker, .phone-dock-icon-home { fill: var(--pill-bg); }
-
-.phone-dock-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
 .phone-dock-badge {
+  position: absolute;
+  top: -8px;
+  right: -8px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -816,6 +763,17 @@ input, select, textarea {
   line-height: 1;
 }
 
+/* On the Islands tab the little phone gets smaller so it stays clear of the island buttons. */
+body:has(#islandsTab[aria-pressed="true"]) .phone-dock-pill {
+  width: 60px;
+  height: 104px;
+  border-radius: 16px;
+}
+body:has(#islandsTab[aria-pressed="true"]) .phone-mini-time { font-size: 12px; }
+body:has(#islandsTab[aria-pressed="true"]) .phone-dock-label { display: none; }
+
+/* The Starling page scrolls under the floating Phone pill, so its last row of buttons gets room above the pill. */
+body:has(#companion:not([hidden])) #companion { padding-bottom: calc(96px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))); }
 /* Keep the footer reachable clear of the floating pill while a Starling is showing. */
 body:has(#companion:not([hidden])) .site-footer {
   padding-bottom: calc(88px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
@@ -910,7 +868,7 @@ body:has(#companion:not([hidden])) .site-footer {
 
 .phone-date { font-family: Cinzel, Georgia, serif; }
 
-.phone-count { font-weight: 600; margin-top: 6px; background: var(--field); padding: 2px 10px; border-radius: 8px; }
+.phone-count { font-weight: 600; margin-top: 6px; background: var(--field); padding: 2px 10px; }
 
 .phone-notes-list, .phone-list, .phone-apps, .phone-photos, .phone-chips {
   list-style: none;
@@ -1103,7 +1061,7 @@ span.phone-day[data-marked="true"] { border: 1px dashed var(--line); }
   pointer-events: none;
 }
 /* Flat view is a mode switch beside the two tabs, not a third tab: smaller, dashed, pushed right, with an on/off dot. */
-.home-tabs #homeFlat {
+.home-nav #homeFlat {
   margin-left: auto;
   gap: 8px;
   padding-inline: 14px;
@@ -1114,7 +1072,7 @@ span.phone-day[data-marked="true"] { border: 1px dashed var(--line); }
   display: inline-flex;
   align-items: center;
 }
-.home-tabs #homeFlat::before {
+.home-nav #homeFlat::before {
   content: "";
   width: 12px;
   height: 12px;
@@ -1123,12 +1081,12 @@ span.phone-day[data-marked="true"] { border: 1px dashed var(--line); }
   background: transparent;
   flex: none;
 }
-.home-tabs #homeFlat[aria-pressed="true"] {
+.home-nav #homeFlat[aria-pressed="true"] {
   background: color-mix(in srgb, var(--gold) 14%, transparent);
   border-style: solid;
   color: var(--ink);
 }
-.home-tabs #homeFlat[aria-pressed="true"]::before { background: var(--gold); }
+.home-nav #homeFlat[aria-pressed="true"]::before { background: var(--gold); }
 .globe-labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 .globe-label {
   position: absolute;
@@ -1192,12 +1150,14 @@ summary.shade-title { min-height: 44px; display: flex; align-items: center; curs
 .charm-choice[aria-pressed="true"] { border: 2px solid var(--gold); background: var(--field); }
 .charm-icon { display: block; width: 44px; height: 44px; }
 img.charm-icon-painted { width: 48px; height: 48px; object-fit: contain; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.25)); }
-.outfit-preview { display: grid; justify-items: center; gap: 2px; margin: 0; padding: 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--field); width: fit-content; }
+.outfit-preview { display: grid; justify-items: center; gap: 2px; margin: 0; padding: 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--field); width: fit-content; justify-self: center; }
 .outfit-preview-img { display: block; width: 132px; height: auto; aspect-ratio: 265 / 281; object-fit: contain; }
 .charm-all > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--gold); font-weight: 600; }
 .charm-all-sign { display: grid; gap: 4px; margin: 6px 0; }
 .home-side { display: grid; gap: 10px; align-content: start; min-width: 0; }
 .home-facts { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
+.home-goal-prop:has(.home-goal-art) { display: flex; align-items: center; gap: 8px; }
+.home-goal-art { width: 48px; height: 48px; object-fit: contain; flex: none; }
 .home-globe-title { font-size: 18px; color: var(--gold); }
 .home-list-title { font-size: 14px; font-family: Inter, sans-serif; color: var(--dim); text-transform: uppercase; letter-spacing: 0.12em; margin: 4px 0 0; }
 .home-legend { display: flex; align-items: center; gap: 8px; font-weight: 600; }
@@ -1224,49 +1184,28 @@ img.charm-icon-painted { width: 48px; height: 48px; object-fit: contain; filter:
 .phone-more { text-align: center; }
 .phone-latest { display: grid; gap: 4px; margin-top: 4px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; }
 .phone-latest-thumb { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 10px; align-items: center; min-height: 44px; padding: 6px; border: 1px solid var(--line); border-radius: 12px; background: transparent; text-align: left; }
-.phone-latest-thumb svg { width: 100%; height: auto; display: block; border-radius: 8px; }
+.phone-latest-thumb svg { width: 100%; height: auto; display: block; }
 
 @media (min-width: 900px) {
-  .home-card { grid-area: home; align-self: start; }
-  /* Profile, From the chart, and the natal chart stack in the left column. Sky & Room
-     fills the right column beside those three. The week sits under the room, beside
-     today's sky and the text, and scrolls inside itself when the days pile up.
-     The goal and the hatch buttons stay on the left, with Rant at Ruby beside them.
-     Phones keep page order. */
-  .layout {
-    grid-template-areas:
-      "who home"
-      "traits home"
-      "wheel home"
-      "today diary"
-      "goal rant"
-      "actions rant";
-    grid-template-rows: auto auto minmax(auto, 1fr) auto auto auto;
+  /* Balanced columns keep short web panels from leaving a tall empty track on the companion page. */
+  #companion.layout { display: block; column-count: 2; column-gap: 16px; column-fill: balance; }
+  #companion.layout > #homeCard { column-span: all; }
+  #companion > :not(#phoneBtn) {
+    width: 100%;
+    margin: 0 0 16px;
+    break-inside: avoid;
   }
-  .who { grid-area: who; }
-  .traits-card { grid-area: traits; }
-  .wheel-card {
-    grid-area: wheel;
-    align-self: start;
-    min-width: 0;
-  }
-  .today-stack { grid-area: today; display: grid; gap: 16px; align-content: start; }
-  .diary { grid-area: diary; align-self: start; }
-  #goalCard { grid-area: goal; }
-  .actions { grid-area: actions; align-self: end; }
-  .rant-card { grid-area: rant; align-self: stretch; }
   /* Half the page is too narrow for the room and its side panel side by side: the panel goes under the room. */
   .home-body { grid-template-columns: minmax(0, 1fr); align-items: start; }
   .home-stage { aspect-ratio: 5 / 4; }
-  /* The room stays in view while the player scrolls the long Colours picker. Sticky needs no clipped ancestor; none of the parents clip. */
-  .home-stage { position: sticky; top: 16px; align-self: start; }
+  /* The side panel sits under the room here, so the room scrolls with the page. */
 }
 
 /* Phase 3C: Live Voice Call. Reuses the phone frame (28px radius) and the existing variables. */
 .phone-bar #callClose { grid-column: 3; }
 .call-screen { display: flex; flex-direction: column; gap: 12px; overflow-y: auto; }
 .call-screen > * { flex: 0 0 auto; }
-.call-screen[data-phase="live"] .call-portrait { width: 72px; height: 72px; margin-bottom: 2px; }
+.call-screen[data-phase="live"] .call-portrait { width: clamp(82px, 15dvh, 132px); height: auto; aspect-ratio: 1; margin-bottom: 2px; }
 .call-top { display: grid; justify-items: center; gap: 4px; text-align: center; }
 .call-portrait {
   width: 112px;
@@ -1277,7 +1216,39 @@ img.charm-icon-painted { width: 48px; height: 48px; object-fit: contain; filter:
   margin-bottom: 6px;
 }
 .call-portrait svg { width: 100%; height: 100%; display: block; }
-.call-portrait[data-speaker="speaking"] { border-color: var(--gold); animation: call-pulse 1.4s ease-in-out infinite; }
+.call-portrait { position: relative; background: radial-gradient(circle at 50% 58%, #754881, #241332 70%); }
+.call-face { position: absolute; inset: 8%; transform-origin: 50% 85%; }
+.call-face img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.call-blink { opacity: 0; }
+.call-portrait[data-speaker="speaking"] { border-color: var(--gold); outline: 2px solid #ffc76655; outline-offset: 2px; }
+.call-portrait[data-speaker="thinking"] { border-color: #cba1ff; }
+.call-mouth { position: absolute; left: var(--mx); top: var(--my); width: 10%; height: 6%; transform: translate(-50%, -50%); border-radius: 20% 20% 60% 60%; background: radial-gradient(ellipse at 50% 115%, #f09392 38%, #481d30 45%); opacity: 0; }
+.call-face[data-sign="pisces"] { --mx: 69%; --my: 77%; }
+.call-face[data-sign="leo"] { --mx: 61%; --my: 70%; }
+.call-face[data-sign="gemini"] { --mx: 57%; --my: 84%; }
+.call-face[data-sign="cancer"] { --mx: 59%; --my: 83%; }
+.call-face[data-sign="virgo"] { --mx: 60%; --my: 72%; }
+.call-face[data-sign="libra"] { --mx: 61%; --my: 74%; }
+.call-face[data-sign="scorpio"] { --mx: 59%; --my: 85%; }
+.call-face[data-sign="capricorn"] { --mx: 62%; --my: 82%; }
+.call-face[data-sign="aquarius"] { --mx: 60%; --my: 84%; }
+.call-face:is([data-sign="aries"], [data-sign="taurus"], [data-sign="sagittarius"]) .call-mouth { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .call-face.can-blink .call-blink { animation: call-blink 4.7s steps(1) infinite; }
+  .call-face.can-blink img:first-child { animation: call-eyes 4.7s steps(1) infinite; }
+  .call-portrait[data-speaker="listening"] .call-face { transform: rotate(-7deg) scale(1.05); }
+  .call-portrait[data-speaker="thinking"] .call-face { transform: rotate(7deg) translateY(-3%); }
+  .call-portrait[data-speaker="speaking"] .call-face { animation: call-pulse 1s ease-in-out infinite; }
+  .call-portrait[data-speaker="speaking"] .call-mouth { animation: call-syllables .64s ease-in-out infinite; }
+  .call-face { transition: transform .22s ease; }
+}
+@keyframes call-blink { 0%, 97%, 100% { opacity: 0; } 94% { opacity: 1; } }
+@keyframes call-eyes { 0%, 97%, 100% { opacity: 1; } 94% { opacity: 0; } }
+@keyframes call-syllables {
+  0%, 37%, 68%, 100% { opacity: 0; transform: translate(-50%, -50%) scaleY(.1); }
+  17%, 83% { opacity: 1; transform: translate(-50%, -50%); }
+  52% { opacity: 1; transform: translate(-50%, -50%) scaleY(.6); }
+}
 .call-portrait[data-speaker="listening"] { border-color: var(--ember); }
 @keyframes call-pulse { 50% { transform: scale(1.05); } }
 .call-name { font-size: 22px; color: var(--gold); }
@@ -1298,6 +1269,9 @@ img.charm-icon-painted { width: 48px; height: 48px; object-fit: contain; filter:
 .call-notice-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
 .call-notice-buttons .button { flex: 1 1 140px; }
 .call-caption { font-size: 17px; max-height: 7.5em; overflow-y: auto; }
+.call-choices, .call-playback { display: flex; flex-wrap: wrap; gap: 8px; }
+.call-choices button, .call-playback button { min-height: 44px; flex: 1 1 auto; white-space: normal; }
+.call-playback button { font-size: 14px; padding-inline: 8px; }
 .call-screen > .call-transcript { flex: 1 1 170px; min-height: 170px; display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 12px; padding: 0 12px 12px; background: var(--panel); }
 .call-screen > .call-transcript[data-open="false"] { flex: 0 0 auto; min-height: 0; padding-bottom: 0; }
 .call-transcript-toggle { min-height: 44px; display: flex; align-items: center; padding: 0; border: 0; background: transparent; color: var(--gold); font-weight: 600; text-align: left; }
@@ -1313,11 +1287,35 @@ img.charm-icon-painted { width: 48px; height: 48px; object-fit: contain; filter:
   border-radius: 16px 16px 4px 16px;
   padding: 12px 14px;
 }
+.call-them {
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--gold) 12%, var(--panel));
+  color: var(--ink);
+  border-radius: 16px 16px 16px 4px;
+  padding: 12px 14px;
+}
+.call-dots { letter-spacing: 2px; color: var(--dim); animation: call-dots 1.1s ease-in-out infinite; }
+@keyframes call-dots { 50% { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) { .call-dots { animation: none; } }
+.call-chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+.call-chips[hidden] { display: none; }
+.call-chip { flex: 0 0 auto; min-height: 40px; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--gold); background: transparent; color: var(--gold); font: inherit; font-size: 15px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.call-chip:disabled { opacity: 0.5; }
 .call-dock { display: grid; gap: 8px; padding: 10px 14px 14px; border-top: 1px solid var(--line); }
 .call-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
 .call-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
 .call-row .button[aria-pressed="true"]#callTalk { background: var(--ember); color: var(--on-ember); border-color: var(--ember); }
 .call-hint { text-align: center; min-height: 0; }
+.call-hint:empty { display: none; }
+@media (max-height: 850px), (max-width: 480px) {
+  .call-screen[data-phase="live"] { gap: 8px; padding-block: 10px; }
+  .call-screen[data-phase="live"] .call-vibe { display: none; }
+  .call-screen[data-phase="live"] .call-portrait { width: clamp(76px, 13dvh, 110px); }
+  .call-screen[data-phase="live"] .call-top { gap: 2px; }
+  .call-row .button, .call-choices .button { font-size: 14px; padding-inline: 9px; min-height: 44px; }
+  .call-row { gap: 6px; }
+  .call-dock { padding: 8px 10px; }
+}
 @media (forced-colors: active) {
   .call-notice, .call-transcript, .call-you { border: 1px solid ButtonText; }
 }
@@ -1372,6 +1370,23 @@ img.pr-held[hidden] { display: none; }
   animation: pr-mote-float 7s ease-in-out infinite alternate;
 }
 @keyframes pr-mote-float { from { transform: translate(0, 0); opacity: 0.25; } to { transform: translate(0.8cqw, -1.6cqw); opacity: 0.9; } }
+/* Elemental Room Auras (earned with three island coins of one element). A soft wash of colour over the room,
+   and the floor ring and motes take the element's colour. Still under reduced motion. */
+.pr-frame[data-aura] .pr-inner::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen;
+  background: radial-gradient(ellipse at 50% 78%, var(--aura-a) 0%, var(--aura-b) 38%, transparent 72%);
+  animation: pr-aura-breathe 6s ease-in-out infinite alternate;
+}
+.pr-frame[data-aura="fire"] { --aura-a: rgba(255, 140, 60, 0.42); --aura-b: rgba(255, 80, 40, 0.16); --aura-ring: #ff9a4a; }
+.pr-frame[data-aura="earth"] { --aura-a: rgba(140, 210, 110, 0.38); --aura-b: rgba(90, 150, 70, 0.15); --aura-ring: #9fd67a; }
+.pr-frame[data-aura="air"] { --aura-a: rgba(235, 225, 255, 0.4); --aura-b: rgba(190, 170, 255, 0.16); --aura-ring: #e3d8ff; }
+.pr-frame[data-aura="water"] { --aura-a: rgba(90, 190, 255, 0.4); --aura-b: rgba(60, 110, 230, 0.16); --aura-ring: #7fd0ff; }
+.pr-frame[data-aura] .pr-glow::before { border-color: var(--aura-ring); filter: drop-shadow(0 0 1cqw var(--aura-ring)); }
+.pr-frame[data-aura] .pr-glow-mote { background: radial-gradient(circle, #fff 0%, var(--aura-ring) 45%, transparent 75%); width: 1.2cqw; height: 1.2cqw; }
+@keyframes pr-aura-breathe { from { opacity: 0.65; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .pr-frame[data-aura] .pr-inner::after { animation: none; } }
+/* Luminous Rising Pin: the Rising charm takes a mother-of-pearl glow. */
+.pr-frame[data-rising-pin] .pr-sprite-charm { filter: drop-shadow(0 0 0.7cqw rgba(235, 250, 255, 0.95)) drop-shadow(0 0 1.6cqw rgba(190, 225, 255, 0.6)); }
 .pilot-group { display: grid; gap: 8px; padding: 8px 0; border-top: 1px dashed var(--line); border-bottom: 1px dashed var(--line); }
 
 
@@ -1475,7 +1490,10 @@ img.pr-held[hidden] { display: none; }
   padding: 14px 16px;
   overflow: hidden;
   border-radius: 16px;
-  border: 1px solid color-mix(in srgb, var(--gold) 58%, var(--line));
+  /* Plain fallbacks first: older Android WebViews (pre-Chrome 111) drop color-mix() rules, which left the card with no edge. */
+  border: 2px solid var(--gold);
+  border: 2px solid color-mix(in srgb, var(--gold) 70%, var(--line));
+  background: linear-gradient(155deg, var(--panel-soft), var(--panel));
   background:
     radial-gradient(ellipse 70% 140% at 0% 50%, color-mix(in srgb, var(--gold) 24%, transparent), transparent 62%),
     radial-gradient(ellipse 46% 90% at 100% 0%, color-mix(in srgb, var(--ember) 16%, transparent), transparent 58%),
@@ -1529,13 +1547,23 @@ img.pr-held[hidden] { display: none; }
 }
 
 .islands-teaser-action {
-  margin-top: 6px;
+  /* A real button pill so the card reads as tappable, not as more text. */
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  margin-top: 10px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--gold);
+  color: var(--on-gold);
   font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
+  font-weight: 700;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--gold);
 }
+.islands-teaser-action::after { content: "\2192"; font-size: 16px; line-height: 1; }
 
 .islands-teaser:focus-visible {
   outline: 2px solid var(--ember);
@@ -1578,6 +1606,7 @@ img.pr-held[hidden] { display: none; }
   justify-self: start;
   padding: 4px 10px;
   border-radius: 999px;
+  background: var(--gold);
   background: color-mix(in srgb, var(--ink) 82%, var(--gold));
   color: var(--on-gold);
   font-family: Inter, "Segoe UI", sans-serif;
@@ -1592,6 +1621,7 @@ img.pr-held[hidden] { display: none; }
   letter-spacing: -0.03em;
   font-size: clamp(26px, 4.5vw, 36px);
   line-height: 1.05;
+  color: var(--gold);
   color: color-mix(in srgb, var(--ink) 78%, var(--gold));
 }
 
@@ -1614,9 +1644,12 @@ img.pr-held[hidden] { display: none; }
   align-content: start;
   min-width: 0;
   padding: 18px 18px 16px;
+  border: 2px solid var(--line);
   border: 2px solid color-mix(in srgb, var(--on-gold) 18%, var(--line));
   border-radius: 26px;
   color: var(--on-gold);
+  /* Plain paper first: older Android WebViews drop color-mix(), which left dark text on the dark page. */
+  background: var(--sticker-paper);
   background: color-mix(in srgb, var(--ink) 86%, var(--panel-soft));
 }
 .coming-soon-card:nth-child(6n + 1) { background: color-mix(in srgb, var(--ink) 78%, var(--gold)); transform: rotate(-1.1deg); }
@@ -1630,6 +1663,7 @@ img.pr-held[hidden] { display: none; }
   width: 42px;
   height: 42px;
   display: block;
+  color: var(--on-gold);
   color: color-mix(in srgb, var(--on-gold) 78%, var(--gold));
 }
 
@@ -1640,6 +1674,7 @@ img.pr-held[hidden] { display: none; }
   margin: 0;
   padding: 3px 8px;
   border-radius: 999px;
+  background: var(--gold);
   background: color-mix(in srgb, var(--gold) 72%, var(--ink));
   color: var(--on-gold);
   font-family: Inter, "Segoe UI", sans-serif;
@@ -1662,6 +1697,7 @@ img.pr-held[hidden] { display: none; }
 
 .coming-soon-card p:not(.coming-soon-index) {
   margin: 0;
+  color: var(--on-gold);
   color: color-mix(in srgb, var(--on-gold) 82%, var(--dim));
 }
 
@@ -1680,7 +1716,7 @@ img.pr-held[hidden] { display: none; }
 .shade-groups { display: contents; }
 
 /* ---------- Report a bug: a quiet footer link and a small gentle form ---------- */
-.site-footer .footer-link {
+.site-footer .footer-link, .restore-hint .footer-link {
   min-height: 44px;
   padding: 0;
   border: 0;
@@ -1692,7 +1728,7 @@ img.pr-held[hidden] { display: none; }
   align-items: center;
   cursor: pointer;
 }
-.site-footer .footer-link:focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }
+.site-footer .footer-link:focus-visible, .restore-hint .footer-link:focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }
 
 .bug-dialog {
   width: min(520px, calc(100% - 24px));
@@ -1715,3 +1751,178 @@ img.pr-held[hidden] { display: none; }
 .bug-form .field .hint { font-weight: 400; }
 .bug-thanks { margin: 0; font-size: 17px; }
 .bug-done .button { justify-self: start; }
+
+/* "Save my Starling" word-code backup panel (src/backup/backupUi.ts). Reuses the bug dialog frame. */
+.backup-body { max-height: min(86vh, 760px); overflow-y: auto; }
+.backup-explain { display: grid; gap: 8px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; }
+.backup-explain p { font-size: 16px; line-height: 1.5; }
+.backup-section { display: grid; gap: 10px; justify-items: start; }
+.backup-subtitle { margin: 0; font-size: 17px; color: var(--gold); }
+.backup-status { font-size: 16px; }
+.backup-status:empty { display: none; }
+.backup-code, .backup-confirm { display: grid; gap: 10px; justify-items: start; width: 100%; }
+.backup-code[hidden], .backup-confirm[hidden] { display: none; }
+.backup-words { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; counter-reset: word; }
+.backup-words li { counter-increment: word; padding: 8px 14px; border: 1.5px solid var(--gold); border-radius: 999px; font-size: 20px; font-weight: 600; letter-spacing: 0.02em; }
+.backup-words li::before { content: counter(word) ". "; font-size: 14px; font-weight: 400; opacity: 0.8; }
+.backup-restore { display: grid; gap: 10px; width: 100%; }
+.backup-restore input { font-size: 18px; }
+.restore-hint { margin-top: 14px; }
+.restore-hint .footer-link { min-height: 44px; text-decoration: underline; text-align: left; }
+
+/* Compact Sky & Room controls above the roster; the hatchery never shows companion controls. */
+.home-nav { display: none; width: min(1120px, calc(100% - 32px)); margin: 10px auto; padding: 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); gap: 6px; }
+body:has(#main:not([hidden]) #companion:not([hidden])) .home-nav { display: grid; }
+.home-nav-sky { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.home-nav .tonights-sky { flex: 1 1 0; min-width: 0; padding: 4px 6px; gap: 4px; border: 0; background: transparent; flex-wrap: nowrap; }
+.home-nav .tonights-sky .ts-art { width: 26px; height: 26px; }
+.home-nav .tonights-sky .ts-moon-art { width: 24px; height: 24px; }
+.home-nav .tonights-sky .ts-text { flex: 1 1 auto; gap: 0; }
+.home-nav .tonights-sky .ts-label { font-size: 11px; }
+.home-nav .tonights-sky .ts-lines, .home-nav .tonights-sky .ts-note { font-size: 13px; line-height: 1.3; }
+.home-nav .tonights-sky .ts-keepsakes { flex-basis: auto; gap: 2px; margin-left: auto; }
+.home-nav .tonights-sky .ts-keepsake { width: 24px; height: 24px; }
+.home-nav .home-tabs { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 4px; }
+.home-nav .home-tabs .button[data-home-view] { min-width: 0; padding: 4px; font-size: 13px; white-space: normal; min-height: 44px; line-height: 1.2; }
+.home-nav #homeFlat { flex: 0 0 auto; padding: 4px 6px; font-size: 12px; min-height: 44px; gap: 4px; white-space: normal; max-width: 76px; }
+.home-nav #homeFlat::before { width: 10px; height: 10px; }
+@media (max-width: 360px) { .home-nav .tonights-sky { flex-wrap: wrap; } .home-nav .tonights-sky .ts-keepsakes { flex-basis: 100%; justify-content: flex-start; } }
+
+/* Picture cards for the Sky & Room hub (Option C): big art over a label. The Islands portal is unchanged. */
+.home-hub:has(.hub-pic) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.hub-pic { display: flex; flex-direction: column; align-items: center; gap: 8px; min-height: 0; padding: 12px 6px; border-radius: 16px; font-size: 13px; text-align: center; line-height: 1.2; }
+.hub-art { width: 64px; height: 64px; object-fit: contain; }
+
+/* Picture buttons for Call, Friends and the Sky & Room tabs (Option C style). The Islands tab and portal are unchanged. */
+.pic-btn { display: inline-flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 8px; border-radius: 16px; font-size: 13px; line-height: 1.2; }
+.pic-art { width: 56px; height: 56px; object-fit: contain; }
+.form-actions.phone-entry:has(.pic-btn) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.home-tabs:has(.pic-btn) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.home-tabs:has(.pic-btn) #islandsTab { grid-column: 1 / -1; }
+/* Inventory tab (20/12/2026, Ruby picked option C): opens the Inventory pop-up from any screen. Four picture tabs in a row. */
+.home-tabs:has(#inventoryTab) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.home-tabs #inventoryTab { min-width: 0; }
+
+/* Desktop sidebar (19/12/2026, Ruby: "use sidebars for desktop"). From 1000px wide, the Sky & Room
+   controls move into a sticky left sidebar and the room is sized to fit the window. Below 1000px
+   (phones, tablets) nothing here applies, so the phone layout is unchanged. */
+@media (min-width: 1000px) {
+  body:has(.home-nav:not([hidden])):has(#main:not([hidden]) #companion:not([hidden])) {
+    display: grid;
+    grid-template-columns: 232px minmax(0, 1fr);
+    column-gap: 24px;
+    align-content: start;
+    width: min(1440px, 100%);
+    margin-inline: auto;
+    padding-inline: 24px;
+    --side-left: max(24px, calc((100vw - 1440px) / 2 + 24px));
+  }
+  body:has(#main:not([hidden]) #companion:not([hidden])) > * { grid-column: 2; }
+  body:has(#main:not([hidden]) #companion:not([hidden])) > .site-header,
+  body:has(#main:not([hidden]) #companion:not([hidden])) > main,
+  body:has(#main:not([hidden]) #companion:not([hidden])) > .site-footer { width: auto; margin-inline: 0; }
+  body:has(#main:not([hidden]) #companion:not([hidden])) > .home-nav {
+    grid-column: 1;
+    grid-row: 1 / span 40;
+    align-self: start;
+    position: sticky;
+    top: 16px;
+    width: auto;
+    margin: 18px 0 0;
+    padding: 10px;
+    gap: 10px;
+    max-height: calc(100vh - 32px);
+    overflow-y: auto;
+  }
+  .home-nav .home-nav-sky { flex-direction: column; align-items: stretch; }
+  .home-nav .tonights-sky { flex-wrap: wrap; padding: 8px; }
+  .home-nav .tonights-sky .ts-keepsakes { flex-basis: 100%; justify-content: flex-start; margin-left: 0; }
+  .home-nav #homeFlat { max-width: none; width: 100%; justify-content: center; }
+  .home-nav .home-tabs, .home-tabs:has(.pic-btn), .home-tabs:has(#inventoryTab) { grid-template-columns: 1fr; gap: 8px; }
+  .home-tabs:has(.pic-btn) #islandsTab { grid-column: auto; }
+  .home-nav .home-tabs .button[data-home-view], .home-nav .home-tabs #inventoryTab {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 12px;
+    padding: 8px 12px;
+    font-size: 15px;
+    text-align: left;
+  }
+  .home-nav .home-tabs .button[data-home-view] .pic-art, .home-nav .home-tabs #inventoryTab .pic-art { width: 44px; height: 44px; flex: 0 0 44px; }
+  /* Islands gets a picture here too, like the other three (a pseudo-element, so the phone bar stays text only). */
+  .home-nav .home-tabs #islandsTab { display: inline-flex; align-items: center; }
+  .home-nav .home-tabs #islandsTab::before {
+    content: "";
+    flex: 0 0 44px;
+    height: 44px;
+    background: url("/icons/phone/star-swirl-128.webp") center / contain no-repeat;
+  }
+  /* Moved in by src/room/desktopSide.ts: the Islands portal card, Dress them, and the three hub cards. */
+  .home-nav .side-extra { display: grid; gap: 8px; }
+  .home-nav .side-extra .islands-teaser { padding: 10px 12px; gap: 10px; }
+  .home-nav .side-extra .islands-teaser-sky { width: 44px; height: 44px; }
+  .home-nav .side-extra .islands-teaser-line { display: none; }
+  .home-nav .side-extra .shade-picker { padding: 8px 12px; border-color: var(--gold); border-radius: 16px; }
+  /* Same look as the other sidebar rows: picture, then a bold label. */
+  .home-nav .side-extra summary.shade-title { text-transform: none; letter-spacing: 0; font-size: 15px; font-weight: 700; }
+  .home-nav .side-extra .side-picker:empty { display: none; }
+  .home-nav .side-extra .home-hub:has(.hub-pic) { grid-template-columns: 1fr; gap: 8px; }
+  .home-nav .side-extra .hub-pic { flex-direction: row; justify-content: flex-start; gap: 12px; padding: 8px 12px; font-size: 15px; text-align: left; }
+  .home-nav .side-extra .hub-art { width: 44px; height: 44px; }
+  /* Leave room at the foot of the sidebar for the Phone pill. */
+  body:has(#main:not([hidden]) #companion:not([hidden])) > .home-nav { max-height: calc(100vh - 170px); }
+  /* The room fits the window: no scrolling just to see all of it. */
+  .home-stage[data-pilot="true"] {
+    width: min(100%, calc((100vh - 240px) * 4 / 3));
+    justify-self: center;
+  }
+  /* The little phone sits at the foot of the sidebar, off the room art. */
+  .phone-dock-pill,
+  body:has(#islandsTab[aria-pressed="true"]) .phone-dock-pill {
+    left: var(--side-left, 24px);
+    right: auto;
+  }
+}
+
+/* Dress them, quicker to scan (19/12/2026): each choice is a small picture tile, the icon drawn in the
+   theme's gold with a CSS mask so the buttons' text and tests stay the same. Same on phone and desktop. */
+summary.shade-title { gap: 10px; }
+summary.shade-title::before {
+  content: "";
+  flex: 0 0 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: var(--field) url("/icons/phone/star-moon-128.webp") center / contain no-repeat;
+}
+.mode-row:has(> [data-mode="head"], > [data-mode="body"]) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.mode-row:has(> [data-source]) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.mode-choice[data-mode="head"], .mode-choice[data-mode="body"], .mode-choice[data-source] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+  min-height: 64px;
+  padding: 8px 4px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  line-height: 1.15;
+}
+.mode-choice[data-mode="head"]::before, .mode-choice[data-mode="body"]::before, .mode-choice[data-source]::before {
+  content: "";
+  width: 26px;
+  height: 26px;
+  background: var(--gold);
+  -webkit-mask: var(--icon) center / contain no-repeat;
+  mask: var(--icon) center / contain no-repeat;
+}
+.mode-choice[data-mode="head"][data-value="crest"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2 20 5v6c0 5-3.4 9-8 11-4.6-2-8-6-8-11V5z'/%3E%3C/svg%3E"); }
+.mode-choice[data-mode="head"][data-value="animal"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cellipse cx='6' cy='9' rx='2.2' ry='3'/%3E%3Cellipse cx='10' cy='5' rx='2.2' ry='3'/%3E%3Cellipse cx='14' cy='5' rx='2.2' ry='3'/%3E%3Cellipse cx='18' cy='9' rx='2.2' ry='3'/%3E%3Cpath d='M12 11c3 0 6 4 6 7 0 2-2 3-3.5 2.5S13 19.5 12 19.5s-1 .5-2.5 1S6 20 6 18c0-3 3-7 6-7z'/%3E%3C/svg%3E"); }
+.mode-choice[data-mode="body"][data-value="outfit"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 2h6l1 3-2 3 6 14H4L10 8 8 5z'/%3E%3C/svg%3E"); }
+.mode-choice[data-mode="body"][data-value="minimal"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2c4 5 7 9 7 13a7 7 0 0 1-14 0c0-4 3-8 7-13z'/%3E%3C/svg%3E"); }
+.mode-choice[data-source][data-value="sun"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zm0 2a7 7 0 1 0 0 14 7 7 0 0 0 0-14zm0 5a2 2 0 1 1 0 4 2 2 0 0 1 0-4z'/%3E%3C/svg%3E"); }
+.mode-choice[data-source][data-value="moon"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M15 3a9 9 0 1 0 6 15A8 8 0 0 1 15 3z'/%3E%3C/svg%3E"); }
+.mode-choice[data-source][data-value="rising"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 20h20v2H2zM12 3l6 7h-4v7h-4v-7H6z'/%3E%3C/svg%3E"); }
+@media (forced-colors: active) { .mode-choice[data-mode="head"]::before, .mode-choice[data-mode="body"]::before, .mode-choice[data-source]::before { background: ButtonText; } }
+

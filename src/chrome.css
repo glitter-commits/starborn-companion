@@ -93,18 +93,6 @@
   box-shadow: none;
 }
 
-.rant-send:hover {
-  background: color-mix(in srgb, var(--gold) 16%, transparent);
-  color: var(--gold);
-  border-color: var(--gold);
-  box-shadow: 0 0 14px color-mix(in srgb, var(--gold) 45%, transparent);
-}
-
-.rant-send:active {
-  background: color-mix(in srgb, var(--gold) 28%, transparent);
-  box-shadow: none;
-}
-
 .islands-teaser {
   animation: islands-glow 5.6s ease-in-out infinite;
 }
@@ -124,6 +112,8 @@
 .islands-teaser:hover {
   border-color: var(--gold);
 }
+.islands-teaser:hover .islands-teaser-action { filter: brightness(1.08); }
+.islands-teaser:active .islands-teaser-action { transform: translateY(1px); }
 
 .coming-soon-card {
   transition: transform 180ms ease;
@@ -144,19 +134,56 @@
   50% { transform: translateY(-3px); }
 }
 
-.cheer-button:hover {
-  border-color: var(--gold);
-  box-shadow: 0 0 14px color-mix(in srgb, var(--gold) 40%, transparent);
-}
-.cheer-button[aria-pressed="true"]:hover {
-  background: color-mix(in srgb, var(--gold) 26%, var(--panel));
-  color: var(--gold);
-}
+/* The cheer pill keeps its own hover and pressed looks in style.css (goal card). */
+
+/* The islands portal: a swirling gateway on the teaser, and the warp that plays when you step through. */
+.islands-teaser-sky.islands-portal { position: relative; width: 68px; height: 68px; border-radius: 50%; background: radial-gradient(circle, #1a0d24 0 40%, transparent 72%); box-shadow: 0 0 18px color-mix(in srgb, #b98cff 55%, transparent), inset 0 0 12px #000; }
+.islands-portal-swirl { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 0deg, #ffd36b, #ff7a2f, #b98cff, #3fc6c0, #ffd36b); -webkit-mask: radial-gradient(circle, transparent 0 34%, #000 36% 62%, transparent 64%), repeating-conic-gradient(#000 0 18deg, transparent 18deg 30deg); -webkit-mask-composite: source-in; mask: radial-gradient(circle, transparent 0 34%, #000 36% 62%, transparent 64%) intersect, repeating-conic-gradient(#000 0 18deg, transparent 18deg 30deg); animation: portal-spin 6s linear infinite; }
+.islands-portal-core { position: absolute; inset: 26%; border-radius: 50%; background: radial-gradient(circle at 40% 40%, #fff6d8, #ffb347 30%, #8a4fd8 70%, transparent 72%); animation: portal-breathe 2.8s ease-in-out infinite; }
+.islands-teaser:hover .islands-portal-swirl { animation-duration: 1.6s; }
+@keyframes portal-spin { to { transform: rotate(360deg); } }
+@keyframes portal-breathe { 50% { transform: scale(1.18); filter: brightness(1.25); } }
+.portal-warp { position: fixed; z-index: 9500; left: var(--x); top: var(--y); width: 80px; height: 80px; margin: -40px 0 0 -40px; border-radius: 50%; pointer-events: none; background: radial-gradient(circle, #fff6d8 0 12%, #ffb347 22%, #b98cff 42%, #3fc6c0 58%, transparent 70%); animation: portal-warp 900ms cubic-bezier(.3, .6, .2, 1) forwards; }
+@keyframes portal-warp { 0% { transform: scale(.6) rotate(0deg); opacity: 1; } 55% { opacity: .95; } 100% { transform: scale(40) rotate(200deg); opacity: 0; } }
 
 @media (prefers-reduced-motion: reduce) {
+  .islands-portal-swirl, .islands-portal-core { animation: none; }
   .button, .icon-button, .button.star-button, .cheer-button { transition: none; }
   .cheer-button.cheer-pop .cheer-spark { animation: none; }
   .coming-soon-card { transition: none; }
   .coming-soon-card:hover { transform: none; }
   .islands-teaser, .islands-teaser::after, .islands-teaser-sky { animation: none; }
+}
+
+/* iPhone/iPad browser tab only: one small line on how to put Starborn on the Home Screen (src/iphoneHint.ts). */
+.iphone-hint {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: min(1120px, calc(100% - 32px));
+  margin: 8px auto 0;
+  padding: 8px 10px 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--dim);
+  font-size: 0.82rem;
+  line-height: 1.35;
+}
+
+.iphone-hint p { margin: 0; flex: 1 1 auto; }
+
+.iphone-hint strong { color: var(--gold); font-weight: 600; }
+
+.iphone-hint-close {
+  flex: 0 0 auto;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--gold);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--gold);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
 }

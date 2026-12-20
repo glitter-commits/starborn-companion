@@ -266,15 +266,15 @@ describe("Phase 4C: the sculpture is decoration only", () => {
     expect(globeFn).toContain('pin.friend ? "--friend-pin" : pin.current ? "--ember" : "--gold"');
   });
 
-  it("keeps one GLTFLoader and DRACOLoader (gltfParts.ts) for the crescent", () => {
-    expect(scene).toContain('import { freeGpu, loadPart } from "./gltfParts"');
+  it("keeps one GLTFLoader, DRACOLoader and KTX2Loader (gltfParts.ts) for the crescent", () => {
+    expect(scene).toContain('import { freeGpu, loadPart, useRenderer } from "./gltfParts"');
     const src = path.resolve("src");
     const hits: string[] = [];
     const walk = (dir: string) => {
       for (const entry of readdirSync(dir, { withFileTypes: true })) {
         const full = path.join(dir, entry.name);
         if (entry.isDirectory()) walk(full);
-        else if (/\.ts$/.test(entry.name) && /new (GLTFLoader|DRACOLoader)\(/.test(readFileSync(full, "utf8"))) hits.push(path.relative(src, full).split(path.sep).join("/"));
+        else if (/\.ts$/.test(entry.name) && /new (GLTFLoader|DRACOLoader|KTX2Loader)\(/.test(readFileSync(full, "utf8"))) hits.push(path.relative(src, full).split(path.sep).join("/"));
       }
     };
     walk(src);
@@ -288,7 +288,7 @@ describe("Phase 4C: the sculpture is decoration only", () => {
     expect(scene).toMatch(/hit\.visible = false/);
     const css = readFileSync(path.resolve("src/style.css"), "utf8");
     expect(css).toMatch(/\.globe-veil \{[^}]*pointer-events: none/);
-    expect(css).toMatch(/\.home-tabs #homeFlat \{[^}]*border-style: dashed/);
+    expect(css).toMatch(/\.home-nav #homeFlat \{[^}]*border-style: dashed/);
   });
 
   it("uses a parchment globe in the light theme and keeps the dark panel colour", () => {

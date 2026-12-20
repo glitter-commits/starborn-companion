@@ -1,0 +1,106 @@
+{
+  "version": "1.0.0",
+  "project": "Starborn Companion",
+  "phase": "Phase 6 - Twelve Shores Elemental Archipelago",
+  "locale": {
+    "language": "en-AU",
+    "dateFormat": "DD/MM/YYYY",
+    "timezone": "Australia/Perth"
+  },
+  "archipelago": {
+    "id": "twelve-shores-archipelago",
+    "name": "The Elemental Archipelago",
+    "replacesPlaceholder": "Twelve shores are still to be charted — See the map",
+    "zones": [
+      {
+        "id": "celestial-citadel",
+        "name": "Celestial Citadel",
+        "element": "air",
+        "signs": [
+          "gemini",
+          "libra",
+          "aquarius"
+        ],
+        "visualLandmarks": [
+          "White-and-blue spired observatory castle",
+          "Glowing sky-blue crystal clusters",
+          "Floating ring portals",
+          "Stone sky-bridges"
+        ],
+        "role": "Central observatory & astrological transit hub overlooking all four elemental realms.",
+        "activities": [
+          "Stargazing transit readings",
+          "Receiving sky-wave messages",
+          "Launching between island bridges"
+        ]
+      },
+      {
+        "id": "volcanic-ridge",
+        "name": "Volcanic Ridge & Dragon Spine",
+        "element": "fire",
+        "signs": [
+          "aries",
+          "leo",
+          "sagittarius"
+        ],
+        "visualLandmarks": [
+          "Smoking volcanic peak",
+          "Glowing magma streams",
+          "Ancient stone colonnade ruins",
+          "Giant dragon skull and ribcage ridge"
+        ],
+        "role": "High-energy forge & adventure outpost for bold Mars goals and solstice keepsakes.",
+        "activities": [
+          "Lighting headland signal braziers",
+          "Searching colonnade ruins for ember crystals"
+        ]
+      },
+      {
+        "id": "enchanted-waterfall-forest",
+        "name": "Enchanted Waterfall Canopy",
+        "element": "water",
+        "signs": [
+          "cancer",
+          "scorpio",
+          "pisces"
+        ],
+        "visualLandmarks": [
+          "Lush emerald canopy (pink trees hue-shifted to twilight violet/teal)",
+          "Cliffside waterfalls",
+          "Crystal archway portals"
+        ],
+        "role": "Quiet reflective grove for dreamtide watercolours, tidal jars, and emotional check-ins.",
+        "activities": [
+          "Collecting waterfall mist & sea-glass",
+          "Quiet reflection near the crystal archways"
+        ]
+      },
+      {
+        "id": "meadow-cottage-clearing",
+        "name": "Meadow & Cottage Clearing",
+        "element": "earth",
+        "signs": [
+          "taurus",
+          "virgo",
+          "capricorn"
+        ],
+        "visualLandmarks": [
+          "Circular grassy clearing",
+          "Timber cottages",
+          "Stone ring markers",
+          "Cozy Harvest garden plots"
+        ],
+        "role": "Grounded home base hosting Taurus Island's Cozy Harvest garden beds, tea presses, and hearth treats.",
+        "activities": [
+          "Tending Dewdrop Cabbage, Copper-Root Carrot, Lantern Pumpkin, Sun-Vine Tomato & Starlight Wheat",
+          "Sharing tea and baked treats on the cottage porch"
+        ],
+        "linkedConfigs": [
+          "starborn-taurus-island.json",
+          "starborn-garden-crops.json",
+          "starborn-snacks-and-treats.json"
+        ]
+      }
+    ]
+  }
+}

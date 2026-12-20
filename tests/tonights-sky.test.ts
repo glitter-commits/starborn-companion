@@ -157,11 +157,12 @@ describe("Tonight's sky Moon and the hemisphere", () => {
 describe("Tonight's sky in Sky & Room (DOM)", () => {
   const html = read("index.html");
 
-  it("has one line in the Sky & Room card, under the heading and above the tabs, hidden until it is painted", () => {
+  it("has one line in the compact navigation above the roster, hidden until it is painted", () => {
     expect(html.match(/id="tonightsSky"/g)).toHaveLength(1);
-    const card = html.slice(html.indexOf('id="homeCard"'), html.indexOf("</article>", html.indexOf('id="homeCard"')));
+    const card = html.slice(html.indexOf('id="homeNav"'), html.indexOf('id="roster"'));
     const at = card.indexOf('id="tonightsSky"');
-    expect(at).toBeGreaterThan(card.indexOf('id="homeTitle"'));
+    expect(at).toBeGreaterThan(-1);
+    expect(html.indexOf('id="homeNav"')).toBeLessThan(html.indexOf('id="roster"'));
     expect(at).toBeLessThan(card.indexOf('class="home-tabs"'));
     expect(card).toMatch(/<div class="tonights-sky" id="tonightsSky" hidden><\/div>/);
   });
@@ -278,7 +279,7 @@ describe("Phase 6 decisions and Coming Soon card VI", () => {
       ["sagittarius", "Sienna's Comet", "Neon Mirror", "Infinite Atlas", "Expeditions & map"],
       ["capricorn", "Waratah Summit", "Ruby Moth Lantern", "Solstice compass", "Upgrades & building"],
       ["aquarius", "Nova Atoll", "Star-static prism", "Hologram Orrery", "Pets"],
-      ["pisces", "Silverfin Lagoon", "Pirate ship alarm clock", "Deadmau5 Head", "Music & dreams"],
+      ["pisces", "Silverfin Lagoon", "Pirate ship alarm clock", "Strobe Mask", "Music & dreams"],
     ];
     const json = JSON.parse(read("src/islands/islands.json"));
     expect(json.islands.map((island) => [island.id, island.name, island.keepsakes[0].name, island.keepsakes[1].name, island.unlocks])).toEqual(names);

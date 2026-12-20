@@ -1,7 +1,9 @@
+import { mountDesktopSide } from "./desktopSide";
 import { pilotControlsHere } from "./pilotGate";
 import { tropicalLongitude, castChart } from "../chart";
 import { friendPins, onFriendPins } from "../share/friendCache";
-import { elementOf } from "../format";
+import { packMarsStep } from "../brief";
+import { elementOf, signOf } from "../format";
 import type { IslandLife } from "../island";
 import { composeDaily } from "../reading";
 import { dayBand, rosterStatusFor } from "../status";
@@ -13,6 +15,11 @@ import { skyCalendarAt } from "../islands/skyCalendar";
 import { renderTonightsSky } from "../islands/tonightsSky";
 import "../islands/tonightsSky.css";
 import { islandMapModel } from "../islands/islandMap";
+import { phoneLife } from "../phone/phoneLife";
+import { RISING_PIN, loadBazaar, walletWithBazaar } from "../islands/bazaarStore";
+import { wornRobe } from "../islands/robes";
+import { wornAura } from "../islands/auras";
+import { requestInventory } from "../islands/pickupPing";
 
 /** Same sentence as LOADING_3D. Kept here so the visit lines stay out of this bundle. */
 const ROOM_LOADING = "Setting up the room…";
@@ -61,6 +68,9 @@ export function mountRoom(deps: RoomDeps): { refresh(): void; view(): HomeView }
   const tabs = [...document.querySelectorAll<HTMLButtonElement>("[data-home-view]")];
   const flatButton = document.querySelector<HTMLButtonElement>("#homeFlat");
   const teaser = document.querySelector<HTMLButtonElement>("#islandsTeaser");
+  // The Starling on screen's Star Shards, for the Inventory's chip; set each time the room paints.
+  let shardsNow: (() => number | null) | undefined;
+  document.querySelector<HTMLButtonElement>("#inventoryTab")?.addEventListener("click", () => requestInventory({ shards: shardsNow }));
   let view: HomeView = "room";
   let flat = new URLSearchParams(window.location.search).get("flat") === "1";
   let paintGeneration = 0;
@@ -97,6 +107,11 @@ export function mountRoom(deps: RoomDeps): { refresh(): void; view(): HomeView }
       return;
     }
     const now = deps.now();
+    shardsNow = () => {
+      const bazaar = loadBazaar(store);
+      if (!bazaar) return null;
+      return walletWithBazaar(phoneLife(companion, deps.roster(), deps.lifeFor(companion), deps.now(), natal).wallet, bazaar, companion.id).balance;
+    };
     const life = deps.lifeFor(companion);
     const daily = composeDaily(companion, natal, now, life.goal.goal);
     const latest = life.entries[life.entries.length - 1];
@@ -113,6 +128,7 @@ export function mountRoom(deps: RoomDeps): { refresh(): void; view(): HomeView }
         moodNote: daily.moodNote,
         goal: life.goal.goal,
         goalStep: life.goal.step,
+        goalProp: life.goal.planet === "Mars" ? packMarsStep(signOf(natal.planets.Mars.lon), life.goal.step) : null,
         gossipToday: Boolean(latest?.gossip && latest.date === today),
         shades: prefs.shades,
         charms: prefs.charms,
@@ -125,7 +141,27 @@ export function mountRoom(deps: RoomDeps): { refresh(): void; view(): HomeView }
         pilotControls: pilotControlsHere(),
         pilotRoom: prefs.pilotRoom,
       },
-      ...(view === "islands" ? { islands: { model: islandMapModel() } } : {}),
+      ...(view === "islands" ? {
+        islands: {
+          model: islandMapModel(),
+          activityDeps: {
+            store,
+            now: deps.now,
+            companionId: companion.id,
+            natal: { sun: Math.floor(natal.planets.Sun.lon / 30), rising: Math.floor(natal.ascendant / 30) },
+            walker: { moon: Math.floor(natal.planets.Moon.lon / 30), sun: Math.floor(natal.planets.Sun.lon / 30), robe: wornRobe(store ?? undefined, companion.id)?.colour ?? null },
+            wallet: () => {
+              const bazaar = loadBazaar(store);
+              if (!bazaar) return null;
+              const base = phoneLife(companion, deps.roster(), deps.lifeFor(companion), deps.now(), natal).wallet;
+              return walletWithBazaar(base, bazaar, companion.id);
+            },
+          },
+        },
+      } : {}),
+      aura: wornAura(store ?? undefined),
+      robe: wornRobe(store ?? undefined, companion.id),
+      risingPin: !!store && !!loadBazaar(store)?.purchases.some((purchase) => purchase.companionId === companion.id && purchase.productId === RISING_PIN),
       current: companion,
       roster: deps.roster(),
       friends: friendPins(),
@@ -200,13 +236,15 @@ export function mountRoom(deps: RoomDeps): { refresh(): void; view(): HomeView }
     paint();
   }
 
+  teaser?.addEventListener("click", () => portalWarp(teaser));
   teaser?.addEventListener("click", () => open("islands"));
   for (const tab of tabs) {
     tab.addEventListener("click", () => {
       const wanted = tab.dataset.homeView;
       const next: HomeView = wanted === "globe" ? "globe" : wanted === "gallery" ? "gallery" : wanted === "islands" ? "islands" : "room";
-      if (next === view && stage?.dataset.view === next) return;
-      open(next);
+      if (next !== view || stage?.dataset.view !== next) open(next);
+      // The controls are above the roster, so bring the selected view into sight.
+      stage?.scrollIntoView?.({ block: "start" });
     });
   }
   flatButton?.addEventListener("click", () => {
@@ -228,5 +266,21 @@ export function mountRoom(deps: RoomDeps): { refresh(): void; view(): HomeView }
   // A tab left open across a Moon event or a new season catches up on its own.
   window.setInterval(paintSky, 15 * 60 * 1000);
 
+  mountDesktopSide();
   return { refresh: paint, view: () => view };
+}
+
+/** The islands teaser is a portal: tapping it plays a swirl that grows from the portal and fades over the island map. */
+function portalWarp(from: HTMLElement): void {
+  if (typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const ring = from.querySelector(".islands-portal")?.getBoundingClientRect();
+  if (!ring) return;
+  const warp = document.createElement("div");
+  warp.className = "portal-warp";
+  warp.setAttribute("aria-hidden", "true");
+  warp.style.setProperty("--x", ring.left + ring.width / 2 + "px");
+  warp.style.setProperty("--y", ring.top + ring.height / 2 + "px");
+  document.body.append(warp);
+  warp.addEventListener("animationend", () => warp.remove(), { once: true });
+  window.setTimeout(() => warp.remove(), 1600);
 }

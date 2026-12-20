@@ -83,13 +83,13 @@ Locked on 13 December 2026 (Kimi chose "all recommended"). **I6** was held open 
 | 9 | Sagittarius | Sienna's Comet | Neon Mirror | Infinite Atlas | Expeditions & map |
 | 10 | Capricorn | Waratah Summit | Ruby Moth Lantern | Solstice compass | Upgrades & building |
 | 11 | Aquarius | Nova Atoll | Star-static prism | Hologram Orrery | Pets |
-| 12 | Pisces | Silverfin Lagoon | Pirate ship alarm clock | Deadmau5 Head | Music & dreams |
+| 12 | Pisces | Silverfin Lagoon | Pirate ship alarm clock | Strobe Mask | Music & dreams |
 
 Island ids (the lower-case sign names) and find names are unchanged; find names are still working titles.
 
 Each island's two keepsakes unlock the system listed for it in the Unlocks column. The Aries keepsakes introduce the inventory system and the Gemini keepsakes introduce trading.
 
-Placeholder: "Deadmau5 Head" (Pisces, 2nd keepsake) is a placeholder name pending a trademark check before public launch.
+Renamed 19/12/2026 (Ruby): the Pisces 2nd keepsake is "Strobe Mask" (was a placeholder that named a real artist).
 
 ## 5. Pull requests, smallest first
 

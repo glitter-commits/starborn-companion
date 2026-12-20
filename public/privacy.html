@@ -64,15 +64,24 @@
       <li>your companions and their birth dates and birth times</li>
       <li>diaries, moods, goals and progress</li>
       <li>their phone: Notes, Calendar, Photos, Wallet and StarFeed</li>
-      <li>call summaries, and anything you say or type in a call</li>
+      <li>call summaries, and anything you say or type in a call (see Talking on calls for the microphone)</li>
       <li>the exact birth place you entered</li>
     </ul>
 
     <h2>Voices on calls</h2>
     <p id="voices">When voice is on during a call, the Starling's own lines are sent to xAI to make the audio. The app sends the Starborn Companion server a short description of the line, the server rebuilds the line itself and passes only that to xAI, and the audio comes back to you. A line can include a Starling's name (yours or a neighbour's on this device) and signs, because it says them out loud. Nothing you say or type is sent, and no birth date, birth time or birth place is part of it. If the voice service can't be reached, or its daily or monthly limit has been used up, your browser's own voice says the line instead. Turn Voice off on the call screen to send nothing.</p>
 
+    <h2>Talking on calls (microphone)</h2>
+    <p id="speech">Starborn asks for the microphone only when you tap to talk on a call. Turning your voice into words is done by your phone's or browser's own speech service, not by Starborn. On many Android phones and in Chrome that service is Google's, and it may send the audio to Google to turn it into text, under Google's own privacy policy. Starborn never receives the audio. It only gets the words back on your device, and they stay there. If you'd rather not use a speech service, type on the call instead.</p>
+
+    <h2>Save my Starling (word codes)</h2>
+    <p id="backups">Nothing is sent unless you press Save. When you do, your device makes a four-word code and uses it to lock a copy of everything Starborn keeps on this device: your Starlings (with their names and birth details), rooms, islands, inventory and phone. Only the locked copy is sent. The four words themselves never leave your device, so the Starborn team cannot open or read the copy, and nobody can get it back if the words are lost. Anyone who has your four words can open the copy, so keep them private. A copy that is not saved or brought back for 12 months is deleted.</p>
+
     <h2>Bug reports</h2>
     <p id="bugs">The Report a bug button at the bottom of the page sends what you type in the form, plus basic device info: the app version, the screen you were on, your browser, your screen size and whether you use the light or dark theme. Nothing is sent unless you press Send report. No birth details, names or diary text are added, so please leave them out of your words too. The Starborn team reads the reports to fix problems, and reports are deleted after 12 months.</p>
+
+    <h2>Rant at Ruby</h2>
+    <p id="rant">Earlier versions of Starborn had a Rant at Ruby note, and the server still accepts notes from them. A note sends only the message you type (up to 1,000 characters) when you press send. The server adds the time it arrived and a random id. No name, email, IP address, birth details or diary text is added, so please leave personal details out of your words too. The Starborn team reads the notes to improve the app, and notes are deleted after 12 months.</p>
 
     <h2>What is shared when you turn sharing on</h2>
     <p>Sharing is off for every companion until you turn it on, one companion at a time, after you see exactly what will be sent. Only this basic card is saved on the Starborn server:</p>
@@ -102,8 +111,26 @@
     <h2>Limits on requests</h2>
     <p id="ipnote">To stop people guessing invite codes, the server counts requests for about a minute. Your IP address is turned into a scrambled code using a salt that changes every day, and raw IP addresses are never stored. Those counts are deleted within minutes. The app never stores IP addresses, browser details or request logs with your cards. The only browser details kept are the basic ones in a bug report you choose to send, described under Bug reports.</p>
 
-    <h2>For kids</h2>
-    <p class="note" id="parent">A parent creates the circle. If you are a kid, ask a parent or carer to set up the circle and share the invite code only with friends you know in real life.</p>
+    <h2>Who Starborn is for</h2>
+    <p class="note" id="age">Starborn is made for people aged 13 and over. Circles are invite-only, so share your circle's invite code only with people you know in real life. If you are under 18, check with a parent or carer before you share a companion or join a circle.</p>
+
+    <h2>Who runs the server</h2>
+    <p id="processors">The Starborn server runs on Cloudflare (Cloudflare Pages and its D1 database), which stores shared cards and circles, locked Save my Starling copies, bug reports and Rant at Ruby notes. Call voices are made by xAI, as described under Voices on calls. Starborn has no ads, no analytics and no tracking, and never sells or shares your data with anyone else.</p>
+
+    <h2>How long things are kept</h2>
+    <ul id="retention">
+      <li>Shared cards and circles: until you delete them, or 12 months with no activity.</li>
+      <li>Save my Starling copies: 12 months after they were last saved or brought back.</li>
+      <li>Bug reports and Rant at Ruby notes: 12 months.</li>
+      <li>Request counts used to stop invite-code guessing: a few minutes.</li>
+      <li>Everything on your device: until you delete the companion, clear the app's data or uninstall the app.</li>
+    </ul>
+
+    <h2>Deleting your data</h2>
+    <p id="deleting">Shared cards and circles can be deleted any time from Friends, as described above, and deleting them takes them off the server straight away. To delete a Save my Starling copy, email us your four words and we'll delete it from the server. We use the words only to find that copy, and then forget them. Bug reports and Rant at Ruby notes are not linked to you or your device, so the team cannot look them up by who sent them. If you want one removed sooner, email us with roughly what it said and when you sent it, and we'll delete it if we can find it. Uninstalling the app or clearing its data deletes everything kept on your device.</p>
+
+    <h2>Contact</h2>
+    <p id="contact">For questions about privacy, or to ask for something to be deleted, email <a href="mailto:starborncompanion@gmail.com">starborncompanion@gmail.com</a>, or use the Report a bug button at the bottom of the page and say it's a privacy request. Please don't include birth details or other personal information in the message.</p>
   </main>
 </body>
 </html>

@@ -122,7 +122,7 @@ A **Decor** panel **(new)** on the companion's room lets the player choose extra
 
 ### 3.2 Rules
 
-- **No currency, no shop counter, no prices, no timers.** The word "shop" is not used in the app (S4, locked).
+- **Decor remains free and non-transactional:** no currency, shop counter, prices, or timers in the Decor panel. Jojo's Bazaar is a separately scoped island feature and does not sell room decor.
 - **Milestone unlocks come later** and only **add** items: finishing a goal milestone (`src/goals.ts`) can make a new item appear in the catalogue with a small, optional note. Nothing is removed, nothing expires, and a missed day never matters.
 - Placed decor is saved per companion in a new key, `starborn.decor.v1` **(new)**. It never leaves the browser (S2, locked: decor stays local at first).
 - Items must sit well in the **bespoke painted Venus rooms** from #28 (`public/art/rooms/<sign>/room-back.webp` and `front-props.webp`), so each room needs named decor spots alongside its existing anchors in `src/room/art/rooms.json`.

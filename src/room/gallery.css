@@ -11,6 +11,9 @@
   background: linear-gradient(180deg, var(--panel-soft), var(--panel));
 }
 .roster-strip[data-collapsed="true"] { padding-bottom: 12px; }
+/* While a Starling is open, app.ts moves the strip in right under the Sky & Room card, as a card of the page layout. */
+#companion.layout > .roster-strip { width: auto; margin: 0; }
+@media (min-width: 900px) { #companion.layout > .roster-strip { column-span: all; } }
 .roster-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .roster-title { font-size: 19px; margin: 0; color: var(--ink); }
 .roster-count { color: var(--gold); }
@@ -192,7 +195,8 @@
   .roster-portrait { width: 68px; height: 68px; }
   .roster-info { justify-items: center; }
   .roster-signs { font-size: 12px; }
-  .roster-pill { justify-self: center; font-size: 11.5px; }
+  /* Long statuses ("On the star-phone") wrap inside the narrow phone card instead of spilling past its edge. */
+  .roster-pill { justify-self: center; font-size: 11.5px; max-width: 100%; white-space: normal; text-align: center; line-height: 1.25; padding-block: 2px; }
   .roster-hatch { flex-basis: 108px; }
 }
 

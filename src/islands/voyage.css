@@ -1,0 +1,16 @@
+.sea-chart[open]{position:fixed;inset:0;margin:0;padding:0;border:none;max-width:none;max-height:none;width:100dvw;height:100dvh;overflow:hidden;background:#100c2c;color:#ffedca}
+.sea-chart canvas,.sea-world{position:absolute;inset:0;width:100%;height:100%}
+.sea-chart header,.sea-chart footer{position:absolute;display:flex;align-items:center;justify-content:space-between;gap:8px;z-index:1;left:0;right:0;padding:10px 14px;background:#110c2adb}
+.sea-chart header{top:0;font:small-caps bold clamp(18px,4vw,26px) Georgia}
+.sea-chart footer{bottom:0;font-size:15px}
+.sea-chart button{min-height:44px;cursor:pointer;color:#ffe5a9;background:#211733;border:1px solid #e8b463;border-radius:24px;padding:8px 15px;font:600 14px system-ui}
+.sea-chart footer button{color:#261531;background:#ffcf80;flex-shrink:0}
+.sea-chart button:disabled{opacity:.7;cursor:default}
+.sea-chart button.sea-pin{position:absolute;transform:translate(-50%,-50%);border:none;background:none;padding:0 1px 1%;display:flex;align-items:flex-end;justify-content:center;text-shadow:0 1px 3px black,0 1px 5px black;color:#fff4d3;font-size:clamp(12px,2vw,16px);line-height:1.1}
+.sea-chart .sea-pin[data-open=false]{color:#aeb6c8;flex-direction:column;align-items:center;justify-content:flex-end}
+.sea-chart .sea-pin small{display:block;font-size:.78em;font-weight:500;letter-spacing:.04em;color:#9aa3b8}
+.sea-chart .sea-pin[data-open=false] small::before{content:"\1F512\FE0E  "}
+.sea-chart .sea-pin[aria-pressed=true]{outline:2px solid #ffe0a6;background:#ffc56113}
+@media(max-height:500px){.sea-chart header,.sea-chart footer{padding:2px 10px}.sea-chart .sea-pin{font-size:11px}}
+.sea-chart.sea-landing::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;background:radial-gradient(circle,#ffefc8 4%,#78ebe9 10%,#7448bd 18%,transparent 32%);animation:sea-arrive .43s ease-in forwards}
+@keyframes sea-arrive{from{transform:scale(.04);opacity:.5}to{transform:scale(6);opacity:1}}

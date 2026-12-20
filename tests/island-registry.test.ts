@@ -97,7 +97,7 @@ it("gives every island exactly two keepsakes and the system it unlocks, with ids
         expect(keepsake.id, keepsake.name).toBe(island.id + "-" + slug);
       }
     });
-    expect(ISLANDS[11]!.keepsakes[1]).toEqual({ id: "pisces-deadmau5-head", name: "Deadmau5 Head" });
+    expect(ISLANDS[11]!.keepsakes[1]).toEqual({ id: "pisces-strobe-mask", name: "Strobe Mask" });
     expect(new Set(ISLANDS.map((island) => island.unlocks)).size).toBe(12);
   });
 

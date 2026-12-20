@@ -24,6 +24,7 @@ export interface RecognitionLike {
 export type RecognitionCtor = new () => RecognitionLike;
 
 export interface UtteranceLike {
+  onstart?: () => void;
   text: string;
   lang: string;
   rate: number;
@@ -61,7 +62,18 @@ export function speechSupport(env: SpeechEnv): { listen: boolean; speak: boolean
   };
 }
 
-export type ListenFailure = "denied" | "none" | "other";
+export type ListenFailure = "denied" | "none" | "network" | "capture" | "unsupported" | "other";
+
+export function listenFailure(code: string): ListenFailure {
+  switch (code) {
+    case "not-allowed": case "NotAllowedError": case "SecurityError": return "denied";
+    case "no-speech": case "aborted": return "none";
+    case "network": case "NetworkError": return "network";
+    case "audio-capture": case "NotFoundError": case "NotReadableError": return "capture";
+    case "service-not-allowed": case "language-not-supported": case "NotSupportedError": return "unsupported";
+    default: return "other";
+  }
+}
 
 export type Recognizer = { start(): void; stop(): void };
 
@@ -89,10 +101,7 @@ export function createRecognizer(
     if (text) handlers.onText(text);
   };
   instance.onerror = (event) => {
-    const code = event.error ?? "";
-    if (code === "not-allowed" || code === "service-not-allowed") handlers.onFail("denied");
-    else if (code === "no-speech" || code === "aborted") handlers.onFail("none");
-    else handlers.onFail("other");
+    handlers.onFail(listenFailure(event.error ?? ""));
   };
   instance.onend = () => {
     handlers.onEnd();
@@ -116,7 +125,7 @@ export function spokenText(text: string): string {
   return text.replace(/\*[^*]*\*/g, " ").replace(/\([^)]*\)/g, " ").replace(/…/g, "...").replace(/\s+/g, " ").replace(/\s+([.,!?])/g, "$1").trim();
 }
 
-export type SpeakOptions = { rate: number; pitch: number; muted: boolean; lang?: string };
+export type SpeakOptions = { rate: number; pitch: number; muted: boolean; lang?: string; onUnavailable?: () => void; onStart?: () => void };
 
 /** Says a line out loud if the browser can and the player has the voice on. Always calls `onEnd` exactly once. */
 export function speak(env: SpeechEnv, text: string, options: SpeakOptions, onEnd: () => void): boolean {
@@ -124,6 +133,7 @@ export function speak(env: SpeechEnv, text: string, options: SpeakOptions, onEnd
   const Utterance = env.SpeechSynthesisUtterance;
   const line = spokenText(text);
   if (options.muted || !synth || typeof Utterance !== "function" || line === "") {
+    if (!options.muted && line) options.onUnavailable?.();
     onEnd();
     return false;
   }
@@ -142,10 +152,15 @@ export function speak(env: SpeechEnv, text: string, options: SpeakOptions, onEnd
     const pick = voices.find((voice) => voice.lang.toLowerCase().startsWith("en") && voice.default) ?? voices.find((voice) => voice.lang.toLowerCase().startsWith("en"));
     if (pick) utterance.voice = pick;
     utterance.onend = finish;
-    utterance.onerror = finish;
+    utterance.onstart = options.onStart;
+    utterance.onerror = () => {
+      if (!done) options.onUnavailable?.();
+      finish();
+    };
     synth.speak(utterance);
     return true;
   } catch {
+    if (!done) options.onUnavailable?.();
     finish();
     return false;
   }

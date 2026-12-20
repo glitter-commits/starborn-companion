@@ -88,7 +88,7 @@
       },
       "moodTitle": "First out the door",
       "texts": [
-        "Woke up already mid-errand. Boots on, kettle ignored, tide chased. Chaos, keep up.",
+        "Woke up already mid-errand. Boots on, kettle ignored, tide chased. Keep up.",
         "Challenged the headland wind to a race and lost with dignity. Rematch at sunset, obviously.",
         "Your Starling is pacing the floorboards, ready to start three things before breakfast. Point that impatience at one clean task so it doesn't turn into a row."
       ],
@@ -175,7 +175,7 @@
       "moodTitle": "Everything in balance",
       "texts": [
         "Moved the chair three times until the room felt fair. Now the tea tastes better. Science.",
-        "Wrote you a message, deleted it, wrote a kinder one. This is the kinder one, Chaos."
+        "Wrote you a message, deleted it, wrote a kinder one. This is the kinder one."
       ],
       "whyReachedOut": [
         "Transit Moon in Libra seeks harmony and pleasing proportions, so I checked in once the room agreed.",
@@ -241,7 +241,7 @@
       },
       "moodTitle": "Easy on the eyes, easier on the day",
       "texts": [
-        "Polished the brass telescope, put flowers in a jam jar, and called that a full sesh, Chaos. Some days looking lovely is the whole assignment."
+        "Polished the brass telescope, put flowers in a jam jar, and called that a full sesh. Some days looking lovely is the whole assignment."
       ],
       "whyReachedOut": [
         "Venus trine your natal Sun makes affection and appreciation flow without effort, so I sent a little of that warm glow your way."
@@ -301,7 +301,7 @@
       },
       "moodTitle": "Words behaving themselves",
       "texts": [
-        "Wrote the observatory log in one clean pass, jokes landing where I meant them. Chaos, I could get used to being this articulate."
+        "Wrote the observatory log in one clean pass, jokes landing where I meant them. Honestly, I could get used to being this articulate."
       ],
       "whyReachedOut": [
         "Mercury sextile your natal Sun helps thoughts line up with who you are, so sharing them felt pleasantly straightforward."
@@ -391,7 +391,7 @@
       },
       "moodTitle": "Inside and outside agreeing",
       "texts": [
-        "Wore my favourite jumper, ate lunch in the sunshine, and wanted exactly what I already had. Rare and lovely, Chaos."
+        "Wore my favourite jumper, ate lunch in the sunshine, and wanted exactly what I already had. Rare and lovely."
       ],
       "whyReachedOut": [
         "The Sun trine your natal Moon harmonises what you show with what you feel, so saying hello came out honest and unforced."
@@ -455,7 +455,7 @@
     {
       "id": "retrograde-02",
       "normalIntent": "The kettle before I boiled it whistled",
-      "scrambledText": "The kettle before I boiled it whistled [signal drift] — anyway, Chaos, tea is somehow ready.",
+      "scrambledText": "The kettle before I boiled it whistled [signal drift] — anyway, tea is somehow ready.",
       "whyReachedOut": "Notes may turn up out of sequence during a retrograde; the chart underneath them stays exactly as it was."
     },
     {
@@ -491,7 +491,7 @@
     {
       "id": "retrograde-08",
       "normalIntent": "Sent this twice in my head and not at all out loud",
-      "scrambledText": "Sent this twice in my head and not at all out loud [signal drift], so here is the third draft, Chaos.",
+      "scrambledText": "Sent this twice in my head and not at all out loud [signal drift], so here is the third draft.",
       "whyReachedOut": "Retrogrades tangle when things arrive, not what your chart says — that stays fixed while the signal sorts itself."
     },
     {

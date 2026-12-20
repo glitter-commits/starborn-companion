@@ -1,6 +1,6 @@
 // @ts-nocheck
 /**
- * Marking bug reports as read: migration 0007 (read_at), POST /api/v1/admin/bug-reports/:id/read (Access check, same
+ * Marking bug reports as read: migration 0008 (read_at), POST /api/v1/admin/bug-reports/:id/read (Access check, same
  * origin, id and body validation), the admin list showing the read state, the new count and the new-only filter,
  * the 12-month cleanup, and the admin script.
  */
@@ -40,13 +40,14 @@ beforeEach(() => {
   env = { DB: db, RATE_LIMIT_PEPPER: "test-pepper-not-a-secret", ACCESS_TEAM_DOMAIN: TEAM, ACCESS_AUD: AUD, ADMIN_EMAILS: ADMIN };
 });
 
-describe("migration 0007_bug_report_status.sql", () => {
-  it("is numbered 0007 (0006 belongs to rants) and adds a nullable read_at column", () => {
+describe("migration 0008_bug_report_status.sql", () => {
+  it("is numbered 0008 (0007 belongs to backups) and adds a nullable read_at column", () => {
     const names = readdirSync(path.resolve("migrations")).filter((n) => n.endsWith(".sql")).sort();
-    expect(names).toContain("0007_bug_report_status.sql");
-    expect(names.indexOf("0007_bug_report_status.sql")).toBeGreaterThan(names.indexOf("0005_bug_reports.sql"));
-    expect(names.filter((n) => n.startsWith("0007_"))).toEqual(["0007_bug_report_status.sql"]);
-    const sql = readFileSync(path.resolve("migrations/0007_bug_report_status.sql"), "utf8");
+    expect(names).toContain("0008_bug_report_status.sql");
+    expect(names.indexOf("0008_bug_report_status.sql")).toBeGreaterThan(names.indexOf("0007_backups.sql"));
+    expect(names.filter((n) => n.startsWith("0007_"))).toEqual(["0007_backups.sql"]);
+    expect(names.filter((n) => n.startsWith("0008_"))).toEqual(["0008_bug_report_status.sql"]);
+    const sql = readFileSync(path.resolve("migrations/0008_bug_report_status.sql"), "utf8");
     expect(sql).toMatch(/ALTER TABLE bug_reports ADD COLUMN read_at TEXT;/);
     const statements = sql.split("\n").filter((l) => !l.trim().startsWith("--")).join("\n");
     expect(statements).not.toMatch(/DROP|DELETE|RENAME/i);
@@ -62,15 +63,14 @@ describe("migration 0007_bug_report_status.sql", () => {
     expect(row(id)).toEqual({ status: "new", read_at: null });
   });
 
-  it("is additive: a report stored before 0007 keeps its text and stays new", () => {
-    // Build the table as 0005 left it, store a report, then apply 0007.
-    
+  it("is additive: a report stored before 0008 keeps its text and stays new", () => {
+    // Build the table as earlier migrations left it, store a report, then apply 0008.
     const old = new DatabaseSync(":memory:");
-    for (const file of readdirSync(path.resolve("migrations")).filter((n) => n.endsWith(".sql") && n < "0007").sort()) {
+    for (const file of readdirSync(path.resolve("migrations")).filter((n) => n.endsWith(".sql") && n < "0008").sort()) {
       old.exec(readFileSync(path.join(path.resolve("migrations"), file), "utf8"));
     }
     old.prepare("INSERT INTO bug_reports (id, created_at, message, context) VALUES (?, ?, 'before', '{}')").run("e".repeat(32), NOW.toISOString());
-    old.exec(readFileSync(path.resolve("migrations/0007_bug_report_status.sql"), "utf8"));
+    old.exec(readFileSync(path.resolve("migrations/0008_bug_report_status.sql"), "utf8"));
     expect({ ...old.prepare("SELECT message, status, read_at FROM bug_reports").get() }).toEqual({ message: "before", status: "new", read_at: null });
   });
 });

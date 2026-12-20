@@ -12,7 +12,6 @@ import { mountPhone } from "../src/phone/phoneUi";
 
 const html = readFileSync(path.resolve("index.html"), "utf8");
 const MAPPING = {
-  lock: "key",
   photos: "star-swirl",
   sky: "star-moon",
   calendar: "moon-ribbons",
@@ -84,7 +83,8 @@ describe("painted phone icons", () => {
     setup();
     const ui = readFileSync(path.resolve("src/phone/phoneUi.ts"), "utf8");
     for (const shape of RETIRED_SHAPES) expect(ui, shape).not.toContain(shape);
-    document.querySelector('[data-app="lock"]').click();
+    document.querySelector("#phoneDialog").close();
+    document.querySelector("#phoneBtn").click();
     const gossip = document.querySelector('.phone-bubble-icon[data-source="gossip"]');
     if (gossip) {
       expect(gossip.dataset.painted).toBe("true");
@@ -99,9 +99,9 @@ describe("painted phone icons", () => {
   it("keeps every tile the same size and the labels unchanged", () => {
     setup();
     const labels = [...document.querySelectorAll("#phoneScreen .phone-app")].map((b) => `${b.dataset.app}:${b.querySelector(".phone-icon-label").textContent}`);
-    expect(labels).toEqual(["calendar:Calendar", "photos:Photos", "wallet:Wallet", "diary:Diary", "goal:Goal", "sky:Sky", "settings:Settings", "call:Call", "notes:Notes", "feed:StarFeed", "lock:Lock"]);
+    expect(labels).toEqual(["calendar:Calendar", "photos:Photos", "wallet:Wallet", "diary:Diary", "goal:Goal", "sky:Sky", "settings:Settings", "call:Call", "notes:Notes", "feed:StarFeed"]);
     const css = readFileSync(path.resolve("src/phone/phone.css"), "utf8");
-    expect(css).toMatch(/#phoneDialog \.phone-icon, \.text-phone-device \.phone-icon\{[^}]*width: 60px;[^}]*height: 60px;/);
+    expect(css).toMatch(/#phoneDialog \.phone-icon\{[^}]*width: 60px;[^}]*height: 60px;/);
   });
 
   it("shows today's weekday and day over the painted Calendar icon, and on no other tile", () => {
