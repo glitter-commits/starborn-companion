@@ -35,9 +35,9 @@ export interface DayLook {
 
 export const DAY_LOOKS: Record<Phase, DayLook> = {
   morning: { elev: 52, sun: 1, hemi: 1, rim: 1, sunTint: [1, 1, 1], skyTint: [1, 1, 1], shadowRadius: 3, stars: 0, glow: 1, fireflies: 0, bloom: 1 },
-  golden: { elev: 16, sun: .95, hemi: .9, rim: 1.25, sunTint: [1.15, .88, .66], skyTint: [1.08, .9, .78], shadowRadius: 6, stars: 0, glow: 1.1, fireflies: 0, bloom: 1.1 },
-  twilight: { elev: 7, sun: .5, hemi: .66, rim: .9, sunTint: [.85, .75, 1.05], skyTint: [.62, .58, .86], shadowRadius: 8, stars: .6, glow: 1.45, fireflies: .7, bloom: 1.25 },
-  night: { elev: 38, sun: .3, hemi: .4, rim: .6, sunTint: [.62, .74, 1.15], skyTint: [.3, .34, .6], shadowRadius: 9, stars: 1, glow: 1.8, fireflies: 1, bloom: 1.4 },
+  golden: { elev: 16, sun: .95, hemi: .9, rim: 1.25, sunTint: [1.15, .88, .66], skyTint: [1.08, .9, .78], shadowRadius: 6, stars: 0, glow: 1.1, fireflies: 0, bloom: 1.05 },
+  twilight: { elev: 7, sun: .5, hemi: .66, rim: .9, sunTint: [.85, .75, 1.05], skyTint: [.62, .58, .86], shadowRadius: 8, stars: .6, glow: 1.45, fireflies: .7, bloom: 1.12 },
+  night: { elev: 38, sun: .3, hemi: .4, rim: .6, sunTint: [.62, .74, 1.15], skyTint: [.3, .34, .6], shadowRadius: 9, stars: 1, glow: 1.8, fireflies: 1, bloom: 1.2 },
 };
 
 const mix = (a: number, b: number, k: number) => a + (b - a) * k;

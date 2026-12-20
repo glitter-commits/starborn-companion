@@ -180,7 +180,8 @@ export function runWalk(root:HTMLElement,scene:T.Scene,land:T.Group,art:HTMLCanv
   });
   bag.before(photo.open);
   home.textContent=trail.home;
-  const hint=dialog.querySelector("span")!;
+  // The footer hint (not the first span: the Photo button in the header has its own 📷 span).
+  const hint=dialog.querySelector("footer > span")!;
   // Storybook observatory (20/12/2026): the "Pick up opal" prompt floats over the Starling as a badge with a pulsing
   // ring, instead of a button stuck to the bottom of the screen. It stays clear of the stick and Look up thumb zones.
   use.className="walk-badge";
