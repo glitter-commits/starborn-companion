@@ -483,3 +483,9 @@ Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.de
 - Newest shared tab gets a "Find a shared card by name" box (?q=), so a player's card can be found and removed on request. privacy.html now says to email the four words to delete a backup.
 - Ruby to do: the Pages Git build runs `npm run build`, which strips /admin, so the live site has no admin page. Set the Pages build command to `npm run build:admin` (or deploy with build:admin). Access app + env vars are already set (one allowed email).
 - Tests: 1,051 passed, 54 skipped; 11 browser files need Chrome. New: tests/admin-backups.test.ts.
+
+### 20/12/2026 · Claude · Sky and phone headings polish (PR open, waiting on Ruby's go)
+- Card headings (Today's sky, the week, From the chart, Natal chart, Sky & Room) are centred; the Today button sits in the middle when it wraps onto its own line on phones.
+- Element colours: Sun/Moon/Rising sign names now take their element colour like the glyphs, and each From the chart label (Core, Moods...) takes the element of its sign (app.ts sets data-element on each row). New color-mix() lines have plain fallbacks for Ruby's old WebView.
+- Roster card status pill ("On the star-phone") wraps inside the narrow phone card instead of spilling past its border.
+- The round skull-face bubble on the right of Ruby's screenshots is a Messenger chat head, not Starborn. 1,105 tests pass.
