@@ -46,8 +46,8 @@ describe("Let them go confirmation", () => {
     expect(release.textContent).toContain("Let them go");
     expect(hatch.classList.contains("star-button-hatch")).toBe(true);
     expect(release.classList.contains("star-button-release")).toBe(true);
-    expect(hatch.querySelector("svg")).not.toBeNull();
-    expect(release.querySelector("svg")).not.toBeNull();
+    expect(hatch.querySelector("img.star-button-icon")).not.toBeNull();
+    expect(release.querySelector("img.star-button-icon")).not.toBeNull();
     expect(release.getAttribute("aria-haspopup")).toBe("dialog");
     expect(release.getAttribute("aria-controls")).toBe("letGoDialog");
     const box = dialog();

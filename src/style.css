@@ -431,6 +431,17 @@ input, select, textarea {
   font-size: 18px;
   line-height: 1;
 }
+/* Sun, Moon and Rising glyphs take their sign's element colour. */
+.big3 div[data-element="fire"] { --el: #ff8a4c; }
+.big3 div[data-element="earth"] { --el: #8fcf6a; }
+.big3 div[data-element="air"] { --el: #f5e27a; }
+.big3 div[data-element="water"] { --el: #5fc8f0; }
+.big3 div[data-element] .glyph { color: var(--el); text-shadow: 0 0 10px color-mix(in srgb, var(--el) 55%, transparent); }
+.big3 div[data-element] { border-color: color-mix(in srgb, var(--el) 45%, var(--line)); }
+:root[data-theme="light"] .big3 div[data-element="fire"] { --el: #d2521a; }
+:root[data-theme="light"] .big3 div[data-element="earth"] { --el: #3f8a2a; }
+:root[data-theme="light"] .big3 div[data-element="air"] { --el: #a88400; }
+:root[data-theme="light"] .big3 div[data-element="water"] { --el: #1f7fb0; }
 
 .big3 b {
   display: block;
@@ -546,14 +557,14 @@ input, select, textarea {
   width: 2px;
   background: color-mix(in srgb, var(--gold) 45%, var(--line));
 }
-.milestone-mark { width: 22px; height: 22px; color: var(--line); margin-top: 1px; }
-.milestone-trail li[data-state="done"] .milestone-mark { color: var(--gold); }
+.milestone-mark { width: 24px; height: 24px; margin-top: 0; filter: grayscale(.85) brightness(.7); opacity: .7; }
+.milestone-trail li[data-state="done"] .milestone-mark { filter: none; opacity: 1; }
 .milestone-trail li[data-state="done"] .milestone-label { color: var(--dim); }
-.milestone-trail li[data-state="now"] .milestone-mark { color: var(--ember); }
+.milestone-trail li[data-state="now"] .milestone-mark { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--ember) 80%, transparent)); opacity: 1; transform: scale(1.12); }
 .milestone-trail li[data-state="now"] .milestone-label { font-weight: 600; }
-.milestone-trail li[data-state="ahead"] .milestone-mark { color: color-mix(in srgb, var(--gold) 35%, var(--line)); }
+.milestone-trail li[data-state="ahead"] .milestone-mark { filter: grayscale(.85) brightness(.7); opacity: .7; }
 .cheer-button { gap: 8px; }
-.cheer-spark { width: 16px; height: 16px; flex: none; display: block; }
+.cheer-spark { width: 26px; height: 26px; flex: none; display: block; }
 .cheer-button[aria-pressed="true"] {
   background: color-mix(in srgb, var(--gold) 18%, var(--panel));
   color: var(--gold);
@@ -590,7 +601,7 @@ input, select, textarea {
 
 /* Hatch another and Let them go: a pair, still the app's gold and ember, set apart from the plain outline buttons. */
 .star-button { gap: 8px; }
-.star-button-icon { width: 16px; height: 16px; flex: none; display: block; }
+.star-button-icon { width: 28px; height: 28px; flex: none; display: block; }
 .star-button-hatch {
   border-color: color-mix(in srgb, var(--gold) 72%, white);
   background:
@@ -889,7 +900,7 @@ body:has(#companion:not([hidden])) .site-footer {
 
 .phone-date { font-family: Cinzel, Georgia, serif; }
 
-.phone-count { font-weight: 600; margin-top: 6px; background: var(--field); padding: 2px 10px; border-radius: 8px; }
+.phone-count { font-weight: 600; margin-top: 6px; background: var(--field); padding: 2px 10px; }
 
 .phone-notes-list, .phone-list, .phone-apps, .phone-photos, .phone-chips {
   list-style: none;
@@ -1203,7 +1214,7 @@ img.charm-icon-painted { width: 48px; height: 48px; object-fit: contain; filter:
 .phone-more { text-align: center; }
 .phone-latest { display: grid; gap: 4px; margin-top: 4px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; }
 .phone-latest-thumb { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 10px; align-items: center; min-height: 44px; padding: 6px; border: 1px solid var(--line); border-radius: 12px; background: transparent; text-align: left; }
-.phone-latest-thumb svg { width: 100%; height: auto; display: block; border-radius: 8px; }
+.phone-latest-thumb svg { width: 100%; height: auto; display: block; }
 
 @media (min-width: 900px) {
   /* Balanced columns keep short web panels from leaving a tall empty track on the companion page. */
@@ -1923,3 +1934,4 @@ summary.shade-title::before {
 .mode-choice[data-source][data-value="moon"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M15 3a9 9 0 1 0 6 15A8 8 0 0 1 15 3z'/%3E%3C/svg%3E"); }
 .mode-choice[data-source][data-value="rising"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 20h20v2H2zM12 3l6 7h-4v7h-4v-7H6z'/%3E%3C/svg%3E"); }
 @media (forced-colors: active) { .mode-choice[data-mode="head"]::before, .mode-choice[data-mode="body"]::before, .mode-choice[data-source]::before { background: ButtonText; } }
+

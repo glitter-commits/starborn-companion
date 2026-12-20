@@ -160,7 +160,7 @@ describe("island map art", () => {
 
   it("is not fetched until the map is drawn: nothing outside the map names the art", () => {
     for (const file of ["index.html", "src/style.css", "src/main.ts", "src/app.ts"]) expect(read(file)).not.toContain("art/islands");
-    expect(read("src/islands/islandMap.css")).not.toMatch(/url\(/);
+    expect(read("src/islands/islandMap.css")).not.toMatch(/url\((?!"\/icons\/phone\/)/);
     const stage = document.createElement("div");
     expect(stage.querySelectorAll("img")).toHaveLength(0);
     renderIslandMap(stage, document.createElement("div"), islandMapModel());

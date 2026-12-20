@@ -271,7 +271,7 @@ button.isl-preview-btn { padding:0; background:none; border:0; cursor:zoom-in }
 
 /* Walk-first islands: a big entry into the 3D walk, with the old panels tucked away. */
 .isl-walk-enter { display: block; width: 100%; min-height: 64px; margin: 4px 0 12px; font-size: 1.05rem; font-weight: 700; letter-spacing: .02em; color: #1a0d24; border: 0; border-radius: 16px;
-  background: radial-gradient(circle at 12% 50%, #fff6d8 0 6%, transparent 7%), conic-gradient(from 200deg at 12% 50%, #ffd36b, #ff7a2f, #b98cff, #3fc6c0, #ffd36b); box-shadow: 0 0 18px color-mix(in srgb, #b98cff 45%, transparent); }
+  padding: 8px 56px; background: url("/icons/phone/boat.svg") 14px 50% / 40px 40px no-repeat, linear-gradient(100deg, #ffd36b, #ff9a4f 30%, #b98cff 65%, #3fc6c0); box-shadow: 0 0 18px color-mix(in srgb, #b98cff 45%, transparent); }
 .isl-walk-enter:disabled { opacity: .75; }
 .isl-classic { margin-top: 8px; }
 .isl-classic > summary { cursor: pointer; padding: 8px 0; color: var(--muted, #b9a8c9); font-size: .9rem; }
@@ -337,6 +337,7 @@ button.isl-preview-btn { padding:0; background:none; border:0; cursor:zoom-in }
 
 /* The sea chart button. Styled here so it looks right before the chart (voyage.css) has loaded. */
 .sea-start { width: 100%; min-height: 44px; margin: 8px auto; padding: 8px 15px; cursor: pointer; color: #261531; background: #ffcf80; border: 1px solid #e8b463; border-radius: 24px; font: 600 14px system-ui; }
+.sea-start { padding-left: 44px; padding-right: 44px; background: url("/icons/phone/boat.svg") 14px 50% / 26px 26px no-repeat, #ffcf80; }
 
 /* Elemental room auras at The Mint. */
 .isl-auras { display: grid; gap: 4px; margin-top: 6px; }
@@ -356,7 +357,7 @@ button.isl-preview-btn { padding:0; background:none; border:0; cursor:zoom-in }
 .isl-robes button { min-height: 44px; border-left: 6px solid var(--robe, #ffcf80); }
 
 /* Inventory button on every open island, the Inventory pop-up, and pick-up pings (19/12/2026). */
-.isl-bag-btn { justify-self: start; margin: 4px 0 8px; }
+.isl-bag-btn { justify-self: start; margin: 4px 0 8px; padding-left: 34px; background: url("/icons/phone/bag.svg") 9px 50% / 20px 20px no-repeat, rgba(228, 211, 174, 0.08); }
 .isl-bag-dialog { width: min(94vw, 880px); max-height: 82vh; overflow: auto; padding: 18px 16px 16px; border: 2px solid var(--gold); border-radius: 18px; background: #1a1028; color: #f6e7c2; }
 .isl-bag-dialog::backdrop { background: rgba(8, 4, 14, 0.7); }
 .isl-bag-close { position: absolute; top: 14px; right: 14px; z-index: 1; }
