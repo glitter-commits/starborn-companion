@@ -88,3 +88,15 @@
 /* Discovery framing (20/12/2026): on tall phones, keep the shop sheet a little shorter while the camera frames the
    Starling with the keeper or landmark, so both stay in view above it. The sheet still scrolls. */
 @media (max-aspect-ratio:4/5){ .camp-walk[data-framed] > section { max-height:64% } }
+/* Phones (20/12/2026, Ruby: "less invasive on screen but don't lose them"): one slim row along the top.
+   Photo and Inventory go icon-only (their names stay for screen readers), the others keep short single-line text. */
+@media (max-width:600px) {
+  .camp-walk header { inset:max(8px,env(safe-area-inset-top)) 8px auto; gap:6px; align-items:flex-start }
+  .camp-walk header button { min-height:40px; padding:6px 11px; font-size:13px; line-height:1.2; white-space:nowrap; border-radius:16px; flex:none }
+  .camp-walk .walk-bag,.camp-walk .walk-photo-btn { min-width:42px; padding:6px 9px; justify-content:center; margin-left:auto }
+  .camp-walk .walk-photo-btn ~ .walk-bag { margin-left:0 }
+  .camp-walk .walk-bag img { width:20px; height:20px }
+  .camp-walk .walk-bag-count { top:-6px; right:-6px; min-width:18px; height:18px; padding:0 5px; font-size:11px; line-height:18px }
+  .camp-walk header .walk-lb { position:absolute; width:1px; height:1px; overflow:hidden; clip:inset(50%); white-space:nowrap }
+  .camp-walk .pickup-pings { top:calc(56px + env(safe-area-inset-top, 0px)) }
+}

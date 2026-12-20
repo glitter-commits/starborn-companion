@@ -436,3 +436,9 @@ Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.de
 - Weather: Clear Breeze, Soft Drizzle (thicker fog, rain streaks, rain hiss in sfx.ts `ambientWeather`), Shooting Star Shower (streaks in the dome, evenings only in auto). Fireflies fade in at twilight and night. Reduced motion = no particles or meteors.
 - Settings > 3D walks: Time of day (Match my clock default, Cycle slowly, or pin a mood) and Weather (Surprise me default, or pin one). Key starborn.skyCycle.v1, logic in skyCycleSetting.ts (no three import).
 - Shots: docs/screenshots/day-night/. 1,090 tests pass with main (PRs 172 to 174) merged in; fireflies and rain follow the graphics tier (fewer below High, none on Low). Same frame times as main at 390x844 in headless Chrome; not checked on a real phone. No merge or deploy without Ruby's go.
+
+### 20/12/2026: slimmer walk buttons on phones (Claude)
+- Bug: the walk hint ("Drag to walk · Trail →", "Tap the glowing badge…") was written into the Photo button's camera icon (`querySelector("span")` in `runWalk.ts`), so it sat in the top bar and made every button tall. Now it goes to the footer pill.
+- Phones (≤600px): one slim 40px row. Back/Leave keep short one-line text; Photo and Inventory are icon-only (names kept for screen readers), Inventory badge kept. Covers every walk (camp, garden, bazaar, cove).
+- Test: `tests/walk-top-bar.test.ts`. Shots: /mnt/project-files/starborn-feature-shots/walk-buttons-20-12/.
+- Open: PR waiting on Ruby's go.

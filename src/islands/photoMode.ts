@@ -26,7 +26,7 @@ export function photoMode(host: PhotoHost) {
   const open = document.createElement("button");
   open.className = "walk-photo-btn";
   open.type = "button";
-  open.innerHTML = '<span aria-hidden="true">📷</span> Photo';
+  open.innerHTML = '<span aria-hidden="true">📷</span><span class="walk-lb">Photo</span>';
   open.setAttribute("aria-label", "Photo Mode: snap a postcard");
 
   const bar = document.createElement("div");

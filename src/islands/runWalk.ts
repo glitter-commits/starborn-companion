@@ -162,7 +162,7 @@ export function runWalk(root:HTMLElement,scene:T.Scene,land:T.Group,art:HTMLCanv
   // An Inventory bag button on every walk (20/12/2026, Ruby picked option C): opens the same Inventory pop-up over the walk.
   const bag=document.createElement("button");
   bag.className="walk-bag";
-  bag.innerHTML='<img src="./icons/phone/bag.svg" alt="" width="22" height="22">Inventory<b class="walk-bag-count"></b>';
+  bag.innerHTML='<img src="./icons/phone/bag.svg" alt="" width="22" height="22"><span class="walk-lb">Inventory</span><b class="walk-bag-count"></b>';
   const bagCount=bag.querySelector("b")!;
   const showCount=()=>{ const n=inventoryCount(); bagCount.textContent=n>99?"99+":String(n); bagCount.hidden=n===0; bag.setAttribute("aria-label",n?"Open your Inventory, "+n+" things":"Open your Inventory"); };
   showCount();
@@ -180,7 +180,9 @@ export function runWalk(root:HTMLElement,scene:T.Scene,land:T.Group,art:HTMLCanv
   });
   bag.before(photo.open);
   home.textContent=trail.home;
-  const hint=dialog.querySelector("span")!;
+  // The hint lives in the footer. A bare "span" query grabbed the Photo button's camera icon instead and wrote
+  // "Drag to walk · Trail →" into the top bar (Ruby's phone screenshot, 20/12/2026).
+  const hint=dialog.querySelector("footer span")!;
   // Storybook observatory (20/12/2026): the "Pick up opal" prompt floats over the Starling as a badge with a pulsing
   // ring, instead of a button stuck to the bottom of the screen. It stays clear of the stick and Look up thumb zones.
   use.className="walk-badge";
