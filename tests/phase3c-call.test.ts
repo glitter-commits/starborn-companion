@@ -625,6 +625,8 @@ describe("Phase 3C: wiring", () => {
     expect(lazySource).toContain("Allow mic & talk");
     expect(lazySource).toContain("cloud service");
     for (const name of assets) {
+      // three.js's KTX2/Basis transcoder (WASM glue) fetches its own .wasm with XMLHttpRequest; it is not app code (docs/3d-asset-pipeline.md).
+      if (name.startsWith("basis_transcoder-")) continue;
       const source = readFileSync(path.join(out, "assets", name), "utf8");
       // Phase 4B: the lazy sharing chunk sends the card owner token as a Bearer header, per the 4A contract.
       const pattern = name.startsWith("friendsUi-") ? /api[_-]?key|XMLHttpRequest|getUserMedia/i : /api[_-]?key|Authorization|XMLHttpRequest|getUserMedia/i;

@@ -6,6 +6,7 @@ import { INVENTORY_COUNT_EVENT, inventoryCount, requestInventory } from "./picku
 import { contactTexture, dustPuffs, glowPipeline, motes, windSway } from "./walkFx";
 import { walkGlowOn } from "./walkGlowSetting";
 import "./campWalk.css";
+import { useRenderer } from "../room/gltfParts";
 
 export interface Trail {
   title:string;
@@ -29,6 +30,7 @@ export function runWalk(root:HTMLElement,scene:T.Scene,land:T.Group,art:HTMLCanv
   const {start:trailStart,nearby,elevation,walkStep}=trail;
   const renderer=new T.WebGLRenderer({antialias:true});
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));
+  useRenderer(renderer);
   // Soft sun shadows when the walk set up a light rig (atmosphere.ts). Switched off below if the phone struggles.
   const rig=rigOf(scene);
   renderer.shadowMap.enabled=!!rig;

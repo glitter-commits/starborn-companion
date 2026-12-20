@@ -397,3 +397,9 @@ Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.de
 - Micro-animations: spring pop-in on the Inventory, detail bar, pings and activity sheet; buttons/cards press in; toast meter fills smoothly. All off under reduced motion.
 - "Pick up opal" is now a floating badge over the Starling with a pulsing ring (runWalk.ts `badgeSpot`, clamped clear of the top bar, joystick and Look up at 390x844; tested in tests/walk-hint.test.ts).
 - Shots: docs/screenshots/observatory-hud/. 1,033 tests pass. Not checked on a real Android phone. No merge or deploy without Ruby's go.
+
+### 20/12/2026 · Claude · Draco + KTX2 3D asset pipeline (PR below)
+- New models: drop raw .glb in `assets-raw/<folder>/` (git-ignored; characters in `assets-raw/heroes/`), run `npm run optimize:models`, commit the output in public/models. Draco geometry, textures capped 1024 px (heroes) / 512 px (props), KTX2 ETC1S for colour and UASTC for normal/ORM. Needs the KTX-Software `ktx` tool (or `--no-ktx2` for WebP). Doc: docs/3d-asset-pipeline.md.
+- src/room/gltfParts.ts now has a KTX2Loader beside Draco/meshopt; scene3d, modelPeek and runWalk call `useRenderer(renderer)` so the transcoder picks the phone's GPU format. Transcoder is three's own copy, bundled by Vite into assets/ (no CDN), only fetched when a KTX2 model loads.
+- tests/model-budget.test.ts fails on any raw/uncompressed or PNG/JPEG-textured .glb in public/, or one over budget (650 KB, heroes 1.2 MB; scripts/model-budget.json). The 49 older models are grandfathered byte-for-byte in a `legacy` list that can only shrink.
+- 1,040 tests pass. Aries walk at 390x844: no console errors. No existing model changed. No merge or deploy without Ruby's go.
