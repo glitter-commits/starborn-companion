@@ -100,6 +100,15 @@ export function buildIphoneHint(doc: Document, kind: "safari" | "inApp", onDismi
   return card;
 }
 
+/** Opening the site with ?iphone shows the card on any device, so it can be previewed. Nothing is saved. */
+export function wantsPreview(scope: typeof globalThis): boolean {
+  try {
+    return new URLSearchParams(scope.location?.search ?? "").has("iphone");
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Website only. In an iPhone/iPad browser tab: shows the Home Screen card under the header until dismissed.
  * From the Home Screen: asks the browser to keep Starborn's saved data (navigator.storage.persist).
@@ -107,7 +116,8 @@ export function buildIphoneHint(doc: Document, kind: "safari" | "inApp", onDismi
 export function installIphoneHint(scope: typeof globalThis = globalThis, doc: Document = document): void {
   const env = readEnv(scope);
   if (env.native) return;
-  if (env.standalone) {
+  const preview = wantsPreview(scope);
+  if (env.standalone && !preview) {
     try {
       void scope.navigator.storage?.persist?.().catch(() => false);
     } catch {
@@ -115,15 +125,15 @@ export function installIphoneHint(scope: typeof globalThis = globalThis, doc: Do
     }
     return;
   }
-  const kind = iphoneHintKind(env);
+  const kind = preview ? "safari" : iphoneHintKind(env);
   let store: Storage | undefined;
   try {
     store = scope.localStorage;
   } catch {
     store = undefined;
   }
-  if (!kind || dismissed(store) || doc.getElementById("iphoneHint")) return;
-  const card = buildIphoneHint(doc, kind, () => remember(store));
+  if (!kind || (!preview && dismissed(store)) || doc.getElementById("iphoneHint")) return;
+  const card = buildIphoneHint(doc, kind, () => (preview ? undefined : remember(store)));
   const header = doc.querySelector(".site-header");
   if (header) header.after(card);
   else doc.body.prepend(card);

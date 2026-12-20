@@ -367,3 +367,7 @@ Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.de
 
 ### 20/12/2026 · Claude · Handover refresh (docs only)
 - Rewrote "Start here" to cover PRs 134 to 161, the Google Play status and Ruby's open items. No code changed. Same text saved as /mnt/project-files/STARBORN-HANDOVER-latest.md.
+
+### 20/12/2026 · Claude · iPhone card preview link (PR below)
+- Ruby was on Android/PC and could not see the iPhone card (hidden by design). Opening the site with ?iphone now shows it on any device, ignores an earlier "Got it", saves nothing, and never shows in the Capacitor app. Test added to tests/iphone-hint.test.ts.
+- PR 161 deployed to Cloudflare Pages 20/12 (7247aee). This PR is not deployed. No merge or deploy without Ruby's go.
