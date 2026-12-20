@@ -14,6 +14,7 @@
     "check:bundle": "node scripts/check-bundle.mjs dist",
     "optimize:models": "node scripts/optimize-models.mjs",
     "cap:sync": "npx cap sync android && node scripts/omit-empty-cordova.mjs android/app/src/main/assets/public && node scripts/check-bundle.mjs android/app/src/main/assets/public --mobile",
+    "cap:sync:ios": "npx cap sync ios && node scripts/omit-empty-cordova.mjs ios/App/App/public && node scripts/check-bundle.mjs ios/App/App/public --mobile",
     "android:sync": "npm run build:mobile && npm run cap:sync",
     "android:apk": "npm run android:sync && cd android && ./gradlew assembleDebug",
     "android:release": "npm run android:sync && cd android && ./gradlew bundleRelease assembleRelease"
@@ -23,6 +24,7 @@
     "@capacitor/android": "^9.2.0",
     "@capacitor/app": "^9.0.2",
     "@capacitor/core": "^9.2.0",
+    "@capacitor/ios": "^9.2.0",
     "@capacitor/status-bar": "^9.0.2",
     "@fontsource/cinzel": "^5.3.1",
     "@fontsource/inter": "^5.3.1",

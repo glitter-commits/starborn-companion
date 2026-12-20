@@ -1,0 +1,138 @@
+name: Build iPhone app
+
+# Mac build minutes count about 10 times more than Linux ones against GitHub's free allowance,
+# so this never runs on every push:
+#  - a pull request that changes ios/ (or this file) gets one unsigned compile check, with no secrets;
+#  - a manual run (Actions > Build iPhone app > Run workflow) builds the signed app and sends it to TestFlight.
+# Setup and the four APPLE_* secrets: docs/IOS-RELEASE.md.
+on:
+  pull_request:
+    paths:
+      - "ios/**"
+      - ".github/workflows/ios-app.yml"
+  workflow_dispatch:
+    inputs:
+      upload:
+        description: "Send the build to TestFlight (untick to only build and keep the IPA as a download)"
+        type: boolean
+        default: true
+
+permissions: {}
+
+jobs:
+  ios:
+    # macOS 26 ships Xcode 26. Since 28/04/2026 App Store Connect only takes builds made with Xcode 26 or newer.
+    runs-on: macos-26
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Node.js 24
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Build the site for the app (no admin page)
+        run: npm run build:mobile
+
+      - name: Copy the site into the iOS project and check the bundle
+        run: npm run cap:sync:ios
+
+      - name: Xcode version
+        run: xcodebuild -version
+
+      # Pull requests: prove the project compiles for a real iPhone, without signing and without any secrets.
+      - name: Compile check (unsigned)
+        if: github.event_name == 'pull_request'
+        working-directory: ios/App
+        run: |
+          xcodebuild build \
+            -project App.xcodeproj -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath "$RUNNER_TEMP/dd" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO
+
+      # Manual run: Xcode signs with Apple's cloud-managed certificate through the App Store Connect API key,
+      # so nobody has to make certificates or provisioning profiles by hand.
+      - name: Build, sign and upload
+        if: github.event_name == 'workflow_dispatch'
+        working-directory: ios/App
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER_ID: ${{ secrets.APPLE_API_ISSUER_ID }}
+          APPLE_API_KEY_P8: ${{ secrets.APPLE_API_KEY_P8 }}
+          UPLOAD: ${{ inputs.upload }}
+          BUILD_NUMBER: ${{ github.run_number }}
+        run: |
+          for name in APPLE_TEAM_ID APPLE_API_KEY_ID APPLE_API_ISSUER_ID APPLE_API_KEY_P8; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Repository secret $name is not set, so no signed iPhone build can be made. See docs/IOS-RELEASE.md."
+              exit 1
+            fi
+          done
+          key="$RUNNER_TEMP/AuthKey_${APPLE_API_KEY_ID}.p8"
+          trap 'rm -f "$key"' EXIT
+          printf '%s\n' "$APPLE_API_KEY_P8" > "$key"
+          if ! grep -q "BEGIN PRIVATE KEY" "$key"; then
+            echo "::error::APPLE_API_KEY_P8 must be the whole text of the .p8 file, including the BEGIN and END PRIVATE KEY lines."
+            exit 1
+          fi
+          auth=(-allowProvisioningUpdates
+                -authenticationKeyPath "$key"
+                -authenticationKeyID "$APPLE_API_KEY_ID"
+                -authenticationKeyIssuerID "$APPLE_API_ISSUER_ID")
+
+          xcodebuild archive \
+            -project App.xcodeproj -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/Starborn.xcarchive" \
+            -derivedDataPath "$RUNNER_TEMP/dd" \
+            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CODE_SIGN_STYLE=Automatic \
+            CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
+            "${auth[@]}"
+
+          destination=export
+          [ "$UPLOAD" = "true" ] && destination=upload
+          cat > "$RUNNER_TEMP/ExportOptions.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>${destination}</string>
+            <key>teamID</key><string>${APPLE_TEAM_ID}</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>uploadSymbols</key><true/>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict>
+          </plist>
+          PLIST
+
+          xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/Starborn.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \
+            -exportPath "$RUNNER_TEMP/ipa" \
+            "${auth[@]}"
+
+          if [ "$UPLOAD" = "true" ]; then
+            echo "Build $BUILD_NUMBER sent to App Store Connect. It shows in TestFlight after Apple finishes processing (usually 5 to 30 minutes)." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Keep the IPA as a download
+        if: github.event_name == 'workflow_dispatch' && !inputs.upload
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: Starborn-iPhone-${{ github.run_number }}
+          path: ${{ runner.temp }}/ipa/*.ipa
+          if-no-files-found: error
+          retention-days: 14

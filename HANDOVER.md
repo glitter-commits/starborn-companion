@@ -507,3 +507,9 @@ Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.de
 ### 20/12/2026 · Claude · Deploy of main (PRs 186, 187, 188)
 - Ruby said "Deploy". Cloudflare Pages had already built main 6b66871 from the Git integration (check run success 12:29 UTC), so no manual deploy was needed.
 - Live check on starborn-companion.pages.dev: page loads, bundle has the hatching animation and the element-colour sky headings, privacy.html 200. Admin page still missing until the Pages build command is `npm run build:admin`.
+
+### 20/12/2026 · Claude · iPhone app (iOS) project + TestFlight workflow (PR waiting on Ruby's go)
+- Added Capacitor iOS 9 (`ios/`, Swift Package Manager, no CocoaPods), `npm run cap:sync:ios`, mic/speech permission text, witch-hat icon and splash. Same bundle ID as Android (`dev.starborn.companion`).
+- New `.github/workflows/ios-app.yml` ("Build iPhone app"): manual run builds, signs (cloud signing via an App Store Connect API key) and uploads to TestFlight; PRs touching `ios/` get one unsigned compile check. Needs secrets APPLE_TEAM_ID, APPLE_API_KEY_ID, APPLE_API_ISSUER_ID, APPLE_API_KEY_P8 (none set yet).
+- Ruby still has to join the Apple Developer Program and do the steps in docs/IOS-RELEASE.md. Privacy page and call notices now say iPhones use Apple's speech service.
+- Not tried on a real iPhone yet: the call mic plugin on iOS, safe areas, and the 3D walks in WKWebView.

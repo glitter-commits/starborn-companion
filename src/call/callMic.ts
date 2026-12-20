@@ -31,7 +31,7 @@ export type MicEvent =
 export const MIC_NOTICE = {
   title: "Before we use your microphone",
   body:
-    "Your microphone listens only while the call is on, and only when you tap Talk. Some browsers and phones, such as Chrome and most Android phones, send what you say to Google's cloud service to turn it into text. If you'd rather not, choose Type instead. Starborn doesn't record or keep audio. Only a short summary of the call is kept, and only on this device.",
+    "Your microphone listens only while the call is on, and only when you tap Talk. Some browsers and phones, such as Chrome and most Android phones, send what you say to Google's cloud service to turn it into text, and iPhones send it to Apple's. If you'd rather not, choose Type instead. Starborn doesn't record or keep audio. Only a short summary of the call is kept, and only on this device.",
   allow: "Allow mic & talk",
   typeInstead: "Type instead",
 } as const;
