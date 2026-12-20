@@ -397,3 +397,9 @@ Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.de
 - Micro-animations: spring pop-in on the Inventory, detail bar, pings and activity sheet; buttons/cards press in; toast meter fills smoothly. All off under reduced motion.
 - "Pick up opal" is now a floating badge over the Starling with a pulsing ring (runWalk.ts `badgeSpot`, clamped clear of the top bar, joystick and Look up at 390x844; tested in tests/walk-hint.test.ts).
 - Shots: docs/screenshots/observatory-hud/. 1,033 tests pass. Not checked on a real Android phone. No merge or deploy without Ruby's go.
+
+### 20/12/2026: synthesised sound and ambience (PR TBD, waiting on Ruby's go)
+- New src/sfx.ts: all sounds built from Web Audio nodes (no audio files). Soft wooden clicks on every button, a gem chime that climbs on quick pick-ups (campGems), coin + bell when a shop buy or sell goes through, footsteps in step with the walker, a whoosh on portals, and a quiet breeze + wave bed during 3D walks.
+- Audio starts on the first tap (mobile autoplay rules) and pauses when the app is in the background. No AudioContext (tests, old WebViews) = silent no-op.
+- Settings > Sound: on/off and a volume slider (key starborn.sound.v1, default on, 60%).
+- Left: no jump exists in the walks yet, so the whoosh only plays on portals. Not heard on a real phone or iPhone Safari yet.
