@@ -377,6 +377,7 @@ function mount(): void {
       glyph.textContent = SIGN_GLYPH[signIndex(longitude)] ?? "";
       const value = document.createElement("b");
       value.textContent = signOf(longitude);
+      cell.dataset.element = ["fire", "earth", "air", "water"][signIndex(longitude) % 4];
       cell.append(caption, glyph, value);
       big3.append(cell);
     }
@@ -495,7 +496,7 @@ function mount(): void {
     const list = qs<HTMLElement>("#milestones");
     list.replaceChildren();
     const states = milestoneStates(life.goal);
-    const star = `<svg class="milestone-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2.2 14.7 8.6 21.6 9.2 16.4 13.6 18 20.4 12 16.8 6 20.4 7.6 13.6 2.4 9.2 9.3 8.6Z"/></svg>`;
+    const star = `<img class="milestone-mark" src="./icons/phone/star.svg" alt="" width="24" height="24">`;
     life.goal.milestones.forEach((label, index) => {
       const item = document.createElement("li");
       const state = states[index] ?? "ahead";

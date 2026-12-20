@@ -440,3 +440,10 @@ Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.de
 - Ruby's Samsung shots: walks looked washed out. Cause: the bloom (on for High-tier phones) caught most of the bright pastel scene. walkFx.ts glowPipeline now threshold .86 (was .64), strength .38 (.65), radius .32 (.5), exposure 1.08 (1.25). skyCycle night bloom boost capped at 1.2 (was 1.4). Glow setting and effect kept.
 - Header bug from PR 173: the walk hint was written into the Photo button's 📷 span (first span in the dialog), squashing the top buttons. runWalk now targets `footer > span`.
 - Headless screenshots don't show bloom by default (headless counts as low-end): set starborn.graphics.v1 = "high" to check glow. Shots: docs/screenshots/softer-glow/. No merge or deploy without Ruby's go.
+
+### 20/12/2026: picture icons instead of placeholders (PR open, waiting on Ruby's go)
+- Walk buttons on every island card: the blurred orange-and-white blob is now a boat icon (public/icons/phone/boat.svg). "Sail the Twelve Shores" has the boat too.
+- "Open your Inventory" on island cards shows the bag (bag.svg, same as the top bar and walk).
+- Starling page: Sun/Moon/Rising glyphs and card borders take their element colour (fire orange, earth green, air yellow, water blue; darker set in light mode). Uses data-element on each .big3 cell.
+- Hatch another = egg.svg, Let them go = lantern.svg, goal steps = star.svg (grey ahead, glowing now, full colour done), Cheer them on = popper.svg. All new icons are hand-written SVGs, no licence needed.
+- Tests: island-map now allows url("/icons/phone/...") in islandMap.css (map art still banned); let-go test checks the new img icons.
