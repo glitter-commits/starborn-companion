@@ -1478,7 +1478,10 @@ img.pr-held[hidden] { display: none; }
   padding: 14px 16px;
   overflow: hidden;
   border-radius: 16px;
-  border: 1px solid color-mix(in srgb, var(--gold) 58%, var(--line));
+  /* Plain fallbacks first: older Android WebViews (pre-Chrome 111) drop color-mix() rules, which left the card with no edge. */
+  border: 2px solid var(--gold);
+  border: 2px solid color-mix(in srgb, var(--gold) 70%, var(--line));
+  background: linear-gradient(155deg, var(--panel-soft), var(--panel));
   background:
     radial-gradient(ellipse 70% 140% at 0% 50%, color-mix(in srgb, var(--gold) 24%, transparent), transparent 62%),
     radial-gradient(ellipse 46% 90% at 100% 0%, color-mix(in srgb, var(--ember) 16%, transparent), transparent 58%),
@@ -1532,13 +1535,23 @@ img.pr-held[hidden] { display: none; }
 }
 
 .islands-teaser-action {
-  margin-top: 6px;
+  /* A real button pill so the card reads as tappable, not as more text. */
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  margin-top: 10px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--gold);
+  color: var(--on-gold);
   font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
+  font-weight: 700;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--gold);
 }
+.islands-teaser-action::after { content: "\2192"; font-size: 16px; line-height: 1; }
 
 .islands-teaser:focus-visible {
   outline: 2px solid var(--ember);
@@ -1581,6 +1594,7 @@ img.pr-held[hidden] { display: none; }
   justify-self: start;
   padding: 4px 10px;
   border-radius: 999px;
+  background: var(--gold);
   background: color-mix(in srgb, var(--ink) 82%, var(--gold));
   color: var(--on-gold);
   font-family: Inter, "Segoe UI", sans-serif;
@@ -1595,6 +1609,7 @@ img.pr-held[hidden] { display: none; }
   letter-spacing: -0.03em;
   font-size: clamp(26px, 4.5vw, 36px);
   line-height: 1.05;
+  color: var(--gold);
   color: color-mix(in srgb, var(--ink) 78%, var(--gold));
 }
 
@@ -1617,9 +1632,12 @@ img.pr-held[hidden] { display: none; }
   align-content: start;
   min-width: 0;
   padding: 18px 18px 16px;
+  border: 2px solid var(--line);
   border: 2px solid color-mix(in srgb, var(--on-gold) 18%, var(--line));
   border-radius: 26px;
   color: var(--on-gold);
+  /* Plain paper first: older Android WebViews drop color-mix(), which left dark text on the dark page. */
+  background: var(--sticker-paper);
   background: color-mix(in srgb, var(--ink) 86%, var(--panel-soft));
 }
 .coming-soon-card:nth-child(6n + 1) { background: color-mix(in srgb, var(--ink) 78%, var(--gold)); transform: rotate(-1.1deg); }
@@ -1633,6 +1651,7 @@ img.pr-held[hidden] { display: none; }
   width: 42px;
   height: 42px;
   display: block;
+  color: var(--on-gold);
   color: color-mix(in srgb, var(--on-gold) 78%, var(--gold));
 }
 
@@ -1643,6 +1662,7 @@ img.pr-held[hidden] { display: none; }
   margin: 0;
   padding: 3px 8px;
   border-radius: 999px;
+  background: var(--gold);
   background: color-mix(in srgb, var(--gold) 72%, var(--ink));
   color: var(--on-gold);
   font-family: Inter, "Segoe UI", sans-serif;
@@ -1665,6 +1685,7 @@ img.pr-held[hidden] { display: none; }
 
 .coming-soon-card p:not(.coming-soon-index) {
   margin: 0;
+  color: var(--on-gold);
   color: color-mix(in srgb, var(--on-gold) 82%, var(--dim));
 }
 
