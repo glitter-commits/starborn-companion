@@ -174,6 +174,16 @@ export function sfxWhoosh(): void {
   });
 }
 
+/** A soft camera shutter for Photo Mode: two quick paper-soft clicks with a tiny wind-on whirr between. */
+export function sfxShutter(): void {
+  play((c, t) => {
+    burst(c, t, 0.2, 0.03, "highpass", 2400, 0.8);
+    burst(c, t + 0.012, 0.09, 0.05, "bandpass", 900, 1.2);
+    burst(c, t + 0.09, 0.14, 0.035, "highpass", 1800, 0.8);
+    burst(c, t + 0.15, 0.035, 0.18, "bandpass", 3200, 4);
+  });
+}
+
 let bed: { stop(): void } | undefined;
 let wantBed = false;
 /** Starts the breeze and wave wash (fades in over 3 s). Safe to call more than once. */
