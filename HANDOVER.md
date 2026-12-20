@@ -447,3 +447,9 @@ Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.de
 - Starling page: Sun/Moon/Rising glyphs and card borders take their element colour (fire orange, earth green, air yellow, water blue; darker set in light mode). Uses data-element on each .big3 cell.
 - Hatch another = egg.svg, Let them go = lantern.svg, goal steps = star.svg (grey ahead, glowing now, full colour done), Cheer them on = popper.svg. All new icons are hand-written SVGs, no licence needed.
 - Tests: island-map now allows url("/icons/phone/...") in islandMap.css (map art still banned); let-go test checks the new img icons.
+
+### 20/12/2026: Goal card polish (PR open, waiting on Ruby's go)
+- Goal card: segmented 4-pip progress pill next to "Step N of 4"; done stars get a gold halo + shimmer, the current step pulses, ahead steps stay muted; the line between stars fills gold as steps finish.
+- Each milestone row is a 44px button that folds out a short hint (milestoneHint in src/goals.ts); open rows stay open across repaints of the same goal.
+- Cheer: gold gradient pill when ready, embossed parchment once cheered, spring bounce, sparkle burst, new sfxCheer chime (src/sfx.ts) and a floating "+1 Cheer · N days in a row" toast (cheerStreak/cheerToast). Cheer state logic unchanged.
+- CSS lives in src/goalCard.css (style.css must stay free of hover and shadows; tests enforce it). Full suite 1,093 passed; 390x844 has no overflow. Shots: docs/screenshots/goal-card-20-12/.

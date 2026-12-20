@@ -12,7 +12,8 @@ import {
   signIndex,
 } from "./format";
 import { cityLabel, searchCities, type City } from "./places";
-import { goalCardTitle, goalChartRow, milestoneStates } from "./goals";
+import { cheerStreak, cheerToast, goalCardTitle, goalChartRow, milestoneHint, milestoneStates } from "./goals";
+import { sfxCheer } from "./sfx";
 import { islandLife, voiceBrief, type IslandLife } from "./island";
 import { mountCall } from "./call/callEntry";
 import { TOPICS } from "./phone/phoneCopy";
@@ -89,6 +90,11 @@ function mount(): void {
   const opening = roster.list.find((companion) => companion.id === roster.currentId);
   let skyDay = skyInstant(now(), opening?.place.tz ?? browserZone());
   let activeChart: NatalChart | null = null;
+  /** Which milestone rows on the goal card are unfolded, kept across repaints of the same goal. */
+  const openSteps = new Set<number>();
+  let openGoal = "";
+
+  let cheerToastTimer = 0;
 
   const themeButton = qs<HTMLButtonElement>("#themeToggle");
   const rosterNav = qs<HTMLElement>("#roster");
@@ -497,20 +503,48 @@ function mount(): void {
     list.replaceChildren();
     const states = milestoneStates(life.goal);
     const star = `<img class="milestone-mark" src="./icons/phone/star.svg" alt="" width="24" height="24">`;
+    // A new goal folds every row back up; the same goal keeps whatever the player opened.
+    if (openGoal !== life.goal.goal) { openGoal = life.goal.goal; openSteps.clear(); }
     life.goal.milestones.forEach((label, index) => {
       const item = document.createElement("li");
       const state = states[index] ?? "ahead";
       item.dataset.state = state;
       if (state === "now") item.setAttribute("aria-current", "step");
+      const row = document.createElement("button");
+      row.type = "button";
+      row.className = "milestone-row";
+      const hintId = `milestoneHint${index}`;
+      row.setAttribute("aria-controls", hintId);
+      row.setAttribute("aria-expanded", openSteps.has(index) ? "true" : "false");
       const labelNode = document.createElement("span");
       labelNode.className = "milestone-label";
       labelNode.textContent = label;
-      item.innerHTML = star;
-      item.append(labelNode);
+      const chevron = document.createElement("span");
+      chevron.className = "milestone-chevron";
+      chevron.setAttribute("aria-hidden", "true");
+      row.innerHTML = star;
+      row.append(labelNode, chevron);
+      const hint = document.createElement("div");
+      hint.className = "milestone-hint";
+      hint.id = hintId;
+      hint.dataset.open = openSteps.has(index) ? "true" : "false";
+      const hintText = document.createElement("p");
+      hintText.textContent = milestoneHint(state, index, companion.name);
+      hint.append(hintText);
+      row.addEventListener("click", () => {
+        const open = !openSteps.has(index);
+        if (open) openSteps.add(index); else openSteps.delete(index);
+        row.setAttribute("aria-expanded", open ? "true" : "false");
+        hint.dataset.open = open ? "true" : "false";
+      });
+      item.append(row, hint);
       list.append(item);
     });
     const shownStep = Math.min(4, Math.max(1, life.goal.step + 1));
     qs<HTMLElement>("#goalProgress").textContent = `Step ${shownStep} of 4`;
+    qs<HTMLElement>("#goalPips").querySelectorAll("i").forEach((pip, index) => {
+      pip.dataset.state = states[index] ?? "ahead";
+    });
     const celebration = qs<HTMLElement>("#celebration");
     if (life.goal.completedGoal) {
       celebration.hidden = false;
@@ -909,11 +943,22 @@ function mount(): void {
     if (!companion) return;
     const today = civilDateInput(now(), companion.place.tz);
     const cheer = qs<HTMLButtonElement>("#cheer");
-    cheer.classList.remove("cheer-pop");
+    const already = companion.cheeredDates.includes(today);
+    cheer.classList.remove("cheer-pop", "cheer-burst-on");
     void cheer.offsetWidth;
     cheer.classList.add("cheer-pop");
-    if (companion.cheeredDates.includes(today)) return;
-    companion.cheeredDates = [...companion.cheeredDates, today];
+    if (!already) cheer.classList.add("cheer-burst-on");
+    const toast = qs<HTMLElement>("#cheerToast");
+    const dates = already ? companion.cheeredDates : [...companion.cheeredDates, today];
+    toast.textContent = cheerToast(cheerStreak(dates, today), already);
+    toast.classList.remove("show");
+    void toast.offsetWidth;
+    toast.classList.add("show");
+    window.clearTimeout(cheerToastTimer);
+    cheerToastTimer = window.setTimeout(() => toast.classList.remove("show"), 2000);
+    if (already) return;
+    sfxCheer();
+    companion.cheeredDates = dates;
     persist();
     const natal = activeChart;
     if (natal) {

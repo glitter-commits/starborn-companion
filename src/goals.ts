@@ -153,3 +153,29 @@ export function milestoneSignIndex(natal: NatalChart, progress: number): number 
 export function allMilestoneLines(): string[] {
   return MILESTONES.flatMap((row) => [...row]);
 }
+
+/** Days in a row with a cheer, counting back from `today` (YYYY-MM-DD). A gap of a day ends the run. */
+export function cheerStreak(dates: readonly string[], today: string): number {
+  const seen = new Set(dates);
+  const day = new Date(`${today}T12:00:00Z`);
+  if (Number.isNaN(day.getTime())) return 0;
+  let run = 0;
+  while (seen.has(day.toISOString().slice(0, 10))) {
+    run += 1;
+    day.setUTCDate(day.getUTCDate() - 1);
+  }
+  return run;
+}
+
+/** The short line that unfolds under a milestone on the goal card. */
+export function milestoneHint(state: MilestoneState, index: number, name: string): string {
+  if (state === "done") return `Ticked off. ${name} still grins about this one.`;
+  if (state === "now") return `This is what ${name} is working on now. A cheer a day and a kind sky move it along.`;
+  return `Locked for now. It opens once step ${index} is done.`;
+}
+
+/** What the little toast says after a cheer. */
+export function cheerToast(streak: number, already: boolean): string {
+  if (already) return "Already cheered today. They heard you!";
+  return streak > 1 ? `+1 Cheer · ${streak} days in a row` : "+1 Cheer";
+}
