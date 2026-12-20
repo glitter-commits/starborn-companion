@@ -9,15 +9,16 @@ import { isNativeApp } from "./apiBase";
 export const IPHONE_HINT_KEY = "starborn.iphoneHint.v1";
 
 export const IPHONE_HINT_COPY = {
-  title: "Put Starborn on your Home Screen",
-  safari: "Tap the Share button, then Add to Home Screen. Starborn then opens like an app.",
-  inApp: "Open this page in Safari first, then tap Share and Add to Home Screen.",
-  why: "Safari can clear a website's saved data if you stay away for a while. From the Home Screen your Starlings are much safer, and Save my Starling gives you a spare key.",
+  title: "On iPhone?",
+  safari: "Tap Share, then Add to Home Screen. It keeps your Starlings safer than a Safari tab.",
+  inApp: "Open this page in Safari, then tap Share and Add to Home Screen.",
   dismiss: "Got it",
 } as const;
 
 export type IphoneEnv = {
   userAgent: string;
+  /** navigator.vendor: "Apple Computer, Inc." in every iPhone/iPad browser (all use WebKit), "Google Inc." on Android. */
+  vendor: string;
   maxTouchPoints: number;
   /** Running from the Home Screen (navigator.standalone or display-mode: standalone). */
   standalone: boolean;
@@ -25,8 +26,13 @@ export type IphoneEnv = {
   native: boolean;
 };
 
-/** iPhone, iPod, or an iPad (iPadOS says "Macintosh" but has a touch screen). */
-export function isAppleTouchDevice(env: Pick<IphoneEnv, "userAgent" | "maxTouchPoints">): boolean {
+/**
+ * iPhone, iPod, or an iPad (iPadOS says "Macintosh" but has a touch screen).
+ * Android browsers in "desktop site" mode, and some in-app browsers, also claim to be a Mac with touch,
+ * so the vendor must be Apple and the user agent must not mention Android.
+ */
+export function isAppleTouchDevice(env: Pick<IphoneEnv, "userAgent" | "maxTouchPoints" | "vendor">): boolean {
+  if (/Android/i.test(env.userAgent) || !/^Apple/.test(env.vendor)) return false;
   return /iPhone|iPad|iPod/.test(env.userAgent) || (/Macintosh/.test(env.userAgent) && env.maxTouchPoints > 1);
 }
 
@@ -51,6 +57,7 @@ function readEnv(scope: typeof globalThis): IphoneEnv {
   }
   return {
     userAgent: nav?.userAgent ?? "",
+    vendor: nav?.vendor ?? "",
     maxTouchPoints: nav?.maxTouchPoints ?? 0,
     standalone: nav?.standalone === true || displayStandalone,
     native: isNativeApp(scope),
@@ -79,24 +86,19 @@ export function buildIphoneHint(doc: Document, kind: "safari" | "inApp", onDismi
   card.className = "iphone-hint";
   card.id = "iphoneHint";
   card.setAttribute("aria-label", IPHONE_HINT_COPY.title);
-  const title = doc.createElement("p");
-  title.className = "iphone-hint-title";
+  const text = doc.createElement("p");
+  const title = doc.createElement("strong");
   title.textContent = IPHONE_HINT_COPY.title;
-  const how = doc.createElement("p");
-  how.className = "iphone-hint-how";
-  how.textContent = IPHONE_HINT_COPY[kind];
-  const why = doc.createElement("p");
-  why.className = "iphone-hint-why";
-  why.textContent = IPHONE_HINT_COPY.why;
+  text.append(title, ` ${IPHONE_HINT_COPY[kind]}`);
   const button = doc.createElement("button");
   button.type = "button";
-  button.className = "button";
+  button.className = "iphone-hint-close";
   button.textContent = IPHONE_HINT_COPY.dismiss;
   button.addEventListener("click", () => {
     card.remove();
     onDismiss();
   });
-  card.append(title, how, why, button);
+  card.append(text, button);
   return card;
 }
 
