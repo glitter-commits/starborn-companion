@@ -500,3 +500,7 @@ Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.de
 - Pressing Hatch now plays a ~3 second overlay: the egg wobbles, a zigzag crack draws, the shell splits, a gold star bursts out with sparks and a chime, then "Name is hatched! A Sign Sun". Tap or any key skips it.
 - New src/hatchAnim.ts + src/hatchAnim.css, called once from the hatch submit in src/app.ts after the Starling is drawn underneath (so skipping just fades it). Skipped for reduced motion. No color-mix (old WebView).
 - Checked at 390x844. Tests: 1,108 passed (new tests/hatch-anim.test.ts).
+
+### 20/12/2026 · Claude · Deploy of main (PRs 186, 187, 188)
+- Ruby said "Deploy". Cloudflare Pages had already built main 6b66871 from the Git integration (check run success 12:29 UTC), so no manual deploy was needed.
+- Live check on starborn-companion.pages.dev: page loads, bundle has the hatching animation and the element-colour sky headings, privacy.html 200. Admin page still missing until the Pages build command is `npm run build:admin`.
