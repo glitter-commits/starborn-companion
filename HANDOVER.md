@@ -376,3 +376,8 @@ Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.de
 - Ruby saw the iPhone Home Screen card on her Android phone (opened from a Messenger link). src/iphoneHint.ts now also needs navigator.vendor to start with "Apple" and no "Android" in the user agent, because Android "desktop site" mode and some in-app browsers claim to be a Mac with touch.
 - The card is now one small line ("On iPhone? Tap Share, then Add to Home Screen…") with a small Got it button, instead of a big panel. The round skull bubble in her screenshot is Messenger's chat head floating over the phone, not part of Starborn.
 - npm test: same as before plus a new Android test; the 11 browser test files need Chrome. No merge or deploy without Ruby's go.
+
+## 20/12/2026: Bigger phone on big desktop screens (CSS only)
+- Ruby: "phone is tiny on web". On desktop the phone stopped at 864px tall, so on tall monitors (or a zoomed-out browser) it looked small.
+- src/phone/phone.css: `zoom` steps on #phoneDialog (1.15 / 1.3 / 1.45 / 1.7) that only kick in when the zoomed phone still fits (min-width 1100px+ and min-height 1030px+). Text, icons and bezel scale together.
+- Phones, small laptops, the call dialog and the Islands portal are untouched. 1,023 tests pass.
