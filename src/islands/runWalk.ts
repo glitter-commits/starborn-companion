@@ -7,6 +7,7 @@ import { contactTexture, dustPuffs, glowPipeline, motes, windSway } from "./walk
 import { walkGlowOn } from "./walkGlowSetting";
 import { ambientStart, ambientStop, sfxStep, sfxWhoosh } from "../sfx";
 import { biomeShift, constellation } from "./biomes";
+import { skyCycle, skyNow } from "./skyCycle";
 import "./campWalk.css";
 import { useRenderer } from "../room/gltfParts";
 
@@ -81,9 +82,12 @@ export function runWalk(root:HTMLElement,scene:T.Scene,land:T.Group,art:HTMLCanv
   // The island's biome (biomes.ts): its own particles, its constellation at twilight, and a short ease from the last island's light.
   const biome=rig?.mood.biome;
   const air=motion?(biome?motes(biome.particles.colour,undefined,biome.particles):motes(trail.fx?.mote??0xfff1c4)):null;
-  const stars=biome&&rig.mood.sign&&biome.night>.3?constellation(rig.mood.sign,biome.night):null;
+  // Day/night and weather (skyCycle.ts): the constellation also comes out on daytime islands once it is twilight or night.
+  const starry=Math.max(biome?.night??0,rig?skyNow().look.stars:0);
+  const stars=biome&&rig.mood.sign&&starry>.3?constellation(rig.mood.sign,starry):null;
   if(stars) scene.add(stars.group);
   let shift=biome&&motion?biomeShift(scene,rig,biome):null;
+  const cycle=rig?skyCycle(scene,rig,{glow:()=>glow,motion}):null;
   if(air) scene.add(air.points);
   const dust=motion?dustPuffs(trail.fx?.dust??0xd9c6a5):null;
   if(dust) scene.add(dust.group);
@@ -281,6 +285,7 @@ export function runWalk(root:HTMLElement,scene:T.Scene,land:T.Group,art:HTMLCanv
     air?.dispose();
     dust?.dispose();
     stars?.dispose();
+    cycle?.dispose();
     renderer.dispose();
   }
   exit.onclick=close;
@@ -345,6 +350,7 @@ export function runWalk(root:HTMLElement,scene:T.Scene,land:T.Group,art:HTMLCanv
     heard=beat;
     if(air) air.update(t,x,y,z,renderer.getPixelRatio());
     if(shift&&!shift.update(t)) shift=null;
+    cycle?.update(t,x,y,z,renderer.getPixelRatio());
     if(dust){
       // A little puff of dust at each footfall (half a stride cycle).
       const fall=Math.floor(phase/Math.PI);

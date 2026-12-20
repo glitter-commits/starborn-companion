@@ -87,6 +87,11 @@ export function applyMood(scene: T.Scene, mood: Mood, { dome = true } = {}) {
   const snap = (v: number) => Math.round(v / texel) * texel;
   const rig = {
     sun, hemi, rim, sky, mood,
+    /** Points the sun (or moon) from a new direction (skyCycle.ts moves it with the time of day). */
+    aim(from: T.Vector3) {
+      offset.copy(from).normalize().multiplyScalar(16);
+      sun.position.copy(sun.target.position).add(offset);
+    },
     /** Keeps the shadow box on the Starling (a little ahead, where the camera looks), snapped to whole texels so edges do not crawl. */
     follow(x: number, y: number, z: number) {
       sun.target.position.set(snap(x), snap(y), snap(z - 2));
@@ -123,13 +128,13 @@ export function skyDome(mood: Mood) {
     side: T.BackSide, depthWrite: false, depthTest: false, fog: false,
     uniforms: {
       horizon: { value: new T.Color(h) }, low: { value: new T.Color(lo) }, high: { value: new T.Color(hi) }, zenith: { value: new T.Color(z) },
-      stars: { value: night }, aurora: { value: mood.biome?.aurora ?? 0 }, clouds: { value: mood.biome?.clouds ?? 0 }, time,
+      stars: { value: night }, meteors: { value: 0 }, aurora: { value: mood.biome?.aurora ?? 0 }, clouds: { value: mood.biome?.clouds ?? 0 }, time,
     },
     vertexShader: `varying vec3 v;
       void main(){ v=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
     fragmentShader: `varying vec3 v;
       uniform vec3 horizon; uniform vec3 low; uniform vec3 high; uniform vec3 zenith;
-      uniform float stars; uniform float aurora; uniform float clouds; uniform float time;
+      uniform float stars; uniform float meteors; uniform float aurora; uniform float clouds; uniform float time;
       void main(){
         vec3 d=normalize(v);
         float y=max(d.y,0.);
@@ -152,6 +157,22 @@ export function skyDome(mood: Mood) {
         float r=fract(sin(dot(cell,vec3(12.9898,78.233,37.719)))*43758.5453);
         float tw=.55+.45*sin(time*(1.2+r*2.3)+r*40.);
         col+=stars*step(.985,r)*smoothstep(.1,.4,d.y)*smoothstep(.36,.05,length(fract(p)-.5))*vec3(.9,.88,.8)*fract(r*91.)*tw;
+        // Shooting stars (skyCycle.ts weather): up to three short streaks at a time, each quiet most of its cycle.
+        if(meteors>0.){
+          vec2 q=vec2(az,y);
+          for(int i=0;i<3;i++){
+            float fi=float(i), cyc=(time+fi*1.9)/3.4, n=floor(cyc), f=fract(cyc);
+            float h1=fract(sin(n*91.7+fi*13.1)*43758.5), h2=fract(sin(n*47.3+fi*7.7)*24634.6);
+            vec2 a=vec2(h1*6.28-3.14,.42+h2*.4), dir2=normalize(vec2(h2>.5?-1.:1.,-.55));
+            float life=f/.28;
+            if(life>1.) continue;
+            vec2 head=a+dir2*life*.5, tail=head-dir2*.16;
+            vec2 pa=q-tail, ba=head-tail;
+            float s=clamp(dot(pa,ba)/dot(ba,ba),0.,1.);
+            float line=smoothstep(.006,0.,length(pa-ba*s))*s*sin(life*3.1416);
+            col+=vec3(1.,.95,.85)*line*meteors*1.6;
+          }
+        }
         gl_FragColor=vec4(col,1.);
         #include <colorspace_fragment>
       }`,

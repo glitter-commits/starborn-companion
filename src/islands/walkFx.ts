@@ -24,6 +24,8 @@ import { lowEndDevice } from "./walkGlowSetting";
 export interface Glow {
   render(): void;
   setSize(w: number, h: number): void;
+  /** Scales the bloom strength (skyCycle.ts brightens it at twilight and night). */
+  boost(k: number): void;
   dispose(): void;
 }
 
@@ -39,6 +41,7 @@ export function glowPipeline(renderer: T.WebGLRenderer, scene: T.Scene, camera: 
   composer.addPass(new OutputPass());
   return {
     render: () => composer.render(),
+    boost(k) { bloom.strength = strength * k; },
     setSize(w, h) {
       composer.setPixelRatio(renderer.getPixelRatio());
       composer.setSize(w, h);
@@ -131,8 +134,8 @@ export function windSway(time: { value: number }) {
 export function moteCount(low: boolean): number { return low ? 45 : 90; }
 
 /** How the motes move and look. The default is PR 168's slow drifting dust; biomes (biomes.ts) pass embers, petals, bubbles or wisps. */
-export interface MoteStyle { flow?: [number, number, number]; sway?: number; size?: number; shape?: "dot" | "petal" | "ring" }
-const SHAPES = { dot: 0, petal: 1, ring: 2 };
+export interface MoteStyle { flow?: [number, number, number]; sway?: number; size?: number; shape?: "dot" | "petal" | "ring" | "streak" }
+const SHAPES = { dot: 0, petal: 1, ring: 2, streak: 3 };
 
 export function motes(colour: number, low = lowEndDevice(), { flow = [.12, .06, 0], sway = .6, size = 1, shape = "dot" }: MoteStyle = {}) {
   const n = moteCount(low), box = new T.Vector3(14, 4.5, 14);
@@ -165,7 +168,8 @@ export function motes(colour: number, low = lowEndDevice(), { flow = [.12, .06, 
       void main(){
         vec2 q = gl_PointCoord - .5;
         float a;
-        if( uShape > 1.5 ) { float d = length( q ); a = smoothstep( .5, .38, d ) * ( .35 + .65 * smoothstep( .22, .4, d ) ); }
+        if( uShape > 2.5 ) a = smoothstep( .09, 0., abs( q.x ) ) * smoothstep( .5, .15, abs( q.y ) ) * .7;
+        else if( uShape > 1.5 ) { float d = length( q ); a = smoothstep( .5, .38, d ) * ( .35 + .65 * smoothstep( .22, .4, d ) ); }
         else if( uShape > .5 ) { float c = cos( vSpin ), s = sin( vSpin ); vec2 r = vec2( c * q.x - s * q.y, s * q.x + c * q.y ); a = smoothstep( .5, .2, length( r * vec2( 1., 2.3 ) ) ); }
         else a = smoothstep( .5, .05, length( q ) );
         gl_FragColor = vec4( uColour, a * vFade * .8 );
