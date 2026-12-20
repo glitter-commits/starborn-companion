@@ -6,8 +6,8 @@
 import { coveComplete, coveKey, coveLine, landRare, rareToday, rareWaiting, readCove, shells, fishing, stops as coveStops } from "./cove";
 import type { KeyValueStore } from "../storage";
 import { CAMP_MODEL, CRATER_SKY, CRYSTAL_MODEL, FLAME, FLAME_MATERIALS, TOAST_MS, VOLCANO_ART, campSky, crackReady, loadCamp, openCrack, recordToast, saveCamp, stoke, stokedTonight, toastResult } from "./camp";
-import { grantKeepsakes, inventoryItems, loadInventory, saveInventory } from "./inventory";
-import { watchFinds } from "./pickupPing";
+import { INVENTORY_FILTERS, grantKeepsakes, inventoryDetail, inventoryItems, loadInventory, saveInventory, type InventoryItem, type InventoryKind } from "./inventory";
+import { OPEN_INVENTORY_EVENT, watchFinds, type InventoryRequest } from "./pickupPing";
 import { islandFor } from "./islandConfig";
 import { BACKDROP_MODEL, CAKE_MODEL, COOKIE_MODEL, INSIDE_MODEL, COTTAGE_MODEL, CROPS, WELL_MODEL, cropFor, dayKey, harvest, loadGarden, plant, plotView, saveGarden, water, type CropId, type GardenSave } from "./garden";
 import * as C from "./islandActivityCopy";
@@ -338,37 +338,83 @@ function postcardArt(id: string, name: string, cls: string): HTMLElement {
   return preview;
 }
 
-/** The Inventory grid. Returns a redraw function, so the camp can refresh it after a find. */
-function renderInventory(root: HTMLElement, store: KeyValueStore): () => void {
+/**
+ * The Inventory (20/12/2026 restyle from Ruby's mock-up): a header with Star Shard and island coin chips, filter pills,
+ * a grid of cards with a ×N badge, and a detail bar for the picked item. Returns a redraw function, so the camp can refresh it.
+ */
+function renderInventory(root: HTMLElement, store: KeyValueStore, shards: (() => number | null) | null = null): () => void {
   const section = el("section", "isl-inventory");
+  const head = el("div", "isl-inv-head");
+  const chips = el("div", "isl-inv-chips");
+  head.append(el("div", undefined), chips);
+  head.firstElementChild!.append(el("h4", "isl-act-title", C.INVENTORY_TITLE), el("p", "hint", C.INVENTORY_INTRO));
+  const filters = el("div", "isl-inv-filters");
+  filters.setAttribute("role", "group");
+  filters.setAttribute("aria-label", "Show in the Inventory");
   const grid = el("ul", "isl-inv-grid");
   const empty = el("p", "hint", C.INVENTORY_EMPTY);
-  section.append(el("h4", "isl-act-title", C.INVENTORY_TITLE), el("p", "hint", C.INVENTORY_INTRO), grid, empty);
+  const detail = el("div", "isl-inv-detail");
+  detail.setAttribute("aria-live", "polite");
+  section.append(head, filters, grid, empty, detail);
   root.append(section);
+  let filter: InventoryKind | "all" = "all";
+  let picked: string | null = null;
+  const icon = (item: InventoryItem, cls: string): HTMLElement => {
+    if (item.kind === "postcard") return postcardArt(item.id, item.name, cls);
+    if (!item.icon) return el("span", cls + " isl-inv-gem");
+    const img = el("img", cls);
+    img.src = "./" + item.icon;
+    img.alt = "";
+    img.width = 56;
+    img.height = 56;
+    img.loading = "lazy";
+    img.decoding = "async";
+    return img;
+  };
   const draw = (): void => {
     const items = readInventory(store);
+    const bazaar = loadBazaar(store);
+    const shardCount = shards?.() ?? null;
+    chips.replaceChildren(
+      ...(shardCount === null ? [] : [el("span", "isl-inv-chip isl-inv-chip-shards", shardCount + (shardCount === 1 ? " Star Shard" : " Star Shards"))]),
+      ...(bazaar ? [el("span", "isl-inv-chip isl-inv-chip-coins", coinCount(bazaar) + (coinCount(bazaar) === 1 ? " island coin" : " island coins"))] : []),
+    );
+    const kinds = new Set(items.map((item) => item.kind));
+    if (filter !== "all" && !kinds.has(filter)) filter = "all";
+    const pill = (value: InventoryKind | "all", label: string): HTMLButtonElement => {
+      const b = button(label, () => { filter = value; draw(); }, "isl-inv-pill");
+      b.setAttribute("aria-pressed", filter === value ? "true" : "false");
+      return b;
+    };
+    filters.replaceChildren(pill("all", "All"), ...INVENTORY_FILTERS.filter((f) => kinds.has(f.kind)).map((f) => pill(f.kind, f.label)));
+    filters.hidden = items.length === 0;
+    const shown = filter === "all" ? items : items.filter((item) => item.kind === filter);
+    if (!shown.some((item) => item.kind + ":" + item.id === picked)) picked = shown[0] ? shown[0].kind + ":" + shown[0].id : null;
     empty.hidden = items.length > 0;
     grid.hidden = items.length === 0;
-    grid.replaceChildren(...items.map((item) => {
+    grid.replaceChildren(...shown.map((item) => {
       const cell = el("li", "isl-inv-item");
       cell.dataset.kind = item.kind;
       cell.dataset.item = item.id;
-      cell.setAttribute("aria-label", item.count > 1 ? C.fill(C.INVENTORY_COUNT, { name: item.name, count: item.count }) : item.name);
-      if (item.kind === "postcard") cell.append(postcardArt(item.id, item.name, "isl-inv-icon"));
-      else if (item.icon) {
-        const img = el("img", "isl-inv-icon");
-        img.src = "./" + item.icon;
-        img.alt = "";
-        img.width = 56;
-        img.height = 56;
-        img.loading = "lazy";
-        img.decoding = "async";
-        cell.append(img);
-      } else cell.append(el("span", "isl-inv-icon isl-inv-gem"));
-      cell.append(el("span", "isl-inv-name", item.name));
-      if (item.count > 1) cell.append(el("span", "isl-inv-count", "×" + item.count));
+      const key = item.kind + ":" + item.id;
+      const card = button("", () => { picked = key; draw(); }, "isl-inv-card");
+      card.setAttribute("aria-pressed", picked === key ? "true" : "false");
+      card.setAttribute("aria-label", item.count > 1 ? C.fill(C.INVENTORY_COUNT, { name: item.name, count: item.count }) : item.name);
+      card.replaceChildren(icon(item, "isl-inv-icon"), el("span", "isl-inv-name", item.name), el("span", "isl-inv-count", "×" + item.count));
+      cell.append(card);
       return cell;
     }));
+    const item = shown.find((one) => one.kind + ":" + one.id === picked);
+    detail.hidden = !item;
+    if (item) {
+      const info = inventoryDetail(item);
+      detail.dataset.item = item.id;
+      const words = el("div", "isl-inv-detail-words");
+      words.append(el("p", "isl-inv-detail-meta", info.meta), el("p", "isl-inv-detail-title", item.name + (item.count > 1 ? " ×" + item.count : "")), el("p", "isl-inv-detail-text", info.text));
+      const art = el("div", "isl-inv-detail-art");
+      art.append(icon(item, "isl-inv-icon"));
+      detail.replaceChildren(art, words);
+    }
   };
   draw();
   return draw;
@@ -379,20 +425,25 @@ function readInventory(store: KeyValueStore) {
 }
 
 /** The Inventory in its own pop-up, reachable from every island and from each pick-up ping. */
-function openInventory(store: KeyValueStore): void {
+function openInventory(store: KeyValueStore, shards: (() => number | null) | null = null): void {
   document.querySelector("dialog.isl-bag-dialog")?.remove();
   const dialog = el("dialog", "isl-bag-dialog");
   dialog.setAttribute("aria-label", C.INVENTORY_TITLE);
   const close = button("✕", () => dialog.close(), "icon-button isl-bag-close");
   close.setAttribute("aria-label", "Close the Inventory");
   dialog.append(close);
-  renderInventory(dialog, store);
+  renderInventory(dialog, store, shards ?? lastShards);
   dialog.addEventListener("close", () => dialog.remove());
   dialog.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); });
   document.body.append(dialog);
   if (typeof dialog.showModal === "function") dialog.showModal();
   else dialog.setAttribute("open", "");
 }
+
+// The walk's bag button and the top-bar Inventory tab ask for the Inventory by event, so they need no island code of their own.
+// The last island visited knows this Starling's Star Shards; the walk's bag button borrows that.
+let lastShards: (() => number | null) | null = null;
+if (typeof document !== "undefined") document.addEventListener(OPEN_INVENTORY_EVENT, (event) => openInventory(DEFAULT_DEPS.store ?? memoryStore, (event as CustomEvent<InventoryRequest>).detail?.shards ?? null));
 
 function renderBazaar(root: HTMLElement, deps: ActivityDeps): () => void {
   const title = el("h4", "isl-act-title", C.BAZAAR_TITLE);
@@ -936,6 +987,8 @@ export function renderIslandActivity(root: HTMLElement, shore: Shore | undefined
   if (!activity) return () => undefined;
   // Every open island has an Inventory button, and anything new that lands in the Inventory pops a ping.
   const baseStore = deps.store ?? memoryStore;
+  const wallet = deps.wallet;
+  if (wallet) lastShards = () => wallet()?.balance ?? null;
   const open = (): void => openInventory(baseStore);
   if (deps.store) deps = { ...deps, store: watchFinds(deps.store, readInventory, open) };
   const bag = button(C.INVENTORY_OPEN, open, "isl-act-btn isl-bag-btn");
