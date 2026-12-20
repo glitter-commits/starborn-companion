@@ -448,6 +448,26 @@ function fallBack(stage: HTMLElement, side: HTMLElement, ctx: HomeContext, lost:
   renderHome(stage, side, ctx, !lost);
 }
 
+/** The room's goal line. While the Mars goal shows, the Mars-sign prop's own copy (and its stage art, once drawn) is used. */
+export function goalFact(input: RoomInput, step: number): HTMLElement {
+  const prop = input.goalProp;
+  if (!prop) return el("li", "", fillRoom(ROOM_GOAL, { goal: input.goal.toLowerCase(), prop: "planter", step }));
+  const item = el("li", "home-goal-prop", prop.roomCopy);
+  item.dataset.prop = prop.propId;
+  if (prop.stageAsset) {
+    const art = document.createElement("img");
+    art.className = "home-goal-art";
+    art.src = `./${prop.stageAsset}`;
+    art.alt = "";
+    art.width = 48;
+    art.height = 48;
+    art.loading = "lazy";
+    art.decoding = "async";
+    item.prepend(art);
+  }
+  return item;
+}
+
 function paintRoom(stage: HTMLElement, side: HTMLElement, ctx: HomeContext, mode: "3d" | "2d", note: HTMLElement): void {
   const scene = roomScene(ctx.input);
   const name = ctx.input.name;
@@ -457,7 +477,7 @@ function paintRoom(stage: HTMLElement, side: HTMLElement, ctx: HomeContext, mode
   if (scene.avatarVisible) facts.append(el("li", "", scene.poseLine));
   facts.append(
     el("li", "", fillRoom(ROOM_HOME, { decor: scene.decor })),
-    el("li", "", fillRoom(ROOM_GOAL, { goal: ctx.input.goal.toLowerCase(), prop: "planter", step: scene.goalPlants })),
+    goalFact(ctx.input, scene.goalPlants),
   );
   if (scene.letter) facts.append(el("li", "", ROOM_LETTER));
   let pilotView: PaintedRoom | null = null;

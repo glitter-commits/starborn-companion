@@ -2,7 +2,8 @@ import { mountDesktopSide } from "./desktopSide";
 import { pilotControlsHere } from "./pilotGate";
 import { tropicalLongitude, castChart } from "../chart";
 import { friendPins, onFriendPins } from "../share/friendCache";
-import { elementOf } from "../format";
+import { packMarsStep } from "../brief";
+import { elementOf, signOf } from "../format";
 import type { IslandLife } from "../island";
 import { composeDaily } from "../reading";
 import { dayBand, rosterStatusFor } from "../status";
@@ -127,6 +128,7 @@ export function mountRoom(deps: RoomDeps): { refresh(): void; view(): HomeView }
         moodNote: daily.moodNote,
         goal: life.goal.goal,
         goalStep: life.goal.step,
+        goalProp: life.goal.planet === "Mars" ? packMarsStep(signOf(natal.planets.Mars.lon), life.goal.step) : null,
         gossipToday: Boolean(latest?.gossip && latest.date === today),
         shades: prefs.shades,
         charms: prefs.charms,

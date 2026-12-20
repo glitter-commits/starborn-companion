@@ -1,4 +1,5 @@
 import { castChart, type NatalChart } from "../chart";
+import type { PackMarsStep } from "../brief";
 import { decorLine } from "../copy";
 import { elementOf, signIndex, type ElementName } from "../format";
 import { awayLineFor, presenceOfLine, statusEntryOfLine, type DayBand, type Presence } from "../status";
@@ -123,6 +124,11 @@ export type RoomInput = {
   moodNote: string;
   goal: string;
   goalStep: number;
+  /**
+   * The Mars-sign goal prop for this step (src/brief.ts packMarsStep), set only while the Mars goal is showing.
+   * The room line then reads the prop's own roomCopy, so the room and the goal match. Background stays Sun/Rising.
+   */
+  goalProp?: Pick<PackMarsStep, "propId" | "propLabel" | "roomCopy" | "stageAsset"> | null;
   gossipToday: boolean;
   /** The player's chosen shade for each element (starborn.avatar.v1). Defaults when missing. */
   shades?: AvatarShades;

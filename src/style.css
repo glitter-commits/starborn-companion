@@ -1144,6 +1144,8 @@ img.charm-icon-painted { width: 48px; height: 48px; object-fit: contain; filter:
 .charm-all-sign { display: grid; gap: 4px; margin: 6px 0; }
 .home-side { display: grid; gap: 10px; align-content: start; min-width: 0; }
 .home-facts { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
+.home-goal-prop:has(.home-goal-art) { display: flex; align-items: center; gap: 8px; }
+.home-goal-art { width: 48px; height: 48px; object-fit: contain; flex: none; }
 .home-globe-title { font-size: 18px; color: var(--gold); }
 .home-list-title { font-size: 14px; font-family: Inter, sans-serif; color: var(--dim); text-transform: uppercase; letter-spacing: 0.12em; margin: 4px 0 0; }
 .home-legend { display: flex; align-items: center; gap: 8px; font-weight: 600; }
