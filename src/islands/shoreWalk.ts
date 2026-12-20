@@ -8,6 +8,7 @@ import { runWalk } from "./runWalk";
 import { SHOPS } from "./shops";
 import { walkHow } from "./walkHint";
 import { MOODS, applyMood, oceanMaterial, shadeForShadows } from "./atmosphere";
+import { contactShadow } from "./walkFx";
 
 /** A painted wooden shop sign with the shop and keeper names, drawn on a canvas.
  *  It ignores fog and tone mapping so the paint stays bright and readable at night. */
@@ -101,7 +102,11 @@ export async function openShore(root:HTMLElement,kind:ShoreWalk,look:{moon:numbe
     const sprite=new T.Sprite(new T.SpriteMaterial({map}));
     sprite.scale.set(1.65*canvas.width/canvas.height,1.65,1);
     sprite.position.set(0,1.22,-1.84);
-    room.add(sprite);
+    // A soft contact shadow at the keeper's feet, so they stand on the shop floor rather than float.
+    const blob=contactShadow(1.1,.5);
+    blob.position.set(0,.02,-1.84);
+    sprite.userData.blob=blob;
+    room.add(sprite,blob);
     return sprite;
   });
   const water=shape(0,-.57,0,65,.3,65,garden?0x329aa3:0x205782);
@@ -326,6 +331,15 @@ export async function openShore(root:HTMLElement,kind:ShoreWalk,look:{moon:numbe
       d.position.set(.37+.04*Math.sin(i*2.3),-.08-k*.9,.05*Math.cos(i*1.7));
     });
   }
+  // The PR 152 air balloons drift and bob above the bazaar's harbour (leha_pu, CC-BY: credited in public/models/CREDITS.md).
+  const balloons:{model:T.Group;x:number;y:number;z:number;k:number}[]=[];
+  if(!garden) void loadPart("./models/bazaar/balloons.glb").then(source=>{
+    if(!alive) return;
+    for(const [x,y,z,w,k] of [[-4.6,3.1,-7.5,2.2,0],[4.4,3.6,-9,1.9,2.1],[.6,4.3,-12.5,1.7,4.2]]){
+      const model=place(source,x,z,w,y);
+      balloons.push({model,x:model.position.x,y:model.position.y,z:model.position.z,k});
+    }
+  }).catch(()=>{});
   const labels=garden?["Bed 1","Bed 2","Bed 3","Bed 4","Bed 5","Draw water","Enter cottage","Have tea","Outside"]:
     ["The Mint","Vines by Sage","Send it with Scout","Tidepool Trade"];
   return runWalk(root,scene,land,art,{
@@ -344,7 +358,7 @@ export async function openShore(root:HTMLElement,kind:ShoreWalk,look:{moon:numbe
         }else{
           shop=i;
           accents.forEach((mesh,j)=>mesh.visible=Math.floor(j/3)===shop);
-          keepers.forEach((sprite,j)=>sprite.visible=j===shop);
+          keepers.forEach((sprite,j)=>sprite.visible=(sprite.userData.blob as T.Object3D).visible=j===shop);
           insideSigns.forEach((sprite,j)=>sprite.visible=j===shop);
           interior(true);
           p.x=0;p.z=1.42;
@@ -360,6 +374,11 @@ export async function openShore(root:HTMLElement,kind:ShoreWalk,look:{moon:numbe
     },
     interact:i=>interact(garden?i:shop),animate(t,motion){
       if(!garden&&motion) keepers[shop].position.y=1.22+.036*Math.sin(t*.003);
+      if(motion) for(const b of balloons){
+        const s=t*.001+b.k;
+        b.model.position.set(b.x+.9*Math.sin(s*.11),b.y+.18*Math.sin(s*.9),b.z+.4*Math.cos(s*.08));
+        b.model.rotation.set(.04*Math.sin(s*.7),s*.05,.04*Math.cos(s*.6));
+      }
       water.position.y=-.57+(motion ? .008*Math.sin(t*.002):0);
       if(motion) ocean.uniforms.time.value=(t*.001)%628.3;
       if(garden){refresh();pourFrame(t,motion);}

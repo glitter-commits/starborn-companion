@@ -3,6 +3,8 @@ import type { Position } from "./campPath";
 import { buildWalker, tonesFromArt, turnToward, walker3dOn } from "./walker3d";
 import { rigOf, shadeForShadows, skyReflections } from "./atmosphere";
 import { INVENTORY_COUNT_EVENT, inventoryCount, requestInventory } from "./pickupPing";
+import { contactTexture, dustPuffs, glowPipeline, motes, windSway } from "./walkFx";
+import { walkGlowOn } from "./walkGlowSetting";
 import "./campWalk.css";
 
 export interface Trail {
@@ -19,6 +21,8 @@ export interface Trail {
   transition?:(i:number,p:Position)=>boolean;
   reset?:()=>void;
   interact:(i:number)=>HTMLElement[];
+  /** Colours for the floating motes and the footstep dust (walkFx.ts). */
+  fx?:{mote?:number;dust?:number};
   dispose?:()=>void;
 }
 export function runWalk(root:HTMLElement,scene:T.Scene,land:T.Group,art:HTMLCanvasElement,trail:Trail){
@@ -31,11 +35,13 @@ export function runWalk(root:HTMLElement,scene:T.Scene,land:T.Group,art:HTMLCanv
   renderer.shadowMap.type=T.PCFShadowMap;
   const camera=new T.PerspectiveCamera(51,1,.05,55);
   // A soft contact blob under the feet; lighter when the sun also casts a real shadow.
-  const shadow=new T.Mesh(new T.CircleGeometry(.29,22),new T.MeshBasicMaterial({color:0x190d28,transparent:true,opacity:rig?.3:.46}));
+  // Feathered at the edge (walkFx.ts) so the Starling looks planted on slopes rather than standing on a coin.
+  const shadow=new T.Mesh(new T.CircleGeometry(.36,22),new T.MeshBasicMaterial({map:contactTexture(),transparent:true,depthWrite:false,opacity:rig?.62:.78}));
   land.add(shadow);
   // The Starling: the painted sprite, or the jointed 3D figure when the switch in walker3d.ts is on.
   const hero=walker3dOn()?buildWalker(tonesFromArt(art)):null;
   let texture:T.CanvasTexture|undefined, sprite:T.Sprite|undefined;
+  const overlay=new T.Scene();
   let caster:T.Mesh|undefined;
   if(hero){
     scene.add(hero.group);
@@ -49,7 +55,9 @@ export function runWalk(root:HTMLElement,scene:T.Scene,land:T.Group,art:HTMLCanv
     sprite.renderOrder=10;
     sprite.center.set(.5,0);
     sprite.scale.set(1.14*art.width/art.height,1.14,1);
-    scene.add(sprite);
+    // Drawn in its own pass after the glow, so bloom and tone mapping never change the painted Starling.
+    sprite.material.toneMapped=false;
+    overlay.add(sprite);
     if(rig){
       // The painted sprite cannot cast a shadow itself, so an unseen card cut to its outline casts it for it.
       const w=sprite.scale.x,h=sprite.scale.y;
@@ -61,9 +69,19 @@ export function runWalk(root:HTMLElement,scene:T.Scene,land:T.Group,art:HTMLCanv
   }
   shadeForShadows(land);
   const sky=rig?skyReflections(renderer,scene,rig.mood):null;
-  let lowFx=!rig, slow=0, counted=0;
+  const motion=!matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // Glow and richer colours (bloom + ACES), wind in the leaves, floating motes and footstep dust (walkFx.ts).
+  let glow=walkGlowOn()?glowPipeline(renderer,scene,camera):null;
+  const windTime={value:0};
+  const wind=motion?windSway(windTime):null;
+  const air=motion?motes(trail.fx?.mote??0xfff1c4):null;
+  if(air) scene.add(air.points);
+  const dust=motion?dustPuffs(trail.fx?.dust??0xd9c6a5):null;
+  if(dust) scene.add(dust.group);
+  let footfall=0, frames=0;
+  let lowFx=!rig&&!glow, slow=0, counted=0;
   const begun=performance.now();
-  /** One check, a couple of seconds in: if most frames take longer than 34 ms, drop the shadows for the rest of the walk. */
+  /** One check, a couple of seconds in: if most frames take longer than 34 ms, drop the glow and shadows for the rest of the walk. */
   function watchSpeed(t:number,dt:number){
     if(lowFx || t-begun<1500) return;
     counted++;
@@ -71,10 +89,14 @@ export function runWalk(root:HTMLElement,scene:T.Scene,land:T.Group,art:HTMLCanv
     if(counted<90) return;
     lowFx=true;
     if(slow<60) return;
-    renderer.shadowMap.enabled=false;
-    rig!.sun.castShadow=false;
-    shadow.material.opacity=.46;
-    if(caster) caster.visible=false;
+    glow?.dispose();
+    glow=null;
+    if(rig){
+      renderer.shadowMap.enabled=false;
+      rig.sun.castShadow=false;
+      shadow.material.opacity=.72;
+      if(caster) caster.visible=false;
+    }
     scene.traverse(o=>{ if(o instanceof T.Mesh) for(const m of [o.material].flat()) m.needsUpdate=true; });
   }
   let facing=0, stride=0, phase=0, lean=0, tilt=0, tiltGoal=0, orbit=0;
@@ -108,7 +130,6 @@ export function runWalk(root:HTMLElement,scene:T.Scene,land:T.Group,art:HTMLCanv
   dialog.prepend(canvas);
   root.append(dialog);
   dialog.showModal();
-  const motion=!matchMedia("(prefers-reduced-motion: reduce)").matches;
   let p=trailStart, last=performance.now(), frame=0, ended=false;
   const keys=new Set<string>();
   let drag:{x:number;z:number;id:number}|undefined, dx=0,dz=0;
@@ -217,6 +238,7 @@ export function runWalk(root:HTMLElement,scene:T.Scene,land:T.Group,art:HTMLCanv
     const w=dialog.clientWidth,h=dialog.clientHeight;
     if(!w||!h) return;
     renderer.setSize(w,h,false);
+    glow?.setSize(w,h);
     camera.aspect=w/h;
     camera.updateProjectionMatrix();
   });
@@ -242,6 +264,10 @@ export function runWalk(root:HTMLElement,scene:T.Scene,land:T.Group,art:HTMLCanv
     sprite?.material.dispose();
     texture?.dispose();
     trail.dispose?.();
+    glow?.dispose();
+    wind?.dispose();
+    air?.dispose();
+    dust?.dispose();
     renderer.dispose();
   }
   exit.onclick=close;
@@ -300,7 +326,26 @@ export function runWalk(root:HTMLElement,scene:T.Scene,land:T.Group,art:HTMLCanv
     if(i>=0) placeBadge(use,head.set(x,y+1.45,z).project(camera),innerWidth,innerHeight);
     const message=i>=0?"Tap the glowing badge or press E":trail.hint(p);
     if(hint.textContent!==message) hint.textContent=message;
-    renderer.render(scene,camera);
+    if(air) air.update(t,x,y,z,renderer.getPixelRatio());
+    if(dust){
+      // A little puff of dust at each footfall (half a stride cycle).
+      const fall=Math.floor(phase/Math.PI);
+      if(moving && fall!==footfall) dust.puff(t,x,y,z);
+      footfall=fall;
+      dust.update(t);
+    }
+    if(wind){
+      windTime.value=(t*.001)%1000;
+      // Models load in late, so look for new leaves every 90 frames.
+      if(frames++%90===1) wind.scan(scene);
+    }
+    if(glow) glow.render();
+    else renderer.render(scene,camera);
+    if(sprite){
+      renderer.autoClear=false;
+      renderer.render(overlay,camera);
+      renderer.autoClear=true;
+    }
   }
   frame=requestAnimationFrame(tick);
   return close;

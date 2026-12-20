@@ -1,4 +1,5 @@
 import { castChart, BODIES, type NatalChart } from "../chart";
+import { setWalkGlow, walkGlowOn } from "../islands/walkGlowSetting";
 import { APP_LOCALE, elementOf, formatDateAU, signOf } from "../format";
 import type { IslandLife } from "../island";
 import { dayBand, rosterStatusFor } from "../status";
@@ -727,6 +728,19 @@ export function mountPhone(deps: PhoneDeps): PhoneHandle {
     }
     row.append(set);
     list.append(row);
+    // 3D walks: bloom glow and richer colours. Automatic (off on low-end phones) until the player picks.
+    const walkRow = el("li", "phone-row");
+    const walkSet = el("fieldset", "phone-fieldset");
+    walkSet.append(el("legend", "phone-legend", "3D walks"));
+    const glowLabel = el("label", "phone-radio phone-walk-glow");
+    const glowInput = el("input");
+    glowInput.type = "checkbox";
+    glowInput.checked = walkGlowOn();
+    glowInput.addEventListener("change", () => setWalkGlow(glowInput.checked));
+    glowLabel.append(glowInput, el("span", "", "Glow and richer colours (turn off if walks feel slow)"));
+    walkSet.append(glowLabel);
+    walkRow.append(walkSet);
+    list.append(walkRow);
     const privacyRow = el("li", "phone-row");
     privacyRow.append(el("p", "phone-legend", "Privacy"), el("p", "", SPEECH_PRIVACY_NOTE));
     const link = el("a", "", "Read the privacy policy");
