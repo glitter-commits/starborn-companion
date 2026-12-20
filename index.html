@@ -215,16 +215,21 @@
       <article class="card" id="goalCard">
         <div class="goal-head">
           <h2 class="section-title">The goal</h2>
-          <p id="goalProgress" class="goal-progress">Step 1 of 4</p>
+          <div class="goal-meter">
+            <span class="goal-pips" id="goalPips" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+            <p id="goalProgress" class="goal-progress">Step 1 of 4</p>
+          </div>
         </div>
         <p id="goalTitle"></p>
         <ol id="milestones" class="milestone-trail"></ol>
         <p id="celebration" class="celebration" hidden></p>
-        <div class="form-actions">
+        <div class="form-actions cheer-row">
           <button type="button" class="button cheer-button" id="cheer" aria-pressed="false">
             <img class="cheer-spark" src="/icons/phone/popper.svg" alt="" width="26" height="26">
             <span id="cheerLabel">Cheer them on</span>
+            <span class="cheer-burst" aria-hidden="true"></span>
           </button>
+          <p id="cheerToast" class="cheer-toast" role="status" aria-live="polite"></p>
         </div>
       </article>
 

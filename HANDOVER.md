@@ -453,3 +453,9 @@ Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.de
 - Room: while the Mars goal is showing, roomUi passes `goalProp` (packMarsStep by natal Mars sign) and the room's goal line reads that prop's roomCopy instead of "The planter shows step N of 4" (roomView `goalFact`). Room background/furniture still follow Sun/Rising. Later goals (Sun, Venus...) keep the planter line.
 - Stage art: only aries-brazier-1..4.webp exist; they show as a 48 px picture next to the line. Other signs show copy only (no made-up art). The 3D/2D planter is unchanged.
 - Goal card UI (app.ts) untouched. 1,093 tests pass. No merge or deploy without Ruby's go.
+
+### 20/12/2026: Goal card polish (PR open, waiting on Ruby's go)
+- Goal card: segmented 4-pip progress pill next to "Step N of 4"; done stars get a gold halo + shimmer, the current step pulses, ahead steps stay muted; the line between stars fills gold as steps finish.
+- Each milestone row is a 44px button that folds out a short hint (milestoneHint in src/goals.ts); open rows stay open across repaints of the same goal.
+- Cheer: gold gradient pill when ready, embossed parchment once cheered, spring bounce, sparkle burst, new sfxCheer chime (src/sfx.ts) and a floating "+1 Cheer · N days in a row" toast (cheerStreak/cheerToast). Cheer state logic unchanged.
+- CSS lives in src/goalCard.css (style.css must stay free of hover and shadows; tests enforce it). Full suite 1,093 passed; 390x844 has no overflow. Shots: docs/screenshots/goal-card-20-12/.

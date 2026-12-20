@@ -152,6 +152,15 @@ export function sfxCoin(): void {
   });
 }
 
+/** A bright rising three-note chime with a bell shimmer for cheering a Starling on. */
+export function sfxCheer(): void {
+  play((c, t) => {
+    [784, 988, 1175].forEach((f, i) => tone(c, f, t + i * 0.075, 0.11, 0.55, "triangle"));
+    tone(c, 1568, t + 0.22, 0.06, 1.1);
+    tone(c, 1568 * 2.76, t + 0.22, 0.015, 0.6);
+  });
+}
+
 /** One soft footstep: low-passed noise, varied a touch each time so a walk never sounds like a metronome. */
 export function sfxStep(): void {
   play((c, t) => burst(c, t, 0.07 + Math.random() * 0.03, 0.07, "lowpass", 520 + Math.random() * 260, 0.7));

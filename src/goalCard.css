@@ -1,0 +1,192 @@
+/* The goal card: segmented progress pill, glowing milestone trail with fold-out hints, and the cheer pill.
+   Kept out of style.css, which stays free of hover rules and shadows. */
+
+.goal-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; }
+/* Segmented progress pill: one pip per milestone, gold when done, glowing ember for the one in hand. */
+.goal-meter {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 4px 10px 4px 6px; border-radius: 999px;
+  background: color-mix(in srgb, var(--gold) 10%, var(--panel-soft));
+  border: 1px solid color-mix(in srgb, var(--gold) 40%, var(--line));
+}
+.goal-pips { display: inline-flex; gap: 3px; }
+.goal-pips i {
+  display: block; width: 16px; height: 8px; border-radius: 4px;
+  background: color-mix(in srgb, var(--line) 80%, transparent);
+  transition: background .4s ease, box-shadow .4s ease;
+}
+.goal-pips i:first-child { border-radius: 6px 3px 3px 6px; }
+.goal-pips i:last-child { border-radius: 3px 6px 6px 3px; }
+.goal-pips i[data-state="done"] { background: linear-gradient(180deg, #ffe7a6, var(--gold)); box-shadow: 0 0 6px color-mix(in srgb, var(--gold) 55%, transparent); }
+.goal-pips i[data-state="now"] {
+  background: linear-gradient(90deg, var(--gold) 0 45%, color-mix(in srgb, var(--ember) 45%, var(--line)) 45%);
+  animation: goal-now-pulse 2.4s ease-in-out infinite;
+}
+.goal-progress { margin: 0; color: var(--gold); font-weight: 600; font-size: 14px; white-space: nowrap; }
+
+.milestone-trail {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0;
+}
+.milestone-trail li { position: relative; }
+/* The thread between stars: gold below a finished star, a gold-to-muted fade under the current one. */
+.milestone-trail li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: 21px;
+  top: 34px;
+  bottom: -10px;
+  width: 2px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--line) 70%, transparent);
+  transition: background .5s ease;
+}
+.milestone-trail li[data-state="done"]::before { background: linear-gradient(180deg, var(--gold), color-mix(in srgb, var(--gold) 75%, transparent)); box-shadow: 0 0 5px color-mix(in srgb, var(--gold) 45%, transparent); }
+.milestone-trail li[data-state="now"]::before { background: linear-gradient(180deg, color-mix(in srgb, var(--gold) 70%, transparent), color-mix(in srgb, var(--line) 70%, transparent) 70%); }
+.milestone-row {
+  all: unset;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) 18px;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 6px 6px 7px;
+  border-radius: 14px;
+  cursor: pointer;
+  color: inherit;
+  -webkit-tap-highlight-color: transparent;
+  transition: background .2s ease;
+}
+.milestone-row:hover { background: color-mix(in srgb, var(--gold) 7%, transparent); }
+.milestone-row:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+.milestone-row:active { background: color-mix(in srgb, var(--gold) 12%, transparent); }
+.milestone-label { line-height: 1.35; }
+.milestone-chevron {
+  width: 8px; height: 8px; justify-self: center;
+  border-right: 2px solid var(--dim); border-bottom: 2px solid var(--dim);
+  transform: rotate(45deg) translate(-2px, -2px); opacity: .6;
+  transition: transform .25s ease, opacity .25s ease;
+}
+.milestone-row[aria-expanded="true"] .milestone-chevron { transform: rotate(-135deg) translate(-2px, -2px); opacity: 1; }
+.milestone-mark { position: relative; z-index: 1; justify-self: center; width: 24px; height: 24px; filter: grayscale(.9) brightness(.6); opacity: .6; transition: filter .4s ease, opacity .4s ease; }
+.milestone-trail li[data-state="done"] .milestone-mark {
+  filter: drop-shadow(0 0 4px #ffd98a) drop-shadow(0 0 9px color-mix(in srgb, var(--gold) 70%, transparent));
+  opacity: 1;
+  animation: goal-shimmer 3.6s ease-in-out infinite;
+}
+.milestone-trail li[data-state="done"] .milestone-row::before {
+  /* warm radial halo behind a finished star */
+  content: ""; grid-area: 1 / 1; justify-self: center; align-self: center;
+  width: 34px; height: 34px; border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--gold) 45%, transparent) 0%, color-mix(in srgb, var(--gold) 12%, transparent) 55%, transparent 72%);
+}
+.milestone-trail li[data-state="done"] .milestone-mark { grid-area: 1 / 1; }
+.milestone-trail li[data-state="done"] .milestone-label { color: var(--dim); }
+.milestone-trail li[data-state="now"] .milestone-row { background: color-mix(in srgb, var(--ember) 9%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ember) 28%, transparent); }
+.milestone-trail li[data-state="now"] .milestone-mark { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--ember) 80%, transparent)); opacity: 1; animation: goal-now-pulse 2.4s ease-in-out infinite; }
+.milestone-trail li[data-state="now"] .milestone-label { font-weight: 600; }
+.milestone-trail li[data-state="ahead"] .milestone-label { color: color-mix(in srgb, var(--ink) 72%, var(--dim)); }
+/* Unfolding hint: grid rows 0fr -> 1fr animates height without measuring. */
+.milestone-hint { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .3s ease; }
+.milestone-hint[data-open="true"] { grid-template-rows: 1fr; }
+.milestone-hint > p {
+  overflow: hidden; min-height: 0; margin: 0 0 0 47px;
+  color: var(--dim); font-size: 14px; line-height: 1.45;
+  opacity: 0; transition: opacity .25s ease, padding .3s ease;
+}
+.milestone-hint[data-open="true"] > p { opacity: 1; padding: 2px 8px 10px 0; }
+@keyframes goal-now-pulse {
+  0%, 100% { transform: scale(1.06); filter: drop-shadow(0 0 4px color-mix(in srgb, var(--ember) 60%, transparent)); }
+  50% { transform: scale(1.16); filter: drop-shadow(0 0 10px color-mix(in srgb, var(--ember) 90%, transparent)); }
+}
+@keyframes goal-shimmer {
+  0%, 82%, 100% { filter: drop-shadow(0 0 4px #ffd98a) drop-shadow(0 0 9px color-mix(in srgb, var(--gold) 70%, transparent)); }
+  90% { filter: brightness(1.25) drop-shadow(0 0 6px #fff1c8) drop-shadow(0 0 14px var(--gold)); }
+}
+
+/* Cheer pill: warm gold gradient while ready; embossed parchment once cheered. */
+.cheer-row { position: relative; align-items: center; }
+.cheer-button {
+  position: relative;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 22px 0 16px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, #fff3cf 55%, var(--gold));
+  background: linear-gradient(180deg, #ffe39a 0%, var(--gold) 55%, #d9a04a 100%);
+  color: var(--on-gold);
+  font-weight: 700;
+  box-shadow: 0 3px 0 color-mix(in srgb, #8a5a1c 80%, transparent), 0 6px 16px color-mix(in srgb, var(--gold) 30%, transparent), inset 0 1px 0 rgba(255,255,255,.55);
+  transition: transform .35s cubic-bezier(.34, 1.56, .64, 1), box-shadow .2s ease, background .3s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.cheer-button:hover { transform: translateY(-2px) scale(1.03); }
+.cheer-button:active { transform: translateY(2px) scale(.96); box-shadow: 0 1px 0 color-mix(in srgb, #8a5a1c 80%, transparent), inset 0 1px 0 rgba(255,255,255,.4); transition-duration: .08s; }
+.cheer-spark { width: 26px; height: 26px; flex: none; display: block; }
+.cheer-button[aria-pressed="true"] {
+  background: linear-gradient(180deg, #f6e7c4 0%, #e9d3a1 100%);
+  color: #6a4a18;
+  border-color: color-mix(in srgb, var(--gold) 70%, #b98a3e);
+  box-shadow: inset 0 2px 4px rgba(120, 80, 20, .28), inset 0 -1px 0 rgba(255,255,255,.6), 0 0 0 3px color-mix(in srgb, var(--gold) 18%, transparent);
+}
+.cheer-button[aria-pressed="true"]:hover { transform: none; }
+.cheer-button.cheer-pop { animation: cheer-spring .5s cubic-bezier(.34, 1.56, .64, 1); }
+.cheer-button.cheer-pop .cheer-spark { animation: cheer-pop 0.45s ease; }
+@keyframes cheer-spring {
+  0% { transform: scale(.94); }
+  45% { transform: scale(1.08); }
+  100% { transform: none; }
+}
+@keyframes cheer-pop {
+  40% { transform: scale(1.35) rotate(16deg); }
+  100% { transform: none; }
+}
+/* chrome.css gives every .button a plain hover/active fill; keep the pill's own gradient through both states. */
+.button.cheer-button:hover, .button.cheer-button:active { background: linear-gradient(180deg, #fff0b8 0%, var(--gold) 55%, #d9a04a 100%); border-color: color-mix(in srgb, #fff3cf 55%, var(--gold)); }
+.button.cheer-button[aria-pressed="true"],
+.button.cheer-button[aria-pressed="true"]:hover,
+.button.cheer-button[aria-pressed="true"]:active { background: linear-gradient(180deg, #f6e7c4 0%, #e9d3a1 100%); border-color: color-mix(in srgb, var(--gold) 70%, #b98a3e); color: #6a4a18; }
+.button.cheer-button[aria-pressed="true"]:active { transform: scale(.97); }
+/* Sparkle burst: eight gold motes fly out from the button centre on a fresh cheer. */
+.cheer-burst { position: absolute; inset: 0; pointer-events: none; }
+.cheer-burst::before, .cheer-burst::after {
+  content: ""; position: absolute; left: 50%; top: 50%;
+  width: 6px; height: 6px; margin: -3px; border-radius: 50%; opacity: 0;
+  background: #ffc94a;
+  box-shadow: 0 0 0 transparent;
+  filter: drop-shadow(0 0 3px rgba(255, 170, 60, .9));
+}
+.cheer-button.cheer-burst-on .cheer-burst::before { animation: cheer-burst-a .7s ease-out; }
+.cheer-button.cheer-burst-on .cheer-burst::after { animation: cheer-burst-b .7s ease-out .05s; }
+@keyframes cheer-burst-a {
+  0% { opacity: 1; box-shadow: 0 0 0 #ffc94a, 0 0 0 #ffc94a, 0 0 0 #ff9f4a, 0 0 0 #ffe08a; }
+  100% { opacity: 0; box-shadow: -70px -26px 0 #ffc94a, 72px -20px 0 #ffc94a, -40px 30px 0 #ff9f4a, 46px 28px 0 #ffe08a; }
+}
+@keyframes cheer-burst-b {
+  0% { opacity: 1; box-shadow: 0 0 0 #ffe08a, 0 0 0 #ff9f4a, 0 0 0 #ffc94a, 0 0 0 #ff9f4a; }
+  100% { opacity: 0; box-shadow: -12px -40px 0 #ffe08a, 18px -42px 0 #ff9f4a, -84px 4px 0 #ffc94a, 88px 6px 0 #ff9f4a; }
+}
+.cheer-toast {
+  position: absolute; left: 12px; bottom: calc(100% + 6px); z-index: 2;
+  margin: 0; padding: 6px 12px; border-radius: 999px; white-space: nowrap; max-width: calc(100% - 12px); overflow: hidden; text-overflow: ellipsis;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, .3);
+  font-size: 14px; font-weight: 600; color: var(--gold);
+  background: color-mix(in srgb, var(--gold) 16%, var(--panel));
+  border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent);
+  opacity: 0; transform: translateY(6px) scale(.96);
+  pointer-events: none;
+  transition: opacity .25s ease, transform .35s cubic-bezier(.34, 1.56, .64, 1);
+}
+.cheer-toast:empty { display: none; }
+.cheer-toast.show { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .goal-pips i, .milestone-mark, .milestone-row, .milestone-hint, .milestone-hint > p, .milestone-chevron, .cheer-button, .cheer-toast { transition: none !important; }
+  .goal-pips i[data-state="now"], .milestone-trail li .milestone-mark, .cheer-button.cheer-pop, .cheer-button.cheer-pop .cheer-spark,
+  .cheer-button.cheer-burst-on .cheer-burst::before, .cheer-button.cheer-burst-on .cheer-burst::after { animation: none !important; }
+}
