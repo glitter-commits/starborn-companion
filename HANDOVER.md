@@ -391,3 +391,9 @@ Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.de
 - New src/islands/walkFx.ts, wired in runWalk.ts: bloom + ACES tone mapping (EffectComposer), wind sway on leafy meshes, floating motes, soft contact-shadow blob, footstep dust puffs. Bazaar keepers get contact shadows; the PR 152 air balloons now drift above Jojo's Bazaar.
 - Glow is off by default on low-end phones (4 cores or fewer, or 3 GB or less), switchable in Phone > Settings > 3D walks (src/islands/walkGlowSetting.ts, key starborn.walkGlow.v1), and dropped mid-walk if frames run slow. Reduced motion turns off sway, motes and puffs. The painted Starling is drawn after the glow so it never changes colour.
 - Tests: 1,035 passed (new tests/walk-fx.test.ts). Not checked on a real Android phone yet: please watch frame rate there.
+
+### 20/12/2026 · Claude · Storybook observatory HUD (PR below)
+- Walk HUD, Inventory pop-up, pick-up pings and the toast meter restyled as frosted night-glass with gold hairlines, inner glow and serif titles. CSS blocks at the end of src/islands/campWalk.css and src/islands/islandMap.css (search "observatory").
+- Micro-animations: spring pop-in on the Inventory, detail bar, pings and activity sheet; buttons/cards press in; toast meter fills smoothly. All off under reduced motion.
+- "Pick up opal" is now a floating badge over the Starling with a pulsing ring (runWalk.ts `badgeSpot`, clamped clear of the top bar, joystick and Look up at 390x844; tested in tests/walk-hint.test.ts).
+- Shots: docs/screenshots/observatory-hud/. 1,033 tests pass. Not checked on a real Android phone. No merge or deploy without Ruby's go.
