@@ -489,3 +489,9 @@ Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.de
 - Element colours: Sun/Moon/Rising sign names now take their element colour like the glyphs, and each From the chart label (Core, Moods...) takes the element of its sign (app.ts sets data-element on each row). New color-mix() lines have plain fallbacks for Ruby's old WebView.
 - Roster card status pill ("On the star-phone") wraps inside the narrow phone card instead of spilling past its border.
 - The round skull-face bubble on the right of Ruby's screenshots is a Messenger chat head, not Starborn. 1,105 tests pass.
+
+### 20/12/2026 · Claude · Islands card reads as a button + Coming Soon cards visible on older Android WebViews (PR waiting on Ruby's go)
+- Ruby's phone recording: the islands card had no edge and the Coming Soon cards at the bottom were dark text on the dark page. Cause: her WebView is older than Chrome 111 and drops every CSS rule that uses color-mix(), so those backgrounds/borders vanished. Reproduced by stripping color-mix from the CSS in a 390x844 browser.
+- src/style.css: plain-colour fallbacks before the color-mix lines on the islands teaser and the Coming Soon cards; "Step through the portal" is now a gold pill button with an arrow (hover/pressed in chrome.css).
+- Other color-mix spots still lose styling on that WebView (page background goes grey). Updating "Android System WebView" in the Play Store fixes all of it on her phone.
+- Tests: full vitest run, the 4 style-rule tests my first pass broke now pass (83/83 in those files).

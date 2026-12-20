@@ -112,6 +112,8 @@
 .islands-teaser:hover {
   border-color: var(--gold);
 }
+.islands-teaser:hover .islands-teaser-action { filter: brightness(1.08); }
+.islands-teaser:active .islands-teaser-action { transform: translateY(1px); }
 
 .coming-soon-card {
   transition: transform 180ms ease;
