@@ -473,3 +473,7 @@ Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.de
 - Builds (vite.config.ts `leaveOutUnplacedModels`): a models/*.glb that no built JS/HTML names is left out of dist and the APK (29 spare models from PRs 152/155, 5.3 MB), plus draco/draco_decoder.js (the no-WebAssembly fallback, 0.5 MB). Files stay in public/; a model ships again by itself once code loads it.
 - Numbers: dist 26.5 MB -> 20.3 MB. Home page on a throttled phone (1.6 Mbps, 4x CPU): load 4.79 s -> 4.03 s, LCP 3.93 s -> 3.55 s, 29 -> 24 requests. Screenshots pixel-identical apart from the animated orbit dots. 1,096 tests pass.
 - Not done (options for Ruby): the garden walk draws ~530 times a frame (300 separate shape() boxes/leaves + shadows); merging them would help phones most. Also: switch the crescent moon to meshopt and drop Draco, drop the unused KTX2 transcoder (585 KB, no model uses KTX2).
+
+### 20/12/2026 · Claude · Signed build: tolerate pasted line breaks (PR below)
+- First signed runs (50608986727, 50608958484) failed at `base64: error: invalid input`: STARBORN_KEYSTORE_BASE64 is set but has whitespace or isn't base64. The workflow now strips spaces/line breaks before decoding and gives a plain error if it still isn't base64, or if the password/alias don't open the keystore.
+- After merge: Actions > Android APK > Run workflow on main. If it still says "not valid base64", re-paste the secret from the PowerShell step. No merge without Ruby's go.

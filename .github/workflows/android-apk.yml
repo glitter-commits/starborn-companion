@@ -82,7 +82,15 @@ jobs:
           done
           export STARBORN_KEYSTORE_FILE="$RUNNER_TEMP/starborn-release.jks"
           trap 'rm -f "$STARBORN_KEYSTORE_FILE"' EXIT
-          printf '%s' "$STARBORN_KEYSTORE_BASE64" | base64 -d > "$STARBORN_KEYSTORE_FILE"
+          # Strip spaces and line breaks a copy-paste can add (PowerShell, Notepad, the GitHub box).
+          if ! printf '%s' "$STARBORN_KEYSTORE_BASE64" | tr -d ' \t\r\n' | base64 -d > "$STARBORN_KEYSTORE_FILE" 2>/dev/null || [ ! -s "$STARBORN_KEYSTORE_FILE" ]; then
+            echo "::error::STARBORN_KEYSTORE_BASE64 is not valid base64. Paste the one long line made by the PowerShell step in docs/android-signing-ci.md (not the file path or the password)."
+            exit 1
+          fi
+          if ! keytool -list -keystore "$STARBORN_KEYSTORE_FILE" -storepass "$STARBORN_KEYSTORE_PASSWORD" -alias "$STARBORN_KEY_ALIAS" >/dev/null 2>&1; then
+            echo "::error::The keystore opened, but STARBORN_KEYSTORE_PASSWORD or STARBORN_KEY_ALIAS does not match it."
+            exit 1
+          fi
           (cd android && ./gradlew assembleRelease bundleRelease --no-daemon)
 
           apk=android/app/build/outputs/apk/release/app-release.apk
