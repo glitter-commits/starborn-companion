@@ -341,7 +341,11 @@ Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.de
 - Mic notice before a call now names Google and Android phones; new Settings > Privacy row on the phone with the same note and a privacy policy link.
 - Still open for Play: versionCode/versionName, a real signed AAB run (needs the four STARBORN_* secrets), feature graphic and screenshots, content rating. No merge without Ruby's go.
 
+### 20/12/2026 · Claude · Privacy page: 13+ wording (PR below)
+- Ruby set the Play target audience to 13 and over. privacy.html "For kids" (parent creates the circle) is now "Who Starborn is for": made for 13+, invite codes only to people you know, under-18s check with a parent or carer. Test updated to match.
+- Play prep still open (Ruby): developer account (closed test of 12 testers for 14 days if personal), the four STARBORN_* secrets + manual signed run, Play forms. Use a manual workflow run, not an app-v tag (the repo is public and a tag publishes a debug APK). No merge without Ruby's go.
+
 ### 20/12/2026 · Claude · iPhone: Home Screen card (PR below)
 - Ruby wants Starborn on iPhone for friends. The site was already a Home Screen web app (manifest, apple-touch-icon, apple meta tags). New src/iphoneHint.ts: in an iPhone/iPad browser tab, a dismissible card under the header says how to Add to Home Screen (in-app browsers like Instagram: open Safari first). From the Home Screen it calls navigator.storage.persist() once. Tests: tests/iphone-hint.test.ts.
 - App Store path not started: needs Ruby's Apple Developer Program membership (US$99 a year), @capacitor/ios + an ios/ folder, a macOS build (GitHub Actions macOS runners are free for this public repo, or a cloud build service), and iOS wording in the mic notice (Apple speech, not Google). The server already accepts capacitor://localhost. StarVoice is Android only; iPhone uses the browser voice.
-- Tests not run yet in this PR (waiting on Ruby's yes to install packages). No merge without Ruby's go.
+- 20/12: full suite passed (1,023 tests). Merged on Ruby's go via PR from claude/project-thread-een1uj (PR 160 had a HANDOVER.md clash). Not deployed yet.
