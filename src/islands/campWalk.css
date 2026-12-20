@@ -60,3 +60,6 @@
 }
 .camp-walk .pickup-ping { text-align:left; border-radius:16px; padding:8px 14px 8px 8px }
 .camp-walk .pickup-ping .pickup-ping-text { flex:1; text-align:left; justify-items:start }
+/* Discovery framing (20/12/2026): on tall phones, keep the shop sheet a little shorter while the camera frames the
+   Starling with the keeper or landmark, so both stay in view above it. The sheet still scrolls. */
+@media (max-aspect-ratio:4/5){ .camp-walk[data-framed] > section { max-height:64% } }
