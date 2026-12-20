@@ -193,6 +193,7 @@ export async function openWalk(root: HTMLElement, look:{moon:number;sun:number;r
   const R=TENT_ROOM;
   const gemHunt=await campGems(land,elevation);
   return runWalk(root,scene,land,art,{
+    fx:{mote:0xffb27a,dust:0x8a7680},
     title:"Mount Basquiat", home:"Back to tent", start:trailStart,
     nearby:p=>inside ? (p.z<R.back+.75 ? 5 : p.z>R.front-.35 ? 6 : -1) : (gemHunt?.nearby(p) ?? -1)>=0 ? gemHunt!.nearby(p) : nearby(p),
     elevation:(x,z)=>inside ? 0 : elevation(x,z),
