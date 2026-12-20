@@ -398,8 +398,14 @@ Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.de
 - "Pick up opal" is now a floating badge over the Starling with a pulsing ring (runWalk.ts `badgeSpot`, clamped clear of the top bar, joystick and Look up at 390x844; tested in tests/walk-hint.test.ts).
 - Shots: docs/screenshots/observatory-hud/. 1,033 tests pass. Not checked on a real Android phone. No merge or deploy without Ruby's go.
 
-### 20/12/2026: synthesised sound and ambience (PR 170, waiting on Ruby's go)
+### 20/12/2026: synthesised sound and ambience (PR 170, merged 20/12 on Ruby's go, not deployed)
 - New src/sfx.ts: all sounds built from Web Audio nodes (no audio files). Soft wooden clicks on every button, a gem chime that climbs on quick pick-ups (campGems), coin + bell when a shop buy or sell goes through, footsteps in step with the walker, a whoosh on portals, and a quiet breeze + wave bed during 3D walks.
 - Audio starts on the first tap (mobile autoplay rules) and pauses when the app is in the background. No AudioContext (tests, old WebViews) = silent no-op.
 - Settings > Sound: on/off and a volume slider (key starborn.sound.v1, default on, 60%).
 - Left: no jump exists in the walks yet, so the whoosh only plays on portals. Not heard on a real phone or iPhone Safari yet.
+
+### 20/12/2026 · Claude · Draco + KTX2 3D asset pipeline (PR below)
+- New models: drop raw .glb in `assets-raw/<folder>/` (git-ignored; characters in `assets-raw/heroes/`), run `npm run optimize:models`, commit the output in public/models. Draco geometry, textures capped 1024 px (heroes) / 512 px (props), KTX2 ETC1S for colour and UASTC for normal/ORM. Needs the KTX-Software `ktx` tool (or `--no-ktx2` for WebP). Doc: docs/3d-asset-pipeline.md.
+- src/room/gltfParts.ts now has a KTX2Loader beside Draco/meshopt; scene3d, modelPeek and runWalk call `useRenderer(renderer)` so the transcoder picks the phone's GPU format. Transcoder is three's own copy, bundled by Vite into assets/ (no CDN), only fetched when a KTX2 model loads.
+- tests/model-budget.test.ts fails on any raw/uncompressed or PNG/JPEG-textured .glb in public/, or one over budget (650 KB, heroes 1.2 MB; scripts/model-budget.json). The 49 older models are grandfathered byte-for-byte in a `legacy` list that can only shrink.
+- 1,040 tests pass. Aries walk at 390x844: no console errors. No existing model changed. No merge or deploy without Ruby's go.

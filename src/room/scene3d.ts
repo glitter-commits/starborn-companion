@@ -7,7 +7,7 @@ import {
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { CITIES } from "../places";
 import { addParts, avatarMat } from "./avatarMesh";
-import { freeGpu, loadPart } from "./gltfParts";
+import { freeGpu, loadPart, useRenderer } from "./gltfParts";
 import { CENTREPIECE_CUTOUT, CENTREPIECE_GLB, CRADLE, createCentrepieceGate, cutoutPlacement, type CentrepieceMode } from "./centrepiece";
 import { ARM, AVATAR_SCALE, avatarParts, roleHex, type AvatarLook } from "./bigThreeAvatar";
 import { arcPoints, latLonToVector, SLOT_POS, type ColorVar, type GlobeArc, type GlobePin, type Part, type RoomScene } from "./roomData";
@@ -65,6 +65,7 @@ function makeRenderer(canvas: HTMLCanvasElement, opts: Opts): WebGLRenderer {
   const desktop = window.matchMedia("(min-width: 900px)").matches;
   const renderer = new WebGLRenderer({ canvas, antialias: desktop, powerPreference: "low-power", alpha: false });
   renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  useRenderer(renderer);
   canvas.addEventListener("webglcontextlost", (event) => {
     event.preventDefault();
     opts.onLost();

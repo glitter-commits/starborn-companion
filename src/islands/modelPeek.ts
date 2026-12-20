@@ -4,7 +4,7 @@
  * under reduced motion it draws one still frame. Swapping the model reuses the same renderer.
  */
 import { AmbientLight, Box3, Color, DirectionalLight, Group, Mesh, MeshStandardMaterial, PerspectiveCamera, Scene, SRGBColorSpace, Vector3, WebGLRenderer, type Material, type Object3D } from "three";
-import { loadPart } from "../room/gltfParts";
+import { loadPart, useRenderer } from "../room/gltfParts";
 
 /** tints: material name to a colour, for example the campfire flame by tonight's Moon sign. The cached model is never changed. */
 export type ModelPeek = { show(url: string, tints?: Record<string, string>): Promise<void>; dispose(): void };
@@ -28,6 +28,7 @@ function applyTints(model: Object3D, tints: Record<string, string>): void {
 export function createModelPeek(canvas: HTMLCanvasElement, reducedMotion: boolean): ModelPeek {
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "low-power" });
   renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  useRenderer(renderer);
   renderer.outputColorSpace = SRGBColorSpace;
   const scene = new Scene();
   scene.add(new AmbientLight(0xfff4e0, 1.4));
