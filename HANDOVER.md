@@ -415,9 +415,19 @@ Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.de
 - Sky dome (atmosphere.ts `skyDome`) is now a four-stop gradient with twinkling stars, aurora/cloud bands; the island's constellation shows at twilight/night (`constellation`). Aries keeps its own night dome (crater stargazing).
 - runWalk eases sun, bounce, rim, fog, dome and sea from the last island visited over ~2.4 s, then stops. PR 168 motes now take a style: embers, petals, wisps, bubbles (same count, same single draw).
 - Shots: docs/screenshots/biomes/. 1,051 tests pass (after merging main). Not checked on a real phone. No merge or deploy without Ruby's go.
+### 20/12/2026 · Claude · Living shops and landmarks (PR below)
+- New src/islands/landmarks.ts: lantern light pools and soft floating beacons over the bazaar stalls, garden well/cottage and the four Aries camp stops (beacons fade as you arrive; sprites and decals only, no extra lights). Bazaar keepers now breathe and sway, turn their head and wave when the Starling comes within range, and show a greeting bubble ("Fresh coins!" etc.). The keeper inside each shop sways too.
+- Discovery framing: runWalk.ts takes an optional `focus(i)` per trail; when a shop/landmark sheet opens the camera eases (0.4 s) to a side-on shot of the Starling and the keeper or spot, then eases back on "Keep walking". On tall phones the sheet is capped at 64% while framed so both stay in view; the floating badge hides while a sheet is open. Off-motion users get instant cuts.
+- Shop/economy logic untouched. Tests: tests/landmarks.test.ts; full suite 1,061 passed with main merged in (biomes + sound). Shots: docs/screenshots/living-shops/. Not checked on a real Android phone. No merge or deploy without Ruby's go.
+
+### 20/12/2026: Photo Mode and postcard snapshots (PR open, waiting on Ruby's go)
+- 📷 Photo button on every 3D walk HUD (src/islands/photoMode.ts, wired in runWalk.ts): hides the HUD, drag to orbit, pinch / slider / wheel to zoom, filters Natural, Warm Film, Starlight Glow, Pastel Dream, vignette toggle. Keys: P toggles, Space snaps, Esc leaves.
+- Snap = soft shutter (sfxShutter in sfx.ts) + warm flash. The frame is read straight after it is drawn (no preserveDrawingBuffer), stamped "Place · Sign Island" + DD/MM/YYYY, saved as ~20-30 KB WebP (JPEG on Safari) in IndexedDB "starborn-postcards" (src/islands/postcards.ts). Newest 24 kept; never in localStorage.
+- Scout's "Send it with Scout" shop shows the Postcard Scrapbook with Save and Remove (src/islands/scrapbook.ts).
+- Left: not tried on a real phone; the headless check runs on software WebGL only.
 
 ### 20/12/2026 · Claude · Adaptive graphics quality + walk cleanup (PR below)
 - New src/islands/graphicsQuality.ts (no three import): Low / Medium / High / Auto in Phone > Settings > 3D walks (key `starborn.graphics.v1`, default Auto). Tiers set pixel ratio (1 / 1.5 / 2), sun shadow map (off / 512 / 1024), mote + biome particle share, antialias and bloom. PR 168's glow switch still wins once set.
 - Auto starts at Medium on low-end phones (≤4 cores or ≤3 GB) and High otherwise; `frameWatchdog` watches the first 10 s and steps down bloom → pixel ratio → shadow size → shadows → particles while most frames are under ~30 FPS (replaces PR 153/168's one-shot check). Manual tiers are never stepped down.
 - Cleanup: runWalk's close now frees every mesh/line/point/sprite in the scene and overlay (geometry, materials, textures, shader-uniform textures) and calls `renderer.forceContextLoss()`. Before: 9 walks left 9 live WebGL contexts and 105 shader programs; after: 0 and 0.
-- 1,067 tests pass. Not checked on a real phone. No merge or deploy without Ruby's go.
+- 1,082 tests pass (after merging PRs 172/173). Not checked on a real phone. No merge or deploy without Ruby's go.

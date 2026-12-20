@@ -3,12 +3,13 @@ import { wearableSprite } from "../room/spriteArt";
 import { robedSprite } from "./robes";
 import { loadPart } from "../room/gltfParts";
 import { COTTAGE_MODEL, WELL_MODEL } from "./garden";
-import { COTTAGE, GARDEN_PLOTS, bedSoil, beds, market, stalls, shorePath, type ShoreWalk } from "./shorePath";
+import { COTTAGE, GARDEN_PLOTS, WELL as WELL_SPOT, bedSoil, beds, market, stalls, shorePath, type ShoreWalk } from "./shorePath";
 import { runWalk } from "./runWalk";
 import { SHOPS } from "./shops";
 import { walkHow } from "./walkHint";
 import { MOODS, applyMood, oceanMaterial, shadeForShadows } from "./atmosphere";
 import { contactShadow } from "./walkFx";
+import { keeperLife, landmarkCues, speechBubble } from "./landmarks";
 
 /** A painted wooden shop sign with the shop and keeper names, drawn on a canvas.
  *  It ignores fog and tone mapping so the paint stays bright and readable at night. */
@@ -96,6 +97,10 @@ export async function openShore(root:HTMLElement,kind:ShoreWalk,look:{moon:numbe
     return model;
   }
   let shop=0;
+  // Shopkeepers come alive (20/12/2026): idle breathing and sway, a head turn and wave when the Starling comes near, a greeting bubble.
+  const greetings=["Fresh coins!","Seeds, love?","Post it here!","Crates inside!"];
+  const lives:ReturnType<typeof keeperLife>[]=[];
+  const bubbles:ReturnType<typeof speechBubble>[]=[];
   const keepers=portraits.map(canvas=>{
     const map=new T.CanvasTexture(canvas);
     map.colorSpace=T.SRGBColorSpace;
@@ -216,10 +221,22 @@ export async function openShore(root:HTMLElement,kind:ShoreWalk,look:{moon:numbe
       sign.position.set(x,2.8,z+.45);
       building.add(sign);
       for(const side of [-.6,.6]) shape(x+side,2.36,z+.45,.03,.3,.03,gold);
-      // The keeper stands behind the counter: body, apron and head in the shop's colour.
-      shape(x,1.02,z-.3,.34,.62,.3,tint);
-      shape(x,1.02,z-.13,.26,.4,.04,0xffe6ad);
-      shape(x,1.5,z-.3,.17,.17,.17,0xf2c4a0,true);
+      // The keeper stands behind the counter: body, apron and head in the shop's colour, on a pivot at their feet
+      // so they can breathe, sway, turn to the Starling and wave (landmarks.ts).
+      const keeper=new T.Group(), head=new T.Group(), arm=new T.Group();
+      keeper.position.set(x,.71,z-.3);
+      head.position.set(0,.79,0);
+      arm.position.set(.2,.6,0);
+      building.add(keeper);
+      keeper.add(shape(x,1.02,z-.3,.34,.62,.3,tint),shape(x,1.02,z-.13,.26,.4,.04,0xffe6ad),head,arm);
+      keeper.children.slice(0,2).forEach(m=>m.position.set(m.position.x-x,m.position.y-.71,m.position.z-z+.3));
+      head.add(shape(0,0,0,.17,.17,.17,0xf2c4a0,true));
+      arm.add(shape(.02,-.17,0,.08,.34,.08,tint));
+      const bubble=speechBubble(greetings[i]);
+      bubble.sprite.position.set(0,1.05,0);
+      keeper.add(bubble.sprite);
+      bubbles.push(bubble);
+      lives.push(keeperLife({root:keeper,head,arm,bubble},2.4));
       const lamp=new T.PointLight(0xff9936,2.8,3.6);
       lamp.position.set(x,1.45,z+.53);
       scene.add(lamp);
@@ -230,6 +247,9 @@ export async function openShore(root:HTMLElement,kind:ShoreWalk,look:{moon:numbe
       shape(i*.49,y-.19,-3.5,.12,.18,.12,i%2?gold:0xf4463d,true);
     }
   }
+  // Lantern light pools in front of each stall and a soft beacon above it, so shops read from across the island.
+  const cues=garden?landmarkCues(outdoors,[{x:-2,z:-4.2,color:0x9fe0ff},{x:2,z:-4.1,color:0xffc070}],{pool:.9,beaconHeight:3.9}):
+    landmarkCues(outdoors,stalls.map(([x,z],i)=>({x:x-Math.sign(x)*1.25,z,color:[0xff8fa6,0x7ff0d8,0xa9b4ff,0xffb066][i]})),{pool:.85});
   const accents:T.Mesh[]=[];
   const insideSigns:T.Sprite[]=[];
   if(garden){
@@ -372,8 +392,17 @@ export async function openShore(root:HTMLElement,kind:ShoreWalk,look:{moon:numbe
       p.z=i===COTTAGE?1.42:-3.18;
       return true;
     },
-    interact:i=>interact(garden?i:shop),animate(t,motion){
-      if(!garden&&motion) keepers[shop].position.y=1.22+.036*Math.sin(t*.003);
+    focus:i=>garden?(i<GARDEN_PLOTS||i===WELL_SPOT?{x:beds[i][0],y:.4,z:beds[i][1]}:null):
+      i===6?{x:0,y:1.25,z:-1.84}:null,
+    interact:i=>interact(garden?i:shop),animate(t,motion,p,dt){
+      cues.update(t,p,motion);
+      for(const life of lives) life.update(t,dt,p,motion);
+      if(!garden){
+        // The keeper inside breathes and sways gently while you browse.
+        const k=keepers[shop];
+        k.position.y=1.22+(motion?.036*Math.sin(t*.003):0);
+        k.material.rotation=motion?.025*Math.sin(t*.0013):0;
+      }
       if(motion) for(const b of balloons){
         const s=t*.001+b.k;
         b.model.position.set(b.x+.9*Math.sin(s*.11),b.y+.18*Math.sin(s*.9),b.z+.4*Math.cos(s*.08));
@@ -382,6 +411,6 @@ export async function openShore(root:HTMLElement,kind:ShoreWalk,look:{moon:numbe
       water.position.y=-.57+(motion ? .008*Math.sin(t*.002):0);
       if(motion) ocean.uniforms.time.value=(t*.001)%628.3;
       if(garden){refresh();pourFrame(t,motion);}
-    },dispose(){alive=false;root.removeEventListener("garden-water",onWater);for(const k of keepers){k.material.map?.dispose();k.material.dispose();}}
+    },dispose(){alive=false;cues.dispose();bubbles.forEach(b=>b.dispose());root.removeEventListener("garden-water",onWater);for(const k of keepers){k.material.map?.dispose();k.material.dispose();}}
   });
 }
