@@ -387,7 +387,7 @@ Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.de
 - An Inventory bag button with a count bubble now sits in every walk's top bar (src/islands/runWalk.ts), and there's an Inventory picture tab next to Room/Gallery/Shared Sky (index.html, src/room/roomUi.ts). Both use `requestInventory()`, an event that islandActivityUi.ts listens for. Icon: public/icons/phone/bag.svg (the site has a no-emoji rule).
 - Restyle (renderInventory + islandMap.css): Star Shard and island coin chips, filter pills, cards with a ×N badge (2 across on phone, 4 on desktop), and a sticky detail bar whose text comes from `inventoryDetail()` in inventory.ts. Real items only. The Islands portal is unchanged. No merge or deploy without Ruby's go.
 
-### 20/12/2026 · Claude · 3D walk glow and life (PR below)
+### 20/12/2026 · Claude · 3D walk glow and life (PR 168)
 - New src/islands/walkFx.ts, wired in runWalk.ts: bloom + ACES tone mapping (EffectComposer), wind sway on leafy meshes, floating motes, soft contact-shadow blob, footstep dust puffs. Bazaar keepers get contact shadows; the PR 152 air balloons now drift above Jojo's Bazaar.
 - Glow is off by default on low-end phones (4 cores or fewer, or 3 GB or less), switchable in Phone > Settings > 3D walks (src/islands/walkGlowSetting.ts, key starborn.walkGlow.v1), and dropped mid-walk if frames run slow. Reduced motion turns off sway, motes and puffs. The painted Starling is drawn after the glow so it never changes colour.
 - Tests: 1,035 passed (new tests/walk-fx.test.ts). Not checked on a real Android phone yet: please watch frame rate there.
