@@ -386,3 +386,9 @@ Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.de
 - Why pings never showed: every island opens straight into the 3D walk, a full-screen modal `<dialog>`, which the browser always paints above the page, whatever the z-index. src/islands/pickupPing.ts now puts the pings inside the topmost open dialog.
 - An Inventory bag button with a count bubble now sits in every walk's top bar (src/islands/runWalk.ts), and there's an Inventory picture tab next to Room/Gallery/Shared Sky (index.html, src/room/roomUi.ts). Both use `requestInventory()`, an event that islandActivityUi.ts listens for. Icon: public/icons/phone/bag.svg (the site has a no-emoji rule).
 - Restyle (renderInventory + islandMap.css): Star Shard and island coin chips, filter pills, cards with a ×N badge (2 across on phone, 4 on desktop), and a sticky detail bar whose text comes from `inventoryDetail()` in inventory.ts. Real items only. The Islands portal is unchanged. No merge or deploy without Ruby's go.
+
+### 20/12/2026 · Claude · Storybook observatory HUD (PR below)
+- Walk HUD, Inventory pop-up, pick-up pings and the toast meter restyled as frosted night-glass with gold hairlines, inner glow and serif titles. CSS blocks at the end of src/islands/campWalk.css and src/islands/islandMap.css (search "observatory").
+- Micro-animations: spring pop-in on the Inventory, detail bar, pings and activity sheet; buttons/cards press in; toast meter fills smoothly. All off under reduced motion.
+- "Pick up opal" is now a floating badge over the Starling with a pulsing ring (runWalk.ts `badgeSpot`, clamped clear of the top bar, joystick and Look up at 390x844; tested in tests/walk-hint.test.ts).
+- Shots: docs/screenshots/observatory-hud/. 1,033 tests pass. Not checked on a real Android phone. No merge or deploy without Ruby's go.
