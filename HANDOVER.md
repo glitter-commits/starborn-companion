@@ -495,3 +495,8 @@ Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.de
 - src/style.css: plain-colour fallbacks before the color-mix lines on the islands teaser and the Coming Soon cards; "Step through the portal" is now a gold pill button with an arrow (hover/pressed in chrome.css).
 - Other color-mix spots still lose styling on that WebView (page background goes grey). Updating "Android System WebView" in the Play Store fixes all of it on her phone.
 - Tests: full vitest run, the 4 style-rule tests my first pass broke now pass (83/83 in those files).
+
+### 20/12/2026 · Claude · Hatching animation (PR waiting on Ruby's go)
+- Pressing Hatch now plays a ~3 second overlay: the egg wobbles, a zigzag crack draws, the shell splits, a gold star bursts out with sparks and a chime, then "Name is hatched! A Sign Sun". Tap or any key skips it.
+- New src/hatchAnim.ts + src/hatchAnim.css, called once from the hatch submit in src/app.ts after the Starling is drawn underneath (so skipping just fades it). Skipped for reduced motion. No color-mix (old WebView).
+- Checked at 390x844. Tests: 1,108 passed (new tests/hatch-anim.test.ts).
