@@ -467,3 +467,9 @@ Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.de
 - Each milestone row is a 44px button that folds out a short hint (milestoneHint in src/goals.ts); open rows stay open across repaints of the same goal.
 - Cheer: gold gradient pill when ready, embossed parchment once cheered, spring bounce, sparkle burst, new sfxCheer chime (src/sfx.ts) and a floating "+1 Cheer · N days in a row" toast (cheerStreak/cheerToast). Cheer state logic unchanged.
 - CSS lives in src/goalCard.css (style.css must stay free of hover and shadows; tests enforce it). Full suite 1,093 passed; 390x844 has no overflow. Shots: docs/screenshots/goal-card-20-12/.
+
+### 20/12/2026 · Claude · Lighter build: fonts and unplaced models (PR open, waiting on Ruby's go)
+- Fonts: src/fonts.css replaces the fontsource subset imports in main.ts and changelog.ts. Fontsource's per-subset CSS has no unicode-range, so every visit downloaded the latin-ext fonts too (5 files, ~121 KB) though no Starborn text uses them. Now they load only if needed. woff2 only (the .woff copies were never fetched).
+- Builds (vite.config.ts `leaveOutUnplacedModels`): a models/*.glb that no built JS/HTML names is left out of dist and the APK (29 spare models from PRs 152/155, 5.3 MB), plus draco/draco_decoder.js (the no-WebAssembly fallback, 0.5 MB). Files stay in public/; a model ships again by itself once code loads it.
+- Numbers: dist 26.5 MB -> 20.3 MB. Home page on a throttled phone (1.6 Mbps, 4x CPU): load 4.79 s -> 4.03 s, LCP 3.93 s -> 3.55 s, 29 -> 24 requests. Screenshots pixel-identical apart from the animated orbit dots. 1,096 tests pass.
+- Not done (options for Ruby): the garden walk draws ~530 times a frame (300 separate shape() boxes/leaves + shadows); merging them would help phones most. Also: switch the crescent moon to meshopt and drop Draco, drop the unused KTX2 transcoder (585 KB, no model uses KTX2).

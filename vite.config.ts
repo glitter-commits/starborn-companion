@@ -1,6 +1,6 @@
 import { execSync } from "node:child_process";
-import { existsSync, readdirSync, rmSync, statSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { existsSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
+import { basename, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
 
@@ -48,8 +48,34 @@ const keepOutOfBuilds = {
       }
     };
     walk(outDir);
+    leaveOutUnplacedModels(outDir);
   },
 };
+
+/**
+ * Build trims (20/12/2026). Each file stays in public/ in the repo; it is only left out of the site and the APK:
+ * - a .glb under models/ that no built code names (the spare models from Ruby's 3D dumps that no scene places yet). The
+ *   check reads the built JS and HTML, so a model ships again by itself as soon as code loads it.
+ * - draco/draco_decoder.js, the pure-JS Draco fallback that three only fetches when WebAssembly is missing. Every browser
+ *   and Android WebView Starborn supports has WebAssembly, so the wasm decoder beside it is the one that loads.
+ */
+function leaveOutUnplacedModels(outDir: string): void {
+  const files: string[] = [];
+  const list = (dir: string): void => {
+    for (const name of readdirSync(dir)) {
+      const full = join(dir, name);
+      if (statSync(full).isDirectory()) list(full);
+      else files.push(full);
+    }
+  };
+  list(outDir);
+  const code = files.filter((f) => /\.(js|html)$/.test(f)).map((f) => readFileSync(f, "utf8")).join("\n");
+  for (const f of files) {
+    const rel = f.slice(outDir.length + 1).split("\\").join("/");
+    if (/^models\/.+\.glb$/.test(rel) && !code.includes(basename(rel))) rmSync(f, { force: true });
+  }
+  rmSync(join(outDir, "draco", "draco_decoder.js"), { force: true });
+}
 
 /** The commit this build came from: Cloudflare Pages sets CF_PAGES_COMMIT_SHA, a local build asks git. Shown in bug reports only. */
 function appCommit(): string {
