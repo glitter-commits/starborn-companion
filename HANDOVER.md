@@ -368,6 +368,15 @@ Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.de
 ### 20/12/2026 · Claude · Handover refresh (docs only)
 - Rewrote "Start here" to cover PRs 134 to 161, the Google Play status and Ruby's open items. No code changed. Same text saved as /mnt/project-files/STARBORN-HANDOVER-latest.md.
 
+### 20/12/2026 · Claude · iPhone card preview link (PR below)
+- Ruby was on Android/PC and could not see the iPhone card (hidden by design). Opening the site with ?iphone now shows it on any device, ignores an earlier "Got it", saves nothing, and never shows in the Capacitor app. Test added to tests/iphone-hint.test.ts.
+- PR 161 deployed to Cloudflare Pages 20/12 (7247aee). This PR is not deployed. No merge or deploy without Ruby's go.
+
+### 20/12/2026 · Claude · iPhone card: Android fix + smaller (PR below)
+- Ruby saw the iPhone Home Screen card on her Android phone (opened from a Messenger link). src/iphoneHint.ts now also needs navigator.vendor to start with "Apple" and no "Android" in the user agent, because Android "desktop site" mode and some in-app browsers claim to be a Mac with touch.
+- The card is now one small line ("On iPhone? Tap Share, then Add to Home Screen…") with a small Got it button, instead of a big panel. The round skull bubble in her screenshot is Messenger's chat head floating over the phone, not part of Starborn.
+- npm test: same as before plus a new Android test; the 11 browser test files need Chrome. No merge or deploy without Ruby's go.
+
 ## 20/12/2026: Bigger phone on big desktop screens (CSS only)
 - Ruby: "phone is tiny on web". On desktop the phone stopped at 864px tall, so on tall monitors (or a zoomed-out browser) it looked small.
 - src/phone/phone.css: `zoom` steps on #phoneDialog (1.15 / 1.3 / 1.45 / 1.7) that only kick in when the zoomed phone still fits (min-width 1100px+ and min-height 1030px+). Text, icons and bezel scale together.
