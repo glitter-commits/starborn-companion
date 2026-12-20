@@ -1,36 +1,51 @@
 > **Any AI (Claude, GPT, Codex, Copilot, Gemini): read this file first, and update it at the end of your work.** Never put secret values here (token names only).
 
-# Starborn handover (updated 20/12/2026, 00:05 AWST)
+# Starborn handover (updated 20/12/2026, 08:45 AWST)
 
 Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.dev (Cloudflare Pages builds main by itself after every merge).
 
 ## Start here: where things stand
 
-**Live now:** main, built by Cloudflare Pages after each merge. The latest merges, all 19/12 (UTC):
-- PR 128: Stella's listening lines use the server (xAI) voice. Merged 12:53 UTC.
-- PR 129: island map in four realm cards (fire, earth, air, water) and the room shown first on load. Merged 13:08 UTC.
-- PR 130: this handover rewrite and the Cherry Cove lines. Merged 14:02 UTC. (PRs 116 and 119 closed as folded in.)
-- PR 131: Zodiac Starling Robe effect. Merged on Ruby's go about 14:15 UTC.
-- PR 132: room first, Your Starlings under it, Changelog only in the footer. Merged on Ruby's go 16:15 UTC.
-- PR 133: robe colour in the island walks, Pisces keepsake renamed Strobe Mask. Merged on Ruby's go 16:20 UTC.
+**Live now:** main at 7247aee (PR 161), Cloudflare Pages build "success". Merges since the 00:05 AWST copy (times UTC, 19/12 unless marked):
+- PR 134 (Codex): compact Sky & Room top bar, Changelog in the footer. 16:26.
+- PR 135: earning rules spec, docs/EARNING-RULES.md (docs only). 16:33. PR 137: daily check-in pays a fixed +3 shards. 17:18. (PR 136 closed unmerged.)
+- PRs 138 to 140: tidier Starling page, picture cards for the hub, picture buttons for Call, Friends and the tabs. 19:22 to 19:33.
+- PRs 141 to 148: touch walk hint and Phone pill that tucks away (141), island chores your Starling notices + Coming Soon card (142), Cherry Cove rare catch (143), Dress them panel starts folded (144), brighter Bazaar signs (145), browser vs phone note (146), desktop sidebar layout (147), Twelve Shores painted coins + Dress them picture buttons (148). 19:50 to 21:01.
+- PRs 149 to 152: Aries walk terrain, night sky and climb crystals (149), daily gems to collect and trade with Pearl (150), phone-shaped Phone button + Inventory pop-up and pick-up pings (151), 4 models kept from Ruby's first 3D dump (152, files only). 22:13 to 22:18.
+- PR 153: island lighting, shadows, fog, ocean and gem glow (src/islands/atmosphere.ts). 23:08.
+- PR 154: "Look up" button and free look in every 3D walk. 23:03.
+- PR 155: second and third 3D dumps sorted (5 Sketchfab models + 21 Starborn pieces, files only). PR 156: gem models credited to Ruby. 23:05 to 23:07.
+- PR 157: Play release blockers: release signing required, signed step never runs on PRs, full privacy policy. 23:42.
+- PR 158: Play support email (starborncompanion@gmail.com, OK to publish) and a speech disclosure (mic notice + Settings > Privacy). 23:59.
+- PR 159: privacy page says Starborn is for 13 and over. 00:25 20/12.
+- PR 161: iPhone Home Screen card in iPhone browser tabs, keeps saved data once added to the Home Screen. 00:34 20/12. (PR 160 closed, replaced by 161 after a HANDOVER.md clash.)
+
+**Google Play release status:** code side is ready (PRs 157 to 159). Not done yet:
+- Ruby: Play developer account. A personal account needs a closed test with 12 testers for 14 days first (Discord recruit post is drafted).
+- Ruby: add the four GitHub secrets STARBORN_KEYSTORE_BASE64, STARBORN_KEYSTORE_PASSWORD, STARBORN_KEY_ALIAS, STARBORN_KEY_PASSWORD, then build the signed AAB with a manual run of the Android APK workflow. Do not push an app-v* tag: the repo is public and a tag publishes a debug APK.
+- Play forms: content rating, Data Safety, target audience 13+ (decided), feature graphic and screenshots. Ruby's prep PDF says the graphics are in a starborn-play-graphics folder, which is not in project files yet.
+- Code still to do: versionCode 1 / versionName 0.1.0 in android/app/build.gradle need a bump before upload; no delete option for word-code backups; the old /api/v1/rant endpoint still accepts notes (disclosed in privacy.html).
+- Decided by Ruby: no player report button (Block + admin hide only); keep the phone's own speech service and disclose it.
+
+**iPhone:** works as a Home Screen web app now (PR 161). App Store not started: needs Ruby's Apple Developer membership (US$99 a year), @capacitor/ios and a macOS build.
 
 **Open PRs, all waiting on Ruby's "go":**
 - PR 67 (draft, admin: mark bug reports as read): far behind main, untouched since 14/12.
 
 **Questions only Ruby can answer:**
-1. PR 129 was merged from Ruby's GitHub account at 13:08 UTC, but no "go" for it shows in the chat. Keep it live as it is, or roll it back?
-2. PR 67: finish it, or close it?
+1. PR 67: finish it, or close it?
+2. Earning rules: pick the numbers for the three gaps in docs/EARNING-RULES.md (chart goals, mini-games, selling).
+3. PR 129 was merged from Ruby's GitHub account at 13:08 UTC 19/12 with no "go" in the chat. Many PRs now build on it, so it stays unless Ruby says otherwise.
 
 **Not tested on a real Android phone yet:**
-- The 3D walks (camp, garden, bazaar, cove): touch, joystick, speed.
-- The Taurus garden layout with five beds (PR 117).
+- The 3D walks: touch, joystick, speed, free look (154), lighting and shadows (153), Aries terrain and gems (149, 150).
 - Stella's voice by ear. Needs a fresh APK: every PR builds one (GitHub Actions > Android APK > artifact). APKs from 18/12 still have the old robotic voice order.
-- Room-first layout with Your Starlings under the room (PR 132), and the robe colour in the walks (PR 133).
-- Watering animation, auras, Rising pin glow, crate finds, robe tint, the new realm map and room-first layout.
+- Room-first layout, picture buttons, phone-shaped Phone button and Inventory pop-up (132 to 151).
+- The iPhone Home Screen card on a real iPhone (161).
 
-**Not built yet:** earning rules (chart goals, noon check-ins), room art for crate finds, sculpted Starlings from Tripo (needs credits; see docs/3D-MODEL-WISHLIST.md).
+**Not built yet:** mini-games, room art for crate finds, the PR 152 and 155 models are files only (not placed in any scene), sculpted Starlings from Tripo (needs credits; see docs/3D-MODEL-WISHLIST.md).
 
-**Known gaps:** no CI runs the test suite (only the Android build and the Cloudflare build). Run `npm test` yourself before asking to merge.
+**Known gaps:** no CI runs the test suite (only the Android build and the Cloudflare build). Run `npm test` yourself before asking to merge (last full run 20/12: 1,023 passed).
 
 ## Deploy (only when Ruby says "deploy")
 Remote Control on Ruby's PC RUBYNOVA, clone C:\Users\kimij\ai-playground\starborn-companion (never touch la-robotica).
@@ -61,7 +76,7 @@ Saved for later islands (assets-saved-for-later/):
 Set aside (can't use): Mario Kart 8 Sweet Sweet Canyon (ripped Nintendo asset).
 
 ## Next ideas
-Rename "Deadmau5 Head" keepsake (still in src/islands/islands.json). Map v2 clusters: done in PR 129. Five Taurus plots: done in PR 117.
+Place the PR 152/155 models in the walks. Extend the daily gem hunt to the other walks if Ruby likes it.
 
 ## Log (oldest first)
 
@@ -348,4 +363,7 @@ Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.de
 ### 20/12/2026 · Claude · iPhone: Home Screen card (PR below)
 - Ruby wants Starborn on iPhone for friends. The site was already a Home Screen web app (manifest, apple-touch-icon, apple meta tags). New src/iphoneHint.ts: in an iPhone/iPad browser tab, a dismissible card under the header says how to Add to Home Screen (in-app browsers like Instagram: open Safari first). From the Home Screen it calls navigator.storage.persist() once. Tests: tests/iphone-hint.test.ts.
 - App Store path not started: needs Ruby's Apple Developer Program membership (US$99 a year), @capacitor/ios + an ios/ folder, a macOS build (GitHub Actions macOS runners are free for this public repo, or a cloud build service), and iOS wording in the mic notice (Apple speech, not Google). The server already accepts capacitor://localhost. StarVoice is Android only; iPhone uses the browser voice.
-- 20/12: full suite passed (1,023 tests). Merged on Ruby's go via PR from claude/project-thread-een1uj (PR 160 had a HANDOVER.md clash). Not deployed yet.
+- 20/12: full suite passed (1,023 tests). Merged on Ruby's go as PR 161 (PR 160 had a HANDOVER.md clash). Live: Cloudflare Pages built main 7247aee.
+
+### 20/12/2026 · Claude · Handover refresh (docs only)
+- Rewrote "Start here" to cover PRs 134 to 161, the Google Play status and Ruby's open items. No code changed. Same text saved as /mnt/project-files/STARBORN-HANDOVER-latest.md.
