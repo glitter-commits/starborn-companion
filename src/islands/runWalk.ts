@@ -7,6 +7,7 @@ import { contactTexture, dustPuffs, glowPipeline, motes, windSway } from "./walk
 import { walkGlowOn } from "./walkGlowSetting";
 import { ambientStart, ambientStop, sfxStep, sfxWhoosh } from "../sfx";
 import { biomeShift, constellation } from "./biomes";
+import { FRAME_SECONDS, easeOut, framePose, type Point } from "./landmarks";
 import "./campWalk.css";
 import { useRenderer } from "../room/gltfParts";
 import { clampZoom, photoMode } from "./photoMode";
@@ -22,7 +23,10 @@ export interface Trail {
   label:(i:number)=>string;
   hint:(p:Position)=>string;
   distance?:()=>number;
-  animate?:(t:number,motion:boolean)=>void;
+  /** Called every frame; p is the Starling's spot on the ground and dt the frame time in seconds. */
+  animate?:(t:number,motion:boolean,p:Position,dt:number)=>void;
+  /** The point to frame with the Starling when spot i opens (a shopkeeper, a landmark), or null to keep the chase camera. */
+  focus?:(i:number)=>Point|null;
   transition?:(i:number,p:Position)=>boolean;
   reset?:()=>void;
   interact:(i:number)=>HTMLElement[];
@@ -111,6 +115,9 @@ export function runWalk(root:HTMLElement,scene:T.Scene,land:T.Group,art:HTMLCanv
     scene.traverse(o=>{ if(o instanceof T.Mesh) for(const m of [o.material].flat()) m.needsUpdate=true; });
   }
   let facing=0, stride=0, phase=0, lean=0, tilt=0, tiltGoal=0, orbit=0;
+  // Discovery framing (20/12/2026): eases the camera over 0.4 s to frame the Starling with the shop or landmark, then back.
+  let framing:{spot:Point;goal:number}|null=null, frameK=0;
+  const chasePos=new T.Vector3(), chaseLook=new T.Vector3(), framedPos=new T.Vector3(), framedLook=new T.Vector3();
   const dialog=document.createElement("dialog");
   dialog.className="camp-walk";
   dialog.setAttribute("aria-label",trail.title);
@@ -217,6 +224,8 @@ export function runWalk(root:HTMLElement,scene:T.Scene,land:T.Group,art:HTMLCanv
   home.onclick=()=>{ stop(); orbit=0; trail.reset?.(); p={...trailStart}; };
   let restore:(()=>void)|undefined;
   function resume(){
+    if(framing) framing.goal=0;
+    dialog.removeAttribute("data-framed");
     restore?.();
     restore=undefined;
     panel.hidden=true;
@@ -229,6 +238,8 @@ export function runWalk(root:HTMLElement,scene:T.Scene,land:T.Group,art:HTMLCanv
     if(i<0 || restore) return;
     stop();
     if(trail.transition?.(i,p)) { sfxWhoosh(); exit.focus({preventScroll:true}); return; }
+    const spot=trail.focus?.(i)??null;
+    if(spot){ framing={spot,goal:1}; dialog.dataset.framed="true"; }
     const boxes=trail.interact(i);
     const anchors=boxes.map(box=>{
       const anchor=document.createComment("activity");
@@ -349,7 +360,7 @@ export function runWalk(root:HTMLElement,scene:T.Scene,land:T.Group,art:HTMLCanv
     shadow.quaternion.setFromUnitVectors(new T.Vector3(0,0,1),new T.Vector3(
       elevation(x-.1,z)-elevation(x+.1,z),.2,elevation(x,z-.1)-elevation(x,z+.1)
     ).normalize());
-    trail.animate?.(t,motion);
+    trail.animate?.(t,motion,p,dt);
     const zoom=(camera.aspect<.8?1.32:1)*(trail.distance?.()??1);
     // A lower chase camera that swings gently round as the Starling turns, so the walk reads as 3D.
     lean+=((hero&&moving&&!photo.state.on?Math.sin(facing)*.32:0)-lean)*Math.min(1,dt*1.6);
@@ -358,10 +369,22 @@ export function runWalk(root:HTMLElement,scene:T.Scene,land:T.Group,art:HTMLCanv
     const pz=photo.state.on?clampZoom(photo.state.zoom):1;
     const away=4.5*zoom*pz*(1-.3*tilt), high=3.3*zoom*pz*(1-.72*tilt);
     const a=lean+orbit, ahead=.5+tilt*4;
-    camera.position.set(x-Math.sin(a)*away,y+high,z+Math.cos(a)*away);
-    camera.lookAt(x+Math.sin(a)*ahead,y+.45+tilt*2.4,z-Math.cos(a)*ahead);
+    chasePos.set(x-Math.sin(a)*away,y+high,z+Math.cos(a)*away);
+    chaseLook.set(x+Math.sin(a)*ahead,y+.45+tilt*2.4,z-Math.cos(a)*ahead);
+    if(framing){
+      frameK=motion?Math.min(1,Math.max(0,frameK+(framing.goal?1:-1)*Math.min(dt,.1)/FRAME_SECONDS)):framing.goal;
+      const pose=framePose({x,y,z},framing.spot,chasePos,camera.aspect<.8);
+      framedPos.set(pose.pos.x,pose.pos.y,pose.pos.z);
+      framedLook.set(pose.look.x,pose.look.y,pose.look.z);
+      const f=framing.goal?easeOut(frameK):1-easeOut(1-frameK);
+      chasePos.lerp(framedPos,f);
+      chaseLook.lerp(framedLook,f);
+      if(!framing.goal && frameK<=0) framing=null;
+    }
+    camera.position.copy(chasePos);
+    camera.lookAt(chaseLook);
     const i=nearby(p);
-    use.hidden=i<0||photo.state.on;
+    use.hidden=i<0||!!restore||photo.state.on;
     const label=i<0?"":trail.label(i);
     if(useText.textContent!==label) useText.textContent=label;
     if(i>=0&&!photo.state.on) placeBadge(use,head.set(x,y+1.45,z).project(camera),innerWidth,innerHeight);

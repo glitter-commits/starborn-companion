@@ -5,6 +5,7 @@ import { wearableSprite } from "../room/spriteArt";
 import { robedSprite } from "./robes";
 import { CAMP_MODEL, CLIMB_CRYSTALS, CRYSTAL_MODEL } from "./camp";
 import { elevation, nearby, stops, trailStart, walkStep } from "./campPath";
+import { landmarkCues } from "./landmarks";
 import { runWalk } from "./runWalk";
 import { walkHow } from "./walkHint";
 import { MOODS, applyMood, shadeForShadows } from "./atmosphere";
@@ -192,6 +193,8 @@ export async function openWalk(root: HTMLElement, look:{moon:number;sun:number;r
   };
   const R=TENT_ROOM;
   const gemHunt=await campGems(land,elevation);
+  // Lantern pools and beacons over the camp's landmarks (landmarks.ts), so the trail's stops read from afar.
+  const cues=landmarkCues(outside,stops.slice(0,4).map(s=>({x:s.x,z:s.z,y:elevation(s.x,s.z),color:0xff9a4a})),{pool:.7,beaconHeight:2.6});
   return runWalk(root,scene,land,art,{
     fx:{mote:0xffb27a,dust:0x8a7680},
     title:"Mount Basquiat", home:"Back to tent", start:trailStart,
@@ -214,7 +217,9 @@ export async function openWalk(root: HTMLElement, look:{moon:number;sun:number;r
       p.z=i===4?R.front-.6:stops[4].z+.5;
       return true;
     },
-    animate(t,motion){
+    focus:i=>i<4&&!inside?{x:stops[i].x,y:elevation(stops[i].x,stops[i].z)+.4,z:stops[i].z}:null,
+    animate(t,motion,p){
+    cues.update(t,p,motion);
     lava.material.uniforms.time.value=motion ? t*.00028 : 0;
     if(motion) smoke.update(t);
     fire.intensity=(blocks[0].dataset.lit==="true"?6:1)+(motion ? .5*Math.sin(t*.011) : 0);
@@ -223,6 +228,6 @@ export async function openWalk(root: HTMLElement, look:{moon:number;sun:number;r
       if(i===0 || i===2) blocks[i].querySelector("button")?.click();
       return [blocks[i===5 ? 4 : i]];
     },
-    dispose:()=>{ sky.geometry.dispose(); sky.material.dispose(); smoke.dispose(); }
+    dispose:()=>{ cues.dispose(); sky.geometry.dispose(); sky.material.dispose(); smoke.dispose(); }
   });
 }

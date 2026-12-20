@@ -415,3 +415,13 @@ Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.de
 - Sky dome (atmosphere.ts `skyDome`) is now a four-stop gradient with twinkling stars, aurora/cloud bands; the island's constellation shows at twilight/night (`constellation`). Aries keeps its own night dome (crater stargazing).
 - runWalk eases sun, bounce, rim, fog, dome and sea from the last island visited over ~2.4 s, then stops. PR 168 motes now take a style: embers, petals, wisps, bubbles (same count, same single draw).
 - Shots: docs/screenshots/biomes/. 1,051 tests pass (after merging main). Not checked on a real phone. No merge or deploy without Ruby's go.
+### 20/12/2026 · Claude · Living shops and landmarks (PR below)
+- New src/islands/landmarks.ts: lantern light pools and soft floating beacons over the bazaar stalls, garden well/cottage and the four Aries camp stops (beacons fade as you arrive; sprites and decals only, no extra lights). Bazaar keepers now breathe and sway, turn their head and wave when the Starling comes within range, and show a greeting bubble ("Fresh coins!" etc.). The keeper inside each shop sways too.
+- Discovery framing: runWalk.ts takes an optional `focus(i)` per trail; when a shop/landmark sheet opens the camera eases (0.4 s) to a side-on shot of the Starling and the keeper or spot, then eases back on "Keep walking". On tall phones the sheet is capped at 64% while framed so both stay in view; the floating badge hides while a sheet is open. Off-motion users get instant cuts.
+- Shop/economy logic untouched. Tests: tests/landmarks.test.ts; full suite 1,061 passed with main merged in (biomes + sound). Shots: docs/screenshots/living-shops/. Not checked on a real Android phone. No merge or deploy without Ruby's go.
+
+### 20/12/2026: Photo Mode and postcard snapshots (PR open, waiting on Ruby's go)
+- 📷 Photo button on every 3D walk HUD (src/islands/photoMode.ts, wired in runWalk.ts): hides the HUD, drag to orbit, pinch / slider / wheel to zoom, filters Natural, Warm Film, Starlight Glow, Pastel Dream, vignette toggle. Keys: P toggles, Space snaps, Esc leaves.
+- Snap = soft shutter (sfxShutter in sfx.ts) + warm flash. The frame is read straight after it is drawn (no preserveDrawingBuffer), stamped "Place · Sign Island" + DD/MM/YYYY, saved as ~20-30 KB WebP (JPEG on Safari) in IndexedDB "starborn-postcards" (src/islands/postcards.ts). Newest 24 kept; never in localStorage.
+- Scout's "Send it with Scout" shop shows the Postcard Scrapbook with Save and Remove (src/islands/scrapbook.ts).
+- Left: not tried on a real phone; the headless check runs on software WebGL only.

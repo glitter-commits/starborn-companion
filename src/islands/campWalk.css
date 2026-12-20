@@ -85,3 +85,6 @@
 .camp-walk .walk-photo-snap i { display:block; width:54px; height:54px; margin:auto; border-radius:50%; border:2px solid #4a2a52 }
 .camp-walk .walk-photo-snap:active i { background:#ffd18466 }
 @media (prefers-reduced-motion: reduce) { .camp-walk .walk-photo-flash.on { animation-duration:.2s } }
+/* Discovery framing (20/12/2026): on tall phones, keep the shop sheet a little shorter while the camera frames the
+   Starling with the keeper or landmark, so both stay in view above it. The sheet still scrolls. */
+@media (max-aspect-ratio:4/5){ .camp-walk[data-framed] > section { max-height:64% } }
