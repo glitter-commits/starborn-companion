@@ -433,7 +433,7 @@ describe("wording", () => {
     expect(firstPara).toBe("Your birth date and time are never sent.");
     expect(text).toContain(PRIVACY_SENTENCE);
     expect(text).toContain("Your IP address is turned into a scrambled code using a salt that changes every day, and raw IP addresses are never stored.");
-    expect(text).toContain("A parent creates the circle.");
+    expect(text).toContain("Starborn is made for people aged 13 and over.");
     expect(text).toContain("it is handed over to the member who has been in it longest instead of being deleted. A circle is deleted only if you are its only member.");
     expect(text).toMatch(/12 months/);
     for (const word of ["Delete shared card", "Delete everything I've shared", "Block", "Remove", "Leave circle", "recovery code"]) expect(text).toContain(word);
