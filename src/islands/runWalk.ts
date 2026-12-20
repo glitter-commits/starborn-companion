@@ -5,6 +5,7 @@ import { rigOf, shadeForShadows, skyReflections } from "./atmosphere";
 import { INVENTORY_COUNT_EVENT, inventoryCount, requestInventory } from "./pickupPing";
 import { contactTexture, dustPuffs, glowPipeline, motes, windSway } from "./walkFx";
 import { walkGlowOn } from "./walkGlowSetting";
+import { ambientStart, ambientStop, sfxStep, sfxWhoosh } from "../sfx";
 import { biomeShift, constellation } from "./biomes";
 import { FRAME_SECONDS, easeOut, framePose, type Point } from "./landmarks";
 import "./campWalk.css";
@@ -90,7 +91,7 @@ export function runWalk(root:HTMLElement,scene:T.Scene,land:T.Group,art:HTMLCanv
   if(air) scene.add(air.points);
   const dust=motion?dustPuffs(trail.fx?.dust??0xd9c6a5):null;
   if(dust) scene.add(dust.group);
-  let footfall=0, frames=0;
+  let footfall=0, heard=0, frames=0;
   let lowFx=!rig&&!glow, slow=0, counted=0;
   const begun=performance.now();
   /** One check, a couple of seconds in: if most frames take longer than 34 ms, drop the glow and shadows for the rest of the walk. */
@@ -145,6 +146,8 @@ export function runWalk(root:HTMLElement,scene:T.Scene,land:T.Group,art:HTMLCanv
   dialog.prepend(canvas);
   root.append(dialog);
   dialog.showModal();
+  // A quiet breeze and distant waves for as long as the walk is open (sfx.ts).
+  ambientStart();
   let p=trailStart, last=performance.now(), frame=0, ended=false;
   const keys=new Set<string>();
   let drag:{x:number;z:number;id:number}|undefined, dx=0,dz=0;
@@ -213,7 +216,7 @@ export function runWalk(root:HTMLElement,scene:T.Scene,land:T.Group,art:HTMLCanv
     const i=nearby(p);
     if(i<0 || restore) return;
     stop();
-    if(trail.transition?.(i,p)) { exit.focus({preventScroll:true}); return; }
+    if(trail.transition?.(i,p)) { sfxWhoosh(); exit.focus({preventScroll:true}); return; }
     const spot=trail.focus?.(i)??null;
     if(spot){ framing={spot,goal:1}; dialog.dataset.framed="true"; }
     const boxes=trail.interact(i);
@@ -267,6 +270,7 @@ export function runWalk(root:HTMLElement,scene:T.Scene,land:T.Group,art:HTMLCanv
     ended=true;
     restore?.();
     cancelAnimationFrame(frame);
+    ambientStop();
     size.disconnect();
     window.removeEventListener("blur",stop);
     dialog.close();
@@ -358,6 +362,10 @@ export function runWalk(root:HTMLElement,scene:T.Scene,land:T.Group,art:HTMLCanv
     if(i>=0) placeBadge(use,head.set(x,y+1.45,z).project(camera),innerWidth,innerHeight);
     const message=i>=0?"Tap the glowing badge or press E":trail.hint(p);
     if(hint.textContent!==message) hint.textContent=message;
+    // A soft footstep at each footfall (half a stride cycle), with or without the dust puffs.
+    const beat=Math.floor(phase/Math.PI);
+    if(moving && beat!==heard) sfxStep();
+    heard=beat;
     if(air) air.update(t,x,y,z,renderer.getPixelRatio());
     if(shift&&!shift.update(t)) shift=null;
     if(dust){

@@ -2,6 +2,7 @@
  * Today's crystals and gems on the Mount Basquiat walk: small glowing stones that turn slowly on the trail.
  * Walk up to one and tap to pick it up. The pure rules (which spots, respawn, the save) are in gems.ts.
  */
+import { sfxGem } from "../sfx";
 import * as T from "three";
 import { loadPart } from "../room/gltfParts";
 import { gemFinish } from "./atmosphere";
@@ -87,6 +88,7 @@ export async function campGems(land: T.Group, elevation: (x: number, z: number) 
       const result = pickGem(loadGems(options.store), drop.spot, options.today());
       if (result.gem) {
         saveGems(options.store, result.save);
+        sfxGem();
         options.onPick?.();
       }
       const holder = meshes.get(drop.spot);
