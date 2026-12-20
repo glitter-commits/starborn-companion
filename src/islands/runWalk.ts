@@ -7,6 +7,7 @@ import { contactTexture, dustPuffs, glowPipeline, motes, windSway } from "./walk
 import { frameWatchdog, glowFor, loadQuality, pixelRatio, startTier, TIERS, type Step } from "./graphicsQuality";
 import { ambientStart, ambientStop, sfxStep, sfxWhoosh } from "../sfx";
 import { biomeShift, constellation } from "./biomes";
+import { skyCycle, skyNow } from "./skyCycle";
 import { FRAME_SECONDS, easeOut, framePose, type Point } from "./landmarks";
 import "./campWalk.css";
 import { useRenderer } from "../room/gltfParts";
@@ -100,9 +101,12 @@ export function runWalk(root:HTMLElement,scene:T.Scene,land:T.Group,art:HTMLCanv
   const moteTotal=air?air.points.geometry.getAttribute("position").count:0;
   const thin=(share:number)=>air?.points.geometry.setDrawRange(0,Math.max(8,Math.round(moteTotal*share)));
   if(spec.particles<.5) thin(spec.particles*2);
-  const stars=biome&&rig.mood.sign&&biome.night>.3?constellation(rig.mood.sign,biome.night):null;
+  // Day/night and weather (skyCycle.ts): the constellation also comes out on daytime islands once it is twilight or night.
+  const starry=Math.max(biome?.night??0,rig?skyNow().look.stars:0);
+  const stars=biome&&rig.mood.sign&&starry>.3?constellation(rig.mood.sign,starry):null;
   if(stars) scene.add(stars.group);
   let shift=biome&&motion?biomeShift(scene,rig,biome):null;
+  const cycle=rig?skyCycle(scene,rig,{glow:()=>glow,motion,particles:spec.particles}):null;
   if(air) scene.add(air.points);
   const dust=motion?dustPuffs(trail.fx?.dust??0xd9c6a5):null;
   if(dust) scene.add(dust.group);
@@ -348,6 +352,7 @@ export function runWalk(root:HTMLElement,scene:T.Scene,land:T.Group,art:HTMLCanv
     air?.dispose();
     dust?.dispose();
     stars?.dispose();
+    cycle?.dispose();
     freeScene(scene);
     freeScene(overlay);
     renderer.dispose();
@@ -430,6 +435,7 @@ export function runWalk(root:HTMLElement,scene:T.Scene,land:T.Group,art:HTMLCanv
     heard=beat;
     if(air) air.update(t,x,y,z,renderer.getPixelRatio());
     if(shift&&!shift.update(t)) shift=null;
+    cycle?.update(t,x,y,z,renderer.getPixelRatio());
     if(dust){
       // A little puff of dust at each footfall (half a stride cycle).
       const fall=Math.floor(phase/Math.PI);

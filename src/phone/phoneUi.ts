@@ -1,6 +1,7 @@
 import { castChart, BODIES, type NatalChart } from "../chart";
 import { setWalkGlow } from "../islands/walkGlowSetting";
 import { glowFor, loadQuality, QUALITIES, QUALITY_LABEL, saveQuality, startTier } from "../islands/graphicsQuality";
+import { PHASES, PHASE_LABEL, WEATHERS, WEATHER_LABEL, loadSky, saveSky, type SkyPrefs } from "../islands/skyCycleSetting";
 import { loadSound, saveSound } from "../sfx";
 import { APP_LOCALE, elementOf, formatDateAU, signOf } from "../format";
 import type { IslandLife } from "../island";
@@ -758,6 +759,25 @@ export function mountPhone(deps: PhoneDeps): PhoneHandle {
     glowInput.addEventListener("change", () => setWalkGlow(glowInput.checked));
     glowLabel.append(glowInput, el("span", "", "Glow and richer colours (turn off if walks feel slow)"));
     walkSet.append(glowLabel);
+    // Time of day and weather on the walks (skyCycleSetting.ts): follow the clock / surprise me, or pin one.
+    const sky = loadSky();
+    const skyPick = (cls: string, text: string, key: keyof SkyPrefs, options: [string, string][]) => {
+      const label = el("label", "phone-radio " + cls);
+      const select = el("select");
+      for (const [value, name] of options) {
+        const option = el("option", "", name);
+        option.value = value;
+        option.selected = sky[key] === value;
+        select.append(option);
+      }
+      select.addEventListener("change", () => saveSky({ ...loadSky(), [key]: select.value } as SkyPrefs));
+      label.append(el("span", "", text), select);
+      return label;
+    };
+    walkSet.append(
+      skyPick("phone-walk-time", "Time of day", "time", [["clock", "Match my clock"], ["cycle", "Cycle slowly"], ...PHASES.map(p => [p, PHASE_LABEL[p]] as [string, string])]),
+      skyPick("phone-walk-weather", "Weather", "weather", [["auto", "Surprise me"], ...WEATHERS.map(w => [w, WEATHER_LABEL[w]] as [string, string])]),
+    );
     walkRow.append(walkSet);
     list.append(walkRow);
     // Sound: one switch for clicks, chimes, footsteps and the walk ambience, plus a volume slider (sfx.ts).

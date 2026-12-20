@@ -184,8 +184,15 @@ export function sfxShutter(): void {
   });
 }
 
-let bed: { stop(): void } | undefined;
+let bed: { stop(): void; weather(rain: number, wind: number): void } | undefined;
 let wantBed = false;
+let rainLevel = 0, windLevel = .5;
+/** Weather in the ambient bed (skyCycle.ts): 0..1 soft rain hiss, and the breeze (0.5 = as before). Eases over 2 s. */
+export function ambientWeather(rain: number, wind: number): void {
+  rainLevel = Math.min(1, Math.max(0, rain));
+  windLevel = Math.min(1, Math.max(0, wind));
+  try { bed?.weather(rainLevel, windLevel); } catch { /* a sound is never worth an error */ }
+}
 /** Starts the breeze and wave wash (fades in over 3 s). Safe to call more than once. */
 export function ambientStart(): void {
   wantBed = true;
@@ -204,14 +211,16 @@ export function ambientStart(): void {
     out.connect(master!);
     const parts: AudioScheduledSourceNode[] = [];
     /** One looping noise layer, filtered, whose loudness drifts with a slow LFO. */
-    const layer = (freq: number, base: number, swing: number, rate: number) => {
+    const layer = (freq: number, base: number, swing: number, rate: number, type: BiquadFilterType = "lowpass", level = 1) => {
       const s = c.createBufferSource();
       s.buffer = noise!;
       s.loop = true;
       s.playbackRate.value = 0.5;
       const f = c.createBiquadFilter();
-      f.type = "lowpass";
+      f.type = type;
       f.frequency.value = freq;
+      const v = c.createGain();
+      v.gain.value = level;
       const g = c.createGain();
       g.gain.value = base;
       const lfo = c.createOscillator();
@@ -219,14 +228,25 @@ export function ambientStart(): void {
       const depth = c.createGain();
       depth.gain.value = swing;
       lfo.connect(depth).connect(g.gain);
-      s.connect(f).connect(g).connect(out);
+      s.connect(f).connect(v).connect(g).connect(out);
       s.start(t, Math.random());
       lfo.start(t);
       parts.push(s, lfo);
+      return { filter: f, level: v };
     };
-    layer(380, 0.05, 0.03, 0.07); // the breeze: low, slow swells
+    const breeze = layer(380, 0.05, 0.03, 0.07); // the breeze: low, slow swells
     layer(700, 0.035, 0.035, 0.11); // distant waves: a wash that rolls in and out every ~9 s
+    // Soft drizzle: a high, gentle hiss with a slow patter swell. Silent until the weather asks for it.
+    const drizzle = layer(2600, 0.04, 0.012, 0.3, "bandpass", 0);
+    const weather = (rain: number, wind: number) => {
+      const now = c.currentTime;
+      drizzle.level.gain.setTargetAtTime(rain, now, 0.7);
+      // A stronger breeze opens the filter (brighter, gustier); a still night closes it. 0.5 = the old 380 Hz.
+      breeze.filter.frequency.setTargetAtTime(220 + wind * 320, now, 0.7);
+    };
+    weather(rainLevel, windLevel);
     bed = {
+      weather,
       stop() {
         const now = c.currentTime;
         out.gain.cancelScheduledValues(now);
