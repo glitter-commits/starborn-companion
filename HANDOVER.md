@@ -452,7 +452,7 @@ Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.de
 - Ruby's revised Mars goals JSON (pasted 20/12) replaces roomCopy + milestone for Aries, Taurus, Gemini, Cancer, Leo, Virgo and Libra step 1 in src/data/starborn-12-mars-goals-and-props.json. She sent the rest (Libra 2-4, Scorpio to Pisces) later the same morning, so all twelve signs now use her 20/12 copy. Goal ids, props and art paths were unchanged.
 - Room: while the Mars goal is showing, roomUi passes `goalProp` (packMarsStep by natal Mars sign) and the room's goal line reads that prop's roomCopy instead of "The planter shows step N of 4" (roomView `goalFact`). Room background/furniture still follow Sun/Rising. Later goals (Sun, Venus...) keep the planter line.
 - Stage art: only aries-brazier-1..4.webp exist; they show as a 48 px picture next to the line. Other signs show copy only (no made-up art). The 3D/2D planter is unchanged.
-- Goal card UI (app.ts) untouched. 1,093 tests pass. No merge or deploy without Ruby's go.
+- Goal card UI (app.ts) untouched. 1,096 tests pass with main (PR 180) merged in. No merge or deploy without Ruby's go.
 
 ### 20/12/2026: Goal card polish (PR open, waiting on Ruby's go)
 - Goal card: segmented 4-pip progress pill next to "Step N of 4"; done stars get a gold halo + shimmer, the current step pulses, ahead steps stay muted; the line between stars fills gold as steps finish.
