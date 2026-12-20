@@ -97,6 +97,7 @@ function peekBox(alt: string): { node: HTMLElement; show(url: string, tints?: Re
 import { COTTAGE, WELL, market, type ShoreWalk } from "./shorePath";
 import { announceTended } from "../tended";
 import { sfxCoin } from "../sfx";
+import { scrapbookBox } from "./scrapbook";
 
 function addTrail(root:HTMLElement,deps:ActivityDeps,kind:ShoreWalk|"cove",interact:(i:number)=>HTMLElement[],models=():string[]=>[]){
   if(!hasWebGL()) return ()=>{};
@@ -606,6 +607,8 @@ function renderBazaar(root: HTMLElement, deps: ActivityDeps): () => void {
       offer.append(el("strong","",deal.season+" pick · "+deal.seed.name+" is 1 shard off"),el("span","",deal.tip),surprise);
     }else if(category==="postcards"){
       offer.append(el("strong","","Scout’s mail · "+deal.letter.name),el("span","","“"+scoutLetter(deal.letter.id)+"”"));
+      // Postcard Scrapbook (20/12/2026): snapshots from Photo Mode on the 3D walks.
+      offer.append(scrapbookBox());
       // Outer Shore Portal Pass: a free pass for every shore past the mist whose coin you hold.
       if(saved){
         const passes=portalPasses(saved),attuned=passes.filter(pass=>pass.attuned);
