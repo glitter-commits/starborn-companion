@@ -18,6 +18,7 @@ import { phoneLife } from "../phone/phoneLife";
 import { RISING_PIN, loadBazaar, walletWithBazaar } from "../islands/bazaarStore";
 import { wornRobe } from "../islands/robes";
 import { wornAura } from "../islands/auras";
+import { requestInventory } from "../islands/pickupPing";
 
 /** Same sentence as LOADING_3D. Kept here so the visit lines stay out of this bundle. */
 const ROOM_LOADING = "Setting up the room…";
@@ -66,6 +67,9 @@ export function mountRoom(deps: RoomDeps): { refresh(): void; view(): HomeView }
   const tabs = [...document.querySelectorAll<HTMLButtonElement>("[data-home-view]")];
   const flatButton = document.querySelector<HTMLButtonElement>("#homeFlat");
   const teaser = document.querySelector<HTMLButtonElement>("#islandsTeaser");
+  // The Starling on screen's Star Shards, for the Inventory's chip; set each time the room paints.
+  let shardsNow: (() => number | null) | undefined;
+  document.querySelector<HTMLButtonElement>("#inventoryTab")?.addEventListener("click", () => requestInventory({ shards: shardsNow }));
   let view: HomeView = "room";
   let flat = new URLSearchParams(window.location.search).get("flat") === "1";
   let paintGeneration = 0;
@@ -102,6 +106,11 @@ export function mountRoom(deps: RoomDeps): { refresh(): void; view(): HomeView }
       return;
     }
     const now = deps.now();
+    shardsNow = () => {
+      const bazaar = loadBazaar(store);
+      if (!bazaar) return null;
+      return walletWithBazaar(phoneLife(companion, deps.roster(), deps.lifeFor(companion), deps.now(), natal).wallet, bazaar, companion.id).balance;
+    };
     const life = deps.lifeFor(companion);
     const daily = composeDaily(companion, natal, now, life.goal.goal);
     const latest = life.entries[life.entries.length - 1];

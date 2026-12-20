@@ -2,6 +2,7 @@ import * as T from "three";
 import type { Position } from "./campPath";
 import { buildWalker, tonesFromArt, turnToward, walker3dOn } from "./walker3d";
 import { rigOf, shadeForShadows, skyReflections } from "./atmosphere";
+import { INVENTORY_COUNT_EVENT, inventoryCount, requestInventory } from "./pickupPing";
 import "./campWalk.css";
 
 export interface Trail {
@@ -82,6 +83,17 @@ export function runWalk(root:HTMLElement,scene:T.Scene,land:T.Group,art:HTMLCanv
   dialog.setAttribute("aria-label",trail.title);
   dialog.innerHTML='<header><button>Back to tent</button><button>Leave trail</button></header><footer><span></span><button></button></footer><section hidden><button class="walk-on">Keep walking ↩</button></section><div class="walk-stick" aria-hidden="true"><i></i></div><button class="walk-look" aria-pressed="false">Look up ⬆</button>';
   const [home,exit,use,back,look]=dialog.querySelectorAll("button");
+  // An Inventory bag button on every walk (20/12/2026, Ruby picked option C): opens the same Inventory pop-up over the walk.
+  const bag=document.createElement("button");
+  bag.className="walk-bag";
+  bag.innerHTML='<img src="./icons/phone/bag.svg" alt="" width="22" height="22">Inventory<b class="walk-bag-count"></b>';
+  const bagCount=bag.querySelector("b")!;
+  const showCount=()=>{ const n=inventoryCount(); bagCount.textContent=n>99?"99+":String(n); bagCount.hidden=n===0; bag.setAttribute("aria-label",n?"Open your Inventory, "+n+" things":"Open your Inventory"); };
+  showCount();
+  document.addEventListener(INVENTORY_COUNT_EVENT,showCount);
+  dialog.addEventListener("close",()=>document.removeEventListener(INVENTORY_COUNT_EVENT,showCount));
+  bag.onclick=()=>{ stop(); requestInventory(); };
+  exit.before(bag);
   home.textContent=trail.home;
   const hint=dialog.querySelector("span")!;
   const panel=dialog.querySelector("section")!;

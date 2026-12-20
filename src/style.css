@@ -1797,6 +1797,9 @@ body:has(#main:not([hidden]) #companion:not([hidden])) .home-nav { display: grid
 .form-actions.phone-entry:has(.pic-btn) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .home-tabs:has(.pic-btn) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .home-tabs:has(.pic-btn) #islandsTab { grid-column: 1 / -1; }
+/* Inventory tab (20/12/2026, Ruby picked option C): opens the Inventory pop-up from any screen. Four picture tabs in a row. */
+.home-tabs:has(#inventoryTab) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.home-tabs #inventoryTab { min-width: 0; }
 
 /* Desktop sidebar (19/12/2026, Ruby: "use sidebars for desktop"). From 1000px wide, the Sky & Room
    controls move into a sticky left sidebar and the room is sized to fit the window. Below 1000px
@@ -1833,9 +1836,9 @@ body:has(#main:not([hidden]) #companion:not([hidden])) .home-nav { display: grid
   .home-nav .tonights-sky { flex-wrap: wrap; padding: 8px; }
   .home-nav .tonights-sky .ts-keepsakes { flex-basis: 100%; justify-content: flex-start; margin-left: 0; }
   .home-nav #homeFlat { max-width: none; width: 100%; justify-content: center; }
-  .home-nav .home-tabs, .home-tabs:has(.pic-btn) { grid-template-columns: 1fr; gap: 8px; }
+  .home-nav .home-tabs, .home-tabs:has(.pic-btn), .home-tabs:has(#inventoryTab) { grid-template-columns: 1fr; gap: 8px; }
   .home-tabs:has(.pic-btn) #islandsTab { grid-column: auto; }
-  .home-nav .home-tabs .button[data-home-view] {
+  .home-nav .home-tabs .button[data-home-view], .home-nav .home-tabs #inventoryTab {
     flex-direction: row;
     justify-content: flex-start;
     gap: 12px;
@@ -1843,7 +1846,7 @@ body:has(#main:not([hidden]) #companion:not([hidden])) .home-nav { display: grid
     font-size: 15px;
     text-align: left;
   }
-  .home-nav .home-tabs .button[data-home-view] .pic-art { width: 44px; height: 44px; flex: 0 0 44px; }
+  .home-nav .home-tabs .button[data-home-view] .pic-art, .home-nav .home-tabs #inventoryTab .pic-art { width: 44px; height: 44px; flex: 0 0 44px; }
   /* Islands gets a picture here too, like the other three (a pseudo-element, so the phone bar stays text only). */
   .home-nav .home-tabs #islandsTab { display: inline-flex; align-items: center; }
   .home-nav .home-tabs #islandsTab::before {

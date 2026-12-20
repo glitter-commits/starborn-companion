@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { describe, expect, it } from "vitest";
-import { gainedItems, pingLine, watchFinds } from "../src/islands/pickupPing";
+import { OPEN_INVENTORY_EVENT, gainedItems, pingLine, requestInventory, showPings, watchFinds } from "../src/islands/pickupPing";
 import type { InventoryItem } from "../src/islands/inventory";
 
 const item = (id: string, count: number, kind: InventoryItem["kind"] = "find"): InventoryItem => ({ id, name: id === "ember-crystal" ? "Ember crystal" : id, kind, count, icon: null });
@@ -24,5 +24,23 @@ describe("pick-up pings", () => {
     expect(opened).toBe(1);
     store.setItem("n", "0");
     expect(document.querySelectorAll(".pickup-ping").length).toBe(0);
+  });
+
+  it("shows pings inside an open walk, so the full-screen walk cannot hide them", () => {
+    const walk = document.createElement("dialog");
+    walk.setAttribute("open", "");
+    document.body.append(walk);
+    showPings([{ item: item("ember-crystal", 1), added: 1 }], () => undefined);
+    expect(walk.querySelector(".pickup-ping")?.textContent).toContain("+1 Ember crystal");
+    walk.remove();
+    showPings([{ item: item("ember-crystal", 2), added: 1 }], () => undefined);
+    expect(document.querySelector(".pickup-pings")?.parentElement).toBe(document.body);
+  });
+
+  it("asks for the Inventory by event", () => {
+    let asked = 0;
+    document.addEventListener(OPEN_INVENTORY_EVENT, () => asked++);
+    requestInventory();
+    expect(asked).toBe(1);
   });
 });

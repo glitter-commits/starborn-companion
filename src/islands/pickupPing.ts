@@ -27,13 +27,27 @@ export function pingLine(gain: Gain): string {
 const SHOW_MS = 3200;
 let host: HTMLElement | null = null;
 
+/** Any screen can ask for the Inventory (the walk's bag button, the top-bar tab); the island code listens and opens it. */
+export const OPEN_INVENTORY_EVENT = "starborn:open-inventory";
+export type InventoryRequest = { shards?: () => number | null };
+export function requestInventory(detail: InventoryRequest = {}): void {
+  if (typeof document !== "undefined") document.dispatchEvent(new CustomEvent<InventoryRequest>(OPEN_INVENTORY_EVENT, { detail }));
+}
+
+/**
+ * The 3D walks open as full-screen modal dialogs, and the browser always paints those above everything in the page,
+ * whatever the z-index (20/12/2026: this is why Ruby never saw a ping). So the pings sit inside the topmost open dialog.
+ */
 function pingHost(): HTMLElement {
-  if (host?.isConnected) return host;
-  host = document.createElement("div");
-  host.className = "pickup-pings";
-  host.setAttribute("role", "status");
-  host.setAttribute("aria-live", "polite");
-  document.body.append(host);
+  if (!host) {
+    host = document.createElement("div");
+    host.className = "pickup-pings";
+    host.setAttribute("role", "status");
+    host.setAttribute("aria-live", "polite");
+  }
+  const open = [...document.querySelectorAll<HTMLDialogElement>("dialog[open]")];
+  const parent = open[open.length - 1] ?? document.body;
+  if (host.parentElement !== parent) parent.append(host);
   return host;
 }
 
@@ -82,6 +96,7 @@ export function showPings(gains: Gain[], onOpen: () => void): void {
  */
 export function watchFinds(store: KeyValueStore, read: (s: KeyValueStore) => InventoryItem[], open: () => void): KeyValueStore {
   let last = safeRead(store, read);
+  setCount(last);
   return {
     getItem: (key) => store.getItem(key),
     setItem: (key, value) => {
@@ -89,8 +104,22 @@ export function watchFinds(store: KeyValueStore, read: (s: KeyValueStore) => Inv
       const now = safeRead(store, read);
       showPings(gainedItems(last, now), open);
       last = now;
+      setCount(now);
     },
   };
+}
+
+/** How many things are in the Inventory, for the count bubble on the walk's bag button. */
+export const INVENTORY_COUNT_EVENT = "starborn:inventory-count";
+let count = 0;
+export function inventoryCount(): number {
+  return count;
+}
+function setCount(items: InventoryItem[]): void {
+  const next = items.reduce((sum, item) => sum + item.count, 0);
+  if (next === count) return;
+  count = next;
+  if (typeof document !== "undefined") document.dispatchEvent(new CustomEvent(INVENTORY_COUNT_EVENT));
 }
 
 function safeRead(store: KeyValueStore, read: (s: KeyValueStore) => InventoryItem[]): InventoryItem[] {
