@@ -367,3 +367,8 @@ Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.de
 
 ### 20/12/2026 · Claude · Handover refresh (docs only)
 - Rewrote "Start here" to cover PRs 134 to 161, the Google Play status and Ruby's open items. No code changed. Same text saved as /mnt/project-files/STARBORN-HANDOVER-latest.md.
+
+## 20/12/2026: Bigger phone on big desktop screens (CSS only)
+- Ruby: "phone is tiny on web". On desktop the phone stopped at 864px tall, so on tall monitors (or a zoomed-out browser) it looked small.
+- src/phone/phone.css: `zoom` steps on #phoneDialog (1.15 / 1.3 / 1.45 / 1.7) that only kick in when the zoomed phone still fits (min-width 1100px+ and min-height 1030px+). Text, icons and bezel scale together.
+- Phones, small laptops, the call dialog and the Islands portal are untouched. 1,023 tests pass.
