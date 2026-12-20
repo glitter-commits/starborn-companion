@@ -132,14 +132,7 @@
   50% { transform: translateY(-3px); }
 }
 
-.cheer-button:hover {
-  border-color: var(--gold);
-  box-shadow: 0 0 14px color-mix(in srgb, var(--gold) 40%, transparent);
-}
-.cheer-button[aria-pressed="true"]:hover {
-  background: color-mix(in srgb, var(--gold) 26%, var(--panel));
-  color: var(--gold);
-}
+/* The cheer pill keeps its own hover and pressed looks in style.css (goal card). */
 
 /* The islands portal: a swirling gateway on the teaser, and the warp that plays when you step through. */
 .islands-teaser-sky.islands-portal { position: relative; width: 68px; height: 68px; border-radius: 50%; background: radial-gradient(circle, #1a0d24 0 40%, transparent 72%); box-shadow: 0 0 18px color-mix(in srgb, #b98cff 55%, transparent), inset 0 0 12px #000; }

@@ -10,6 +10,7 @@ import "@fontsource/inter/latin-ext-500.css";
 import "@fontsource/inter/latin-ext-600.css";
 import "./style.css";
 import "./chrome.css";
+import "./goalCard.css";
 import { startApp } from "./app";
 import { installNativeShell } from "./nativeShell";
 import { installIphoneHint } from "./iphoneHint";

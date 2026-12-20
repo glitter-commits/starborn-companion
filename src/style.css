@@ -531,51 +531,7 @@ input, select, textarea {
   color: var(--dim);
 }
 
-.goal-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 12px; }
-.goal-progress { margin: 0; color: var(--gold); font-weight: 600; font-size: 14px; }
-.milestone-trail {
-  list-style: none;
-  margin: 14px 0 0;
-  padding: 0 0 0 4px;
-  display: grid;
-  gap: 0;
-}
-.milestone-trail li {
-  display: grid;
-  grid-template-columns: 28px minmax(0, 1fr);
-  gap: 10px;
-  align-items: start;
-  position: relative;
-  padding: 0 0 14px;
-}
-.milestone-trail li:not(:last-child)::before {
-  content: "";
-  position: absolute;
-  left: 13px;
-  top: 22px;
-  bottom: 0;
-  width: 2px;
-  background: color-mix(in srgb, var(--gold) 45%, var(--line));
-}
-.milestone-mark { width: 24px; height: 24px; margin-top: 0; filter: grayscale(.85) brightness(.7); opacity: .7; }
-.milestone-trail li[data-state="done"] .milestone-mark { filter: none; opacity: 1; }
-.milestone-trail li[data-state="done"] .milestone-label { color: var(--dim); }
-.milestone-trail li[data-state="now"] .milestone-mark { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--ember) 80%, transparent)); opacity: 1; transform: scale(1.12); }
-.milestone-trail li[data-state="now"] .milestone-label { font-weight: 600; }
-.milestone-trail li[data-state="ahead"] .milestone-mark { filter: grayscale(.85) brightness(.7); opacity: .7; }
-.cheer-button { gap: 8px; }
-.cheer-spark { width: 26px; height: 26px; flex: none; display: block; }
-.cheer-button[aria-pressed="true"] {
-  background: color-mix(in srgb, var(--gold) 18%, var(--panel));
-  color: var(--gold);
-  border-color: var(--gold);
-}
-.cheer-button.cheer-pop .cheer-spark { animation: cheer-pop 0.45s ease; }
-@keyframes cheer-pop {
-  40% { transform: scale(1.35) rotate(16deg); }
-  100% { transform: none; }
-}
-
+/* Goal card look (progress pill, milestone trail, cheer pill) lives in src/goalCard.css: it needs shadows and hover. */
 .celebration {
   margin-top: 12px;
   color: var(--ember);
