@@ -93,7 +93,7 @@ class Tinted {
 /** The same for a number someone else may also be animating (crystal glow, lantern strength). */
 interface Scaled { base: number; last: number }
 
-export function skyCycle(scene: T.Scene, rig: Rig, { glow, motion, prefs = loadSky() }: { glow: () => (Glow | null); motion: boolean; prefs?: SkyPrefs }) {
+export function skyCycle(scene: T.Scene, rig: Rig, { glow, motion, particles = 1, prefs = loadSky() }: { glow: () => (Glow | null); motion: boolean; particles?: number; prefs?: SkyPrefs }) {
   const night = rig.mood.biome?.night ?? (rig.mood.stars ? 1 : 0);
   const now = skyNow(prefs);
   const wx = weatherLook(now.weather);
@@ -142,9 +142,11 @@ export function skyCycle(scene: T.Scene, rig: Rig, { glow, motion, prefs = loadS
   }
   scan();
 
-  const fireflies = motion ? motes(0xfff0a0, undefined, { flow: [0, .04, 0], sway: 1.1, size: 2.6, shape: "dot" }) : null;
+  // Graphics quality (graphicsQuality.ts): fewer motes below High, and none on Low.
+  const few = particles < 1, some = motion && particles >= .5;
+  const fireflies = some ? motes(0xfff0a0, few, { flow: [0, .04, 0], sway: 1.1, size: 2.6, shape: "dot" }) : null;
   const fireflyColour = new T.Color(0xfff0a0);
-  const rain = motion && wx.rain ? motes(0xcfe0ff, undefined, { flow: [.35, -7, .15], sway: .05, size: 1.3, shape: "streak" }) : null;
+  const rain = some && wx.rain ? motes(0xcfe0ff, few, { flow: [.35, -7, .15], sway: .05, size: 1.3, shape: "streak" }) : null;
   if (fireflies) scene.add(fireflies.points);
   if (rain) scene.add(rain.points);
   ambientWeather(wx.rain, wx.wind);
