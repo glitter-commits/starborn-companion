@@ -31,7 +31,7 @@ Earlier merges (times UTC, 19/12 unless marked):
 - Ruby: Play developer account. A personal account needs a closed test with 12 testers for 14 days first (Discord recruit post is drafted).
 - Ruby: add the four GitHub secrets STARBORN_KEYSTORE_BASE64, STARBORN_KEYSTORE_PASSWORD, STARBORN_KEY_ALIAS, STARBORN_KEY_PASSWORD, then build the signed AAB with a manual run of the Android APK workflow. Do not push an app-v* tag: the repo is public and a tag publishes a debug APK.
 - Play forms: content rating, Data Safety, target audience 13+ (decided), feature graphic and screenshots. Ruby's prep PDF says the graphics are in a starborn-play-graphics folder, which is not in project files yet.
-- Code still to do: versionCode 1 / versionName 0.1.0 in android/app/build.gradle need a bump before upload; no delete option for word-code backups; the old /api/v1/rant endpoint still accepts notes (disclosed in privacy.html).
+- Code still to do: versionCode 1 / versionName 0.1.0 in android/app/build.gradle need a bump before upload; word-code backups can be deleted from the admin Starlings tab when a player emails their code (draft PR from claude/project-thread-fikkvj), but there is still no in-app delete button; the old /api/v1/rant endpoint still accepts notes (disclosed in privacy.html).
 - Decided by Ruby: no player report button (Block + admin hide only); keep the phone's own speech service and disclose it.
 
 **iPhone:** works as a Home Screen web app now (PR 161). App Store not started: needs Ruby's Apple Developer membership (US$99 a year), @capacitor/ios and a macOS build.
@@ -477,3 +477,9 @@ Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.de
 ### 20/12/2026 · Claude · Signed build: tolerate pasted line breaks (PR below)
 - First signed runs (50608986727, 50608958484) failed at `base64: error: invalid input`: STARBORN_KEYSTORE_BASE64 is set but has whitespace or isn't base64. The workflow now strips spaces/line breaks before decoding and gives a plain error if it still isn't base64, or if the password/alias don't open the keystore.
 - After merge: Actions > Android APK > Run workflow on main. If it still says "not valid base64", re-paste the secret from the PowerShell step. No merge without Ruby's go.
+
+### 20/12/2026 · Claude · Admin: Starlings tab + card name search (draft PR, waiting on Ruby's go)
+- /admin gets a Starlings tab: type the player's four-word code, the page works out the lookup id in the browser (same PBKDF2 as the app, code never sent), opens the backup and shows Starling names, last saved and when the 12-month cleanup would remove it. Buttons: Keep 12 more months, Delete backup (confirm), Undo delete (until you leave the tab). Every look and change goes in admin_audit. New routes in server/admin.ts under /api/v1/admin/backups.
+- Newest shared tab gets a "Find a shared card by name" box (?q=), so a player's card can be found and removed on request. privacy.html now says to email the four words to delete a backup.
+- Ruby to do: the Pages Git build runs `npm run build`, which strips /admin, so the live site has no admin page. Set the Pages build command to `npm run build:admin` (or deploy with build:admin). Access app + env vars are already set (one allowed email).
+- Tests: 1,051 passed, 54 skipped; 11 browser files need Chrome. New: tests/admin-backups.test.ts.

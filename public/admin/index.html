@@ -23,13 +23,20 @@
   <main>
     <header class="top">
       <h1>Starborn admin</h1>
-      <p class="dim">Shared cards only. Companions that were never shared never leave the player's device. Every look is logged.</p>
+      <p class="dim">Shared cards, bug reports and word-code backups. Companions that were never shared or backed up never leave the player's device. Every look is logged.</p>
       <nav class="tabs" role="tablist" aria-label="Views">
         <button type="button" role="tab" id="tab-cards" aria-selected="true" aria-controls="grid">Newest shared</button>
         <button type="button" role="tab" id="tab-gallery" aria-selected="false" aria-controls="grid">Gallery</button>
         <button type="button" role="tab" id="tab-bugs" aria-selected="false" aria-controls="grid">Bug reports</button>
+        <button type="button" role="tab" id="tab-backups" aria-selected="false" aria-controls="grid">Starlings</button>
       </nav>
       <p id="totals" class="totals" aria-live="polite"></p>
+      <form id="search" class="search" role="search">
+        <label for="searchName">Find a shared card by name</label>
+        <input id="searchName" type="search" maxlength="32" autocomplete="off" spellcheck="false">
+        <button type="submit">Find</button>
+        <button type="button" id="searchClear" hidden>Show all</button>
+      </form>
     </header>
     <button type="button" id="newPill" class="pill" hidden></button>
     <p id="status" class="status" role="status"></p>
