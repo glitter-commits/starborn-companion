@@ -16,6 +16,7 @@ import {
 import { cityLabel, searchCities, type City } from "./places";
 import { cheerStreak, cheerToast, goalCardTitle, goalChartRow, milestoneHint, milestoneStates } from "./goals";
 import { sfxCheer } from "./sfx";
+import { playHatch } from "./hatchAnim";
 import { islandLife, voiceBrief, type IslandLife } from "./island";
 import { mountCall } from "./call/callEntry";
 import { TOPICS } from "./phone/phoneCopy";
@@ -729,6 +730,7 @@ function mount(): void {
     const rising = natal ? signOf(natal.ascendant) : "";
     announce(`${name} is hatched. Sun in ${sun}, Moon in ${moon}, ${rising} rising.`);
     qs<HTMLElement>("#cName").focus();
+    void playHatch(name, sun);
   });
 
   function readPlace(): Companion["place"] | null {
