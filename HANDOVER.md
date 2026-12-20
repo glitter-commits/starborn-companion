@@ -1,12 +1,19 @@
 > **Any AI (Claude, GPT, Codex, Copilot, Gemini): read this file first, and update it at the end of your work.** Never put secret values here (token names only).
 
-# Starborn handover (updated 20/12/2026, 08:45 AWST)
+# Starborn handover (updated 20/12/2026, 16:55 AWST)
 
 Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.dev (Cloudflare Pages builds main by itself after every merge).
 
 ## Start here: where things stand
 
-**Live now:** main at 7247aee (PR 161), Cloudflare Pages build "success". Merges since the 00:05 AWST copy (times UTC, 19/12 unless marked):
+**Live now:** main at 999c1a1 (PR 179, merged on Ruby's "Push PR that need merging", 16:50 AWST 20/12). Merges on 20/12 since the 08:45 AWST copy (times AWST):
+- PR 162: handover covering PRs 134 to 161. PRs 163, 164: iPhone card preview link, never on Android. PR 165: bigger phone on big desktop screens. PR 166: Inventory pings over walks, bag button. 08:38 to 09:37.
+- PRs 167 to 175, the 3D walk upgrade: storybook HUD (167), glow, wind, balloons, motes, shadows (168), Draco + KTX2 model pipeline (169), synthesised sounds (170), island biomes and sky dome (171), living shops and landmark beacons (172), Photo Mode and postcards (173), adaptive graphics quality and FPS watchdog (174), day/night and cosy weather (175). 11:00 to 12:03. (PR 176 closed unmerged.)
+- PR 177: softer walk glow on phones, squashed walk buttons fixed. PR 178: picture icons (boat, bag, element-coloured signs). 12:23 to 12:53.
+- PR 180: goal card polish (progress pill, glowing trail, fold-out hints, cheer chime). 13:23.
+- PR 179: Mars-sign goal copy in the room for all twelve signs; only Aries has stage art. Tests on main + 179: 1,042 passed, 54 skipped (11 browser files need Chrome). 16:50.
+
+Earlier merges (times UTC, 19/12 unless marked):
 - PR 134 (Codex): compact Sky & Room top bar, Changelog in the footer. 16:26.
 - PR 135: earning rules spec, docs/EARNING-RULES.md (docs only). 16:33. PR 137: daily check-in pays a fixed +3 shards. 17:18. (PR 136 closed unmerged.)
 - PRs 138 to 140: tidier Starling page, picture cards for the hub, picture buttons for Call, Friends and the tabs. 19:22 to 19:33.
@@ -38,7 +45,8 @@ Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.de
 3. PR 129 was merged from Ruby's GitHub account at 13:08 UTC 19/12 with no "go" in the chat. Many PRs now build on it, so it stays unless Ruby says otherwise.
 
 **Not tested on a real Android phone yet:**
-- The 3D walks: touch, joystick, speed, free look (154), lighting and shadows (153), Aries terrain and gems (149, 150).
+- The 3D walks: touch, joystick, speed, free look (154), lighting and shadows (153), Aries terrain and gems (149, 150), and the 167 to 175 upgrade (sounds, weather, Photo Mode, graphics quality).
+- Mars goal line in the room (179) and the goal card polish (180).
 - Stella's voice by ear. Needs a fresh APK: every PR builds one (GitHub Actions > Android APK > artifact). APKs from 18/12 still have the old robotic voice order.
 - Room-first layout, picture buttons, phone-shaped Phone button and Inventory pop-up (132 to 151).
 - The iPhone Home Screen card on a real iPhone (161).
