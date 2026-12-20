@@ -395,3 +395,10 @@ button.isl-preview-btn { padding:0; background:none; border:0; cursor:zoom-in }
 @media (prefers-reduced-motion: reduce) { .isl-bag-dialog[open],.isl-inv-detail:not([hidden]),.pickup-ping { animation:none } .isl-toast-fill,.isl-inv-card,.isl-inv-pill { transition:none } }
 .isl-act-btn { transition:transform .16s cubic-bezier(.3,1.6,.5,1),background .14s ease }
 .isl-act-btn:active:not(:disabled) { transform:scale(.94) }
+
+/* Scout's Postcard Scrapbook in the shop. */
+.isl-scrapbook-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(96px,1fr)); gap:8px; margin-top:8px }
+.isl-scrapbook-grid figure { margin:0; display:flex; flex-direction:column; gap:4px }
+.isl-scrapbook-grid img { width:100%; border-radius:6px; box-shadow:0 1px 4px #0006 }
+.isl-scrapbook-grid figcaption { font-size:11px; line-height:1.25 }
+.isl-scrapbook-grid button { font-size:11px; min-height:30px; padding:2px 8px }

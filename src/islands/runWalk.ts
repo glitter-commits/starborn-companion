@@ -9,6 +9,8 @@ import { ambientStart, ambientStop, sfxStep, sfxWhoosh } from "../sfx";
 import { biomeShift, constellation } from "./biomes";
 import "./campWalk.css";
 import { useRenderer } from "../room/gltfParts";
+import { clampZoom, photoMode } from "./photoMode";
+import { stampPlace } from "./postcards";
 
 export interface Trail {
   title:string;
@@ -125,6 +127,15 @@ export function runWalk(root:HTMLElement,scene:T.Scene,land:T.Group,art:HTMLCanv
   dialog.addEventListener("close",()=>document.removeEventListener(INVENTORY_COUNT_EVENT,showCount));
   bag.onclick=()=>{ stop(); requestInventory(); };
   exit.before(bag);
+  // Photo Mode (20/12/2026): hide the HUD, orbit and zoom round the Starling, snap a postcard for Scout's scrapbook.
+  let grab:((frame:HTMLCanvasElement)=>void)|undefined, pinch:{d:number;z:number}|undefined;
+  const touches=new Map<number,{x:number;y:number}>();
+  const photo=photoMode({
+    dialog, canvas:renderer.domElement, place:stampPlace(trail.title,rig?.mood.sign),
+    toggled:on=>{ stop(); gaze=undefined; touches.clear(); pinch=undefined; if(on) photo.setZoom(1); },
+    grab:use=>{ grab=use; },
+  });
+  bag.before(photo.open);
   home.textContent=trail.home;
   const hint=dialog.querySelector("span")!;
   // Storybook observatory (20/12/2026): the "Pick up opal" prompt floats over the Starling as a badge with a pulsing
@@ -150,6 +161,12 @@ export function runWalk(root:HTMLElement,scene:T.Scene,land:T.Group,art:HTMLCanv
   canvas.oncontextmenu=e=>e.preventDefault();
   canvas.onpointerdown=e=>{
     canvas.setPointerCapture(e.pointerId);
+    if(photo.state.on){
+      touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
+      if(touches.size===2){ const [a,b]=[...touches.values()]; pinch={d:Math.hypot(a.x-b.x,a.y-b.y)||1,z:photo.state.zoom}; gaze=undefined; }
+      else gaze={x:e.clientX,y:e.clientY,id:e.pointerId};
+      return;
+    }
     if(e.button===2 || (e.pointerType==="touch" && e.clientX>canvas.getBoundingClientRect().width/2)){
       gaze={x:e.clientX,y:e.clientY,id:e.pointerId};
       return;
@@ -157,6 +174,10 @@ export function runWalk(root:HTMLElement,scene:T.Scene,land:T.Group,art:HTMLCanv
     drag={x:e.clientX,z:e.clientY,id:e.pointerId};
   };
   canvas.onpointermove=e=>{
+    if(photo.state.on && touches.has(e.pointerId)){
+      touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
+      if(pinch&&touches.size>=2){ const [a,b]=[...touches.values()]; photo.setZoom(pinch.z*pinch.d/(Math.hypot(a.x-b.x,a.y-b.y)||1)); return; }
+    }
     if(gaze?.id===e.pointerId){
       orbit-=(e.clientX-gaze.x)*.008;
       setTilt(tiltGoal-(e.clientY-gaze.y)*.006,true);
@@ -180,7 +201,7 @@ export function runWalk(root:HTMLElement,scene:T.Scene,land:T.Group,art:HTMLCanv
   stick.onpointerdown=e=>{stick.setPointerCapture(e.pointerId);drag=undefined;steer(e);};
   stick.onpointermove=e=>{if(stick.hasPointerCapture(e.pointerId)) steer(e);};
   stick.onpointerup=stick.onpointercancel=stick.onlostpointercapture=()=>{knob.style.transform="";stop();};
-  const release=(e:PointerEvent)=>{ if(gaze?.id===e.pointerId) gaze=undefined; else stop(); };
+  const release=(e:PointerEvent)=>{ touches.delete(e.pointerId); if(touches.size<2) pinch=undefined; if(gaze?.id===e.pointerId) gaze=undefined; else stop(); };
   canvas.onlostpointercapture=canvas.onpointerup=canvas.onpointercancel=release;
   window.addEventListener("blur",stop);
   // Look up: tilt the camera to gaze up the volcano (or at the sky on other walks). The button flips it, the mouse wheel fine-tunes it.
@@ -192,7 +213,7 @@ export function runWalk(root:HTMLElement,scene:T.Scene,land:T.Group,art:HTMLCanv
     look.setAttribute("aria-pressed",String(up));
   };
   look.onclick=()=>setTilt(tiltGoal>.5?0:1);
-  canvas.addEventListener("wheel",e=>{e.preventDefault();setTilt(tiltGoal-e.deltaY/600);},{passive:false});
+  canvas.addEventListener("wheel",e=>{e.preventDefault();if(photo.state.on) photo.setZoom(photo.state.zoom*(1+e.deltaY/800));else setTilt(tiltGoal-e.deltaY/600);},{passive:false});
   home.onclick=()=>{ stop(); orbit=0; trail.reset?.(); p={...trailStart}; };
   let restore:(()=>void)|undefined;
   function resume(){
@@ -229,7 +250,8 @@ export function runWalk(root:HTMLElement,scene:T.Scene,land:T.Group,art:HTMLCanv
       e.preventDefault();
       e.stopPropagation();
       if(!e.repeat) {
-        if(restore) resume();
+        if(photo.state.on) photo.toggle(false);
+        else if(restore) resume();
         else close();
       }
       return;
@@ -238,6 +260,11 @@ export function runWalk(root:HTMLElement,scene:T.Scene,land:T.Group,art:HTMLCanv
     const key=e.key.toLowerCase();
     if(key==="e" && !e.repeat) use.click();
     if(key==="q" && !e.repeat) look.click();
+    if(key==="p" && !e.repeat) photo.toggle(!photo.state.on);
+    if(photo.state.on){
+      if(key===" " && !e.repeat){ e.preventDefault(); dialog.querySelector<HTMLButtonElement>(".walk-photo-snap")?.click(); }
+      return;
+    }
     if(["w","a","s","d","arrowup","arrowdown","arrowleft","arrowright"].includes(key)){
       e.preventDefault();
       keys.add(key);
@@ -296,7 +323,7 @@ export function runWalk(root:HTMLElement,scene:T.Scene,land:T.Group,art:HTMLCanv
     // Steer relative to where the camera faces, so "up" always walks into the view.
     const ix=dx+held("d","arrowright")-held("a","arrowleft"), iz=dz+held("s","arrowdown")-held("w","arrowup");
     const oc=Math.cos(orbit), os=Math.sin(orbit);
-    if(!restore) p=walkStep(p,ix*oc-iz*os,ix*os+iz*oc,dt);
+    if(!restore&&!photo.state.on) p=walkStep(p,ix*oc-iz*os,ix*os+iz*oc,dt);
     const {x,z}=p, y=elevation(x,z);
     const step=Math.hypot(x-old.x,z-old.z), moving=step>1e-5;
     // Face the way we are going, turning smoothly, and step in time with the ground covered.
@@ -325,18 +352,19 @@ export function runWalk(root:HTMLElement,scene:T.Scene,land:T.Group,art:HTMLCanv
     trail.animate?.(t,motion);
     const zoom=(camera.aspect<.8?1.32:1)*(trail.distance?.()??1);
     // A lower chase camera that swings gently round as the Starling turns, so the walk reads as 3D.
-    lean+=((hero&&moving?Math.sin(facing)*.32:0)-lean)*Math.min(1,dt*1.6);
+    lean+=((hero&&moving&&!photo.state.on?Math.sin(facing)*.32:0)-lean)*Math.min(1,dt*1.6);
     // Looking up drops the camera to shoulder height and raises the gaze towards the summit.
     tilt+=(tiltGoal-tilt)*(motion?Math.min(1,dt*4):1);
-    const away=4.5*zoom*(1-.3*tilt), high=3.3*zoom*(1-.72*tilt);
+    const pz=photo.state.on?clampZoom(photo.state.zoom):1;
+    const away=4.5*zoom*pz*(1-.3*tilt), high=3.3*zoom*pz*(1-.72*tilt);
     const a=lean+orbit, ahead=.5+tilt*4;
     camera.position.set(x-Math.sin(a)*away,y+high,z+Math.cos(a)*away);
     camera.lookAt(x+Math.sin(a)*ahead,y+.45+tilt*2.4,z-Math.cos(a)*ahead);
     const i=nearby(p);
-    use.hidden=i<0;
+    use.hidden=i<0||photo.state.on;
     const label=i<0?"":trail.label(i);
     if(useText.textContent!==label) useText.textContent=label;
-    if(i>=0) placeBadge(use,head.set(x,y+1.45,z).project(camera),innerWidth,innerHeight);
+    if(i>=0&&!photo.state.on) placeBadge(use,head.set(x,y+1.45,z).project(camera),innerWidth,innerHeight);
     const message=i>=0?"Tap the glowing badge or press E":trail.hint(p);
     if(hint.textContent!==message) hint.textContent=message;
     // A soft footstep at each footfall (half a stride cycle), with or without the dust puffs.
@@ -364,6 +392,8 @@ export function runWalk(root:HTMLElement,scene:T.Scene,land:T.Group,art:HTMLCanv
       renderer.render(overlay,camera);
       renderer.autoClear=true;
     }
+    // Photo Mode: read the frame straight after drawing it, before the browser clears the buffer.
+    if(grab){ const use=grab; grab=undefined; use(renderer.domElement); }
   }
   frame=requestAnimationFrame(tick);
   return close;
