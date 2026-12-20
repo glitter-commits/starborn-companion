@@ -117,6 +117,7 @@ Feedback. From pull request #65.
 - Each report also carries basic device info: the app version, the screen you were on, your browser, your screen size and the theme. It never includes birth details, names or diary text.
 - The team can read the latest reports on the admin page.
 - The privacy page now explains what a bug report keeps and for how long.
+- Bug reports can be marked as read in the admin area.
 
 ### An island map in Sky & Room
 

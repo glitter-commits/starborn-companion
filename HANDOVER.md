@@ -1,8 +1,11 @@
 > **Any AI (Claude, GPT, Codex, Copilot, Gemini): read this file first, and update it at the end of your work.** Never put secret values here (token names only).
 
-# Starborn handover (updated 20/12/2026, 16:55 AWST)
+# Starborn handover (updated 20/12/2026)
 
 Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.dev (Cloudflare Pages builds main by itself after every merge).
+
+## Note (20/12/2026)
+PR 67 (https://github.com/glitter-commits/starborn-companion/pull/67) merged latest main into `feat/bug-report-read` and resolved the admin page conflicts, keeping mark-as-read and the Starlings tab plus name search. `0007` on main is backups, so the nullable `read_at` column is `migrations/0008_bug_report_status.sql`. `read_at` was not already on main. Not merged and not deployed; still waiting on Ruby's go.
 
 ## Start here: where things stand
 
@@ -37,10 +40,10 @@ Earlier merges (times UTC, 19/12 unless marked):
 **iPhone:** works as a Home Screen web app now (PR 161). App Store not started: needs Ruby's Apple Developer membership (US$99 a year), @capacitor/ios and a macOS build.
 
 **Open PRs, all waiting on Ruby's "go":**
-- PR 67 (draft, admin: mark bug reports as read): far behind main, untouched since 14/12.
+- PR 67 (draft, admin: mark bug reports as read): brought up to date with main on 20/12/2026. Migration is `0008_bug_report_status.sql` (`0007_backups.sql` is already on main). Waiting on Ruby's go. Not merged, not deployed.
 
 **Questions only Ruby can answer:**
-1. PR 67: finish it, or close it?
+1. PR 67 is up to date with main (migration 0008). Merge it, or close it?
 2. Earning rules: pick the numbers for the three gaps in docs/EARNING-RULES.md (chart goals, mini-games, selling).
 3. PR 129 was merged from Ruby's GitHub account at 13:08 UTC 19/12 with no "go" in the chat. Many PRs now build on it, so it stays unless Ruby says otherwise.
 

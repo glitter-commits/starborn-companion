@@ -137,7 +137,7 @@ export async function handleAdmin(request: Request, env: Env, segments: string[]
     const limit = Math.min(Math.max(Math.floor(Number(url.searchParams.get("limit"))) || 50, 1), 100);
     const before = url.searchParams.get("before");
     const poll = url.searchParams.get("poll") === "1";
-    const [a, id, verb, extra] = segments; // e.g. ["cards"], ["gallery"], ["cards", id, "hide"]
+    const [a, id, verb, extra] = segments; // e.g. ["cards"], ["gallery"], ["cards", id, "hide"], ["bug-reports", id, "read"]
     if (extra !== undefined) return json({ error: "not_found" }, 404);
 
     if (method === "GET" && a === "cards" && !id) {
@@ -159,10 +159,28 @@ export async function handleAdmin(request: Request, env: Env, segments: string[]
       return json({ cards: rows.results.map(adminView), totals: await totals(db) });
     }
     if (method === "GET" && a === "bug-reports" && !id) {
-      const q = `SELECT id, created_at, message, steps, context, status FROM bug_reports${before ? " WHERE created_at < ?" : ""} ORDER BY created_at DESC, id DESC LIMIT ?`;
+      // ?filter=new lists only reports not yet marked as read. newCount is across every report, not just this page.
+      const onlyNew = url.searchParams.get("filter") === "new";
+      const where = [onlyNew ? "status = 'new'" : "", before ? "created_at < ?" : ""].filter(Boolean);
+      const q = `SELECT id, created_at, message, steps, context, status, read_at FROM bug_reports${where.length ? " WHERE " + where.join(" AND ") : ""} ORDER BY created_at DESC, id DESC LIMIT ?`;
       const rows = await (before ? db.prepare(q).bind(before, limit) : db.prepare(q).bind(limit)).all<BugReportRow>();
+      const count = await db.prepare("SELECT COUNT(*) AS n FROM bug_reports WHERE status = 'new'").first<{ n: number }>();
       await auditLook(db, email, "bugs", poll, now);
-      return json({ reports: rows.results.map(bugReportView) });
+      return json({ reports: rows.results.map(bugReportView), newCount: Number(count?.n ?? 0) });
+    }
+    if (method === "POST" && a === "bug-reports" && id && verb === "read") {
+      // Mark a report as read ({ read: true }) or back to new ({ read: false }). Same Access check and same-origin rule as above.
+      if (!isId(id)) return json({ error: "not_found" }, 404);
+      const body = (await request.json().catch(() => null)) as { read?: unknown } | null;
+      if (!body || typeof body !== "object" || Array.isArray(body) || Object.keys(body).some((k) => k !== "read") || typeof body.read !== "boolean") {
+        return json({ error: "bad_request" }, 400);
+      }
+      const status = body.read ? "read" : "new";
+      const readAt = body.read ? now.toISOString() : null;
+      const r = await db.prepare("UPDATE bug_reports SET status = ?, read_at = ? WHERE id = ?").bind(status, readAt, id).run();
+      if (!r.meta.changes) return json({ error: "not_found" }, 404);
+      await audit(db, email, body.read ? "bug_read" : "bug_new", id, now);
+      return json({ ok: true, status, readAt });
     }
     if (a === "backups") {
       if (method === "GET" && !id) {

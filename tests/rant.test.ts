@@ -30,7 +30,7 @@ beforeEach(() => {
 describe("migration 0006_rants.sql", () => {
   it("is the migration after bug reports and creates the rants table", () => {
     const names = readdirSync(path.resolve("migrations")).filter((name) => name.endsWith(".sql")).sort();
-    expect(names).toContain("0006_rants.sql");
+    expect(names[names.indexOf("0005_bug_reports.sql") + 1]).toBe("0006_rants.sql");
     expect(names).toContain("0005_bug_reports.sql");
     const columns = raw.prepare("PRAGMA table_info(rants)").all().map((column) => column.name);
     expect(columns).toEqual(["id", "created_at", "message", "status"]);
