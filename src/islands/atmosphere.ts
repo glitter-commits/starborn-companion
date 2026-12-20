@@ -13,6 +13,7 @@
  * Pure helpers (fogDensity, shoreBoxes, shadowSize) are tested in tests/atmosphere.test.ts.
  */
 import * as T from "three";
+import { biomeMood, type Biome } from "./biomes";
 
 export interface Mood {
   /** Sky gradient: straight up, and at the horizon. The fog and the background use the horizon colour. */
@@ -31,14 +32,18 @@ export interface Mood {
   /** World distance at which the fog has swallowed nearly everything (about 97%). Keep it inside the camera's far plane (55). */
   haze: number;
   stars?: boolean;
+  /** Zodiac sign 1 to 12 and its element's biome (biomes.ts): extra sky stops, sea tint, particles, constellation. */
+  sign?: number;
+  biome?: Biome;
 }
 
-/** One mood per walk, matched to the sky each scene already had (night volcano, golden garden, night bazaar, dusk cove). */
+/** One mood per walk: the walk's own sun direction and haze, dressed in its island's biome (biomes.ts).
+ *  Aries = Fire (ember dusk), Taurus = Earth (misty emerald), Gemini = Air (pastel twilight), Cancer = Water (bioluminescent). */
 export const MOODS = {
-  camp: { zenith: 0x09051a, horizon: 0x4d2633 /* campTerrain HORIZON, which the night dome uses */, sun: 0xffe3bd, sunPower: 2.1, sunFrom: [4, 7, 3], sky: 0xc8d6ff, ground: 0xaa80ff, bounce: 1.5, rim: 0xff9a5c, rimPower: .9, haze: 55 },
-  garden: { zenith: 0x8ec5f0, horizon: 0xffd39f, sun: 0xffd99a, sunPower: 2.1, sunFrom: [-3, 6, 3], sky: 0xd8e8ff, ground: 0xc0a890, bounce: 1.5, rim: 0xffc58a, rimPower: .7, haze: 47 },
-  bazaar: { zenith: 0x0e0e2c, horizon: 0x303061, sun: 0xffda9a, sunPower: 1.3, sunFrom: [-3, 6, 3], sky: 0xc0d0ff, ground: 0xaf98ff, bounce: 1.6, rim: 0xffa860, rimPower: .8, haze: 47, stars: true },
-  cove: { zenith: 0x262b6c, horizon: 0x5a5292, sun: 0xffe6cc, sunPower: 2.6, sunFrom: [-4, 9, 2], sky: 0xc8d8ff, ground: 0xb9a6ee, bounce: 1.8, rim: 0xffb38a, rimPower: .9, haze: 75, stars: true },
+  camp: biomeMood({ sunFrom: [4, 7, 3], haze: 55 }, 1),
+  garden: biomeMood({ sunFrom: [-3, 6, 3], haze: 40 }, 2),
+  bazaar: biomeMood({ sunFrom: [-3, 6, 3], haze: 52 }, 3),
+  cove: biomeMood({ sunFrom: [-4, 9, 2], haze: 75 }, 4),
 } satisfies Record<string, Mood>;
 
 /** FogExp2 density that leaves 3% of the scene showing at `haze` world units. */
@@ -101,28 +106,63 @@ export function rigOf(scene: T.Scene): Rig | undefined {
   return scene.userData.rig as Rig | undefined;
 }
 
-/** Camera-following sky dome: horizon colour (the same as the fog) up to the zenith, with faint stars at night. */
+/** Sky stops from the horizon up. Without a biome, the two middle bands sit evenly between horizon and zenith. */
+export function skyStops(mood: Mood): [number, number, number, number] {
+  if (mood.biome) return [mood.horizon, mood.biome.low, mood.biome.high, mood.zenith];
+  const h = new T.Color(mood.horizon), z = new T.Color(mood.zenith);
+  return [mood.horizon, h.clone().lerp(z, 1 / 3).getHex(), h.clone().lerp(z, 2 / 3).getHex(), mood.zenith];
+}
+
+/** Camera-following procedural sky: a four-stop gradient (horizon colour = the fog), twinkling stars at twilight and night,
+ *  and, by biome, slow aurora ribbons (Water) or drifting cloud bands (Air). One draw, no textures. */
 export function skyDome(mood: Mood) {
+  const [h, lo, hi, z] = skyStops(mood);
+  const night = mood.biome ? mood.biome.night : mood.stars ? 1 : 0;
+  const time = { value: 0 };
   const dome = new T.Mesh(new T.SphereGeometry(30, 32, 16), new T.ShaderMaterial({
     side: T.BackSide, depthWrite: false, depthTest: false, fog: false,
-    uniforms: { horizon: { value: new T.Color(mood.horizon) }, zenith: { value: new T.Color(mood.zenith) }, stars: { value: mood.stars ? 1 : 0 } },
+    uniforms: {
+      horizon: { value: new T.Color(h) }, low: { value: new T.Color(lo) }, high: { value: new T.Color(hi) }, zenith: { value: new T.Color(z) },
+      stars: { value: night }, aurora: { value: mood.biome?.aurora ?? 0 }, clouds: { value: mood.biome?.clouds ?? 0 }, time,
+    },
     vertexShader: `varying vec3 v;
       void main(){ v=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
     fragmentShader: `varying vec3 v;
-      uniform vec3 horizon; uniform vec3 zenith; uniform float stars;
+      uniform vec3 horizon; uniform vec3 low; uniform vec3 high; uniform vec3 zenith;
+      uniform float stars; uniform float aurora; uniform float clouds; uniform float time;
       void main(){
         vec3 d=normalize(v);
-        vec3 col=mix(horizon,zenith,smoothstep(.0,.62,d.y));
+        float y=max(d.y,0.);
+        vec3 col=mix(horizon,low,smoothstep(0.,.16,y));
+        col=mix(col,high,smoothstep(.12,.42,y));
+        col=mix(col,zenith,smoothstep(.36,.85,y));
+        float az=atan(d.x,-d.z);
+        if(clouds>0.){
+          float band=sin(az*3.+time*.03+sin(az*7.-time*.05)*.6)*.5+.5;
+          float c=smoothstep(.55,.95,band)*smoothstep(.04,.14,y)*smoothstep(.34,.16,y);
+          col=mix(col,vec3(1.,.97,.98),c*clouds*.55);
+        }
+        if(aurora>0.){
+          float wave=sin(az*4.+time*.12+sin(az*9.+time*.2)*.8);
+          float ribbon=smoothstep(.12,0.,abs(y-.34-.07*wave))*(.55+.45*sin(az*13.-time*.4));
+          col+=mix(vec3(.15,1.,.7),vec3(.55,.35,1.),smoothstep(-1.,1.,wave))*ribbon*aurora*.4;
+        }
         vec3 p=d*170.;
-        float r=fract(sin(dot(floor(p),vec3(12.9898,78.233,37.719)))*43758.5453);
-        col+=stars*step(.985,r)*smoothstep(.1,.4,d.y)*smoothstep(.36,.05,length(fract(p)-.5))*vec3(.9,.88,.8)*fract(r*91.);
+        vec3 cell=floor(p);
+        float r=fract(sin(dot(cell,vec3(12.9898,78.233,37.719)))*43758.5453);
+        float tw=.55+.45*sin(time*(1.2+r*2.3)+r*40.);
+        col+=stars*step(.985,r)*smoothstep(.1,.4,d.y)*smoothstep(.36,.05,length(fract(p)-.5))*vec3(.9,.88,.8)*fract(r*91.)*tw;
         gl_FragColor=vec4(col,1.);
         #include <colorspace_fragment>
       }`,
   }));
   dome.renderOrder = -1;
   dome.frustumCulled = false;
-  dome.onBeforeRender = (_r, _s, camera) => { dome.position.copy(camera.position); dome.updateMatrixWorld(); };
+  dome.onBeforeRender = (_r, _s, camera) => {
+    dome.position.copy(camera.position);
+    dome.updateMatrixWorld();
+    time.value = (performance.now() * .001) % 1000;
+  };
   return dome;
 }
 
@@ -137,6 +177,9 @@ export function shoreBoxes(shores: Shore[]): T.Vector4[] {
 
 /** The ocean: ripples, shoreline foam around each island footprint, Fresnel sky reflections and a sun glint. Fogged like the rest. */
 export function oceanMaterial(mood: Mood, { deep, shallow, shores }: { deep: number; shallow: number; shores: Shore[] }) {
+  // The island's biome tints the sea (and, for Water, makes the foam glow) over the walk's own colours.
+  const b = mood.biome;
+  if (b) { deep = b.deep; shallow = b.shallow; }
   const sunDir = new T.Vector3(...mood.sunFrom).normalize();
   return new T.ShaderMaterial({
     fog: true,
@@ -145,7 +188,7 @@ export function oceanMaterial(mood: Mood, { deep, shallow, shores }: { deep: num
       deep: { value: new T.Color(deep) }, shallow: { value: new T.Color(shallow) },
       zenith: { value: new T.Color(mood.zenith) }, horizon: { value: new T.Color(mood.horizon) },
       sunColor: { value: new T.Color(mood.sun) }, sunDir: { value: sunDir },
-      foamColor: { value: new T.Color(0xf2fbff) },
+      foamColor: { value: new T.Color(b?.foam ?? 0xf2fbff) }, glowFoam: { value: b?.glowFoam ?? 0 },
       boxes: { value: shoreBoxes(shores) },
     }]),
     vertexShader: `#include <common>
@@ -161,7 +204,7 @@ export function oceanMaterial(mood: Mood, { deep, shallow, shores }: { deep: num
     fragmentShader: `#include <common>
       #include <fog_pars_fragment>
       uniform float time; uniform vec3 deep; uniform vec3 shallow; uniform vec3 zenith; uniform vec3 horizon;
-      uniform vec3 sunColor; uniform vec3 sunDir; uniform vec3 foamColor; uniform vec4 boxes[3];
+      uniform vec3 sunColor; uniform vec3 sunDir; uniform vec3 foamColor; uniform float glowFoam; uniform vec4 boxes[3];
       varying vec3 vWorld;
       float box(vec2 p,vec4 b){ vec2 d=abs(p-b.xy)-b.zw+.4; return length(max(d,0.))+min(max(d.x,d.y),0.)-.4; }
       vec2 wave(vec2 p,vec2 dir,float f,float a,float s){ return dir*(a*f*cos(dot(dir,p)*f+time*s)); }
@@ -181,6 +224,9 @@ export function oceanMaterial(mood: Mood, { deep, shallow, shores }: { deep: num
         float foam=1.-smoothstep(0.,.24,shore+wob);
         float lace=smoothstep(.7,1.,sin((shore+wob*3.-time*.3)*7.))*(1.-smoothstep(.05,.8,shore))*(.6+.4*sin(p.x*1.7+p.y*2.3));
         col=mix(col,foamColor,clamp(foam*.85+lace*.2,0.,1.));
+        // Bioluminescence: the lace and a few sparkles out in the water glow (bright enough to bloom).
+        float spark=step(.995,fract(sin(dot(floor(p*6.),vec2(12.99,78.23)))*43758.5))*(.5+.5*sin(time*2.+p.x*9.));
+        col+=glowFoam*foamColor*(lace*.9+foam*.25+spark*.8);
         gl_FragColor=vec4(col,1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>

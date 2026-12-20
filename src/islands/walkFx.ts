@@ -130,7 +130,11 @@ export function windSway(time: { value: number }) {
 
 export function moteCount(low: boolean): number { return low ? 45 : 90; }
 
-export function motes(colour: number, low = lowEndDevice()) {
+/** How the motes move and look. The default is PR 168's slow drifting dust; biomes (biomes.ts) pass embers, petals, bubbles or wisps. */
+export interface MoteStyle { flow?: [number, number, number]; sway?: number; size?: number; shape?: "dot" | "petal" | "ring" }
+const SHAPES = { dot: 0, petal: 1, ring: 2 };
+
+export function motes(colour: number, low = lowEndDevice(), { flow = [.12, .06, 0], sway = .6, size = 1, shape = "dot" }: MoteStyle = {}) {
   const n = moteCount(low), box = new T.Vector3(14, 4.5, 14);
   const seed = new Float32Array(n * 3), phase = new Float32Array(n);
   for (let i = 0; i < n; i++) {
@@ -140,22 +144,32 @@ export function motes(colour: number, low = lowEndDevice()) {
   const geometry = new T.BufferGeometry();
   geometry.setAttribute("position", new T.BufferAttribute(seed, 3));
   geometry.setAttribute("aPhase", new T.BufferAttribute(phase, 1));
-  const uniforms = { uTime: { value: 0 }, uCentre: { value: new T.Vector3() }, uBox: { value: box }, uColour: { value: new T.Color(colour) }, uScale: { value: 1 } };
+  const uniforms = { uTime: { value: 0 }, uCentre: { value: new T.Vector3() }, uBox: { value: box }, uColour: { value: new T.Color(colour) }, uScale: { value: 1 },
+    uFlow: { value: new T.Vector3(...flow) }, uSway: { value: sway }, uSize: { value: size }, uShape: { value: SHAPES[shape] } };
   const material = new T.ShaderMaterial({
     uniforms, transparent: true, depthWrite: false, blending: T.AdditiveBlending,
     vertexShader: `
-      attribute float aPhase; uniform float uTime; uniform vec3 uCentre; uniform vec3 uBox; uniform float uScale; varying float vFade;
+      attribute float aPhase; uniform float uTime; uniform vec3 uCentre; uniform vec3 uBox; uniform float uScale;
+      uniform vec3 uFlow; uniform float uSway; uniform float uSize; varying float vFade; varying float vSpin;
       void main(){
-        vec3 p = position + vec3( sin( uTime * .23 + aPhase ) * .6 + uTime * .12, uTime * .06 + sin( uTime * .5 + aPhase ) * .15, cos( uTime * .19 + aPhase ) * .6 );
+        vec3 p = position + uFlow * uTime + vec3( sin( uTime * .23 + aPhase ) * uSway, sin( uTime * .5 + aPhase ) * uSway * .25, cos( uTime * .19 + aPhase ) * uSway );
         p = mod( p - uCentre + uBox * .5, uBox ) + uCentre - uBox * .5;
         vec4 mv = modelViewMatrix * vec4( p, 1.0 );
         gl_Position = projectionMatrix * mv;
         vFade = ( .55 + .45 * sin( uTime * 1.3 + aPhase * 3. ) ) * smoothstep( 16., 3., -mv.z );
-        gl_PointSize = uScale * ( 2.2 + 1.4 * fract( aPhase ) ) * 10. / -mv.z;
+        gl_PointSize = uScale * uSize * ( 2.2 + 1.4 * fract( aPhase ) ) * 10. / -mv.z;
+        vSpin = uTime * .7 + aPhase;
       }`,
     fragmentShader: `
-      uniform vec3 uColour; varying float vFade;
-      void main(){ float d = length( gl_PointCoord - .5 ); gl_FragColor = vec4( uColour, smoothstep( .5, .05, d ) * vFade * .8 ); }`,
+      uniform vec3 uColour; uniform float uShape; varying float vFade; varying float vSpin;
+      void main(){
+        vec2 q = gl_PointCoord - .5;
+        float a;
+        if( uShape > 1.5 ) { float d = length( q ); a = smoothstep( .5, .38, d ) * ( .35 + .65 * smoothstep( .22, .4, d ) ); }
+        else if( uShape > .5 ) { float c = cos( vSpin ), s = sin( vSpin ); vec2 r = vec2( c * q.x - s * q.y, s * q.x + c * q.y ); a = smoothstep( .5, .2, length( r * vec2( 1., 2.3 ) ) ); }
+        else a = smoothstep( .5, .05, length( q ) );
+        gl_FragColor = vec4( uColour, a * vFade * .8 );
+      }`,
   });
   const points = new T.Points(geometry, material);
   points.frustumCulled = false;

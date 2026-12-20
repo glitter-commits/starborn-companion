@@ -397,3 +397,9 @@ Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.de
 - Micro-animations: spring pop-in on the Inventory, detail bar, pings and activity sheet; buttons/cards press in; toast meter fills smoothly. All off under reduced motion.
 - "Pick up opal" is now a floating badge over the Starling with a pulsing ring (runWalk.ts `badgeSpot`, clamped clear of the top bar, joystick and Look up at 390x844; tested in tests/walk-hint.test.ts).
 - Shots: docs/screenshots/observatory-hud/. 1,033 tests pass. Not checked on a real Android phone. No merge or deploy without Ruby's go.
+
+### 20/12/2026 · Claude · Island biomes: light, sky and particles per element (PR below)
+- New src/islands/biomes.ts: one preset per element (Fire = Aries ember dusk, Earth = Taurus misty emerald, Air = Gemini pastel twilight with cloud bands, Water = Cancer bioluminescent sea + aurora). atmosphere.ts MOODS are now each walk's sun direction + haze dressed in its biome (`biomeMood`), and oceanMaterial takes the biome's sea tint (Water foam glows).
+- Sky dome (atmosphere.ts `skyDome`) is now a four-stop gradient with twinkling stars, aurora/cloud bands; the island's constellation shows at twilight/night (`constellation`). Aries keeps its own night dome (crater stargazing).
+- runWalk eases sun, bounce, rim, fog, dome and sea from the last island visited over ~2.4 s, then stops. PR 168 motes now take a style: embers, petals, wisps, bubbles (same count, same single draw).
+- Shots: docs/screenshots/biomes/. 1,044 tests pass. Not checked on a real phone. No merge or deploy without Ruby's go.
