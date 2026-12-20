@@ -160,25 +160,35 @@
   .islands-teaser, .islands-teaser::after, .islands-teaser-sky { animation: none; }
 }
 
-/* iPhone/iPad browser tab only: how to put Starborn on the Home Screen (src/iphoneHint.ts). */
+/* iPhone/iPad browser tab only: one small line on how to put Starborn on the Home Screen (src/iphoneHint.ts). */
 .iphone-hint {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   width: min(1120px, calc(100% - 32px));
-  margin: 12px auto 0;
-  padding: 14px 16px;
-  border: 1px solid var(--gold);
-  border-radius: 14px;
+  margin: 8px auto 0;
+  padding: 8px 10px 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
   background: var(--panel);
-  color: var(--ink);
-}
-
-.iphone-hint p { margin: 0 0 8px; }
-
-.iphone-hint-title {
-  font-weight: 600;
-  color: var(--gold);
-}
-
-.iphone-hint-why {
   color: var(--dim);
-  font-size: 0.92em;
+  font-size: 0.82rem;
+  line-height: 1.35;
+}
+
+.iphone-hint p { margin: 0; flex: 1 1 auto; }
+
+.iphone-hint strong { color: var(--gold); font-weight: 600; }
+
+.iphone-hint-close {
+  flex: 0 0 auto;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--gold);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--gold);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
 }

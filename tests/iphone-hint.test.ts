@@ -13,9 +13,10 @@ const ANDROID_CHROME = "Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537
 
 type FakeScope = typeof globalThis;
 
-function scope(userAgent: string, opts: { touch?: number; standalone?: boolean; native?: boolean; persist?: () => Promise<boolean> } = {}): FakeScope {
+function scope(userAgent: string, opts: { touch?: number; standalone?: boolean; native?: boolean; persist?: () => Promise<boolean>; vendor?: string } = {}): FakeScope {
+  const vendor = opts.vendor ?? (/Android/.test(userAgent) ? "Google Inc." : "Apple Computer, Inc.");
   return {
-    navigator: { userAgent, maxTouchPoints: opts.touch ?? 5, standalone: opts.standalone, storage: opts.persist ? { persist: opts.persist } : undefined },
+    navigator: { userAgent, vendor, maxTouchPoints: opts.touch ?? 5, standalone: opts.standalone, storage: opts.persist ? { persist: opts.persist } : undefined },
     matchMedia: () => ({ matches: false }),
     localStorage: window.localStorage,
     Capacitor: opts.native ? { isNativePlatform: () => true } : undefined,
@@ -29,19 +30,28 @@ afterEach(() => {
 
 describe("iPhone Home Screen hint", () => {
   it("knows iPhones and iPads (iPadOS says Macintosh but has touch)", () => {
-    expect(isAppleTouchDevice({ userAgent: IPHONE_SAFARI, maxTouchPoints: 5 })).toBe(true);
-    expect(isAppleTouchDevice({ userAgent: IPAD_SAFARI, maxTouchPoints: 5 })).toBe(true);
-    expect(isAppleTouchDevice({ userAgent: IPAD_SAFARI, maxTouchPoints: 0 })).toBe(false);
-    expect(isAppleTouchDevice({ userAgent: ANDROID_CHROME, maxTouchPoints: 5 })).toBe(false);
+    const apple = "Apple Computer, Inc.";
+    expect(isAppleTouchDevice({ userAgent: IPHONE_SAFARI, maxTouchPoints: 5, vendor: apple })).toBe(true);
+    expect(isAppleTouchDevice({ userAgent: IPAD_SAFARI, maxTouchPoints: 5, vendor: apple })).toBe(true);
+    expect(isAppleTouchDevice({ userAgent: IPAD_SAFARI, maxTouchPoints: 0, vendor: apple })).toBe(false);
+    expect(isAppleTouchDevice({ userAgent: ANDROID_CHROME, maxTouchPoints: 5, vendor: "Google Inc." })).toBe(false);
+  });
+
+  it("stays off on Android phones that pretend to be a Mac or an iPhone", () => {
+    // Chrome "desktop site" mode and some in-app browsers on Android send a Mac user agent with touch.
+    expect(isAppleTouchDevice({ userAgent: IPAD_SAFARI, maxTouchPoints: 5, vendor: "Google Inc." })).toBe(false);
+    expect(isAppleTouchDevice({ userAgent: `${IPHONE_SAFARI} Android`, maxTouchPoints: 5, vendor: "Apple Computer, Inc." })).toBe(false);
+    installIphoneHint(scope(IPAD_SAFARI, { vendor: "Google Inc." }), document);
+    expect(document.querySelector("#iphoneHint")).toBeNull();
   });
 
   it("shows only in a browser tab, never from the Home Screen or in the app", () => {
-    const base = { userAgent: IPHONE_SAFARI, maxTouchPoints: 5, standalone: false, native: false };
+    const base = { userAgent: IPHONE_SAFARI, vendor: "Apple Computer, Inc.", maxTouchPoints: 5, standalone: false, native: false };
     expect(iphoneHintKind(base)).toBe("safari");
     expect(iphoneHintKind({ ...base, userAgent: IPHONE_INSTAGRAM })).toBe("inApp");
     expect(iphoneHintKind({ ...base, standalone: true })).toBeNull();
     expect(iphoneHintKind({ ...base, native: true })).toBeNull();
-    expect(iphoneHintKind({ ...base, userAgent: ANDROID_CHROME })).toBeNull();
+    expect(iphoneHintKind({ ...base, userAgent: ANDROID_CHROME, vendor: "Google Inc." })).toBeNull();
   });
 
   it("puts the card under the header and remembers Got it", () => {

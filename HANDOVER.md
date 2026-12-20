@@ -371,3 +371,8 @@ Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.de
 ### 20/12/2026 · Claude · iPhone card preview link (PR below)
 - Ruby was on Android/PC and could not see the iPhone card (hidden by design). Opening the site with ?iphone now shows it on any device, ignores an earlier "Got it", saves nothing, and never shows in the Capacitor app. Test added to tests/iphone-hint.test.ts.
 - PR 161 deployed to Cloudflare Pages 20/12 (7247aee). This PR is not deployed. No merge or deploy without Ruby's go.
+
+### 20/12/2026 · Claude · iPhone card: Android fix + smaller (PR below)
+- Ruby saw the iPhone Home Screen card on her Android phone (opened from a Messenger link). src/iphoneHint.ts now also needs navigator.vendor to start with "Apple" and no "Android" in the user agent, because Android "desktop site" mode and some in-app browsers claim to be a Mac with touch.
+- The card is now one small line ("On iPhone? Tap Share, then Add to Home Screen…") with a small Got it button, instead of a big panel. The round skull bubble in her screenshot is Messenger's chat head floating over the phone, not part of Starborn.
+- npm test: same as before plus a new Android test; the 11 browser test files need Chrome. No merge or deploy without Ruby's go.
