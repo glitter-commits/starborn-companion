@@ -1,5 +1,6 @@
 import { castChart, BODIES, type NatalChart } from "../chart";
-import { setWalkGlow, walkGlowOn } from "../islands/walkGlowSetting";
+import { setWalkGlow } from "../islands/walkGlowSetting";
+import { glowFor, loadQuality, QUALITIES, QUALITY_LABEL, saveQuality, startTier } from "../islands/graphicsQuality";
 import { loadSound, saveSound } from "../sfx";
 import { APP_LOCALE, elementOf, formatDateAU, signOf } from "../format";
 import type { IslandLife } from "../island";
@@ -729,14 +730,31 @@ export function mountPhone(deps: PhoneDeps): PhoneHandle {
     }
     row.append(set);
     list.append(row);
-    // 3D walks: bloom glow and richer colours. Automatic (off on low-end phones) until the player picks.
+    // 3D walks: graphics quality, then bloom glow and richer colours (follows the quality until the player picks).
     const walkRow = el("li", "phone-row");
     const walkSet = el("fieldset", "phone-fieldset");
     walkSet.append(el("legend", "phone-legend", "3D walks"));
+    // Graphics quality (graphicsQuality.ts): Auto by default, which picks for the phone and steps down if a walk stutters.
+    const quality = loadQuality();
+    for (const option of QUALITIES) {
+      const label = el("label", "phone-radio phone-walk-quality");
+      const input = el("input");
+      input.type = "radio";
+      input.name = "walkQuality";
+      input.value = option;
+      input.checked = option === quality;
+      input.addEventListener("change", () => {
+        if (!input.checked) return;
+        saveQuality(option);
+        glowInput.checked = glowFor(startTier(option));
+      });
+      label.append(input, el("span", "", QUALITY_LABEL[option]));
+      walkSet.append(label);
+    }
     const glowLabel = el("label", "phone-radio phone-walk-glow");
     const glowInput = el("input");
     glowInput.type = "checkbox";
-    glowInput.checked = walkGlowOn();
+    glowInput.checked = glowFor(startTier(quality));
     glowInput.addEventListener("change", () => setWalkGlow(glowInput.checked));
     glowLabel.append(glowInput, el("span", "", "Glow and richer colours (turn off if walks feel slow)"));
     walkSet.append(glowLabel);

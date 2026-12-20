@@ -4,7 +4,7 @@ import { buildWalker, tonesFromArt, turnToward, walker3dOn } from "./walker3d";
 import { rigOf, shadeForShadows, skyReflections } from "./atmosphere";
 import { INVENTORY_COUNT_EVENT, inventoryCount, requestInventory } from "./pickupPing";
 import { contactTexture, dustPuffs, glowPipeline, motes, windSway } from "./walkFx";
-import { walkGlowOn } from "./walkGlowSetting";
+import { frameWatchdog, glowFor, loadQuality, pixelRatio, startTier, TIERS, type Step } from "./graphicsQuality";
 import { ambientStart, ambientStop, sfxStep, sfxWhoosh } from "../sfx";
 import { biomeShift, constellation } from "./biomes";
 import { FRAME_SECONDS, easeOut, framePose, type Point } from "./landmarks";
@@ -36,17 +36,25 @@ export interface Trail {
 }
 export function runWalk(root:HTMLElement,scene:T.Scene,land:T.Group,art:HTMLCanvasElement,trail:Trail){
   const {start:trailStart,nearby,elevation,walkStep}=trail;
-  const renderer=new T.WebGLRenderer({antialias:true});
-  renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));
+  // Graphics quality (graphicsQuality.ts): Low / Medium / High, or Auto, which starts by phone and steps down if it struggles.
+  const auto=loadQuality()==="auto";
+  const tier=startTier();
+  const spec=TIERS[tier];
+  const renderer=new T.WebGLRenderer({antialias:spec.antialias});
+  renderer.setPixelRatio(pixelRatio(tier));
   useRenderer(renderer);
   // Soft sun shadows when the walk set up a light rig (atmosphere.ts). Switched off below if the phone struggles.
   const rig=rigOf(scene);
-  renderer.shadowMap.enabled=!!rig;
+  if(rig){
+    if(spec.shadow) rig.sun.shadow.mapSize.set(spec.shadow,spec.shadow);
+    else rig.sun.castShadow=false;
+  }
+  renderer.shadowMap.enabled=!!rig&&spec.shadow>0;
   renderer.shadowMap.type=T.PCFShadowMap;
   const camera=new T.PerspectiveCamera(51,1,.05,55);
   // A soft contact blob under the feet; lighter when the sun also casts a real shadow.
   // Feathered at the edge (walkFx.ts) so the Starling looks planted on slopes rather than standing on a coin.
-  const shadow=new T.Mesh(new T.CircleGeometry(.36,22),new T.MeshBasicMaterial({map:contactTexture(),transparent:true,depthWrite:false,opacity:rig?.62:.78}));
+  const shadow=new T.Mesh(new T.CircleGeometry(.36,22),new T.MeshBasicMaterial({map:contactTexture(),transparent:true,depthWrite:false,opacity:rig&&spec.shadow?.62:.78}));
   land.add(shadow);
   // The Starling: the painted sprite, or the jointed 3D figure when the switch in walker3d.ts is on.
   const hero=walker3dOn()?buildWalker(tonesFromArt(art)):null;
@@ -68,7 +76,7 @@ export function runWalk(root:HTMLElement,scene:T.Scene,land:T.Group,art:HTMLCanv
     // Drawn in its own pass after the glow, so bloom and tone mapping never change the painted Starling.
     sprite.material.toneMapped=false;
     overlay.add(sprite);
-    if(rig){
+    if(rig&&spec.shadow){
       // The painted sprite cannot cast a shadow itself, so an unseen card cut to its outline casts it for it.
       const w=sprite.scale.x,h=sprite.scale.y;
       caster=new T.Mesh(new T.PlaneGeometry(w,h).translate(0,h/2,0),new T.MeshBasicMaterial({colorWrite:false,depthWrite:false,side:T.DoubleSide}));
@@ -81,12 +89,17 @@ export function runWalk(root:HTMLElement,scene:T.Scene,land:T.Group,art:HTMLCanv
   const sky=rig?skyReflections(renderer,scene,rig.mood):null;
   const motion=!matchMedia("(prefers-reduced-motion: reduce)").matches;
   // Glow and richer colours (bloom + ACES), wind in the leaves, floating motes and footstep dust (walkFx.ts).
-  let glow=walkGlowOn()?glowPipeline(renderer,scene,camera):null;
+  let glow=glowFor(tier)?glowPipeline(renderer,scene,camera,{samples:spec.samples}):null;
   const windTime={value:0};
   const wind=motion?windSway(windTime):null;
   // The island's biome (biomes.ts): its own particles, its constellation at twilight, and a short ease from the last island's light.
   const biome=rig?.mood.biome;
-  const air=motion?(biome?motes(biome.particles.colour,undefined,biome.particles):motes(trail.fx?.mote??0xfff1c4)):null;
+  const fewer=spec.particles<1;
+  const air=motion?(biome?motes(biome.particles.colour,fewer,biome.particles):motes(trail.fx?.mote??0xfff1c4,fewer)):null;
+  // Low draws only part of the (already halved) set; Auto can halve it again (thin, below).
+  const moteTotal=air?air.points.geometry.getAttribute("position").count:0;
+  const thin=(share:number)=>air?.points.geometry.setDrawRange(0,Math.max(8,Math.round(moteTotal*share)));
+  if(spec.particles<.5) thin(spec.particles*2);
   const stars=biome&&rig.mood.sign&&biome.night>.3?constellation(rig.mood.sign,biome.night):null;
   if(stars) scene.add(stars.group);
   let shift=biome&&motion?biomeShift(scene,rig,biome):null;
@@ -94,25 +107,43 @@ export function runWalk(root:HTMLElement,scene:T.Scene,land:T.Group,art:HTMLCanv
   const dust=motion?dustPuffs(trail.fx?.dust??0xd9c6a5):null;
   if(dust) scene.add(dust.group);
   let footfall=0, heard=0, frames=0;
-  let lowFx=!rig&&!glow, slow=0, counted=0;
   const begun=performance.now();
-  /** One check, a couple of seconds in: if most frames take longer than 34 ms, drop the glow and shadows for the rest of the walk. */
-  function watchSpeed(t:number,dt:number){
-    if(lowFx || t-begun<1500) return;
-    counted++;
-    if(dt>.034) slow++;
-    if(counted<90) return;
-    lowFx=true;
-    if(slow<60) return;
-    glow?.dispose();
-    glow=null;
-    if(rig){
+  /** Auto only: for the first 10 seconds, step heavy effects down one at a time while most frames run under ~30 FPS. */
+  const watchdog=auto?frameWatchdog([
+    ...(glow?[]:["bloom" as const]),
+    ...(renderer.getPixelRatio()>1.01?[]:["pixels" as const]),
+    ...(renderer.shadowMap.enabled&&spec.shadow>512?[]:["shadowSize" as const]),
+    ...(renderer.shadowMap.enabled?[]:["shadows" as const]),
+    ...(air?[]:["particles" as const]),
+  ]):null;
+  function relight(){ scene.traverse(o=>{ if(o instanceof T.Mesh) for(const m of [o.material].flat()) m.needsUpdate=true; }); }
+  function stepDown(step:Step){
+    if(step==="bloom"){
+      glow?.dispose();
+      glow=null;
+      relight();
+    }else if(step==="pixels"){
+      // One notch sharper-to-softer (2 -> 1.5 -> ... never below 1). The canvas keeps its CSS size, so nothing jumps.
+      renderer.setPixelRatio(Math.max(1,renderer.getPixelRatio()*.75));
+      renderer.setSize(dialog.clientWidth||1,dialog.clientHeight||1,false);
+    }else if(step==="shadowSize"&&rig){
+      rig.sun.shadow.mapSize.set(512,512);
+      rig.sun.shadow.map?.dispose();
+      rig.sun.shadow.map=null;
+    }else if(step==="shadows"&&rig){
       renderer.shadowMap.enabled=false;
       rig.sun.castShadow=false;
       shadow.material.opacity=.72;
       if(caster) caster.visible=false;
+      relight();
+    }else if(step==="particles"){
+      thin(.5*Math.min(1,spec.particles*2));
     }
-    scene.traverse(o=>{ if(o instanceof T.Mesh) for(const m of [o.material].flat()) m.needsUpdate=true; });
+    dialog.dataset.quality=(dialog.dataset.quality?dialog.dataset.quality+" ":"")+"-"+step;
+  }
+  function watchSpeed(t:number,dt:number){
+    const step=watchdog?.sample(t-begun,dt*1000);
+    if(step) stepDown(step);
   }
   let facing=0, stride=0, phase=0, lean=0, tilt=0, tiltGoal=0, orbit=0;
   // Discovery framing (20/12/2026): eases the camera over 0.4 s to frame the Starling with the shop or landmark, then back.
@@ -121,6 +152,7 @@ export function runWalk(root:HTMLElement,scene:T.Scene,land:T.Group,art:HTMLCanv
   const dialog=document.createElement("dialog");
   dialog.className="camp-walk";
   dialog.setAttribute("aria-label",trail.title);
+  dialog.dataset.tier=tier;
   dialog.innerHTML='<header><button>Back to tent</button><button>Leave trail</button></header><footer><span></span><button></button></footer><section hidden><button class="walk-on">Keep walking ↩</button></section><div class="walk-stick" aria-hidden="true"><i></i></div><button class="walk-look" aria-pressed="false">Look up ⬆</button>';
   const [home,exit,use,back,look]=dialog.querySelectorAll("button");
   // An Inventory bag button on every walk (20/12/2026, Ruby picked option C): opens the same Inventory pop-up over the walk.
@@ -302,24 +334,26 @@ export function runWalk(root:HTMLElement,scene:T.Scene,land:T.Group,art:HTMLCanv
     window.removeEventListener("blur",stop);
     dialog.close();
     dialog.remove();
-    land.traverse(o=>{
-      if(o instanceof T.Mesh){o.geometry.dispose();o.material.dispose();}
-    });
+    // Resource cleanup (20/12/2026): the walk's own helpers first, then every mesh, line and point cloud left in the
+    // scene and the sprite pass (geometry, materials and their textures), so nothing stays on the GPU between islands.
     hero?.dispose();
-    caster?.geometry.dispose();
-    (caster?.material as T.Material|undefined)?.dispose();
     caster?.customDepthMaterial?.dispose();
     sky?.dispose();
     rig?.dispose();
-    sprite?.material.dispose();
     texture?.dispose();
     trail.dispose?.();
     glow?.dispose();
+    glow=null;
     wind?.dispose();
     air?.dispose();
     dust?.dispose();
     stars?.dispose();
+    freeScene(scene);
+    freeScene(overlay);
     renderer.dispose();
+    // Hand the WebGL context back now instead of whenever the garbage collector gets round to it: phones only allow
+    // a handful at once, and each one holds its own copy of every texture and shader.
+    renderer.forceContextLoss();
   }
   exit.onclick=close;
   dialog.oncancel=e=>{e.preventDefault();if(restore) resume();else close();};
@@ -351,7 +385,7 @@ export function runWalk(root:HTMLElement,scene:T.Scene,land:T.Group,art:HTMLCanv
       sprite.material.rotation=step2?.08*Math.sin(t*.012):0;
     }
     if(caster){
-      caster.visible=!!sprite?.visible;
+      caster.visible=!!sprite?.visible&&renderer.shadowMap.enabled;
       caster.position.set(x,y,z);
       caster.rotation.y=Math.atan2(camera.position.x-x,camera.position.z-z);
     }
@@ -420,6 +454,23 @@ export function runWalk(root:HTMLElement,scene:T.Scene,land:T.Group,art:HTMLCanv
   }
   frame=requestAnimationFrame(tick);
   return close;
+}
+
+/** Frees the GPU side of everything in a scene: geometry, materials and every texture a material holds. */
+export function freeScene(scene:T.Scene){
+  const textures=new Set<T.Texture>();
+  scene.traverse(o=>{
+    if(!(o instanceof T.Mesh||o instanceof T.Line||o instanceof T.Points||o instanceof T.Sprite)) return;
+    o.geometry.dispose();
+    for(const m of [o.material].flat() as T.Material[]){
+      for(const v of Object.values(m)) if(v instanceof T.Texture) textures.add(v);
+      if(m instanceof T.ShaderMaterial) for(const u of Object.values(m.uniforms)) if(u?.value instanceof T.Texture) textures.add(u.value);
+      m.dispose();
+    }
+  });
+  if(scene.background instanceof T.Texture) textures.add(scene.background);
+  if(scene.environment) textures.add(scene.environment);
+  textures.forEach(t=>t.dispose());
 }
 
 /** Badge clamps (px): below the top bar and pings, above the joystick and Look up button, never off the sides. */

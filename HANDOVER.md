@@ -425,3 +425,9 @@ Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.de
 - Snap = soft shutter (sfxShutter in sfx.ts) + warm flash. The frame is read straight after it is drawn (no preserveDrawingBuffer), stamped "Place · Sign Island" + DD/MM/YYYY, saved as ~20-30 KB WebP (JPEG on Safari) in IndexedDB "starborn-postcards" (src/islands/postcards.ts). Newest 24 kept; never in localStorage.
 - Scout's "Send it with Scout" shop shows the Postcard Scrapbook with Save and Remove (src/islands/scrapbook.ts).
 - Left: not tried on a real phone; the headless check runs on software WebGL only.
+
+### 20/12/2026 · Claude · Adaptive graphics quality + walk cleanup (PR below)
+- New src/islands/graphicsQuality.ts (no three import): Low / Medium / High / Auto in Phone > Settings > 3D walks (key `starborn.graphics.v1`, default Auto). Tiers set pixel ratio (1 / 1.5 / 2), sun shadow map (off / 512 / 1024), mote + biome particle share, antialias and bloom. PR 168's glow switch still wins once set.
+- Auto starts at Medium on low-end phones (≤4 cores or ≤3 GB) and High otherwise; `frameWatchdog` watches the first 10 s and steps down bloom → pixel ratio → shadow size → shadows → particles while most frames are under ~30 FPS (replaces PR 153/168's one-shot check). Manual tiers are never stepped down.
+- Cleanup: runWalk's close now frees every mesh/line/point/sprite in the scene and overlay (geometry, materials, textures, shader-uniform textures) and calls `renderer.forceContextLoss()`. Before: 9 walks left 9 live WebGL contexts and 105 shader programs; after: 0 and 0.
+- 1,082 tests pass (after merging PRs 172/173). Not checked on a real phone. No merge or deploy without Ruby's go.
