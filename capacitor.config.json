@@ -8,6 +8,11 @@
     "zoomEnabled": false,
     "allowMixedContent": false
   },
+  "ios": {
+    "backgroundColor": "#150c1f",
+    "contentInset": "never",
+    "scrollEnabled": false
+  },
   "server": {
     "androidScheme": "https",
     "hostname": "localhost",
