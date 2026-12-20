@@ -4,6 +4,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { IPHONE_HINT_COPY, IPHONE_HINT_KEY, installIphoneHint, iphoneHintKind, isAppleTouchDevice } from "../src/iphoneHint";
 
+const withSearch = (s: typeof globalThis, search: string): typeof globalThis => ({ ...s, location: { search } }) as unknown as typeof globalThis;
+
 const IPHONE_SAFARI = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.2 Mobile/15E148 Safari/604.1";
 const IPAD_SAFARI = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.2 Safari/605.1.15";
 const IPHONE_INSTAGRAM = `${IPHONE_SAFARI} Instagram 350.0.0.0`;
@@ -84,5 +86,25 @@ describe("iPhone Home Screen hint", () => {
     installIphoneHint(scope(IPHONE_SAFARI, { native: true, persist }), document);
     expect(document.querySelector("#iphoneHint")).toBeNull();
     expect(persist).not.toHaveBeenCalled();
+  });
+
+  it("?iphone previews the card on any device, even after Got it, and saves nothing", () => {
+    window.localStorage.setItem(IPHONE_HINT_KEY, "dismissed");
+    installIphoneHint(withSearch(scope(ANDROID_CHROME), "?iphone"), document);
+    const card = document.getElementById("iphoneHint");
+    expect(card?.textContent).toContain(IPHONE_HINT_COPY.title);
+    window.localStorage.clear();
+    (card?.querySelector("button") as HTMLButtonElement).click();
+    expect(window.localStorage.getItem(IPHONE_HINT_KEY)).toBeNull();
+  });
+
+  it("without ?iphone, Android still shows nothing", () => {
+    installIphoneHint(withSearch(scope(ANDROID_CHROME), ""), document);
+    expect(document.getElementById("iphoneHint")).toBeNull();
+  });
+
+  it("the preview never shows in the Capacitor app", () => {
+    installIphoneHint(withSearch(scope(ANDROID_CHROME, { native: true }), "?iphone"), document);
+    expect(document.getElementById("iphoneHint")).toBeNull();
   });
 });
