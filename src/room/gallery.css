@@ -195,7 +195,8 @@
   .roster-portrait { width: 68px; height: 68px; }
   .roster-info { justify-items: center; }
   .roster-signs { font-size: 12px; }
-  .roster-pill { justify-self: center; font-size: 11.5px; }
+  /* Long statuses ("On the star-phone") wrap inside the narrow phone card instead of spilling past its edge. */
+  .roster-pill { justify-self: center; font-size: 11.5px; max-width: 100%; white-space: normal; text-align: center; line-height: 1.25; padding-block: 2px; }
   .roster-hatch { flex-basis: 108px; }
 }
 

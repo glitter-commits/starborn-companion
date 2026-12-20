@@ -436,12 +436,20 @@ input, select, textarea {
 .big3 div[data-element="earth"] { --el: #8fcf6a; }
 .big3 div[data-element="air"] { --el: #f5e27a; }
 .big3 div[data-element="water"] { --el: #5fc8f0; }
-.big3 div[data-element] .glyph { color: var(--el); text-shadow: 0 0 10px color-mix(in srgb, var(--el) 55%, transparent); }
-.big3 div[data-element] { border-color: color-mix(in srgb, var(--el) 45%, var(--line)); }
-:root[data-theme="light"] .big3 div[data-element="fire"] { --el: #d2521a; }
-:root[data-theme="light"] .big3 div[data-element="earth"] { --el: #3f8a2a; }
-:root[data-theme="light"] .big3 div[data-element="air"] { --el: #a88400; }
-:root[data-theme="light"] .big3 div[data-element="water"] { --el: #1f7fb0; }
+/* Each old WebView drops color-mix() lines, so a plain line sits before each one. */
+.big3 div[data-element] .glyph { color: var(--el); text-shadow: 0 0 10px var(--el); text-shadow: 0 0 10px color-mix(in srgb, var(--el) 55%, transparent); }
+.big3 div[data-element] { border-color: var(--line); border-color: color-mix(in srgb, var(--el) 45%, var(--line)); }
+/* The sign names (Libra, Capricorn...) and the From the chart labels take the same element colour. */
+.big3 div[data-element] b { color: var(--el); }
+.traits li[data-element="fire"] { --el: #ff8a4c; }
+.traits li[data-element="earth"] { --el: #8fcf6a; }
+.traits li[data-element="air"] { --el: #f5e27a; }
+.traits li[data-element="water"] { --el: #5fc8f0; }
+.traits li[data-element] .trait-label { color: var(--el); font-weight: 600; }
+:root[data-theme="light"] .big3 div[data-element="fire"], :root[data-theme="light"] .traits li[data-element="fire"] { --el: #d2521a; }
+:root[data-theme="light"] .big3 div[data-element="earth"], :root[data-theme="light"] .traits li[data-element="earth"] { --el: #3f8a2a; }
+:root[data-theme="light"] .big3 div[data-element="air"], :root[data-theme="light"] .traits li[data-element="air"] { --el: #a88400; }
+:root[data-theme="light"] .big3 div[data-element="water"], :root[data-theme="light"] .traits li[data-element="water"] { --el: #1f7fb0; }
 
 .big3 b {
   display: block;
@@ -470,6 +478,8 @@ input, select, textarea {
 }
 
 .section-title { font-size: 20px; }
+/* Card headings sit in the middle of their card (Today's sky, the week, From the chart, Natal chart, Sky & Room). */
+.card > .section-title, .home-head .section-title { text-align: center; }
 
 .daybar {
   display: flex;
@@ -480,6 +490,8 @@ input, select, textarea {
 }
 
 .daybar .field { flex: 1 1 150px; }
+/* When Today wraps onto its own line (phones), it sits in the middle, not hard left. */
+#todayBtn { margin-inline: auto; }
 
 .mood {
   margin: 12px 0 0;

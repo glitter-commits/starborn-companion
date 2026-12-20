@@ -8,6 +8,8 @@ import {
   formatCoords,
   inputDateAU,
   signOf,
+  SIGNS,
+  type SignName,
   SIGN_GLYPH,
   signIndex,
 } from "./format";
@@ -402,6 +404,10 @@ function mount(): void {
       const item = document.createElement("li");
       const name = document.createElement("span");
       name.textContent = label;
+      name.className = "trait-label";
+      // The label takes the element colour of the sign in its source, e.g. "Sun in Libra" is air.
+      const signAt = SIGNS.indexOf(source.split(" ").pop() as SignName);
+      if (signAt >= 0) item.dataset.element = ["fire", "earth", "air", "water"][signAt % 4];
       const body = document.createElement("div");
       body.append(document.createTextNode(text));
       const note = document.createElement("span");
