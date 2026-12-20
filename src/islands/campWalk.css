@@ -27,3 +27,36 @@
 .camp-walk section > button.walk-on { position:sticky; bottom:0; width:100%; background:#ffd184; color:#301838; font-size:17px; box-shadow:0 -6px 14px #241831 }
 .camp-walk .walk-look { position:absolute; right:max(18px,env(safe-area-inset-right)); bottom:calc(max(18px,env(safe-area-inset-bottom)) + 150px) }
 .camp-walk[data-busy] .walk-look { display:none }
+
+/* Storybook observatory HUD (20/12/2026): frosted night-glass panels, gold parchment hairlines, a soft inner glow,
+   springy pop-ins and buttons that press in. Reduced motion keeps the look and drops the movement. */
+.camp-walk { --obs-glass:rgba(28,18,44,.62); --obs-line:rgba(244,214,150,.55); --obs-glow:inset 0 1px 0 rgba(255,240,205,.18),inset 0 0 18px rgba(255,214,140,.08); --obs-shadow:0 8px 24px rgba(6,2,14,.45) }
+.camp-walk button,.camp-walk footer span { background:var(--obs-glass); border:1px solid var(--obs-line); box-shadow:var(--obs-glow),var(--obs-shadow); -webkit-backdrop-filter:blur(12px) saturate(1.25); backdrop-filter:blur(12px) saturate(1.25); color:#fff1d6; letter-spacing:.01em; transition:transform .16s cubic-bezier(.3,1.6,.5,1),box-shadow .16s ease,background .16s ease }
+.camp-walk button:active:not(:disabled) { transform:scale(.94); box-shadow:inset 0 2px 8px rgba(0,0,0,.35),0 2px 8px rgba(6,2,14,.4) }
+.camp-walk button:focus-visible { outline:2px solid #ffe2a6; outline-offset:2px }
+.camp-walk footer span { font-weight:500; font-size:14px; color:#f3e3c4; max-width:min(86vw,420px) }
+.camp-walk .walk-bag { border-color:rgba(255,209,132,.8) }
+.camp-walk .walk-bag-count { box-shadow:0 0 0 2px #1c122c,0 0 10px rgba(255,209,132,.6); animation:obs-pop .42s cubic-bezier(.3,1.6,.5,1) }
+.camp-walk .walk-stick { background:rgba(28,18,44,.45); border:1px solid var(--obs-line); box-shadow:var(--obs-glow); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px) }
+.camp-walk .walk-stick i { background:radial-gradient(circle at 35% 30%,#fff3cf,#ffd184 55%,#d9a24c); box-shadow:0 0 0 1px rgba(255,240,205,.6),0 4px 12px rgba(0,0,0,.5) }
+.camp-walk > section { background:rgba(30,19,46,.82); -webkit-backdrop-filter:blur(16px) saturate(1.2); backdrop-filter:blur(16px) saturate(1.2); border:1px solid var(--obs-line); border-bottom:0; box-shadow:inset 0 1px 0 rgba(255,240,205,.2),0 -12px 30px rgba(6,2,14,.5); transform-origin:50% 100%; animation:obs-rise .38s cubic-bezier(.25,1.35,.5,1) }
+.camp-walk section > button.walk-on,.camp-walk .isl-bazaar-list .isl-bazaar-buy { background:linear-gradient(180deg,#ffe2a6,#f2b85e); color:#2a1530; border-color:#fff0c8 }
+
+/* The floating pick-up badge: hovers over the Starling, springs in when you come into reach, with a slow pulsing ring. */
+.camp-walk .walk-badge { position:absolute; left:50%; top:40%; z-index:2; display:inline-flex; align-items:center; gap:8px; min-height:48px; padding:8px 18px 8px 8px; transform:translate(-50%,-100%); border-radius:999px; border:1px solid rgba(255,226,166,.9); background:linear-gradient(180deg,rgba(60,36,84,.78),rgba(28,18,44,.78)); font:600 16px/1.2 system-ui; color:#fff4dc; white-space:nowrap; animation:obs-badge-in .45s cubic-bezier(.3,1.7,.5,1) both; transition:left .12s linear,top .12s linear,box-shadow .16s ease }
+.camp-walk .walk-badge::after { content:""; position:absolute; left:50%; bottom:-7px; width:12px; height:12px; transform:translateX(-50%) rotate(45deg); background:rgba(28,18,44,.85); border-right:1px solid rgba(255,226,166,.9); border-bottom:1px solid rgba(255,226,166,.9) }
+.camp-walk .walk-badge:active { transform:translate(-50%,-100%) scale(.93) }
+.camp-walk .walk-badge kbd { display:grid; place-items:center; width:32px; height:32px; border-radius:50%; background:radial-gradient(circle at 35% 30%,#fff3cf,#ffd184 60%,#d9a24c); color:#2a1530; font:700 14px system-ui; box-shadow:0 0 12px rgba(255,209,132,.7) }
+.camp-walk .walk-badge b { font-weight:600 }
+.camp-walk .walk-badge-ring { position:absolute; inset:-6px; border-radius:inherit; border:2px solid rgba(255,214,140,.75); pointer-events:none; animation:obs-ring 1.8s ease-out infinite }
+@keyframes obs-badge-in { 0% { opacity:0; transform:translate(-50%,-80%) scale(.6) } 60% { opacity:1; transform:translate(-50%,-104%) scale(1.06) } 100% { opacity:1; transform:translate(-50%,-100%) scale(1) } }
+@keyframes obs-ring { 0% { opacity:.85; transform:scale(.96) } 70%,100% { opacity:0; transform:scale(1.18,1.45) } }
+@keyframes obs-rise { from { opacity:0; transform:translateY(24px) scale(.97) } to { opacity:1; transform:none } }
+@keyframes obs-pop { 0% { transform:scale(.4) } 70% { transform:scale(1.15) } 100% { transform:scale(1) } }
+@media (prefers-reduced-motion: reduce) {
+  .camp-walk button,.camp-walk .walk-badge { transition:none }
+  .camp-walk .walk-badge,.camp-walk > section,.camp-walk .walk-bag-count { animation:none }
+  .camp-walk .walk-badge-ring { animation:none; opacity:.6 }
+}
+.camp-walk .pickup-ping { text-align:left; border-radius:16px; padding:8px 14px 8px 8px }
+.camp-walk .pickup-ping .pickup-ping-text { flex:1; text-align:left; justify-items:start }

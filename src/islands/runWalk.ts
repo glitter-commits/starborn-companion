@@ -96,6 +96,13 @@ export function runWalk(root:HTMLElement,scene:T.Scene,land:T.Group,art:HTMLCanv
   exit.before(bag);
   home.textContent=trail.home;
   const hint=dialog.querySelector("span")!;
+  // Storybook observatory (20/12/2026): the "Pick up opal" prompt floats over the Starling as a badge with a pulsing
+  // ring, instead of a button stuck to the bottom of the screen. It stays clear of the stick and Look up thumb zones.
+  use.className="walk-badge";
+  use.innerHTML='<i class="walk-badge-ring" aria-hidden="true"></i><kbd aria-hidden="true">E</kbd><b></b>';
+  const useText=use.querySelector("b")!;
+  dialog.append(use);
+  const head=new T.Vector3();
   const panel=dialog.querySelector("section")!;
   const canvas=renderer.domElement;
   dialog.prepend(canvas);
@@ -289,11 +296,25 @@ export function runWalk(root:HTMLElement,scene:T.Scene,land:T.Group,art:HTMLCanv
     const i=nearby(p);
     use.hidden=i<0;
     const label=i<0?"":trail.label(i);
-    if(use.textContent!==label) use.textContent=label;
-    const message=i>=0?"Tap below or press E":trail.hint(p);
+    if(useText.textContent!==label) useText.textContent=label;
+    if(i>=0) placeBadge(use,head.set(x,y+1.45,z).project(camera),innerWidth,innerHeight);
+    const message=i>=0?"Tap the glowing badge or press E":trail.hint(p);
     if(hint.textContent!==message) hint.textContent=message;
     renderer.render(scene,camera);
   }
   frame=requestAnimationFrame(tick);
   return close;
+}
+
+/** Badge clamps (px): below the top bar and pings, above the joystick and Look up button, never off the sides. */
+export const BADGE_TOP=150, BADGE_BOTTOM=300, BADGE_SIDE=120;
+/** Where the floating pick-up badge sits, from a projected point (-1..1), kept out of the thumb zones. */
+export function badgeSpot(nx:number,ny:number,w:number,h:number):{left:number;top:number}{
+  const clamp=(v:number,lo:number,hi:number)=>Math.min(Math.max(v,lo),Math.max(lo,hi));
+  return { left:Math.round(clamp((nx+1)/2*w,BADGE_SIDE,w-BADGE_SIDE)), top:Math.round(clamp((1-ny)/2*h,BADGE_TOP,h-BADGE_BOTTOM)) };
+}
+function placeBadge(el:HTMLElement,v:T.Vector3,w:number,h:number){
+  const {left,top}=badgeSpot(v.x,v.y,w,h);
+  el.style.left=left+"px";
+  el.style.top=top+"px";
 }
