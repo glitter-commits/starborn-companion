@@ -30,9 +30,9 @@ export interface Glow {
 }
 
 /** Bloom + ACES. Tone mapping happens in the OutputPass, so the renderer itself stays NoToneMapping. */
-export function glowPipeline(renderer: T.WebGLRenderer, scene: T.Scene, camera: T.Camera, { strength = .65, radius = .5, threshold = .64, samples = lowEndDevice() ? 0 : 4 } = {}): Glow {
+export function glowPipeline(renderer: T.WebGLRenderer, scene: T.Scene, camera: T.Camera, { strength = .38, radius = .32, threshold = .86, samples = lowEndDevice() ? 0 : 4 } = {}): Glow {
   renderer.toneMapping = T.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.25;
+  renderer.toneMappingExposure = 1.08;
   const target = new T.WebGLRenderTarget(1, 1, { type: T.HalfFloatType, samples });
   const composer = new EffectComposer(renderer, target);
   composer.addPass(new RenderPass(scene, camera));
