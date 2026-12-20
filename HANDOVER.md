@@ -447,3 +447,9 @@ Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.de
 - Starling page: Sun/Moon/Rising glyphs and card borders take their element colour (fire orange, earth green, air yellow, water blue; darker set in light mode). Uses data-element on each .big3 cell.
 - Hatch another = egg.svg, Let them go = lantern.svg, goal steps = star.svg (grey ahead, glowing now, full colour done), Cheer them on = popper.svg. All new icons are hand-written SVGs, no licence needed.
 - Tests: island-map now allows url("/icons/phone/...") in islandMap.css (map art still banned); let-go test checks the new img icons.
+
+### 20/12/2026 · Claude · Mars-sign goal prop in the room (PR below)
+- Ruby's revised Mars goals JSON (pasted 20/12) replaces roomCopy + milestone for Aries, Taurus, Gemini, Cancer, Leo, Virgo and Libra step 1 in src/data/starborn-12-mars-goals-and-props.json. Her paste was cut off at Libra step 2, so Libra steps 2-4 and Scorpio to Pisces keep the older pack copy until she resends them.
+- Room: while the Mars goal is showing, roomUi passes `goalProp` (packMarsStep by natal Mars sign) and the room's goal line reads that prop's roomCopy instead of "The planter shows step N of 4" (roomView `goalFact`). Room background/furniture still follow Sun/Rising. Later goals (Sun, Venus...) keep the planter line.
+- Stage art: only aries-brazier-1..4.webp exist; they show as a 48 px picture next to the line. Other signs show copy only (no made-up art). The 3D/2D planter is unchanged.
+- Goal card UI (app.ts) untouched. 1,093 tests pass. No merge or deploy without Ruby's go.
