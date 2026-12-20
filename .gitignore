@@ -17,3 +17,6 @@ android/captures/
 *.keystore
 keystore.properties
 android/app/release/
+
+# Raw 3D models: run npm run optimize:models, commit only public/models output
+assets-raw/
