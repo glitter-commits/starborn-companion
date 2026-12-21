@@ -2,6 +2,8 @@
 
 21/12/2026 · Editorial draft. A slash separates alternatives except in the paired Moon and Mars section. Use only when the cue is true. First person is the Starling unless a merchant is named. Interface instructions use second person. Keep history-dependent lines in reserve until the event can be verified. No automatic messages or rewards implied.
 
+**Integration wave 1:** 96 draft lines have been wired into, or adapted for, existing pickers and UI. The other 171 remain editorial material pending review and suitable triggers. This document is the source draft, not a list of what is live.
+
 ## Hatchery and Your Starlings
 
 - **Name field** — Try saying it aloud, as if you’re calling someone in from the garden.

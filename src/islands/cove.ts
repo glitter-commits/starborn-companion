@@ -29,6 +29,8 @@ export const COVE_LINES={
     "Something small keeps investigating the float, then thinking better of it. Fair enough.",
     "The lanterns make little gold roads on the water. The fish appear unimpressed, which feels on brand.",
     "Bare feet, warm planks, no rush. If nothing bites, the sunset has still done its job.",
+    "Sit with your feet just above the water. Now watch the reflections.",
+    "I’m trying to think like a fish. So far I’m mostly thinking about lunch.",
   ],
   shells:[
     "The rock pool holds a whole sky in miniature, plus one shell that clearly wanted to be found.",
@@ -37,6 +39,8 @@ export const COVE_LINES={
     "This one has been polished by every tide that bothered to visit. It wears it well.",
     "A hermit crab gives you the side-eye from two pools over. No hard feelings; you are only borrowing the view.",
     "Three shells is the whole set, not a starting point for a hundred. The cove believes in finishing things.",
+    "That little pool has a whole neighbourhood in it.",
+    "One side’s all rough and the other’s like pearl.",
   ],
   chest:[
     "The cottage chest smells faintly of cedar, sea salt and somebody's good intentions.",
@@ -45,6 +49,7 @@ export const COVE_LINES={
     "Inside the cottage, everything is soft light and quiet ticking — the chest fits right in.",
     "No lock, no riddle, no timer. Just three shells and a lid that trusts you.",
     "The chest opens once and means it. Some treasures prefer a single good reveal.",
+    "The hinge squeaks exactly one note higher than the door.",
   ],
   listeningShell:[
     "Hold the Listening Shell to your ear and the cove plays back its favourite tide, on loop, forever.",
@@ -53,6 +58,7 @@ export const COVE_LINES={
     "The shell hums a note lower than the lanterns and warmer than the breeze.",
     "Listen long enough and your breathing slows to tide pace. The shell takes full credit.",
     "Every so often it throws in a gull for realism. Cheeky, but accurate.",
+    "Put it to your ear. I think the sea’s still talking.",
   ],
   cosmicPaintbrush:[
     "The Cosmic Paintbrush leaves a faint sparkle wherever it points, as if the stars are taking notes.",
@@ -61,6 +67,7 @@ export const COVE_LINES={
     "Pink cherry blossom petals stick to the ferrule no matter how often you clean it. It has a look now.",
     "The brush does not need paint, permission or a plan. A wall and a quiet minute will do.",
     "Somewhere, a constellation is missing a little shine. The brush is not apologising.",
+    "I’d start with the bit where the sky touches the water.",
   ],
 } as const;
 export type CoveLineKind=keyof typeof COVE_LINES;

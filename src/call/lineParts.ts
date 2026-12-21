@@ -33,6 +33,8 @@ export const PICK_UP = {
     "Hi! Good news or a day we need to talk through?",
     "I was just looking out the window. How’s the sky where you are?",
     "Hey, you. Should we swap stories?",
+    "Hello! You’re on speaker with me and a very interested moth.",
+    "Oh good, it’s you. Settle a tiny debate for me?",
   ],
   away: [
     "Hey, can you hear me? I’m {away}.",
@@ -41,6 +43,8 @@ export const PICK_UP = {
     "Hi! You’ve caught me {away}. What’s happening?",
     "I found a quiet spot. I’m {away}, by the way.",
     "Hey! I’m {away}. Tell me what you’re up to.",
+    "Can you hear the wind? I’ll cup my hand round the phone. I’m {away}.",
+    "I’ve stopped somewhere with a view. Wish you could see it. I’m {away}.",
   ],
   asleep: [
     "Mm? Oh, it’s you. I was dreaming.",
@@ -49,6 +53,7 @@ export const PICK_UP = {
     "Hey. I’m still half in a dream. What’s up?",
     "Is it morning already? Wait, don’t tell me.",
     "Oh, hello. Let me find the light.",
+    "Mm? I’m here. I was just halfway through a very good dream.",
   ],
 } as const;
 
@@ -80,6 +85,8 @@ export const POOLS: Record<PooledIntent, readonly string[]> = {
     "Hello. I'm listening.",
     "Hi there. Nothing urgent on my end, so take your time.",
     "Hello. This is a nice way to spend a few minutes.",
+    "Oh, hello. Come and see what I’m up to.",
+    "You’ve caught me mid-thought. It was a good one, too.",
   ],
   howAreYou: [
     "The honest answer: {mood}.",
@@ -145,6 +152,7 @@ export const POOLS: Record<PooledIntent, readonly string[]> = {
     "Hmm, not those words, please. I'm still listening, though.",
     "Let's leave those words at the shore. How's your day really going?",
     "Okay, deep breath. Whatever it is, you can tell me without the swearing.",
+    "Let’s try that again, kindly.",
   ],
   thanks: [
     "Any time. Really.",
@@ -257,12 +265,14 @@ export const LANGUAGE_FIRM: readonly string[] = [
   "That's twice now. I'd really like us to keep it kind, okay?",
   "Hey, I mean it. No more of those words, please, or I'll have to go.",
   "I'm a bit hurt by that, honestly. One more and I'm hanging up.",
+  "I’m happy to listen. I’d like you to speak kindly to me.",
 ];
 /** Third swear: the Starling says goodbye and the call ends. */
 export const LANGUAGE_BYE: readonly string[] = [
   "Okay, I'm going to hang up now. Call me back when you're feeling kinder.",
   "That's three. I'm off for now. We can try again later.",
   "I need a little quiet after that. Bye for now, call me when you're ready.",
+  "I’m going to hang up now. We can talk another time.",
 ];
 /**
  * The listening lines: what a Starling says when you tell it how you feel. They are fixed lines, so the
