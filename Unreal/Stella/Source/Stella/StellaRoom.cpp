@@ -1,0 +1,171 @@
+#include "StellaRoom.h"
+#include "Animation/AnimInstance.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "Components/SpotLightComponent.h"
+#include "Camera/CameraActor.h"
+#include "Camera/CameraComponent.h"
+#include "Engine/SkeletalMesh.h"
+#include "Engine/World.h"
+#include "Engine/PointLight.h"
+#include "Engine/DataTable.h"
+#include "Engine/BlueprintGeneratedClass.h"
+#include "Components/LightComponent.h"
+#include "GameFramework/PlayerController.h"
+#include "Widgets/Input/SButton.h"
+#include "Widgets/Text/STextBlock.h"
+#include "Widgets/Layout/SBox.h"
+#include "Widgets/Layout/SBorder.h"
+#include "Widgets/Layout/SScrollBox.h"
+#include "Widgets/SBoxPanel.h"
+#define LOCTEXT_NAMESPACE "StellaRoom"
+
+AStellaModel::AStellaModel()
+{
+    BodyMesh=CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("BodyMesh"));
+    SetRootComponent(BodyMesh);
+    HeadMesh=CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("HeadMesh"));
+    HeadMesh->SetupAttachment(BodyMesh);
+    for (auto* Part : {BodyMesh.Get(),HeadMesh.Get()})
+    {
+        Part->SetLightingChannels(true,true,false);
+        Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        Part->VisibilityBasedAnimTickOption=EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
+    }
+    Appearance=CreateDefaultSubobject<UStellaAppearanceComponent>(TEXT("Appearance"));
+    Rim=CreateDefaultSubobject<USpotLightComponent>(TEXT("StellaRim"));
+    Rim->SetupAttachment(BodyMesh);
+    Rim->SetMobility(EComponentMobility::Movable);
+    Rim->SetLightingChannels(false,true,false);
+    Rim->SetRelativeLocation(FVector(-95,72,195));
+    Rim->SetRelativeRotation(FVector(95,-72,-47).Rotation());
+    Rim->SetInnerConeAngle(23);
+    Rim->SetOuterConeAngle(49);
+    Rim->SetSourceRadius(24);
+    Rim->SetAttenuationRadius(300);
+    Rim->SetLightColor(FLinearColor(.82f,.62f,1.f));
+    Rim->SetIntensity(1800);
+    Rim->SetCastShadows(false);
+    Rim->SetIndirectLightingIntensity(0);
+}
+
+void AStellaModel::BeginPlay()
+{
+    Super::BeginPlay();
+    // Bootstrap assets load once at room entry. No hard references to individual heads.
+    if (!BodyMesh->GetSkeletalMeshAsset())
+        BodyMesh->SetSkeletalMeshAsset(LoadObject<USkeletalMesh>(nullptr,TEXT("/Game/Characters/Stella/SK_Stella_Body.SK_Stella_Body")));
+    if (!BodyMesh->GetAnimClass())
+        BodyMesh->SetAnimInstanceClass(LoadClass<UAnimInstance>(nullptr,TEXT("/Game/Characters/Stella/Animation/ABP_Stella.ABP_Stella_C")));
+    if (!Appearance->CopyPoseClass)
+        Appearance->CopyPoseClass=LoadClass<UAnimInstance>(nullptr,TEXT("/Game/Characters/Stella/Animation/ABP_Stella_CopyPose.ABP_Stella_CopyPose_C"));
+    if (!Appearance->HeadPhysicsClass)
+        Appearance->HeadPhysicsClass=LoadClass<UAnimInstance>(nullptr,TEXT("/Game/Characters/Stella/Animation/ABP_Stella_HeadPhysics.ABP_Stella_HeadPhysics_C"));
+    if (!Appearance->Variants)
+        Appearance->Variants=LoadObject<UDataTable>(nullptr,TEXT("/Game/Characters/Stella/DT_StellaVariants.DT_StellaVariants"));
+    Appearance->BindMeshes(BodyMesh,HeadMesh);
+    Appearance->SetInventory(InitialInventory);
+    const auto IDs=Appearance->Unlocked();
+    if (!IDs.IsEmpty()) Appearance->Preview(IDs.Contains(InitialVariant)?InitialVariant:IDs[0]);
+}
+
+void UStellaWardrobe::ShowInventory(UStellaAppearanceComponent* Model)
+{
+    if (Appearance) Appearance->OnSwap.RemoveDynamic(this,&UStellaWardrobe::Result);
+    Appearance=Model;
+    if (Appearance) Appearance->OnSwap.AddUniqueDynamic(this,&UStellaWardrobe::Result);
+    Notice=FText::GetEmpty();
+    Refresh();
+}
+void UStellaWardrobe::Result(FName ID,bool Success)
+{
+    Notice=Success ? FText::GetEmpty() : FText::Format(LOCTEXT("Failed","Couldn’t preview {0}. Check the mesh, rig and materials."),FText::FromName(ID));
+}
+void UStellaWardrobe::Refresh()
+{
+    if (!List) return;
+    List->ClearChildren();
+    if (!Appearance || !Appearance->Variants) { Notice=LOCTEXT("NoTable","Wardrobe catalogue unavailable."); return; }
+    for (FName ID : Appearance->Unlocked())
+    {
+        const auto* Row=Appearance->Lookup(ID);
+        if (!Row) continue;
+        const auto Colour=Row->PrimaryRobeColour;
+        List->AddSlot().AutoHeight().Padding(0,3)
+        [ SNew(SButton).ContentPadding(FMargin(10,8))
+            .ButtonColorAndOpacity_Lambda([this,ID]{
+                return Appearance && ID==Appearance->ActiveID ? FSlateColor(FLinearColor(.4f,.19f,.47f)) : FSlateColor(FLinearColor(.105f,.055f,.155f)); })
+            .OnClicked_Lambda([this,ID]{
+                Notice=FText::GetEmpty();
+                if (!Appearance || !Appearance->Preview(ID)) Notice=LOCTEXT("NoPreview","This look is unavailable.");
+                return FReply::Handled(); })
+            [ SNew(SHorizontalBox)
+                +SHorizontalBox::Slot().AutoWidth().Padding(0,0,10,0)
+                [SNew(STextBlock).Text(FText::FromString(TEXT("◆"))).ColorAndOpacity(FSlateColor(Colour))]
+                +SHorizontalBox::Slot().FillWidth(1)
+                [SNew(STextBlock).Text(Row->DisplayName).ColorAndOpacity(FSlateColor(FLinearColor::White))] ] ];
+    }
+}
+TSharedRef<SWidget> UStellaWardrobe::RebuildWidget()
+{
+    auto Widget=SNew(SBox).WidthOverride(330).MaxDesiredHeight(680)
+    [ SNew(SBorder).Padding(18).BorderBackgroundColor(FLinearColor(.09f,.035f,.13f,.97f))
+      [ SNew(SVerticalBox)
+        +SVerticalBox::Slot().AutoHeight().Padding(0,0,0,10)
+        [SNew(STextBlock).Text(LOCTEXT("Title","Sky & Room   /   Wardrobe")).ColorAndOpacity(FSlateColor(FLinearColor(1,.73f,.31f)))]
+        +SVerticalBox::Slot().FillHeight(1)
+        [ SNew(SScrollBox) +SScrollBox::Slot()[SAssignNew(List,SVerticalBox)] ]
+        +SVerticalBox::Slot().AutoHeight().Padding(0,10)
+        [ SNew(STextBlock).AutoWrapText(true).Text_Lambda([this]{
+            if (!Appearance) return LOCTEXT("Empty","Choose a Starling.");
+            if (!Appearance->PendingID.IsNone()) return LOCTEXT("Loading","Loading preview…");
+            if (!Notice.IsEmpty()) return Notice;
+            const auto* Row=Appearance->Lookup(Appearance->ActiveID);
+            if (!Row) return LOCTEXT("None","Choose a look from your Inventory.");
+            return FText::Format(Appearance->ActiveID==Appearance->EquippedID ? LOCTEXT("Worn","Wearing {0}") : LOCTEXT("Preview","Previewing {0}"),Row->DisplayName); }) ]
+        +SVerticalBox::Slot().AutoHeight()
+        [ SNew(SHorizontalBox)
+          +SHorizontalBox::Slot().FillWidth(1).Padding(0,0,4,0)
+          [ SNew(SButton).Text(LOCTEXT("Back","Revert")).HAlign(HAlign_Center)
+            .OnClicked_Lambda([this]{ Notice=FText::GetEmpty(); if (Appearance) Appearance->Revert(); return FReply::Handled(); }) ]
+          +SHorizontalBox::Slot().FillWidth(1)
+          [ SNew(SButton).Text(LOCTEXT("Wear","Wear")).HAlign(HAlign_Center)
+            .IsEnabled_Lambda([this]{ return Appearance && Appearance->PendingID.IsNone() && !Appearance->ActiveID.IsNone() && Appearance->ActiveID!=Appearance->EquippedID; })
+            .OnClicked_Lambda([this]{ if (Appearance) Appearance->Equip(); return FReply::Handled(); }) ] ]
+      ] ];
+    Refresh();
+    return Widget;
+}
+void UStellaWardrobe::ReleaseSlateResources(bool Children)
+{
+    List.Reset();
+    Super::ReleaseSlateResources(Children);
+}
+
+AStellaGameMode::AStellaGameMode() { DefaultPawnClass=nullptr; }
+void AStellaGameMode::BeginPlay()
+{
+    Super::BeginPlay();
+    UWorld* World=GetWorld();
+    auto* PC=World->GetFirstPlayerController();
+    if (!PC || !PC->IsLocalController()) return;
+    UClass* ModelClass=LoadClass<AStellaModel>(nullptr,TEXT("/Game/Characters/Stella/BP_Stella.BP_Stella_C"));
+    auto* Stella=World->SpawnActor<AStellaModel>(ModelClass ? ModelClass : AStellaModel::StaticClass(),FVector::ZeroVector,FRotator::ZeroRotator);
+    auto* Camera=World->SpawnActor<ACameraActor>(FVector(275,0,114),FRotator(-4,180,0));
+    if (!Stella || !Camera) return;
+    Camera->GetCameraComponent()->SetFieldOfView(72);
+    Camera->GetCameraComponent()->bConstrainAspectRatio=false;
+    PC->SetViewTarget(Camera);
+    auto* Key=World->SpawnActor<APointLight>(FVector(130,-85,180),FRotator::ZeroRotator);
+    if (Key) { Key->GetLightComponent()->SetMobility(EComponentMobility::Movable); Key->GetLightComponent()->SetIntensity(3500); }
+    auto* Panel=CreateWidget<UStellaWardrobe>(PC,UStellaWardrobe::StaticClass());
+    if (!Panel) return;
+    Panel->ShowInventory(Stella->Appearance);
+    Panel->AddToViewport();
+    Panel->SetAnchorsInViewport(FAnchors(1.f,.5f));
+    Panel->SetAlignmentInViewport(FVector2D(1,.5));
+    Panel->SetPositionInViewport(FVector2D(-18,0),false);
+    Panel->SetDesiredSizeInViewport(FVector2D(330,620));
+    PC->bShowMouseCursor=true;
+    PC->SetInputMode(FInputModeGameAndUI());
+}
+#undef LOCTEXT_NAMESPACE
