@@ -25,6 +25,23 @@ class Stella(unittest.TestCase):
         for sign in {r['Sign'] for r in self.data}:
             self.assertEqual({r['UnlockCondition'] for r in self.data if r['Sign']==sign},{'Default','Bazaar','Zodiac','Mars'})
         self.assertEqual({1,2,3,4},{int(r['RequiredMilestones']) for r in self.data if r['UnlockCondition']=='Mars'})
+    def test_charm_catalogue(self):
+        import re
+        source=(root.parents[1]/'src/room/bigThreeAvatar.ts').read_text(encoding='utf-8')
+        section=source.split('export const CHARMS:')[1].split('export const CHARM_COUNT')[0]
+        expected=re.findall(r'\["([^"]+)", "([^"]+)", "([^"]+)"\]',section)
+        with (root/'Tools/DT_StellaCharms.csv').open(encoding='utf-8') as f:
+            items=list(csv.DictReader(f))
+        self.assertEqual(len(items),36)
+        self.assertEqual(len({r['Mesh'] for r in items}),36)
+        for i,r in enumerate(items):
+            sign,variant=divmod(i,3)
+            mesh=f'SM_Stella_Charm_{sign:02d}_{variant}'
+            self.assertEqual(r['Name'],f'Charm_{sign:02d}_{variant}')
+            self.assertEqual(r['CharmID'],f'{sign}.{variant}')
+            self.assertEqual(r['DisplayName'],expected[sign][variant])
+            self.assertEqual(r['Mesh'],f'/Game/Characters/Stella/Charms/{mesh}.{mesh}')
+            self.assertEqual((int(r['Sign']),int(r['Variant'])),(sign,variant))
     def test_settings(self):
         self.assertEqual(json.loads((root/'Stella.uproject').read_text())['EngineAssociation'],'5.8')
         config=configparser.ConfigParser()

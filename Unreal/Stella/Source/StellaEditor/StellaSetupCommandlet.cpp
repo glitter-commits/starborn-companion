@@ -1,5 +1,6 @@
 #include "StellaSetupCommandlet.h"
 #include "StellaAppearanceComponent.h"
+#include "StellaCharmComponent.h"
 #include "StellaRoom.h"
 #include "Animation/AnimBlueprint.h"
 #include "Animation/AnimSequence.h"
@@ -135,6 +136,19 @@ int32 UStellaSetupCommandlet::Main(const FString& Params)
         if (!Problems.IsEmpty() || Table->GetRowNames().Num()!=48) return 2;
         FAssetRegistryModule::AssetCreated(Table);
         if (!SaveAsset(Table)) return 3;
+    }
+    const FString Charms=Folder+TEXT("DT_StellaCharms");
+    if (!FPackageName::DoesPackageExist(Charms))
+    {
+        FString CSV;
+        if (!FFileHelper::LoadFileToString(CSV,*(FPaths::ProjectDir()/TEXT("Tools/DT_StellaCharms.csv")))) return 8;
+        auto* Table=NewObject<UDataTable>(CreatePackage(*Charms),TEXT("DT_StellaCharms"),RF_Public|RF_Standalone);
+        Table->RowStruct=FStellaCharmRow::StaticStruct();
+        const auto Problems=Table->CreateTableFromCSVString(CSV);
+        for (const auto& Message:Problems) UE_LOG(LogTemp,Error,TEXT("%s"),*Message);
+        if (!Problems.IsEmpty() || Table->GetRowNames().Num()!=36) return 9;
+        FAssetRegistryModule::AssetCreated(Table);
+        if (!SaveAsset(Table)) return 10;
     }
     const FString Model=Folder+TEXT("BP_Stella");
     if (!FPackageName::DoesPackageExist(Model))

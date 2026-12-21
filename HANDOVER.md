@@ -544,3 +544,9 @@ Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.de
 - Extra-bone heads already use Copy Pose before post-process physics. Standard heads retain Leader Pose.
 - Blender accepted one synthetic body and 48 matching heads and rejected displaced vertices, wrong normals, weight mismatches and seam-moving morphs.
 - For multiple body boundaries supply neck-anchor.json. Actual exports and UE lighting/LOD checks still pending. No deployment.
+
+### 21/12/2026 · Stella independent charms
+- Draft https://github.com/glitter-commits/starborn-companion/pull/194 now includes the 36 original charm IDs and names in DT_StellaCharms and a separate skinned-free static mesh component, with bob/spin, async preview, wear and revert.
+- Exports all 36 procedural web charm designs to GLB and single-mesh FBX; UE import and setup scripts included. No duplicate head/charm combinations or changes to web saves.
+- Five offline checks passed; all 36 GLB and FBX exports generated. UE tests, socket fitting, material import and host save integration remain pending.
+- Default charm uses Rising, saved pick overrides; native sign colours are the export baseline pending dynamic shades. Await Stella_fixed_v4 and production heads. No merge or deploy.

@@ -1,6 +1,8 @@
 #include "StellaRoom.h"
 #include "Animation/AnimInstance.h"
 #include "Components/SkeletalMeshComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Components/SceneComponent.h"
 #include "Components/SpotLightComponent.h"
 #include "Camera/CameraActor.h"
 #include "Camera/CameraComponent.h"
@@ -32,6 +34,17 @@ AStellaModel::AStellaModel()
         Part->VisibilityBasedAnimTickOption=EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
     }
     Appearance=CreateDefaultSubobject<UStellaAppearanceComponent>(TEXT("Appearance"));
+    CharmAnchor=CreateDefaultSubobject<USceneComponent>(TEXT("CharmAnchor"));
+    CharmAnchor->SetupAttachment(BodyMesh);
+    CharmAnchor->SetRelativeLocation(FVector(20,48,90)); // Tune to the rig or attach to a hand socket in BP_Stella.
+    CharmMesh=CreateDefaultSubobject<UStaticMeshComponent>(TEXT("CharmMesh"));
+    CharmMesh->SetupAttachment(CharmAnchor);
+    CharmMesh->SetMobility(EComponentMobility::Movable);
+    CharmMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    CharmMesh->SetGenerateOverlapEvents(false);
+    CharmMesh->SetCastShadow(false);
+    CharmMesh->SetLightingChannels(true,true,false);
+    Charms=CreateDefaultSubobject<UStellaCharmComponent>(TEXT("Charms"));
     Rim=CreateDefaultSubobject<USpotLightComponent>(TEXT("StellaRim"));
     Rim->SetupAttachment(BodyMesh);
     Rim->SetMobility(EComponentMobility::Movable);
@@ -62,6 +75,9 @@ void AStellaModel::BeginPlay()
         Appearance->HeadPhysicsClass=LoadClass<UAnimInstance>(nullptr,TEXT("/Game/Characters/Stella/Animation/ABP_Stella_HeadPhysics.ABP_Stella_HeadPhysics_C"));
     if (!Appearance->Variants)
         Appearance->Variants=LoadObject<UDataTable>(nullptr,TEXT("/Game/Characters/Stella/DT_StellaVariants.DT_StellaVariants"));
+    if (!Charms->Catalogue)
+        Charms->Catalogue=LoadObject<UDataTable>(nullptr,TEXT("/Game/Characters/Stella/DT_StellaCharms.DT_StellaCharms"));
+    Charms->Bind(CharmMesh,RisingSign,InitialCharm);
     Appearance->BindMeshes(BodyMesh,HeadMesh);
     Appearance->SetInventory(InitialInventory);
     const auto IDs=Appearance->Unlocked();
@@ -76,14 +92,39 @@ void UStellaWardrobe::ShowInventory(UStellaAppearanceComponent* Model)
     Notice=FText::GetEmpty();
     Refresh();
 }
+void UStellaWardrobe::ShowCharms(UStellaCharmComponent* Model)
+{
+    if (Charms) Charms->OnPreview.RemoveDynamic(this,&UStellaWardrobe::CharmResult);
+    Charms=Model;
+    if (Charms) Charms->OnPreview.AddUniqueDynamic(this,&UStellaWardrobe::CharmResult);
+    Refresh();
+}
+void UStellaWardrobe::CharmResult(FName ID,bool Success)
+{
+    if (bCharmTab) Notice=Success ? FText::GetEmpty() : LOCTEXT("MissingCharm","Charm mesh unavailable.");
+}
 void UStellaWardrobe::Result(FName ID,bool Success)
 {
-    Notice=Success ? FText::GetEmpty() : FText::Format(LOCTEXT("Failed","Couldn’t preview {0}. Check the mesh, rig and materials."),FText::FromName(ID));
+    if (!bCharmTab) Notice=Success ? FText::GetEmpty() : FText::Format(LOCTEXT("Failed","Couldn’t preview {0}. Check the mesh, rig and materials."),FText::FromName(ID));
 }
 void UStellaWardrobe::Refresh()
 {
     if (!List) return;
     List->ClearChildren();
+    if (bCharmTab)
+    {
+        if (!Charms || !Charms->Catalogue) { Notice=LOCTEXT("NoCharms","Charm catalogue unavailable."); return; }
+        for (FName ID:Charms->Choices())
+        {
+            const auto* Row=Charms->Lookup(ID);
+            if (!Row) continue;
+            List->AddSlot().AutoHeight().Padding(0,3)
+            [ SNew(SButton).Text(Row->DisplayName)
+                .ButtonColorAndOpacity_Lambda([this,ID]{return Charms && ID==Charms->ActiveID ? FSlateColor(FLinearColor(.4f,.19f,.47f)) : FSlateColor(FLinearColor(.105f,.055f,.155f));})
+                .OnClicked_Lambda([this,ID]{Notice=FText::GetEmpty(); if (!Charms || !Charms->Preview(ID)) Notice=LOCTEXT("CharmFailed","Charm unavailable."); return FReply::Handled();}) ];
+        }
+        return;
+    }
     if (!Appearance || !Appearance->Variants) { Notice=LOCTEXT("NoTable","Wardrobe catalogue unavailable."); return; }
     for (FName ID : Appearance->Unlocked())
     {
@@ -112,10 +153,24 @@ TSharedRef<SWidget> UStellaWardrobe::RebuildWidget()
       [ SNew(SVerticalBox)
         +SVerticalBox::Slot().AutoHeight().Padding(0,0,0,10)
         [SNew(STextBlock).Text(LOCTEXT("Title","Sky & Room   /   Wardrobe")).ColorAndOpacity(FSlateColor(FLinearColor(1,.73f,.31f)))]
+        +SVerticalBox::Slot().AutoHeight().Padding(0,0,0,8)
+        [ SNew(SHorizontalBox)
+          +SHorizontalBox::Slot().FillWidth(1)
+          [ SNew(SButton).Text(LOCTEXT("LooksTab","Looks")).OnClicked_Lambda([this]{bCharmTab=false;Notice=FText::GetEmpty();Refresh();return FReply::Handled();}) ]
+          +SHorizontalBox::Slot().FillWidth(1)
+          [ SNew(SButton).Text(LOCTEXT("CharmsTab","Charms")).OnClicked_Lambda([this]{bCharmTab=true;Notice=FText::GetEmpty();Refresh();return FReply::Handled();}) ] ]
         +SVerticalBox::Slot().FillHeight(1)
         [ SNew(SScrollBox) +SScrollBox::Slot()[SAssignNew(List,SVerticalBox)] ]
         +SVerticalBox::Slot().AutoHeight().Padding(0,10)
         [ SNew(STextBlock).AutoWrapText(true).Text_Lambda([this]{
+            if (bCharmTab)
+            {
+                if (!Charms) return LOCTEXT("NoCharmModel","No Starling selected.");
+                if (!Charms->PendingID.IsNone()) return LOCTEXT("LoadingCharm","Loading charm…");
+                if (!Notice.IsEmpty()) return Notice;
+                const auto* Row=Charms->Lookup(Charms->ActiveID);
+                return Row ? FText::Format(Charms->ActiveID==Charms->EquippedID ? LOCTEXT("CharmWorn","Wearing {0}") : LOCTEXT("CharmPreview","Previewing {0}"),Row->DisplayName) : LOCTEXT("CharmPrompt","Choose a charm.");
+            }
             if (!Appearance) return LOCTEXT("Empty","Choose a Starling.");
             if (!Appearance->PendingID.IsNone()) return LOCTEXT("Loading","Loading preview…");
             if (!Notice.IsEmpty()) return Notice;
@@ -126,11 +181,11 @@ TSharedRef<SWidget> UStellaWardrobe::RebuildWidget()
         [ SNew(SHorizontalBox)
           +SHorizontalBox::Slot().FillWidth(1).Padding(0,0,4,0)
           [ SNew(SButton).Text(LOCTEXT("Back","Revert")).HAlign(HAlign_Center)
-            .OnClicked_Lambda([this]{ Notice=FText::GetEmpty(); if (Appearance) Appearance->Revert(); return FReply::Handled(); }) ]
+            .OnClicked_Lambda([this]{ Notice=FText::GetEmpty(); if (bCharmTab) { if (Charms) Charms->Revert(); } else if (Appearance) Appearance->Revert(); return FReply::Handled(); }) ]
           +SHorizontalBox::Slot().FillWidth(1)
           [ SNew(SButton).Text(LOCTEXT("Wear","Wear")).HAlign(HAlign_Center)
-            .IsEnabled_Lambda([this]{ return Appearance && Appearance->PendingID.IsNone() && !Appearance->ActiveID.IsNone() && Appearance->ActiveID!=Appearance->EquippedID; })
-            .OnClicked_Lambda([this]{ if (Appearance) Appearance->Equip(); return FReply::Handled(); }) ] ]
+            .IsEnabled_Lambda([this]{ return bCharmTab ? (Charms && Charms->PendingID.IsNone() && !Charms->ActiveID.IsNone() && Charms->ActiveID!=Charms->EquippedID) : Appearance && Appearance->PendingID.IsNone() && !Appearance->ActiveID.IsNone() && Appearance->ActiveID!=Appearance->EquippedID; })
+            .OnClicked_Lambda([this]{ if (bCharmTab) { if (Charms) Charms->Equip(); } else if (Appearance) Appearance->Equip(); return FReply::Handled(); }) ] ]
       ] ];
     Refresh();
     return Widget;
@@ -160,6 +215,7 @@ void AStellaGameMode::BeginPlay()
     auto* Panel=CreateWidget<UStellaWardrobe>(PC,UStellaWardrobe::StaticClass());
     if (!Panel) return;
     Panel->ShowInventory(Stella->Appearance);
+    Panel->ShowCharms(Stella->Charms);
     Panel->AddToViewport();
     Panel->SetAnchorsInViewport(FAnchors(1.f,.5f));
     Panel->SetAlignmentInViewport(FVector2D(1,.5));

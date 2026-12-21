@@ -62,3 +62,31 @@ bool FStellaContent::RunTest(const FString& Parameters)
     return true;
 }
 #endif
+
+#if WITH_DEV_AUTOMATION_TESTS
+#include "StellaCharmComponent.h"
+#include "Engine/StaticMesh.h"
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FStellaCharmRules,"Starborn.Stella.Charms",EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FStellaCharmRules::RunTest(const FString& Parameters)
+{
+    TestTrue(TEXT("Aries default"), UStellaCharmComponent::DefaultID(0)==FName(TEXT("0.0")));
+    TestTrue(TEXT("Pisces default"), UStellaCharmComponent::DefaultID(11)==FName(TEXT("11.0")));
+    TestTrue(TEXT("Unknown Rising"), UStellaCharmComponent::DefaultID(-1).IsNone());
+    auto* Component=NewObject<UStellaCharmComponent>();
+    Component->Catalogue=LoadObject<UDataTable>(nullptr,TEXT("/Game/Characters/Stella/DT_StellaCharms.DT_StellaCharms"));
+    if (!TestNotNull(TEXT("Charm catalogue"),Component->Catalogue.Get())) return false;
+    const auto Choices=Component->Choices();
+    TestEqual(TEXT("Charm count"),Choices.Num(),36);
+    TSet<FSoftObjectPath> Meshes;
+    for (FName ID:Choices)
+    {
+        const auto* Row=Component->Lookup(ID);
+        if (!TestNotNull(ID.ToString(),Row)) continue;
+        Meshes.Add(Row->Mesh.ToSoftObjectPath());
+        TestNotNull(ID.ToString(),Row->Mesh.LoadSynchronous());
+    }
+    TestEqual(TEXT("Separate static meshes"),Meshes.Num(),36);
+    TestNull(TEXT("Invalid variant"),Component->Lookup(TEXT("1.3")));
+    return true;
+}
+#endif

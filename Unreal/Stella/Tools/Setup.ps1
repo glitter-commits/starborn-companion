@@ -1,6 +1,7 @@
 param(
     [string]$UE = 'C:\Program Files\Epic Games\UE_5.8',
     [string]$FbxFolder,
+    [string]$CharmFbxFolder,
     [switch]$CatalogueOnly
 )
 $ErrorActionPreference = 'Stop'
@@ -16,6 +17,10 @@ function Invoke-StellaEditor([string[]]$Options) {
 }
 Invoke-StellaEditor @('-run=StellaSetup','-CatalogueOnly')
 Invoke-StellaEditor @('-run=pythonscript',"-script=$PSScriptRoot\materials.py")
+if ($CharmFbxFolder) {
+    $env:STELLA_CHARM_FBX = (Resolve-Path $CharmFbxFolder).Path
+    Invoke-StellaEditor @('-run=pythonscript',"-script=$PSScriptRoot\import_charms.py")
+}
 if ($CatalogueOnly) { return }
 if ($FbxFolder) {
     $env:STELLA_FBX = (Resolve-Path $FbxFolder).Path

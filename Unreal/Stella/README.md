@@ -47,3 +47,21 @@ High, Epic (Ultra) and Cinematic request hardware Lumen. Low and Medium explicit
 Test rapid 01 → 48 → 02 selections, revert during loading, a missing pattern, changed inventory during loading, and one accessory head followed by a standard head. Confirm the body animation instance stays identical and montage time keeps advancing, blink and visemes persist, no old pattern shows, and the rim misses the room. Check each LOD in both Lumen modes. Run `python -m unittest discover -s Tests` from this directory for the offline catalogue and configuration tests.
 
 No engine or licensed art is redistributed. The available Tripo FBX was inspected in Blender and contained one static mesh with 949,376 vertices, zero bones and zero shape keys. The separate rig, head exports, animations, material textures, physics fitting and host integration are still required.
+
+## Independent charms (36)
+
+The Charms tab uses the original 12 × 3 names and saved keys, e.g. Scorpio's Crystal shard is `7.1`. DataTable row names are UE-safe (`Charm_07_1`); CharmID remains the original key. All 36 are selectable as in the existing appearance picker. No extra Bazaar purchase requirement is introduced. The host supplies RisingSign (0–11, or -1 if unknown) and InitialCharm from the existing pick for that Rising sign. No known Rising or saved choice means no automatic charm. OnEquipped is the separate save hook. Switching tabs preserves previews, and Revert on each tab restores only that part; revert both when closing without saving.
+
+Only one movable UStaticMeshComponent is active. Its anchor has an editable transform beside the right hand; attach the anchor to an appropriate socket after fitting the body. Small bob and spin run only while visible, at no skeletal animation cost. An already loaded mesh swaps immediately; cold loads are asynchronous. The equipped mesh stays resident during preview. No head or body calls occur during charm changes.
+
+Generate all 36 static-mesh FBXs using the web avatar’s existing procedural geometry. From the repository root (after npm ci):
+
+```powershell
+npx --no-install rolldown Unreal/Stella/Tools/export_charms.ts --platform node --format esm --file "$env:TEMP/starborn-charms.mjs"
+node "$env:TEMP/starborn-charms.mjs" D:/Stella/CharmGLB
+blender -b --factory-startup --python-exit-code 1 -P Unreal/Stella/Tools/charm_fbx.py -- D:/Stella/CharmGLB D:/Stella/CharmFBX
+cd Unreal/Stella
+./Tools/Setup.ps1 -CatalogueOnly -CharmFbxFolder D:/Stella/CharmFBX
+```
+
+Use fresh output folders. The generated geometry uses the existing web designs and the item's native zodiac element's default colours; live per-Starling shade overrides and painted detailed replacements are future integration work. Check material import (including emissive), sizing and the orbit anchor in UE. Enforce the legacy static FBX import options if necessary. The scripts skip existing UE assets. The 36 source exports were generated and converted successfully in Blender, but engine-level import and material checks remain pending. Run Starborn.Stella.Charms in Editor once those assets exist.
