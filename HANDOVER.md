@@ -532,3 +532,9 @@ Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.de
 - Where: src/islands/trailProps.ts, trailDressing.ts, shoreWalk.ts, coveWalk.ts, campWalk.ts; public/models/trails/; public/models/CREDITS.md.
 - Tested: npm test 1,126 passed; npm run build green. Headless walks: no console errors, and the frame rate matched the same scene without these files. Not checked on a real phone.
 - Next: Ruby's go. No merge and no deploy.
+
+### 21/12/2026 · Stella Unreal 5.8 wardrobe
+- Draft https://github.com/glitter-commits/starborn-companion/pull/194 adds the separate Unreal/Stella source project and 48 catalogue entries. See Unreal/Stella/README.md.
+- Leader Pose for standard heads, Copy Pose and post-process physics for extra bones, Rigid Body sleeve setup, inventory preview, material generators and Lumen settings. No web changes.
+- Four offline checks and synthetic 49-file Blender conversion passed. Vitest 1,075 passed, 54 blocked by missing Chromium and one replay timing miss passed in isolation.
+- Need rigged body, 48 head exports, idle animation and UE 5.8 compilation. Fit capsules, check morphs and seam, connect host saves and profile both GPUs. No merge or deployment.
