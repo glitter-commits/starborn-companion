@@ -6,10 +6,25 @@ This is an isolated C++ project. Open Stella.uproject on Windows with UE 5.8 and
 
 1. Close Unreal Editor. In PowerShell from this directory run `./Tools/Setup.ps1 -CatalogueOnly`. Supply `-UE 'D:\Epic\UE_5.8'` for a custom install. This builds StellaEditor and creates BP_Stella, DT_StellaVariants and material assets under /Game/Characters/Stella. The first run needs a working shader compiler. Review Saved/Logs for errors. Generators skip assets that already exist. Inspect any partial assets after errors before retrying.
 2. Prepare one bound body named SK_Stella_Body and 48 separately bound heads named SK_Stella_Head_01 to SK_Stella_Head_48. Use one .glb, .vrm or unpacked .fbx per name, with a single root, the complete body hierarchy, identical bind transforms, scale and origin. Keep all sleeve bones in the exported armature. Add accessory branches only below shared parents. Export separate parts from the same rest pose. Full avatars require a split in Blender first.
-3. Run `blender -b --factory-startup --python-exit-code 1 -P Tools/prepare.py -- D:/Stella/Source D:/Stella/Batch01` into a fresh folder. Check audit.json for failed files, extra bones and facial names. The converter reads glTF skin and shapes from VRM. Recreate VRM spring definitions, expressions and materials separately. A Tripo static surface cannot supply these. Avoid changing normals or welding the two meshes independently.
+3. Prepare the open neck boundary as described below. Run `blender -b --factory-startup --python-exit-code 1 -P Tools/prepare.py -- D:/Stella/Source D:/Stella/Batch01` into a fresh folder. Check audit.json for failed files, extra bones and facial names. The converter reads glTF skin and shapes from VRM. Recreate VRM spring definitions, expressions and materials separately. A Tripo static surface cannot supply these. Avoid changing normals or welding the two meshes independently.
 4. Import the body FBX manually as /Game/Characters/Stella/SK_Stella_Body with a new skeleton named SKEL_Stella in the same folder. Import normals and tangents. Import a looping breathing animation as Animation/A_Stella_Idle against that skeleton. Save and close the editor.
 5. Run `./Tools/Setup.ps1 -FbxFolder D:/Stella/Batch01`. The importer uses FbxImportUI. If Interchange ignores the factory options, use the legacy FBX importer for this batch or import the prepared heads manually. Select SKEL_Stella, import morphs and tangents, disable automatic physics creation, retain missing skin bones and confirm unique names in Heads/. For manual imports run Setup.ps1 again without -FbxFolder. The setup commandlet creates the animation graphs.
 6. Complete the physics and material assignments below. Run the Unreal Automation tests under Starborn.Stella in Session Frontend. The Assets check deliberately fails if character assets are incomplete. Play the Entry map, then test in the actual room. The wardrobe requires a loaded table and a valid body. The native game mode only starts the inspection scene. In an existing game place BP_Stella and create a StellaWardrobe widget in Sky & Room, calling ShowInventory with that actor’s Appearance component.
+
+## Neck check in Blender
+
+Use a welded, smoothly shaded reference. Transfer the reference's custom split normals to both parts with Blender’s Data Transfer modifier (Face Corner Data → Custom Normals, identical topology where possible). Apply the transfer before exporting, preserve the normals, and keep the neck vertices fixed in all head shape keys. Export each part in the same world transform. This tool checks the imported geometry without modifying it.
+
+The body can have a single open loop, or you can select the intended loop by putting `neck-anchor.json` in the source folder. For a body with several open boundaries supply the world coordinates of one neck vertex as a JSON array, for example `[0.0, 0.06, 1.42]`. Use the real coordinates after importing into Blender with the same settings as prepare.py. Select a single vertex in Edit Mode, return to Object Mode, and run this in the Blender console to print the array.
+
+```python
+o = bpy.context.object
+print(list(o.matrix_world @ next(v.co for v in o.data.vertices if v.select)))
+```
+
+Each ring must be a closed cycle of boundary edges on one mesh object. Capped necks and disconnected partial rings need correction before conversion. The check accounts for coincident UV splits. It compares edge connectivity, positions within 0.00001 scene units, split normals within 0.25 degrees and normalised weights within 0.0001. Shape keys that move the seam beyond the position tolerance fail. Inspect each error in audit.json. The UE batch importer requires a passing neck result for every input. This check precedes FBX conversion. Inspect the final UE normals and LOD transitions separately.
+
+Run `blender -b --factory-startup --python-exit-code 1 -P Tests/blender_neck.py` for synthetic positive and negative tests.
 
 ## Animation and fit
 

@@ -8,6 +8,8 @@ report=json.loads((folder/'audit.json').read_text(encoding='utf-8'))
 names=['SK_Stella_Body']+[f'SK_Stella_Head_{i:02d}' for i in range(1,49)]
 if set(report)!=set(names) or any('error' in report[n] or not (folder/(n+'.fbx')).is_file() for n in names):
     raise RuntimeError('Incomplete batch')
+if any(report[n].get('neck',{}).get('status')!='passed' for n in names):
+    raise RuntimeError('Missing neck validation. Run the current Blender batch tool first.')
 skeleton=u.load_asset(root+'/SKEL_Stella')
 if not skeleton: raise RuntimeError('Create SKEL_Stella from the body first')
 for n in names:

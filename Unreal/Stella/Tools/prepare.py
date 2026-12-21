@@ -1,8 +1,13 @@
 """Blender batch conversion. Run with --background --factory-startup --python-exit-code 1."""
 import bpy, sys, json, zipfile, tempfile, shutil
 from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+from mathutils import Vector
+from neck import boundaries, compare, find_ring
 src,dst=map(lambda arg:Path(arg).resolve(),sys.argv[sys.argv.index('--')+1:])
 dst.mkdir(parents=True,exist_ok=True)
+anchor_file=src/'neck-anchor.json'
+anchor=Vector(json.loads(anchor_file.read_text())) if anchor_file.exists() else None
 def load(path):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     if path.suffix.lower() in ('.glb','.vrm'):
@@ -27,22 +32,26 @@ def load(path):
         if any(not any(g.group in groups and g.weight>0 for g in v.groups) for v in obj.data.vertices):
             raise ValueError('Unweighted vertices in '+obj.name)
     keys=sorted({k.name for obj in meshes if obj.data.shape_keys for k in list(obj.data.shape_keys.key_blocks)[1:]})
-    return bones,keys
-def convert(path,name,base):
-    bones,keys=load(path)
+    return bones,keys,boundaries(meshes,rig)
+def convert(path,name,base,ring):
+    bones,keys,loops=load(path)
     if base:
         for bone,(parent,matrix) in base.items():
             if bone not in bones or bones[bone][0]!=parent or max(abs(x-y) for x,y in zip(matrix,bones[bone][1]))>1e-4:
                 raise ValueError('Missing or mismatched rest bone '+bone)
         if not keys: raise ValueError('Missing facial shape keys')
+        audit=compare(ring,loops)
+    else:
+        ring=find_ring(loops,anchor)
+        audit=compare(ring,[ring])
     target=dst/(name+'.fbx')
     if target.exists(): raise ValueError('Output exists, select a fresh destination')
     ok=bpy.ops.export_scene.fbx(filepath=str(target),object_types={'ARMATURE','MESH'},add_leaf_bones=False,
         use_mesh_modifiers=False,use_armature_deform_only=False,bake_anim=False,apply_unit_scale=True,
         axis_forward='-Y',axis_up='Z',use_tspace=True)
     if 'FINISHED' not in ok: raise ValueError('FBX export failed')
-    return bones,{'source':path.name,'extra':sorted(set(bones)-set(base or bones)),'morphs':keys}
-base=None
+    return bones,ring,{'neck':audit,'source':path.name,'extra':sorted(set(bones)-set(base or bones)),'morphs':keys}
+base=ring=None
 report={}
 for i in range(49):
     name='SK_Stella_Body' if not i else f'SK_Stella_Head_{i:02d}'
@@ -50,7 +59,7 @@ for i in range(49):
         matches=[p for p in src.glob(name+'.*') if p.suffix.lower() in ('.glb','.vrm','.fbx')]
         if len(matches)!=1: raise ValueError('Missing or ambiguous source')
         if i and not base: raise ValueError('Body validation failed')
-        bones,report[name]=convert(matches[0],name,base)
+        bones,ring,report[name]=convert(matches[0],name,base,ring)
         if not i: base=bones
     except Exception as e: report[name]={'error':str(e)}
 (dst/'audit.json').write_text(json.dumps(report,indent=2),encoding='utf-8')

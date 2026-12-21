@@ -538,3 +538,9 @@ Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.de
 - Leader Pose for standard heads, Copy Pose and post-process physics for extra bones, Rigid Body sleeve setup, inventory preview, material generators and Lumen settings. No web changes.
 - Four offline checks and synthetic 49-file Blender conversion passed. Vitest 1,075 passed, 54 blocked by missing Chromium and one replay timing miss passed in isolation.
 - Need rigged body, 48 head exports, idle animation and UE 5.8 compilation. Fit capsules, check morphs and seam, connect host saves and profile both GPUs. No merge or deployment.
+
+### 21/12/2026 · Stella neck validation
+- Updated draft https://github.com/glitter-commits/starborn-companion/pull/194 with a Blender check for seam geometry, split normals, weights and facial shape displacement.
+- Extra-bone heads already use Copy Pose before post-process physics. Standard heads retain Leader Pose.
+- Blender accepted one synthetic body and 48 matching heads and rejected displaced vertices, wrong normals, weight mismatches and seam-moving morphs.
+- For multiple body boundaries supply neck-anchor.json. Actual exports and UE lighting/LOD checks still pending. No deployment.
