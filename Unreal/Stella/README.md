@@ -65,3 +65,25 @@ cd Unreal/Stella
 ```
 
 Use fresh output folders. The generated geometry uses the existing web designs and the item's native zodiac element's default colours; live per-Starling shade overrides and painted detailed replacements are future integration work. Check material import (including emissive), sizing and the orbit anchor in UE. Enforce the legacy static FBX import options if necessary. The scripts skip existing UE assets. The 36 source exports were generated and converted successfully in Blender, but engine-level import and material checks remain pending. Run Starborn.Stella.Charms in Editor once those assets exist.
+
+## Supplied Stella_fixed_v4 full rig (21/12/2026)
+
+Ruby's Stella_Rigged_UE58.zip contains SK_Stella_Rigged.fbx and SK_Stella_Rigged.glb. Use the supplied FBX for Unreal import. Extract it outside the repository, then from the Unreal/Stella directory in PowerShell:
+
+```powershell
+./Tools/Setup.ps1 -CatalogueOnly -RiggedFbx D:/Stella/SK_Stella_Rigged.fbx -CharmFbxFolder D:/Stella/CharmFBX
+```
+
+Omit -CharmFbxFolder if the charm assets are already imported. The script creates the full mesh and reuses SKEL_Stella if present, with morphs, normals, imported textures and a generated physics asset. Check the legacy FBX importer settings, skeleton name and texture/material import manually if automated import differs. The source retains the existing artist materials rather than replacing the baked robe/skin/hair atlas. In particular, inspect Stella_FaceFX translucency or masking and texture assignments. The generated physics asset is a starting point, not a fitted spring simulation.
+
+Open the project and play the inspection map. With no separate SK_Stella_Body the actor loads SK_Stella_Rigged, hides the child head, and displays eight facial diagnostic buttons (and neutral) in Looks. Charms work independently. The full rig stays in its imported rest pose unless an artist supplies and assigns an animation. No fake heads, room, voice or physics playback have been introduced. When the separate body is imported the original modular route is restored. You can explicitly assign the full mesh on BP_Stella to return to diagnostic mode. Run Starborn.Stella.FullRig in the editor after import.
+
+Blender 4.3.2 verified both files: 99 bones, 40,950 triangles, 35,719 FBX vertices / 36,711 GLB vertices (different importer splits), no unweighted vertices, max four influences, three embedded images, eight moving facial morphs, finite evaluated coordinates in a small diagnostic arm pose. There are no animation clips. Both inputs remain unchanged. To reproduce:
+
+```powershell
+blender -b --factory-startup --python-exit-code 1 -P Tools/audit_full_rig.py -- D:/Stella/SK_Stella_Rigged.fbx D:/Stella/rig-audit.json
+```
+
+The full character has a fused major mesh component, including hair and robe. A head/hair weight-based cut at thresholds 0.2–0.8 yields multiple boundaries through hair/torso and cannot establish a simple neck ring. The artist must isolate/remesh the head with all hair and ears, create a matching clean neck opening on the torso, transfer custom normals and weights from a common reference, and supply the 48 independently rigged heads. Do not slice by height or duplicate the full body 48 times. The imported full rig is the rig reference, not one of the 48 head assets.
+
+Rig-specific physics fitting: kinematic hips/spine/chest/upperChest/upper and lower arms and legs/head capsules; sleeve chains SleeveL0_1..3 through SleeveR3_1..3 (eight chains, 24 bones), skirt Skirt0/1/2/3/7_1..3 (15 bones), tail1..4 (4 bones); head physics HairInner/Outer L/R 1..4 (16 bones). Terminal _end bones have no influence and are chain guides. Use one body solver for sleeves/skirt/tail; keep hair simulation in the full body for a future full-rig animation or in the modular head's independent solver (never both). Actual capsules, constraints, look-at, material separation and LODs remain UE/artist work.

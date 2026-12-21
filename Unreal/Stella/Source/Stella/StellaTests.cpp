@@ -90,3 +90,25 @@ bool FStellaCharmRules::RunTest(const FString& Parameters)
     return true;
 }
 #endif
+
+#if WITH_DEV_AUTOMATION_TESTS
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FStellaFullRig,"Starborn.Stella.FullRig",EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FStellaFullRig::RunTest(const FString& Parameters)
+{
+    auto* Mesh=LoadObject<USkeletalMesh>(nullptr,TEXT("/Game/Characters/Stella/SK_Stella_Rigged.SK_Stella_Rigged"));
+    if (!TestNotNull(TEXT("Imported full Stella"),Mesh)) return false;
+    TestNotNull(TEXT("Skeleton"),Mesh->GetSkeleton());
+    const auto& Ref=Mesh->GetRefSkeleton();
+    for (const FName Bone : {FName(TEXT("hips")),FName(TEXT("neck")),FName(TEXT("head")),FName(TEXT("hand.R")),
+        FName(TEXT("SleeveL0_1")),FName(TEXT("SleeveR3_3")),FName(TEXT("HairOuterL1")),FName(TEXT("Skirt7_3")),FName(TEXT("tail4"))})
+        TestTrue(Bone.ToString(),Ref.FindBoneIndex(Bone)!=INDEX_NONE);
+    for (const FName Morph : {FName(TEXT("Blink_L")),FName(TEXT("Blink_R")),FName(TEXT("Blink")),FName(TEXT("A")),
+        FName(TEXT("I")),FName(TEXT("U")),FName(TEXT("E")),FName(TEXT("O"))})
+        TestNotNull(Morph.ToString(),Mesh->FindMorphTarget(Morph));
+    auto* Appearance=NewObject<UStellaAppearanceComponent>();
+    Appearance->BindFullRig(nullptr);
+    TestTrue(TEXT("Full rig mode"),Appearance->bFullRigPreview);
+    TestFalse(TEXT("Do not attach a head to a full character"),Appearance->Preview(TEXT("Stella_01")));
+    return true;
+}
+#endif

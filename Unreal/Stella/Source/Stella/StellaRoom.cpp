@@ -67,7 +67,13 @@ void AStellaModel::BeginPlay()
     // Bootstrap assets load once at room entry. No hard references to individual heads.
     if (!BodyMesh->GetSkeletalMeshAsset())
         BodyMesh->SetSkeletalMeshAsset(LoadObject<USkeletalMesh>(nullptr,TEXT("/Game/Characters/Stella/SK_Stella_Body.SK_Stella_Body")));
-    if (!BodyMesh->GetAnimClass())
+    // Use the authored full character only if the separate body has not been imported.
+    const FString FullPath(TEXT("/Game/Characters/Stella/SK_Stella_Rigged.SK_Stella_Rigged"));
+    auto* Full=BodyMesh->GetSkeletalMeshAsset() ? nullptr : LoadObject<USkeletalMesh>(nullptr,*FullPath,nullptr,LOAD_NoWarn);
+    if (!BodyMesh->GetSkeletalMeshAsset() && Full)
+        BodyMesh->SetSkeletalMeshAsset(Full);
+    const bool bFull=BodyMesh->GetSkeletalMeshAsset() && BodyMesh->GetSkeletalMeshAsset()->GetPathName()==FullPath;
+    if (!bFull && !BodyMesh->GetAnimClass())
         BodyMesh->SetAnimInstanceClass(LoadClass<UAnimInstance>(nullptr,TEXT("/Game/Characters/Stella/Animation/ABP_Stella.ABP_Stella_C")));
     if (!Appearance->CopyPoseClass)
         Appearance->CopyPoseClass=LoadClass<UAnimInstance>(nullptr,TEXT("/Game/Characters/Stella/Animation/ABP_Stella_CopyPose.ABP_Stella_CopyPose_C"));
@@ -78,10 +84,21 @@ void AStellaModel::BeginPlay()
     if (!Charms->Catalogue)
         Charms->Catalogue=LoadObject<UDataTable>(nullptr,TEXT("/Game/Characters/Stella/DT_StellaCharms.DT_StellaCharms"));
     Charms->Bind(CharmMesh,RisingSign,InitialCharm);
-    Appearance->BindMeshes(BodyMesh,HeadMesh);
+    if (bFull)
+    {
+        HeadMesh->SetVisibility(false);
+        Appearance->BindFullRig(BodyMesh);
+    }
+    else
+    {
+        Appearance->BindMeshes(BodyMesh,HeadMesh);
+    }
     Appearance->SetInventory(InitialInventory);
-    const auto IDs=Appearance->Unlocked();
-    if (!IDs.IsEmpty()) Appearance->Preview(IDs.Contains(InitialVariant)?InitialVariant:IDs[0]);
+    if (!bFull)
+    {
+        const auto IDs=Appearance->Unlocked();
+        if (!IDs.IsEmpty()) Appearance->Preview(IDs.Contains(InitialVariant)?InitialVariant:IDs[0]);
+    }
 }
 
 void UStellaWardrobe::ShowInventory(UStellaAppearanceComponent* Model)
@@ -123,6 +140,23 @@ void UStellaWardrobe::Refresh()
                 .ButtonColorAndOpacity_Lambda([this,ID]{return Charms && ID==Charms->ActiveID ? FSlateColor(FLinearColor(.4f,.19f,.47f)) : FSlateColor(FLinearColor(.105f,.055f,.155f));})
                 .OnClicked_Lambda([this,ID]{Notice=FText::GetEmpty(); if (!Charms || !Charms->Preview(ID)) Notice=LOCTEXT("CharmFailed","Charm unavailable."); return FReply::Handled();}) ];
         }
+        return;
+    }
+    if (Appearance && Appearance->bFullRigPreview)
+    {
+        // Diagnostic controls for the actual exported facial morphs. No fake unlocks/head meshes.
+        List->AddSlot().AutoHeight().Padding(0,4)
+        [ SNew(STextBlock).Text(LOCTEXT("FaceTest","Stella · face test")) ];
+        const TArray<FName> Targets={TEXT("Blink_L"),TEXT("Blink_R"),TEXT("Blink"),TEXT("A"),TEXT("I"),TEXT("U"),TEXT("E"),TEXT("O")};
+        for (FName Target:Targets)
+        {
+            List->AddSlot().AutoHeight().Padding(0,3)
+            [ SNew(SButton).Text(FText::FromName(Target))
+              .OnClicked_Lambda([this,Targets,Target]{if (Appearance) {for (FName N:Targets) Appearance->Face(N,0); Appearance->Face(Target,1);} return FReply::Handled();}) ];
+        }
+        List->AddSlot().AutoHeight().Padding(0,6)
+        [ SNew(SButton).Text(LOCTEXT("NeutralFace","Neutral face"))
+          .OnClicked_Lambda([this,Targets]{if (Appearance) for (FName N:Targets) Appearance->Face(N,0); return FReply::Handled();}) ];
         return;
     }
     if (!Appearance || !Appearance->Variants) { Notice=LOCTEXT("NoTable","Wardrobe catalogue unavailable."); return; }
@@ -172,6 +206,7 @@ TSharedRef<SWidget> UStellaWardrobe::RebuildWidget()
                 return Row ? FText::Format(Charms->ActiveID==Charms->EquippedID ? LOCTEXT("CharmWorn","Wearing {0}") : LOCTEXT("CharmPreview","Previewing {0}"),Row->DisplayName) : LOCTEXT("CharmPrompt","Choose a charm.");
             }
             if (!Appearance) return LOCTEXT("Empty","Choose a Starling.");
+            if (Appearance->bFullRigPreview) return LOCTEXT("FullRig","Rig preview. Separate head meshes are required for the wardrobe.");
             if (!Appearance->PendingID.IsNone()) return LOCTEXT("Loading","Loading preview…");
             if (!Notice.IsEmpty()) return Notice;
             const auto* Row=Appearance->Lookup(Appearance->ActiveID);

@@ -31,7 +31,7 @@ const FStellaVariantRow* UStellaAppearanceComponent::Lookup(FName ID) const
 TArray<FName> UStellaAppearanceComponent::Unlocked() const
 {
     TArray<FName> Out;
-    if (Variants) for (FName ID : Variants->GetRowNames())
+    if (!bFullRigPreview && Variants) for (FName ID : Variants->GetRowNames())
     {
         const auto* R = Lookup(ID);
         if (R && Inventory.Allows(*R)) Out.Add(ID);
@@ -52,6 +52,7 @@ void UStellaAppearanceComponent::BindMeshes(USkeletalMeshComponent* BodyMesh, US
 {
     Cancel();
     if (Head && Body) Head->RemoveTickPrerequisiteComponent(Body);
+    bFullRigPreview=false;
     Body = BodyMesh;
     Head = HeadMesh;
     ActiveID = EquippedID = NAME_None;
@@ -60,6 +61,23 @@ void UStellaAppearanceComponent::BindMeshes(USkeletalMeshComponent* BodyMesh, US
     Head->AddTickPrerequisiteComponent(Body);
 }
 
+void UStellaAppearanceComponent::BindFullRig(USkeletalMeshComponent* Mesh)
+{
+    Cancel();
+    if (Head)
+    {
+        if (Body) Head->RemoveTickPrerequisiteComponent(Body);
+        Head->SetVisibility(false);
+    }
+    Body=Mesh;
+    Head=nullptr;
+    ActiveID=EquippedID=NAME_None;
+    bFullRigPreview=true;
+    if (Body && Body->GetSkeletalMeshAsset())
+        for (const auto& Pair:FaceWeights)
+            if (Body->GetSkeletalMeshAsset()->FindMorphTarget(Pair.Key))
+                Body->SetMorphTarget(Pair.Key,Pair.Value,false);
+}
 void UStellaAppearanceComponent::SetInventory(const FStellaInventory& Value)
 {
     Inventory = Value;
@@ -182,8 +200,9 @@ void UStellaAppearanceComponent::Face(FName Target,float Weight)
     const float V=FMath::Clamp(Weight,0.f,1.f);
     if (V>0.f) FaceWeights.Add(Target,V);
     else FaceWeights.Remove(Target);
-    if (Head && Head->GetSkeletalMeshAsset() && Head->GetSkeletalMeshAsset()->FindMorphTarget(Target))
-        Head->SetMorphTarget(Target,V,true);
+    auto* TargetMesh=bFullRigPreview?Body.Get():Head.Get();
+    if (TargetMesh && TargetMesh->GetSkeletalMeshAsset() && TargetMesh->GetSkeletalMeshAsset()->FindMorphTarget(Target))
+        TargetMesh->SetMorphTarget(Target,V,true);
 }
 
 bool UStellaAppearanceComponent::Equip()

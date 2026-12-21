@@ -550,3 +550,9 @@ Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.de
 - Exports all 36 procedural web charm designs to GLB and single-mesh FBX; UE import and setup scripts included. No duplicate head/charm combinations or changes to web saves.
 - Five offline checks passed; all 36 GLB and FBX exports generated. UE tests, socket fitting, material import and host save integration remain pending.
 - Default charm uses Rising, saved pick overrides; native sign colours are the export baseline pending dynamic shades. Await Stella_fixed_v4 and production heads. No merge or deploy.
+
+### 21/12/2026 · Stella supplied base rig
+- Draft https://github.com/glitter-commits/starborn-companion/pull/194 accepts the supplied full SK_Stella_Rigged FBX via Setup.ps1 -CatalogueOnly -RiggedFbx and adds full-rig preview with eight facial tests, independent charms, no child head.
+- Blender verified 99 bones, 40,950 triangles, all vertices weighted (max four influences), three embedded images, eight deforming shapes and finite arm posing in both FBX/GLB. Five offline tests passed.
+- Full mesh has fused head/hair/robe geometry; weight-based partitions generate multiple seams. Keep source intact; need one matching neck ring and 48 actual head exports. No idle clips in package.
+- UE import, actual physics/texture fit and performance pending. Original user asset retained in Library; no binary source change or deployment.

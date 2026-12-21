@@ -1,6 +1,7 @@
 param(
     [string]$UE = 'C:\Program Files\Epic Games\UE_5.8',
     [string]$FbxFolder,
+    [string]$RiggedFbx,
     [string]$CharmFbxFolder,
     [switch]$CatalogueOnly
 )
@@ -17,6 +18,10 @@ function Invoke-StellaEditor([string[]]$Options) {
 }
 Invoke-StellaEditor @('-run=StellaSetup','-CatalogueOnly')
 Invoke-StellaEditor @('-run=pythonscript',"-script=$PSScriptRoot\materials.py")
+if ($RiggedFbx) {
+    $env:STELLA_RIGGED_FBX = (Resolve-Path $RiggedFbx).Path
+    Invoke-StellaEditor @('-run=pythonscript',"-script=$PSScriptRoot\import_base_rig.py")
+}
 if ($CharmFbxFolder) {
     $env:STELLA_CHARM_FBX = (Resolve-Path $CharmFbxFolder).Path
     Invoke-StellaEditor @('-run=pythonscript',"-script=$PSScriptRoot\import_charms.py")

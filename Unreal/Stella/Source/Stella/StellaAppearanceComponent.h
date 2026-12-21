@@ -60,6 +60,8 @@ public:
     UPROPERTY(BlueprintReadOnly, Category="Stella") FName EquippedID;
     UPROPERTY(BlueprintReadOnly, Category="Stella") FName PendingID;
     UFUNCTION(BlueprintCallable, Category="Stella") void BindMeshes(USkeletalMeshComponent* BodyMesh, USkeletalMeshComponent* HeadMesh);
+    UPROPERTY(BlueprintReadOnly, Category="Stella") bool bFullRigPreview = false;
+    UFUNCTION(BlueprintCallable, Category="Stella") void BindFullRig(USkeletalMeshComponent* Mesh);
     UFUNCTION(BlueprintCallable, Category="Stella") void SetInventory(const FStellaInventory& Value);
     UFUNCTION(BlueprintPure, Category="Stella") TArray<FName> Unlocked() const;
     UFUNCTION(BlueprintCallable, Category="Stella") bool Preview(FName ID);
