@@ -514,7 +514,8 @@ Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.de
 - Ruby still has to join the Apple Developer Program and do the steps in docs/IOS-RELEASE.md. Privacy page and call notices now say iPhones use Apple's speech service.
 - Not tried on a real iPhone yet: the call mic plugin on iOS, safe areas, and the 3D walks in WKWebView.
 
-### 21/12/2026 · Cursor · Night forest props and a shore rowboat (PR below)
+### 21/12/2026 · Cursor · Night forest props and a shore rowboat (PR 191)
+- PR: https://github.com/glitter-commits/starborn-companion/pull/191
 - Changed: eight KayKit pieces (3 trees, 3 bushes, 2 grass tufts) recolored for the night palette, plus the rowboat only from the sea pack. Draco + KTX2, 29 KB and 46 KB, licences beside them in public/models/trails/. Placed off the walkable footing on all four walks; grass is instanced. Paths, stops and Starling models are unchanged.
 - Where: src/islands/trailProps.ts, trailDressing.ts, shoreWalk.ts, coveWalk.ts, campWalk.ts; public/models/trails/; public/models/CREDITS.md.
 - Tested: npm test 1,126 passed; npm run build green. Headless walks: no console errors, and the frame rate matched the same scene without these files. Not checked on a real phone.
