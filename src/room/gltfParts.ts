@@ -1,4 +1,4 @@
-import { Mesh, Texture, type Group, type Material, type Object3D, type WebGLRenderer } from "three";
+import { Mesh, Texture, type AnimationClip, type Group, type Material, type Object3D, type WebGLRenderer } from "three";
 import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { KTX2Loader } from "three/examples/jsm/loaders/KTX2Loader.js";
@@ -16,6 +16,7 @@ let gltfLoader: GLTFLoader | null = null;
 let ktx2: KTX2Loader | null = null;
 let ktx2Ready = false;
 const parts = new Map<string, Promise<Group>>();
+const clips = new Map<string, AnimationClip[]>();
 
 function loaderOnce(): GLTFLoader {
   if (gltfLoader) return gltfLoader;
@@ -60,11 +61,19 @@ export function loadPart(url: string): Promise<Group> {
   if (!found) {
     const loader = loaderOnce();
     probeOnce();
-    found = loader.loadAsync(url).then((gltf) => gltf.scene);
+    found = loader.loadAsync(url).then((gltf) => {
+      clips.set(url, gltf.animations);
+      return gltf.scene;
+    });
     found.catch(() => parts.delete(url));
     parts.set(url, found);
   }
   return found;
+}
+
+/** Clips that arrived with the last successful load of `url` (empty until that load finishes). */
+export function partClips(url: string): readonly AnimationClip[] {
+  return clips.get(url) ?? [];
 }
 
 /** Frees the GPU copies. The parsed models stay cached, and upload again if they are drawn again. */

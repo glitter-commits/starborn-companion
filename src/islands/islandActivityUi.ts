@@ -711,7 +711,7 @@ function renderBazaar(root: HTMLElement, deps: ActivityDeps): () => void {
   stallTab.setAttribute("aria-pressed", "false");
   tabs.append(stallTab);
   draw();
-  root.append(el("p","hint isl-credit","Village buildings by jeebs · CC BY 4.0 · selected and scaled for Starborn."));
+  root.append(el("p","hint isl-credit", C.CREDIT_BAZAAR));
   return addTrail(root,deps,"bazaar",i=>{
     category=market[i];
     message="";

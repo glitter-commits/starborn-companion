@@ -55,6 +55,14 @@ Optimised for the web (meshes simplified, textures resized to WebP, meshopt).
 
 `trails/rowboat.glb` (46 KB) is the rowboat only from Low poly Sea Assets by Atomic Realm. The team colours were shifted toward cedar, dusk teal and night navy, then Draco + KTX2. The licence allows use and edits inside a project, and forbids repackaging or redistributing the asset on its own: `trails/atomic-realm-sea-License.txt`. https://atomicrealm.itch.io
 
+## Environment landmarks (21/12/2026)
+
+Both are CC-BY-4.0. Draco-compressed for the phone budget (WebP textures kept). The windmill keeps its `Take 001` sail animation. The sky sphere was already stripped from the house.
+
+"Sagano Bamboo Forest" by Asadawut.Kaewma (https://sketchfab.com/3d-models/sagano-bamboo-forest-bb3928c27f73482cab8810f21e821a6c), licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/). File: `trails/sagano-bamboo-forest.glb`. Placed behind Prosperity Gardens.
+
+"little house (game ready)" by XiaolingPan (Célinepan) (https://sketchfab.com/3d-models/little-house-game-ready-4911387d1ca74fce83e05722cb52129e), licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/). File: `bazaar/windmill-timber-house.glb`. Placed at the back of Jojo's Bazaar.
+
 ## Original Starborn models (*/starborn/*.glb)
 
 Made for Starborn (generated with trimesh, from the starborn-lowpoly and starborn-hd-dioramas zips Ruby uploaded on 19/12/2026). No third-party licence. They use vertex colours and no normals, so load them with `MeshStandardMaterial({ vertexColors: true, flatShading: true })`.

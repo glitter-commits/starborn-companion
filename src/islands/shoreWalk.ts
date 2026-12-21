@@ -1,9 +1,10 @@
 import * as T from "three";
 import { wearableSprite } from "../room/spriteArt";
 import { robedSprite } from "./robes";
-import { loadPart } from "../room/gltfParts";
+import { loadPart, partClips } from "../room/gltfParts";
 import { placeTrailProps } from "./trailDressing";
 import { NATURE_MODEL } from "./trailProps";
+import { BAMBOO_MODEL, WINDMILL_MODEL, placeBambooGrove, placeWindmillHouse } from "./sceneLandmarks";
 import { COTTAGE_MODEL, WELL_MODEL } from "./garden";
 import { COTTAGE, GARDEN_PLOTS, WELL as WELL_SPOT, bedSoil, beds, market, stalls, shorePath, type ShoreWalk } from "./shorePath";
 import { runWalk } from "./runWalk";
@@ -358,6 +359,19 @@ export async function openShore(root:HTMLElement,kind:ShoreWalk,look:{moon:numbe
     if (!alive) return;
     placeTrailProps(outdoors, kit, garden ? "garden" : "bazaar");
   }).catch(() => {});
+  // Bamboo grove behind the meadow, or the timber windmill on the back of the village (sceneLandmarks.ts).
+  let sails: T.AnimationMixer | null = null;
+  const landmark = garden ? BAMBOO_MODEL : WINDMILL_MODEL;
+  void loadPart("./" + landmark).then((source) => {
+    if (!alive) return;
+    if (garden) {
+      outdoors.add(placeBambooGrove(source));
+      return;
+    }
+    const rig = placeWindmillHouse(source, partClips("./" + landmark));
+    sails = rig.mixer;
+    outdoors.add(rig.model);
+  }).catch(() => {});
   // The PR 152 air balloons drift and bob above the bazaar's harbour (leha_pu, CC-BY: credited in public/models/CREDITS.md).
   const balloons:{model:T.Group;x:number;y:number;z:number;k:number}[]=[];
   if(!garden) void loadPart("./models/bazaar/balloons.glb").then(source=>{
@@ -402,6 +416,7 @@ export async function openShore(root:HTMLElement,kind:ShoreWalk,look:{moon:numbe
     focus:i=>garden?(i<GARDEN_PLOTS||i===WELL_SPOT?{x:beds[i][0],y:.4,z:beds[i][1]}:null):
       i===6?{x:0,y:1.25,z:-1.84}:null,
     interact:i=>interact(garden?i:shop),animate(t,motion,p,dt){
+      if (sails && motion) sails.update(Math.min(dt, 0.05));
       cues.update(t,p,motion);
       for(const life of lives) life.update(t,dt,p,motion);
       if(!garden){
@@ -418,6 +433,6 @@ export async function openShore(root:HTMLElement,kind:ShoreWalk,look:{moon:numbe
       water.position.y=-.57+(motion ? .008*Math.sin(t*.002):0);
       if(motion) ocean.uniforms.time.value=(t*.001)%628.3;
       if(garden){refresh();pourFrame(t,motion);}
-    },dispose(){alive=false;cues.dispose();bubbles.forEach(b=>b.dispose());root.removeEventListener("garden-water",onWater);for(const k of keepers){k.material.map?.dispose();k.material.dispose();}}
+    },dispose(){alive=false;sails?.stopAllAction();sails=null;cues.dispose();bubbles.forEach(b=>b.dispose());root.removeEventListener("garden-water",onWater);for(const k of keepers){k.material.map?.dispose();k.material.dispose();}}
   });
 }
