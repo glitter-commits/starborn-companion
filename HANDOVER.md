@@ -532,3 +532,27 @@ Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.de
 - Where: src/islands/trailProps.ts, trailDressing.ts, shoreWalk.ts, coveWalk.ts, campWalk.ts; public/models/trails/; public/models/CREDITS.md.
 - Tested: npm test 1,126 passed; npm run build green. Headless walks: no console errors, and the frame rate matched the same scene without these files. Not checked on a real phone.
 - Next: Ruby's go. No merge and no deploy.
+
+### 21/12/2026 · Stella Unreal 5.8 wardrobe
+- Draft https://github.com/glitter-commits/starborn-companion/pull/194 adds the separate Unreal/Stella source project and 48 catalogue entries. See Unreal/Stella/README.md.
+- Leader Pose for standard heads, Copy Pose and post-process physics for extra bones, Rigid Body sleeve setup, inventory preview, material generators and Lumen settings. No web changes.
+- Four offline checks and synthetic 49-file Blender conversion passed. Vitest 1,075 passed, 54 blocked by missing Chromium and one replay timing miss passed in isolation.
+- Need rigged body, 48 head exports, idle animation and UE 5.8 compilation. Fit capsules, check morphs and seam, connect host saves and profile both GPUs. No merge or deployment.
+
+### 21/12/2026 · Stella neck validation
+- Updated draft https://github.com/glitter-commits/starborn-companion/pull/194 with a Blender check for seam geometry, split normals, weights and facial shape displacement.
+- Extra-bone heads already use Copy Pose before post-process physics. Standard heads retain Leader Pose.
+- Blender accepted one synthetic body and 48 matching heads and rejected displaced vertices, wrong normals, weight mismatches and seam-moving morphs.
+- For multiple body boundaries supply neck-anchor.json. Actual exports and UE lighting/LOD checks still pending. No deployment.
+
+### 21/12/2026 · Stella independent charms
+- Draft https://github.com/glitter-commits/starborn-companion/pull/194 now includes the 36 original charm IDs and names in DT_StellaCharms and a separate skinned-free static mesh component, with bob/spin, async preview, wear and revert.
+- Exports all 36 procedural web charm designs to GLB and single-mesh FBX; UE import and setup scripts included. No duplicate head/charm combinations or changes to web saves.
+- Five offline checks passed; all 36 GLB and FBX exports generated. UE tests, socket fitting, material import and host save integration remain pending.
+- Default charm uses Rising, saved pick overrides; native sign colours are the export baseline pending dynamic shades. Await Stella_fixed_v4 and production heads. No merge or deploy.
+
+### 21/12/2026 · Stella supplied base rig
+- Draft https://github.com/glitter-commits/starborn-companion/pull/194 accepts the supplied full SK_Stella_Rigged FBX via Setup.ps1 -CatalogueOnly -RiggedFbx and adds full-rig preview with eight facial tests, independent charms, no child head.
+- Blender verified 99 bones, 40,950 triangles, all vertices weighted (max four influences), three embedded images, eight deforming shapes and finite arm posing in both FBX/GLB. Five offline tests passed.
+- Full mesh has fused head/hair/robe geometry; weight-based partitions generate multiple seams. Keep source intact; need one matching neck ring and 48 actual head exports. No idle clips in package.
+- UE import, actual physics/texture fit and performance pending. Original user asset retained in Library; no binary source change or deployment.

@@ -1,0 +1,37 @@
+Name,CharmID,DisplayName,Sign,Variant,Mesh
+Charm_00_0,0.0,Torch spear,0,0,/Game/Characters/Stella/Charms/SM_Stella_Charm_00_0.SM_Stella_Charm_00_0
+Charm_00_1,0.1,Flame orb,0,1,/Game/Characters/Stella/Charms/SM_Stella_Charm_00_1.SM_Stella_Charm_00_1
+Charm_00_2,0.2,Spark dagger,0,2,/Game/Characters/Stella/Charms/SM_Stella_Charm_00_2.SM_Stella_Charm_00_2
+Charm_01_0,1.0,Gold coin,1,0,/Game/Characters/Stella/Charms/SM_Stella_Charm_01_0.SM_Stella_Charm_01_0
+Charm_01_1,1.1,Cut gemstone,1,1,/Game/Characters/Stella/Charms/SM_Stella_Charm_01_1.SM_Stella_Charm_01_1
+Charm_01_2,1.2,Warm tea mug,1,2,/Game/Characters/Stella/Charms/SM_Stella_Charm_01_2.SM_Stella_Charm_01_2
+Charm_02_0,2.0,Paired orbs,2,0,/Game/Characters/Stella/Charms/SM_Stella_Charm_02_0.SM_Stella_Charm_02_0
+Charm_02_1,2.1,Twin masks,2,1,/Game/Characters/Stella/Charms/SM_Stella_Charm_02_1.SM_Stella_Charm_02_1
+Charm_02_2,2.2,Mini paper star,2,2,/Game/Characters/Stella/Charms/SM_Stella_Charm_02_2.SM_Stella_Charm_02_2
+Charm_03_0,3.0,Crescent shell,3,0,/Game/Characters/Stella/Charms/SM_Stella_Charm_03_0.SM_Stella_Charm_03_0
+Charm_03_1,3.1,Glowing pearl,3,1,/Game/Characters/Stella/Charms/SM_Stella_Charm_03_1.SM_Stella_Charm_03_1
+Charm_03_2,3.2,Moon lantern,3,2,/Game/Characters/Stella/Charms/SM_Stella_Charm_03_2.SM_Stella_Charm_03_2
+Charm_04_0,4.0,Sun disc,4,0,/Game/Characters/Stella/Charms/SM_Stella_Charm_04_0.SM_Stella_Charm_04_0
+Charm_04_1,4.1,Mini crown,4,1,/Game/Characters/Stella/Charms/SM_Stella_Charm_04_1.SM_Stella_Charm_04_1
+Charm_04_2,4.2,Star wand,4,2,/Game/Characters/Stella/Charms/SM_Stella_Charm_04_2.SM_Stella_Charm_04_2
+Charm_05_0,5.0,Wheat sheaf,5,0,/Game/Characters/Stella/Charms/SM_Stella_Charm_05_0.SM_Stella_Charm_05_0
+Charm_05_1,5.1,Herb jar,5,1,/Game/Characters/Stella/Charms/SM_Stella_Charm_05_1.SM_Stella_Charm_05_1
+Charm_05_2,5.2,Quill and tiny scroll,5,2,/Game/Characters/Stella/Charms/SM_Stella_Charm_05_2.SM_Stella_Charm_05_2
+Charm_06_0,6.0,Tiny scales,6,0,/Game/Characters/Stella/Charms/SM_Stella_Charm_06_0.SM_Stella_Charm_06_0
+Charm_06_1,6.1,Hand mirror,6,1,/Game/Characters/Stella/Charms/SM_Stella_Charm_06_1.SM_Stella_Charm_06_1
+Charm_06_2,6.2,Blossom charm,6,2,/Game/Characters/Stella/Charms/SM_Stella_Charm_06_2.SM_Stella_Charm_06_2
+Charm_07_0,7.0,Stinger dagger,7,0,/Game/Characters/Stella/Charms/SM_Stella_Charm_07_0.SM_Stella_Charm_07_0
+Charm_07_1,7.1,Crystal shard,7,1,/Game/Characters/Stella/Charms/SM_Stella_Charm_07_1.SM_Stella_Charm_07_1
+Charm_07_2,7.2,Potion vial,7,2,/Game/Characters/Stella/Charms/SM_Stella_Charm_07_2.SM_Stella_Charm_07_2
+Charm_08_0,8.0,Arrow,8,0,/Game/Characters/Stella/Charms/SM_Stella_Charm_08_0.SM_Stella_Charm_08_0
+Charm_08_1,8.1,Compass star,8,1,/Game/Characters/Stella/Charms/SM_Stella_Charm_08_1.SM_Stella_Charm_08_1
+Charm_08_2,8.2,Mini bow,8,2,/Game/Characters/Stella/Charms/SM_Stella_Charm_08_2.SM_Stella_Charm_08_2
+Charm_09_0,9.0,Mountain peak,9,0,/Game/Characters/Stella/Charms/SM_Stella_Charm_09_0.SM_Stella_Charm_09_0
+Charm_09_1,9.1,Hourglass,9,1,/Game/Characters/Stella/Charms/SM_Stella_Charm_09_1.SM_Stella_Charm_09_1
+Charm_09_2,9.2,Skeleton key,9,2,/Game/Characters/Stella/Charms/SM_Stella_Charm_09_2.SM_Stella_Charm_09_2
+Charm_10_0,10.0,Water jug,10,0,/Game/Characters/Stella/Charms/SM_Stella_Charm_10_0.SM_Stella_Charm_10_0
+Charm_10_1,10.1,Lightning bolt,10,1,/Game/Characters/Stella/Charms/SM_Stella_Charm_10_1.SM_Stella_Charm_10_1
+Charm_10_2,10.2,Mini ringed planet,10,2,/Game/Characters/Stella/Charms/SM_Stella_Charm_10_2.SM_Stella_Charm_10_2
+Charm_11_0,11.0,Two circling fish,11,0,/Game/Characters/Stella/Charms/SM_Stella_Charm_11_0.SM_Stella_Charm_11_0
+Charm_11_1,11.1,Glowing bubbles,11,1,/Game/Characters/Stella/Charms/SM_Stella_Charm_11_1.SM_Stella_Charm_11_1
+Charm_11_2,11.2,Tide glass,11,2,/Game/Characters/Stella/Charms/SM_Stella_Charm_11_2.SM_Stella_Charm_11_2
