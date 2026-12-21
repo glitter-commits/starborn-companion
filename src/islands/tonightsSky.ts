@@ -10,8 +10,8 @@ export const TONIGHTS_SKY_LABEL = "Tonight's sky";
 
 /** One warm sentence for each Moon event night. Descriptive only: nothing here promises a feature that is not built. */
 export const MOON_EVENT_NOTES = {
-  new: "A dark, quiet sky, good for starting something small.",
-  full: "A bright, full sky, good for slow walks and looking up.",
+  new: "I drew a circle round the dark part of the sky. That’s where we begin.",
+  full: "The moonlight’s drawn a second window on the floor.",
 } as const;
 
 export type TonightsSky = {

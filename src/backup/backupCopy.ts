@@ -9,7 +9,7 @@ export const BACKUP_COPY = {
     "Save, and we keep a locked copy of your Starlings, rooms and islands. Only your four words can open it. Not even Starborn can read it.",
     "On a new phone, a new browser, or after clearing your data, type your four words to bring everything back.",
   ],
-  keepItSafe: "Write your words down or take a screenshot. If you lose them, nobody can get the copy back.",
+  keepItSafe: "Keep your four words somewhere private, away from this device. If you lose them, nobody can get the copy back.",
   saveHeading: "Save a copy",
   saveButton: "Save and show my words",
   updateButton: "Save again with the same words",
@@ -30,7 +30,7 @@ export const BACKUP_COPY = {
   notFound: "No backup has those words. Check each word and the order, then try again.",
   found: (count: number, date: string) =>
     `Found it. ${count === 1 ? "1 Starling" : `${count} Starlings`}, saved on ${date}.`,
-  replaceWarning: "Bringing it back swaps what is on this device for the saved copy.",
+  replaceWarning: "Bringing it back replaces what is on this device with the saved copy. Check the saved date first.",
   restoreButton: "Bring them back",
   restored: "Welcome back. Loading your Starlings\u2026",
   busy: "Starborn is busy right now. Please try again in a minute.",

@@ -4,56 +4,64 @@
       "id": "venus_taurus",
       "moodTitle": "Soft things, slowly",
       "texts": [
-        "Warmed my paws, ate the good snack first, and did absolutely nothing at speed. Ten out of ten."
+        "Warmed my paws, ate the good snack first, and did absolutely nothing at speed. Ten out of ten.",
+        "I want a thick mug, a soft chair and the good jam."
       ],
       "trigger": {
         "planet": "venus",
         "sign": "taurus"
       },
       "whyReachedOut": [
-        "Venus in Taurus favours comfort and unhurried pleasure, so today was all texture and taste."
+        "Venus in Taurus favours comfort and unhurried pleasure, so today was all texture and taste.",
+        "Venus in Taurus is associated with enjoying familiar comforts and sensory pleasures."
       ]
     },
     {
       "id": "mars_leo",
       "moodTitle": "Main-character energy, responsibly",
       "texts": [
-        "Polished my goal prop until it caught the light. If the shore is watching, give it a show."
+        "Polished my goal prop until it caught the light. If the shore is watching, give it a show.",
+        "If I’m going to make an entrance, somebody ought to hold the curtain."
       ],
       "trigger": {
         "planet": "mars",
         "sign": "leo"
       },
       "whyReachedOut": [
-        "Mars in Leo wants to be seen doing the brave thing, so I made progress where it sparkles."
+        "Mars in Leo wants to be seen doing the brave thing, so I made progress where it sparkles.",
+        "Mars in Leo is associated with playful, expressive action."
       ]
     },
     {
       "id": "mercury_virgo",
       "moodTitle": "Lists within lists",
       "texts": [
-        "Sorted the shells, then sorted the list of shells. Your inbox fears me now."
+        "Sorted the shells, then sorted the list of shells. Your inbox fears me now.",
+        "I found the missing comma. It was carrying the whole sentence."
       ],
       "trigger": {
         "planet": "mercury",
         "sign": "virgo"
       },
       "whyReachedOut": [
-        "Mercury in Virgo sharpens detail and tidying, so I reached out with a plan and subheadings."
+        "Mercury in Virgo sharpens detail and tidying, so I reached out with a plan and subheadings.",
+        "Mercury in Virgo is associated with attention to the small details of language."
       ]
     },
     {
       "id": "sun_pisces",
       "moodTitle": "Half here, half tide-pool",
       "texts": [
-        "Dreamed through breakfast and woke up with a song stuck in my whiskers. No notes."
+        "Dreamed through breakfast and woke up with a song stuck in my whiskers. No notes.",
+        "The line between a puddle and a portal looks very thin today."
       ],
       "trigger": {
         "planet": "sun",
         "sign": "pisces"
       },
       "whyReachedOut": [
-        "Sun in Pisces blurs edges and heightens dreaming, so I drifted in to say hello."
+        "Sun in Pisces blurs edges and heightens dreaming, so I drifted in to say hello.",
+        "Sun in Pisces is associated with imagination and a sense of possibility."
       ]
     }
   ],
@@ -62,7 +70,7 @@
     "language": "en-AU",
     "timezone": "Australia/Perth"
   },
-  "note": "Fresh Muse mood sets whose planet-in-sign triggers packDailyLine cannot match yet (it matches Moon-sign and aspect triggers only). Each set is trigger-locked: moodTitle, text and whyReachedOut describe the same single transit. Wire these in once PackSky carries other planets' signs, or convert to aspect triggers.",
+  "note": "Planet-in-sign mood sets selected by packDailyLine when the matching transit is present.",
   "project": "Starborn Companion",
   "version": "1.0.0"
 }

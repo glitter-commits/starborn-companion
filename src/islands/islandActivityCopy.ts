@@ -20,7 +20,7 @@ export const PLANT_PROMPT = "Choose a seed for this plot.";
 export const PLANT_BUTTON = "Plant {crop}";
 export const PLANT_BUTTON_STOCK = "Plant {crop} ({count})";
 export const PLANT_BUTTON_NO_SEEDS = "{crop} - Visit Jojo's Bazaar";
-export const PLANT_SUCCESS = "{crop} is tucked into the soil.";
+export const PLANT_SUCCESS = "{crop} is tucked into the soil. There’s a whole plan inside that seed.";
 export const WATER_BUTTON = "Water";
 export const WATERED_TODAY = "Watered today. It grows a little more tomorrow.";
 export const GARDEN_SAVE_FAILED = "The garden could not be saved on this device. No plot changed.";
@@ -35,12 +35,12 @@ export function wateredLine(day: string): string {
   return WATERED_LINES[dayHash(day) % WATERED_LINES.length] ?? WATERED_TODAY;
 }
 export const HARVEST_BUTTON = "Harvest";
-export const HARVESTED = "Into the basket. The plot is ready for a new seed.";
+export const HARVESTED = "Into the basket. The plot is ready for a new seed. Hold out both hands. This bit’s satisfying.";
 export const BASKET_EMPTY = "The basket is empty for now.";
 export const BASKET_LINE = "Basket: {items}";
 
 export const CAMP_TITLE = "Camp by the volcano";
-export const CAMP_INTRO = "A little camp on the warm black rock of Mount Basquiat. Come by any night: nothing here runs out or goes wrong.";
+export const CAMP_INTRO = "A little camp on the warm black rock of Mount Basquiat. Come by any night. There’s a warm side and a windy side. I’ve made an executive decision.";
 export const VOLCANO_ALT = "Mount Basquiat, a smoking volcano with glowing lava streams";
 export const CAMP_COSY = "Camp is cosy tonight. Sweet dreams under the volcano's glow.";
 /** A finished camp night: the plain line plus the campfire lines from starborn-live-content-pack.json, one per night. */
@@ -51,7 +51,7 @@ export function campCosyLine(day: string): string {
 
 export const FIRE_TITLE = "Lava-glow campfire";
 export const FIRE_STOKE = "Stoke the fire";
-export const FIRE_LIT = "The fire burns {flame} tonight, for the Moon in {sign}.";
+export const FIRE_LIT = "The fire burns {flame} tonight, for the Moon in {sign}. Hear that little pop? That’s my favourite part.";
 export const FIRE_UNLIT = "Tonight's flame will burn {flame}, for the Moon in {sign}.";
 export const FIRE_FIRST = "New in the Inventory: {items}.";
 
@@ -61,7 +61,7 @@ export const TOAST_PULL = "Pull it out";
 export const TOAST_LINES = {
   pale: "Barely warm. Still a perfectly good marshmallow.",
   golden: "Golden all over. Chef's kiss.",
-  charcoal: "Pure charcoal. It still tastes like a campfire story.",
+  charcoal: "Pure charcoal. Mine’s gone a bit architectural.",
 } as const;
 export const TOAST_TALLY = "Golden so far: {golden}. Charcoal for laughs: {charcoal}.";
 
@@ -70,7 +70,7 @@ export const CRACK_OPEN = "Open the lava crack";
 export const CRACK_READY = "Last night's lava has cooled into a crack. Something glints inside.";
 export const CRACK_LATER = "Stoke the fire tonight and the lava cools into a crack by tomorrow.";
 export const CRACK_WAIT = "The lava is still cooling. The crack opens tomorrow.";
-export const CRACK_FOUND = "An ember crystal. It is in the Inventory.";
+export const CRACK_FOUND = "An ember crystal. It is in the Inventory. There’s a tiny sunset trapped in the point.";
 export const CRACK_OBSIDIAN = "An ember crystal and an obsidian shard. Both are in the Inventory; the shard is a rare camp find.";
 
 export const GAZE_TITLE = "Stargazing from the crater rim";
@@ -87,7 +87,7 @@ export const CAMP_SOUVENIR = "Souvenir: " + postcardFor("Mount Basquiat").souven
 
 export const INVENTORY_TITLE = "Inventory";
 export const INVENTORY_INTRO = "Keepsakes, postcards, seed packets, garden produce and camp finds, kept together.";
-export const INVENTORY_EMPTY = "Nothing collected yet. Find keepsakes at Jojo's Bazaar, or add produce and camp finds.";
+export const INVENTORY_EMPTY = "Nothing collected yet. Find keepsakes at Jojo's Bazaar, or add produce and camp finds. Plenty of room for whatever catches your eye.";
 export const INVENTORY_COUNT = "{name}, {count}";
 export const INVENTORY_OPEN = "Open your Inventory";
 export const KEEPSAKES_FOUND = "New in the Inventory: {items}.";
@@ -134,9 +134,9 @@ export const SCENE_WELL = "Stone well";
 export const SCENE_COTTAGE = "Cottage";
 export const SCENE_INSIDE = "Inside";
 export const SCENE_LABEL = "What to look at";
-export const FROM_WELL = "Drawn fresh from the stone well.";
+export const FROM_WELL = "Drawn fresh from the stone well. I said hello down there. Somebody with my voice said it back.";
 export const TEA_TITLE = "Tea at the cottage";
-export const TEA_INTRO = "Pop into the cottage for a cuppa between waterings.";
+export const TEA_INTRO = "Pop into the cottage for a cuppa between waterings. I’d like a kitchen exactly this size, with a window exactly there.";
 export const TEA_BUTTON = "Have a tea treat";
 export const TEA_TREATS: readonly string[] = [
   "A ginger biscuit and a cup of chamomile.",

@@ -19,7 +19,7 @@ export type TopicId = (typeof TOPIC_IDS)[number];
 
 type Topic = { label: string; posts: readonly string[]; clipping: string };
 
-/** Seven posts per topic so a feed never repeats a post inside a week. */
+/** Nine posts per topic so a feed never repeats a post inside a week. */
 export const TOPICS: Record<TopicId, Topic> = {
   tides: {
     label: "Tides",
@@ -32,6 +32,8 @@ export const TOPICS: Record<TopicId, Topic> = {
       "A chart of every rock pool, drawn by the harbour children.",
       "The tide left a perfect line of kelp along the steps.",
       "Neap tides this week. A good week for slow walks.",
+      "The jetty steps are back in view. Someone’s counted them in chalk.",
+      "A very small wave has claimed the bottom stair again.",
     ],
   },
   songs: {
@@ -45,6 +47,8 @@ export const TOPICS: Record<TopicId, Topic> = {
       "A lullaby from the far cove, shared with permission.",
       "The night market wants new songs for the lantern hour.",
       "A chorus that only makes sense when the wind is from the west.",
+      "Whoever practises flute above the market has finally nailed that high note.",
+      "The tune going round the harbour started as a kettle whistle.",
     ],
   },
   maps: {
@@ -58,6 +62,8 @@ export const TOPICS: Record<TopicId, Topic> = {
       "A map of every bench with a good view.",
       "Old harbour charts, scanned at the library and pinned up.",
       "A map of where the stars sit above each cove.",
+      "A cartographer has marked a particularly good sitting rock.",
+      "New map symbol proposed for “excellent view, terrible wind”.",
     ],
   },
   shells: {
@@ -71,6 +77,8 @@ export const TOPICS: Record<TopicId, Topic> = {
       "The museum drawer has room for three more shells.",
       "Tiny cowries washed up after the storm.",
       "A guide to the shells you should leave where they are.",
+      "The shell club has voted to accept interesting pebbles on Tuesdays.",
+      "Found a spiral so neat I suspect a tiny architect.",
     ],
   },
   markets: {
@@ -84,6 +92,8 @@ export const TOPICS: Record<TopicId, Topic> = {
       "Lantern makers are taking orders for the solstice.",
       "The fishmonger's chalkboard has a poem on it today.",
       "Market day moves to the pier if the wind behaves.",
+      "A stallholder is wrapping parcels in yesterday’s star charts.",
+      "The queue at the tea stand has developed its own book club.",
     ],
   },
   stars: {
@@ -97,6 +107,8 @@ export const TOPICS: Record<TopicId, Topic> = {
       "Venus is bright in the evening. People are pointing.",
       "A guide to finding the south pole star with two fingers.",
       "The lighthouse dims for an hour so everyone can see the sky.",
+      "Tonight’s unofficial constellation is The Bent Teaspoon.",
+      "Three observers drew the same patch of sky. We’ve got a kite, a pear and a boot.",
     ],
   },
   baking: {
@@ -110,6 +122,8 @@ export const TOPICS: Record<TopicId, Topic> = {
       "A pie with a pastry gull on top. It flew off the plate.",
       "Lemon cake for the ferry crew, because it was Tuesday.",
       "Ginger biscuits for the cold mornings, recipe below.",
+      "Someone brought a ruler to the biscuit swap. Things got serious.",
+      "The first tray vanished before the second tray cooled.",
     ],
   },
   lamps: {
@@ -123,6 +137,8 @@ export const TOPICS: Record<TopicId, Topic> = {
       "Paper lanterns drying on the line by the bakehouse.",
       "A lamp in every window on the hill path tonight.",
       "How to trim a wick so the flame stays calm.",
+      "A moth has taken up residence in the lighting shop window.",
+      "The lantern maker’s testing a shade the colour of plum skins.",
     ],
   },
 };

@@ -304,6 +304,7 @@ export const QUIET_STRETCH: Lines = [
   "One long, easy week of small mending and slow evenings.",
   "Ordinary days, stitched together: bread, weather, and a clean doorstep.",
   "A gentle stretch. Rain on Tuesday, sun on the rest, and the shelves in order.",
+  "If I pressed this week between two pages, I wonder what colour it would leave.",
 ];
 
 export function eventLine(planet: EventBody, family: AspectFamily, ownerId: string, date: string): string {
@@ -330,19 +331,21 @@ export const GOAL_NOTES: Lines = [
   "One more careful nudge toward the goal.",
   "The goal is a touch nearer than it was.",
   "A good day's work for the goal.",
+  "It’s starting to look like the thing in my head.",
+  "Hold it up to the light. See the difference?",
 ];
 
 export function goalNoteLine(ownerId: string, date: string): string {
   return GOAL_NOTES[rotatingIndex(`${ownerId}|goalnote`, date, GOAL_NOTES.length)] ?? GOAL_NOTES[0] ?? "";
 }
 
-/** Their thank-you when you did an island chore that day (src/tended.ts). Three per chore, rotated by date. */
-const TEND_NOTES: Record<TendKind, readonly [string, string, string]> = {
-  water: ["You watered my garden today. I saw.", "Someone filled the can at the well for me. The beds looked happier.", "The soil was dark and damp when I checked. That was you."],
-  stoke: ["You lit the camp fire. I sat by it a while.", "The fire on the mountain was going when I got there. Thank you.", "Somebody stoked the embers for me. Warm all the way down."],
+/** Their thank-you when you did an island chore that day (src/tended.ts). At least three per chore, rotated by date. */
+const TEND_NOTES: Record<TendKind, readonly [string, ...string[]]> = {
+  water: ["You watered my garden today. I saw.", "Someone filled the can at the well for me. The beds looked happier.", "The soil was dark and damp when I checked. That was you.", "The beds got their share of water today. Thank you for tending them."],
+  stoke: ["You lit the camp fire. I sat by it a while.", "The fire on the mountain was going when I got there. Thank you.", "Somebody stoked the embers for me. Warm all the way down.", "The camp smelled faintly of woodsmoke after you lit the fire."],
   crack: ["You opened the ember crack. I keep turning the find over in my hands.", "A new crystal from the crater, thanks to you.", "You checked the crack in the rock. It was worth it."],
   sell: ["You sold some of our goods at Pearl's stall. The jar is a little heavier.", "Pearl said you stopped by the stall. Business is good.", "A few more star-shards in the jar, thanks to your trip to the market."],
-  fish: ["You went fishing off the jetty for me. I could smell the sea on everything.", "A catch from Cherry Cove! I've already given it a name.", "You cast a line at the cove. Patient of you."],
+  fish: ["You went fishing off the jetty for me. I could smell the sea on everything.", "A catch from Cherry Cove! I've already given it a name.", "You cast a line at the cove. Patient of you.", "I wonder which ripples you watched at the jetty today."],
   shell: ["You found a shell at the cove. It's on the windowsill now.", "Sand in the shell means you found it today. I like that.", "A tide-pool shell, still cold. Thank you for looking."],
 };
 

@@ -766,7 +766,8 @@ function renderCove(root:HTMLElement,deps:ActivityDeps):()=>void{
             if(rare)Object.assign(data,landRare(data,day));
             else data.catches[fish]++;
             if(persist()){
-              feedback.textContent=rare?"Today’s rare catch! You landed "+aOrAn(rareToday(day))+". Pearl’s stall pays extra for it.":"You landed a "+fishing[fish]+"!";
+              feedback.textContent=rare?"Today’s rare catch! You landed "+aOrAn(rareToday(day))+". Pearl’s stall pays extra for it.":"You landed a "+fishing[fish]+"! Look at that flash of silver!";
+              if(rare) feedback.textContent += " Hold very still. I want to remember every colour.";
               announceTended("fish");
             }
             actions.replaceChildren(button("Fish again",retry));
