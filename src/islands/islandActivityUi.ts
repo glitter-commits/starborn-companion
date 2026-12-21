@@ -388,9 +388,28 @@ function renderInventory(root: HTMLElement, store: KeyValueStore, shards: (() =>
     const items = readInventory(store);
     const bazaar = loadBazaar(store);
     const shardCount = shards?.() ?? null;
+    const emblem = (kind: "star" | "coin"): SVGSVGElement => {
+      const node = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      node.setAttribute("viewBox", "0 0 24 24");
+      node.setAttribute("aria-hidden", "true");
+      node.classList.add("isl-inv-emblem", "isl-inv-emblem-" + kind);
+      const shape = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      shape.setAttribute("fill", "currentColor");
+      shape.setAttribute("d", kind === "star"
+        ? "M12 1.6l2.7 6.7 7.2.6-5.5 4.6 1.7 7-6.1-3.7-6.1 3.7 1.7-7L2.1 8.9l7.2-.6z"
+        : "M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm0 3.2a6.8 6.8 0 1 0 0 13.6 6.8 6.8 0 0 0 0-13.6zm0 2.2a4.6 4.6 0 1 1 0 9.2 4.6 4.6 0 0 1 0-9.2z");
+      node.append(shape);
+      return node;
+    };
+    const chip = (className: string, text: string, kind: "star" | "coin"): HTMLElement => {
+      const node = el("span", "isl-inv-chip " + className);
+      const words = el("span", "isl-inv-chip-words", text);
+      node.append(emblem(kind), words);
+      return node;
+    };
     chips.replaceChildren(
-      ...(shardCount === null ? [] : [el("span", "isl-inv-chip isl-inv-chip-shards", shardCount + (shardCount === 1 ? " Star Shard" : " Star Shards"))]),
-      ...(bazaar ? [el("span", "isl-inv-chip isl-inv-chip-coins", coinCount(bazaar) + (coinCount(bazaar) === 1 ? " island coin" : " island coins"))] : []),
+      ...(shardCount === null ? [] : [chip("isl-inv-chip-shards", shardCount + (shardCount === 1 ? " Star Shard" : " Star Shards"), "star")]),
+      ...(bazaar ? [chip("isl-inv-chip-coins", coinCount(bazaar) + (coinCount(bazaar) === 1 ? " island coin" : " island coins"), "coin")] : []),
     );
     const kinds = new Set(items.map((item) => item.kind));
     if (filter !== "all" && !kinds.has(filter)) filter = "all";
