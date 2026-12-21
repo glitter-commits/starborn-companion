@@ -400,8 +400,9 @@ body.game-on .home-facts {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: center;
   gap: 6px;
-  width: min(100%, 980px);
+  width: min(100%, 760px);
   margin: 8px auto 0;
 }
 
@@ -568,8 +569,8 @@ body.game-on .home-facts {
 }
 
 .wardrobe-tabs {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 4px;
   margin-bottom: 10px;
   padding: 4px;
@@ -579,8 +580,13 @@ body.game-on .home-facts {
 }
 
 .wardrobe-tab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
   min-height: 40px;
-  padding: 6px 10px;
+  padding: 6px 4px;
   border: 0;
   border-radius: 9px;
   background: transparent;
@@ -588,6 +594,8 @@ body.game-on .home-facts {
   font: inherit;
   font-size: 13px;
   font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
   cursor: pointer;
 }
 
@@ -662,6 +670,7 @@ body.game-on:has(#islandsTab[aria-pressed="true"]) .phone-dock-pill {
 }
 
 @media (max-width: 700px) {
+  .wardrobe-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .wardrobe-layout { grid-template-columns: minmax(0, 1fr); }
   .wardrobe-preview { min-height: 0; padding: 4px; }
   .wardrobe-preview .outfit-preview-img,
@@ -831,4 +840,49 @@ body.game-on .home-nav .home-tabs #islandsTab::before {
     min-height: 88px;
     max-height: 88px;
   }
+}
+
+/* Centre the wardrobe choices, the dock labels, and the modal controls that were hugging the left of a wide bar. */
+.wardrobe-preview .outfit-preview,
+.wardrobe-preview figcaption {
+  text-align: center;
+  justify-items: center;
+}
+.wardrobe-panels .shade-caption,
+.wardrobe-panels .shade-group > .hint,
+.wardrobe-panels .source-hint,
+.wardrobe-panels .source-note {
+  display: block;
+  text-align: center;
+}
+.wardrobe-panels .shade-row,
+.wardrobe-panels .charm-row,
+.wardrobe-panels .charm-all-row {
+  justify-content: center;
+}
+.wardrobe-panels .mode-choice {
+  text-align: center;
+}
+.wardrobe-panels .pilot-group .mode-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.wardrobe-panels .pilot-group .mode-choice {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+@media (min-width: 700px) {
+  .wardrobe-panels .pilot-group .mode-row { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.game-modal-body .wheel { display: grid; justify-items: center; }
+.game-modal-body .wheel svg { margin-inline: auto; }
+.game-modal-body .daybar { justify-content: center; }
+body.game-on .home-nav .home-tabs .button,
+body.game-on .home-nav summary.shade-title,
+body.game-on .game-dock-btn {
+  text-align: center;
+  align-items: center;
+  justify-content: center;
 }

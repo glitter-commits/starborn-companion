@@ -143,7 +143,10 @@
 .isl-inv-head .hint { margin: 2px 0 0; }
 .isl-inv-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .isl-inv-chip { padding: 5px 10px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.1); background: rgba(255, 255, 255, 0.05); font-size: 12px; font-weight: 600; color: #f6e7c2; }
-.isl-inv-filters { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+.isl-inv-filters { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+.isl-bag-dialog .isl-inv-filters { justify-content: center; overflow-x: visible; }
+.isl-bag-dialog .isl-inv-name { text-align: center; }
+.isl-bag-dialog .isl-inv-detail-art .isl-inv-mark { margin-inline: auto; }
 .isl-inv-pill { flex: 0 0 auto; min-height: 36px; padding: 6px 14px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.1); background: rgba(255, 255, 255, 0.04); color: #c9b9d9; font-size: 13px; white-space: nowrap; }
 .isl-inv-pill[aria-pressed="true"] { border-color: rgba(244, 198, 104, 0.6); background: rgba(244, 198, 104, 0.14); color: var(--gold); font-weight: 600; }
 .isl-inv-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
