@@ -513,3 +513,10 @@ Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.de
 - New `.github/workflows/ios-app.yml` ("Build iPhone app"): manual run builds, signs (cloud signing via an App Store Connect API key) and uploads to TestFlight; PRs touching `ios/` get one unsigned compile check. Needs secrets APPLE_TEAM_ID, APPLE_API_KEY_ID, APPLE_API_ISSUER_ID, APPLE_API_KEY_P8 (none set yet).
 - Ruby still has to join the Apple Developer Program and do the steps in docs/IOS-RELEASE.md. Privacy page and call notices now say iPhones use Apple's speech service.
 - Not tried on a real iPhone yet: the call mic plugin on iOS, safe areas, and the 3D walks in WKWebView.
+
+
+### 21/12/2026 · The pocket observatory · editorial draft
+- Review https://github.com/glitter-commits/starborn-companion/compare/main...codex/pocket-observatory-copy
+- docs/pocket-observatory.md adds 267 distinct lines across 200 cues, including paired natal lines and future postcards.
+- All held for review. No runtime changes or new rewards. Exact duplicates checked. Vitest not run for prose.
+- Next verify each cue against its picker before integration.
