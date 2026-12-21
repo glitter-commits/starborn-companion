@@ -532,3 +532,10 @@ Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.de
 - Where: src/islands/trailProps.ts, trailDressing.ts, shoreWalk.ts, coveWalk.ts, campWalk.ts; public/models/trails/; public/models/CREDITS.md.
 - Tested: npm test 1,126 passed; npm run build green. Headless walks: no console errors, and the frame rate matched the same scene without these files. Not checked on a real phone.
 - Next: Ruby's go. No merge and no deploy.
+
+### 21/12/2026 · Cursor · Bamboo grove and timber windmill in the walks
+- PR: https://github.com/glitter-commits/starborn-companion/pull/195
+- Changed: Sagano bamboo grove behind Prosperity Gardens, and the timber windmill on the back of Jojo's Bazaar with its Take 001 sail clip. Both were Draco-compressed under the 650 KB scene cap (WebP kept). CC-BY-4.0 credits on the island cards and in public/models/CREDITS.md.
+- Where: src/islands/sceneLandmarks.ts, shoreWalk.ts, islandActivityCopy.ts, islandActivityUi.ts, src/room/gltfParts.ts; public/models/trails/sagano-bamboo-forest.glb, public/models/bazaar/windmill-timber-house.glb.
+- Tested: npm test 1,132 passed; npm run build green. Headless Chromium, dark theme, twilight: no console errors on desktop or 360px. Shots: docs/screenshots/environment-landmarks/.
+- Next: Ruby's go. No merge and no deploy.

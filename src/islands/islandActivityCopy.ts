@@ -148,8 +148,9 @@ export const TEA_TREATS: readonly string[] = [
 ];
 export const EMPTY_BED = "Little mushrooms keep the empty bed company until you plant.";
 /** CC BY 4.0 needs the artist named; the full list is in public/models/CREDITS.md. */
-export const CREDIT_GARDEN = "Meadow by nico_hartl, mushrooms by QumoDone, well by Pigcraft, cottage by Jungle Jim, cake by charalamboscharalambous8 (CC BY 4.0). Biscuits by Bagel, cottage inside by dasy444.";
+export const CREDIT_GARDEN = "Meadow by nico_hartl, mushrooms by QumoDone, well by Pigcraft, cottage by Jungle Jim, cake by charalamboscharalambous8 (CC BY 4.0). Biscuits by Bagel, cottage inside by dasy444. Bamboo grove by Asadawut.Kaewma (CC BY 4.0).";
 export const CREDIT_CAMP = "Crystals by sofyamakingart, night sky by Jungle Jim (CC BY 4.0).";
+export const CREDIT_BAZAAR = "Village buildings by jeebs. Timber windmill house by XiaolingPan (Célinepan). CC BY 4.0.";
 
 export const CLASSIC_VIEW = "Classic view (no 3D)";
 
@@ -163,7 +164,7 @@ export const ISLAND_ACTIVITY_COPY: readonly string[] = [
   GARDEN_POSTCARD, GARDEN_SOUVENIR, CAMP_POSTCARD, CAMP_SOUVENIR,
   FIRE_TITLE, FIRE_STOKE, FIRE_LIT, FIRE_UNLIT, FIRE_FIRST, TOAST_TITLE, TOAST_START, TOAST_PULL, ...Object.values(TOAST_LINES), TOAST_TALLY,
   CRACK_TITLE, CRACK_OPEN, CRACK_READY, CRACK_LATER, CRACK_WAIT, CRACK_FOUND, CRACK_OBSIDIAN, GAZE_TITLE, GAZE_MOON, GAZE_RETRO, GAZE_NO_RETRO,
-  PEEK_ALT_GARDEN, PEEK_ALT_CAMP, PEEK_ALT_BACKDROP, PEEK_ALT_CRYSTALS, SCENE_MEADOW, SCENE_WELL, SCENE_COTTAGE, SCENE_INSIDE, SCENE_LABEL, FROM_WELL, TEA_TITLE, TEA_INTRO, TEA_BUTTON, ...TEA_TREATS, EMPTY_BED, CREDIT_GARDEN, CREDIT_CAMP, INVENTORY_TITLE, INVENTORY_INTRO, INVENTORY_EMPTY, INVENTORY_COUNT, INVENTORY_OPEN, KEEPSAKES_FOUND,
+  PEEK_ALT_GARDEN, PEEK_ALT_CAMP, PEEK_ALT_BACKDROP, PEEK_ALT_CRYSTALS, SCENE_MEADOW, SCENE_WELL, SCENE_COTTAGE, SCENE_INSIDE, SCENE_LABEL, FROM_WELL, TEA_TITLE, TEA_INTRO, TEA_BUTTON, ...TEA_TREATS, EMPTY_BED, CREDIT_GARDEN, CREDIT_CAMP, CREDIT_BAZAAR, INVENTORY_TITLE, INVENTORY_INTRO, INVENTORY_EMPTY, INVENTORY_COUNT, INVENTORY_OPEN, KEEPSAKES_FOUND,
   ...BAZAAR_COPY,
   CLASSIC_VIEW,
 ];
