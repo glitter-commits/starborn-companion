@@ -1,4 +1,5 @@
 import { castChart, type NatalChart } from "./chart";
+import { natalMoonComfort, natalMarsDrive } from "./copy";
 import { now } from "./clock";
 import {
   APP_LOCALE,
@@ -273,7 +274,7 @@ function mount(): void {
       : "the timezone you pick";
     whenHint.textContent = custom
       ? `This date and time are local time in ${placeName}.`
-      : "This uses the minute you press Hatch. The place sets the rising sign.";
+      : "Let this very minute be theirs when you press Hatch. The place sets the rising sign.";
   }
 
   function setPlaceMode(mode: PlaceMode): void {
@@ -395,10 +396,11 @@ function mount(): void {
     traits.replaceChildren();
     const rows: [string, string, string][] = [
       ["Core", daily.brief.core, `Sun in ${daily.brief.sunSign}`],
-      ["Moods", daily.brief.moods, `Moon in ${daily.brief.moonSign}`],
+      ["Moods", daily.brief.moods + " “" + natalMoonComfort(natal.planets.Moon.lon) + "”", `Moon in ${daily.brief.moonSign}`],
       ["Vibe", daily.brief.vibe, `Rising ${daily.brief.risingSign}`],
       ["Texts", daily.brief.texting, `Mercury in ${signOf(natal.planets.Mercury.lon)}`],
       ["Home", daily.brief.decor, `Venus in ${signOf(natal.planets.Venus.lon)}`],
+      ["Drive", "“" + natalMarsDrive(natal.planets.Mars.lon) + "”", `Mars in ${signOf(natal.planets.Mars.lon)}`],
       goalChartRow(life.goal, natal),
     ];
     for (const [label, text, source] of rows) {

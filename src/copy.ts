@@ -236,3 +236,35 @@ export function dayPhrase(longitude: number, variant = 0): string {
 export function helloFor(mercuryLongitude: number): string {
   return HELLO[elementOf(mercuryLongitude)];
 }
+
+/** First-person natal asides, ordered by tropical zodiac sign. */
+const NATAL_MOON_COMFORT = [
+  "Give me five minutes outside and something to race.",
+  "Could we have the same tea as last time? In the big cup?",
+  "Tell me something oddly specific. I love oddly specific.",
+  "I’m making a nest. Pass the other cushion.",
+  "Sit where you can see me. I’m about to do the good bit.",
+  "I feel better now the little jars are all facing forwards.",
+  "Stay for tea? Everything tastes nicer with two cups on the table.",
+  "Can we sit here without talking for a minute?",
+  "I need a long view. Can we find a hill?",
+  "I like knowing where tomorrow’s socks are.",
+  "I need a little space to follow a very peculiar idea.",
+  "Put the soft song on. The one that sounds like rain."
+] as const satisfies SignTable;
+const NATAL_MARS_DRIVE = [
+  "I’ll start with the bit that gets my hands moving.",
+  "One good, solid piece. Then another.",
+  "I’ve got two ideas. I’ll try the quicker one first.",
+  "I know who I want to share this with. That helps.",
+  "Let’s practise the flourish as well.",
+  "I can fix this corner while I think about the rest.",
+  "I’m going to lay both versions out side by side.",
+  "I want to know why that bit keeps sticking.",
+  "I’ve picked a landmark. We can work out the path as we go.",
+  "I’ll do the fiddly bit while my hands are steady.",
+  "What happens if we start in the middle?",
+  "I can picture the ending. I’ll sketch it before it swims away."
+] as const satisfies SignTable;
+export function natalMoonComfort(longitude: number): string { return NATAL_MOON_COMFORT[signIndex(longitude)]!; }
+export function natalMarsDrive(longitude: number): string { return NATAL_MARS_DRIVE[signIndex(longitude)]!; }

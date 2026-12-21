@@ -34,15 +34,15 @@ describe("Tonight's sky wording", () => {
     const line = tonightsSky(sky(255, 257));
     expect(line.event).toBe("new");
     expect(line.moon).toBe("New Moon.");
-    expect(line.note).toBe("A dark, quiet sky, good for starting something small.");
-    expect(line.summary).toBe("Tonight's sky. New Moon. It's Sagittarius season. A dark, quiet sky, good for starting something small.");
+    expect(line.note).toBe("I drew a circle round the dark part of the sky. That’s where we begin.");
+    expect(line.summary).toBe("Tonight's sky. New Moon. It's Sagittarius season. I drew a circle round the dark part of the sky. That’s where we begin.");
   });
 
   it("adds a warm note on a Full Moon night", () => {
     const line = tonightsSky(sky(255, 75));
     expect(line.event).toBe("full");
     expect(line.moon).toBe("Full Moon.");
-    expect(line.note).toBe("A bright, full sky, good for slow walks and looking up.");
+    expect(line.note).toBe("The moonlight’s drawn a second window on the floor.");
   });
 
   it("names every phase with the word Moon exactly once", () => {

@@ -242,7 +242,7 @@ describe("island cards", () => {
     localStorage.setItem(CAMP_KEY, JSON.stringify({ ...emptyCamp(), stokedDay: "2026-01-01", pendingCrack: "2026-01-01" }));
     const side = tap(0);
     side.querySelector(".isl-crack button").click();
-    expect(side.querySelector(".isl-crack .isl-act-caption").textContent).toBe("An ember crystal. It is in the Inventory.");
+    expect(side.querySelector(".isl-crack .isl-act-caption").textContent).toBe("An ember crystal. It is in the Inventory. There’s a tiny sunset trapped in the point.");
     expect([...side.querySelectorAll(".isl-inv-item")].map((n) => n.dataset.item)).toContain("ember-crystal");
     localStorage.clear();
   });

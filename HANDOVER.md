@@ -520,6 +520,12 @@ Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.de
 - All held for review. No runtime changes or new rewards. Exact duplicates checked. Vitest not run for prose.
 - Next verify each cue against its picker before integration.
 
+### 21/12/2026 · Pocket observatory · live content wave 1
+- Review https://github.com/glitter-commits/starborn-companion/compare/main...codex/pocket-observatory-live
+- Wired or adapted 96 draft lines into the natal chart, daily astrology, StarNet feed and calls, diary, island activities, Cherry Cove, shopkeepers, sky and backup guidance.
+- Added targeted picker tests; production build and bundle check pass. No save schema changes, new APIs or new rewards.
+- Remaining 171 draft lines held for safe triggers and future content. No physical Android device test.
+
 ### 21/12/2026 · Cursor · Night forest props and a shore rowboat (PR 191)
 - PR: https://github.com/glitter-commits/starborn-companion/pull/191
 - Changed: eight KayKit pieces (3 trees, 3 bushes, 2 grass tufts) recolored for the night palette, plus the rowboat only from the sea pack. Draco + KTX2, 29 KB and 46 KB, licences beside them in public/models/trails/. Placed off the walkable footing on all four walks; grass is instanced. Paths, stops and Starling models are unchanged.
