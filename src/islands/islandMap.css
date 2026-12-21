@@ -447,12 +447,29 @@ button.isl-preview-btn { padding:0; background:none; border:0; cursor:zoom-in }
   font-size: 11px;
 }
 .isl-bag-dialog .isl-inv-icon { width: 48px; height: 48px; }
-.isl-bag-dialog .isl-inv-rarity { position: absolute; left: 6px; top: 6px; }
+.isl-bag-dialog .isl-inv-card { position: relative; }
+.isl-bag-dialog .isl-inv-card > .isl-inv-rarity {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  z-index: 1;
+  padding: 1px 0;
+}
+.isl-bag-dialog .isl-inv-detail .isl-inv-rarity {
+  position: static;
+  display: inline-block;
+  margin: 0 0 6px;
+  padding: 3px 8px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+}
 .isl-bag-dialog .isl-inv-detail {
   align-items: flex-start;
   gap: 12px;
-  border-color: rgba(236, 196, 114, 0.45);
-  background: #1c1228;
+  border-color: #c6a15a;
+  opacity: 1;
+  background: #241833;
+  background-image: none;
 }
 .isl-bag-dialog .isl-inv-detail-art {
   width: 84px;
@@ -475,12 +492,13 @@ button.isl-preview-btn { padding:0; background:none; border:0; cursor:zoom-in }
   .isl-bag-dialog .isl-inventory > .hint { grid-area: grid; }
   .isl-bag-dialog .isl-inv-detail {
     grid-area: detail;
-    position: sticky;
-    top: 0;
+    position: static;
+    top: auto;
     bottom: auto;
     margin: 0;
     flex-direction: column;
     align-items: stretch;
+    background: #241833;
   }
   .isl-bag-dialog .isl-inv-detail-art { width: 100%; height: 140px; }
 }
@@ -488,5 +506,46 @@ button.isl-preview-btn { padding:0; background:none; border:0; cursor:zoom-in }
   .isl-bag-dialog .isl-inv-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .isl-bag-dialog .isl-inv-card,
   .isl-bag-dialog .isl-inv-empty { aspect-ratio: auto; min-height: 108px; }
-  .isl-bag-dialog .isl-inv-icon { width: 40px; height: 40px; }
+  .isl-bag-dialog .isl-inv-icon,
+  .isl-bag-dialog .isl-inv-mark { width: 44px; height: 44px; }
 }
+
+/* Solid bag. The inspector follows the slots in normal flow, so it never sits on top of them. */
+.isl-bag-dialog {
+  overflow: auto;
+  opacity: 1;
+  background: #160e22;
+  background-image: linear-gradient(180deg, #261538, #120a1c);
+}
+.isl-bag-dialog .isl-inv-detail {
+  position: static;
+  top: auto;
+  bottom: auto;
+  margin: 10px 0 0;
+  opacity: 1;
+  background: #241833;
+  box-shadow: none;
+}
+.isl-inv-mark {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  color: #ecc472;
+}
+.isl-inv-glyph { width: 70%; height: 70%; display: block; }
+.isl-inv-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.isl-bag-dialog .isl-inv-detail-art {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  padding: 8px;
+}
+.isl-bag-dialog .isl-inv-detail-art .isl-inv-mark { width: 72px; height: 72px; }

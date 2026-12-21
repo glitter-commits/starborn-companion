@@ -110,7 +110,7 @@ export function enhanceWardrobe(picker: HTMLElement): void {
   const close = document.createElement("button");
   close.type = "button";
   close.className = "wardrobe-close";
-  close.textContent = "Close";
+  close.textContent = "×";
   close.setAttribute("aria-label", "Close Dress them");
   close.addEventListener("click", () => {
     if (picker instanceof HTMLDetailsElement) picker.open = false;

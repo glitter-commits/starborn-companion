@@ -6,6 +6,7 @@
 import { coveComplete, coveKey, coveLine, landRare, rareToday, rareWaiting, readCove, shells, fishing, stops as coveStops } from "./cove";
 import type { KeyValueStore } from "../storage";
 import { CAMP_MODEL, CRATER_SKY, CRYSTAL_MODEL, FLAME, FLAME_MATERIALS, TOAST_MS, VOLCANO_ART, campSky, crackReady, loadCamp, openCrack, recordToast, saveCamp, stoke, stokedTonight, toastResult } from "./camp";
+import { itemGlyph } from "./itemGlyph";
 import { INVENTORY_FILTERS, grantKeepsakes, inventoryDetail, inventoryItems, loadInventory, saveInventory, type InventoryItem, type InventoryKind } from "./inventory";
 import { OPEN_INVENTORY_EVENT, watchFinds, type InventoryRequest } from "./pickupPing";
 import { islandFor } from "./islandConfig";
@@ -370,15 +371,18 @@ function renderInventory(root: HTMLElement, store: KeyValueStore, shards: (() =>
   let picked: string | null = null;
   const icon = (item: InventoryItem, cls: string): HTMLElement => {
     if (item.kind === "postcard") return postcardArt(item.id, item.name, cls);
-    if (!item.icon) return el("span", cls + " isl-inv-gem");
-    const img = el("img", cls);
+    const mark = el("span", cls + " isl-inv-mark");
+    mark.append(itemGlyph(item));
+    if (!item.icon) return mark;
+    const img = el("img", "isl-inv-photo");
     img.src = "./" + item.icon;
     img.alt = "";
-    img.width = 56;
-    img.height = 56;
-    img.loading = "lazy";
-    img.decoding = "async";
-    return img;
+    img.width = 64;
+    img.height = 64;
+    img.decoding = "sync";
+    img.addEventListener("error", () => img.remove(), { once: true });
+    mark.append(img);
+    return mark;
   };
   const draw = (): void => {
     const items = readInventory(store);

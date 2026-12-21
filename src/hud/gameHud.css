@@ -188,9 +188,12 @@ body.game-on .home-nav #islandsTab::before {
 }
 
 body.game-on .home-nav .home-tabs #inventoryTab,
-body.game-on .home-nav .home-tabs #islandsTab {
+body.game-on .home-nav .home-tabs #islandsTab,
+body.game-on .home-nav .home-tabs:has(.pic-btn) #islandsTab {
   flex-direction: column;
-  overflow: hidden;
+  grid-column: auto;
+  width: auto;
+  overflow: visible;
   white-space: normal;
 }
 
@@ -456,11 +459,12 @@ body.game-on .home-facts {
   max-height: min(86vh, 760px);
   overflow: auto;
   padding: 14px;
-  border: 1px solid rgba(236, 196, 114, 0.7);
+  border: 1px solid #ecc472;
   border-radius: 20px;
-  background: #1a1028;
-  background: linear-gradient(180deg, #2c1a42, #120a1c);
-  color: #f6e7c2;
+  opacity: 1;
+  background-color: #1a1028;
+  background-image: linear-gradient(180deg, #2a1840 0%, #140c1e 100%);
+  color: #f8effa;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 236, 200, 0.28);
 }
 
@@ -468,15 +472,18 @@ body.game-on .home-facts {
 
 .wardrobe-head,
 .game-modal-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  column-gap: 12px;
+  row-gap: 4px;
   margin-bottom: 10px;
 }
 
 .wardrobe-head h2,
 .game-modal-head h2 {
+  grid-column: 1;
+  grid-row: 1;
   margin: 0;
   font-family: Cinzel, Georgia, serif;
   font-size: 26px;
@@ -484,18 +491,25 @@ body.game-on .home-facts {
   color: #ffe6b0;
 }
 
-.wardrobe-head .hint { margin: 4px 0 0; color: #cdbcdc; }
+.wardrobe-head .hint { grid-column: 1 / -1; grid-row: 2; margin: 0; color: #e6d7f2; }
 
 .wardrobe-close,
 .game-modal-close {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: end;
+  width: 44px;
+  height: 44px;
   min-height: 44px;
-  padding: 0 14px;
-  border-radius: 999px;
+  padding: 0;
+  border-radius: 50%;
   border: 1px solid #ecc472;
-  background: transparent;
+  background: #1a1028;
   color: #ffe6b0;
   font: inherit;
+  font-size: 22px;
   font-weight: 700;
+  line-height: 1;
   cursor: pointer;
 }
 
@@ -618,8 +632,8 @@ body.game-on:has(#islandsTab[aria-pressed="true"]) .phone-dock-pill {
 }
 
 @keyframes game-pop {
-  from { opacity: 0; transform: translateY(8px) scale(0.98); }
-  to { opacity: 1; transform: none; }
+  from { transform: translateY(8px) scale(0.98); }
+  to { transform: none; }
 }
 
 @media (max-width: 700px) {
@@ -634,15 +648,6 @@ body.game-on:has(#islandsTab[aria-pressed="true"]) .phone-dock-pill {
   body.game-on .home-stage,
   body.game-on .home-stage[data-pilot="true"] { max-height: 40vh; }
   body.game-on .home-nav { gap: 6px; padding: 6px; }
-  body.game-on .home-nav .home-tabs .button,
-  body.game-on .home-nav .side-extra .hub-pic,
-  body.game-on .home-nav .side-extra .islands-teaser,
-  body.game-on .home-nav summary.shade-title,
-  body.game-on .game-dock-btn {
-    min-height: 52px;
-    flex-basis: 60px;
-    padding: 4px 2px;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -650,4 +655,111 @@ body.game-on:has(#islandsTab[aria-pressed="true"]) .phone-dock-pill {
   dialog.game-modal[open] .game-modal-sheet { animation: none; }
   body.game-on .home-nav .button:active,
   body.game-on .game-dock-btn:active { transform: none; }
+}
+
+/* One Islands control. The portal card and the Islands tab did the same job. */
+body.game-on:has(#companion:not([hidden])) .islands-teaser { display: none; }
+
+body.game-on .home-nav #islandsTab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+body.game-on .home-nav #islandsTab::before {
+  content: "";
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  background-color: #ecc472;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' d='M12 2l2 6h6l-5 4 2 7-5-3-5 3 2-7-5-4h6z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' d='M12 2l2 6h6l-5 4 2 7-5-3-5 3 2-7-5-4h6z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* The tab row, the dress control and the extra actions share one bar. */
+body.game-on .home-nav .home-tabs,
+body.game-on .home-nav .side-extra,
+body.game-on .home-nav .side-picker,
+body.game-on .home-nav .game-dock-extra {
+  display: contents;
+}
+
+body.game-on .home-nav .home-tabs .button,
+body.game-on .home-nav .shade-picker:not([open]),
+body.game-on .home-nav summary.shade-title,
+body.game-on .game-dock-btn {
+  box-sizing: border-box;
+  width: auto;
+  min-width: 0;
+  max-width: none;
+  height: 76px;
+  min-height: 76px;
+  max-height: 76px;
+  margin: 0;
+}
+
+@media (min-width: 900px) {
+  body.game-on:has(#main:not([hidden]) #companion:not([hidden])) > .home-nav {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    align-items: stretch;
+  }
+  body.game-on .home-nav-sky { grid-column: 1 / -1; }
+}
+
+@media (max-width: 899px) {
+  body.game-on:has(#main:not([hidden]) #companion:not([hidden])) > .home-nav {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 6px;
+  }
+  body.game-on .home-nav-sky { grid-column: 1 / -1; }
+  body.game-on .home-nav .home-tabs .button,
+  body.game-on .home-nav .shade-picker:not([open]),
+  body.game-on .home-nav summary.shade-title,
+  body.game-on .game-dock-btn {
+    width: 100%;
+    height: 72px;
+    min-height: 72px;
+    max-height: 72px;
+  }
+}
+
+/* Equal tiles: the picture buttons were keeping a 44px icon that pushed "Inventory" through the frame. */
+body.game-on:has(#companion:not([hidden])) .home-nav .home-tabs .button,
+body.game-on:has(#companion:not([hidden])) .home-nav .shade-picker:not([open]),
+body.game-on:has(#companion:not([hidden])) .home-nav .game-dock-btn {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: none;
+  overflow: visible;
+  font-size: 11px;
+  line-height: 1.15;
+}
+body.game-on:has(#companion:not([hidden])) .home-nav .shade-picker:not([open]) > summary {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  font-size: 0;
+  overflow: hidden;
+}
+body.game-on .home-nav .home-tabs .button .pic-art,
+body.game-on .home-nav .home-tabs #inventoryTab .pic-art,
+body.game-on .home-nav .game-dock-btn svg,
+body.game-on .home-nav summary.shade-title::before {
+  width: 22px;
+  height: 22px;
+  flex: 0 0 22px;
+}
+body.game-on .home-nav .home-tabs #islandsTab::before {
+  content: "";
+  width: 22px;
+  height: 22px;
+  flex: 0 0 22px;
+  background-image: none;
+  background-color: #ecc472;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' d='M12 2l2.4 6.6H22l-5.4 4.2 2 6.6L12 16.2 5.4 19.4l2-6.6L2 8.6h7.6z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' d='M12 2l2.4 6.6H22l-5.4 4.2 2 6.6L12 16.2 5.4 19.4l2-6.6L2 8.6h7.6z'/%3E%3C/svg%3E") center / contain no-repeat;
 }
