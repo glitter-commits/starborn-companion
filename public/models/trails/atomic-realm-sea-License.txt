@@ -1,0 +1,15 @@
+Low poly Sea Assets
+Atomic Realm Assets Factory
+Itch: https://atomicrealm.itch.io
+Site: https://atomicrealm.com
+
+Transcribed from the pack's licence card:
+
+You can use the assets in commercial and non-commercial projects.
+You can edit assets and use them in commercial and non-commercial projects.
+You can't repackage, resell or redistribute the assets
+(no matter how much they are modified).
+
+Starborn ships only the rowboat (rowboat.glb), recolored and compressed for the app.
+It is part of the app, not a copy of the pack you can take and resell.
+The galleons from the same pack are not included.

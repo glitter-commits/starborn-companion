@@ -19,18 +19,25 @@ function nearest(spots:number[][],x:number,z:number){
   return best;
 }
 
+/** Outdoor footing for the garden and the bazaar. The same limits the walk uses before anyone steps inside. */
+export function shoreOpen(kind:ShoreWalk,x:number,z:number){
+  const garden=kind==="garden";
+  const spots=garden?beds:stalls;
+  if(Math.abs(x)>4.18 || z>3.65 || z<(garden?-4:-3.65)) return false;
+  if(!garden && Math.abs(x)<1.22 && Math.abs(Math.abs(z)-1.6)>.57) return false;
+  return !spots.some(([sx,sz],i)=>{
+    const half=garden?gardenBlock(i):{x:1.01,z:.81};
+    return Math.abs(x-sx)<half.x && Math.abs(z-sz)<half.z;
+  });
+}
+
 export function shorePath(kind:ShoreWalk) {
   let inside=false;
   const garden=kind==="garden";
   const spots=garden?beds:stalls;
   function allowed(x:number,z:number) {
     if(inside) return Math.abs(x)<2.14 && z<2.2 && z>-1.65 && !(Math.abs(x)<.96 && z<-.34);
-    if(Math.abs(x)>4.18 || z>3.65 || z<(garden?-4:-3.65)) return false;
-    if(!garden && Math.abs(x)<1.22 && Math.abs(Math.abs(z)-1.6)>.57) return false;
-    return !spots.some(([sx,sz],i)=>{
-      const half=garden?gardenBlock(i):{x:1.01,z:.81};
-      return Math.abs(x-sx)<half.x && Math.abs(z-sz)<half.z;
-    });
+    return shoreOpen(kind,x,z);
   }
   return {
     start:{x:garden?0:-1.65,z:3.25},

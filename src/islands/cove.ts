@@ -89,12 +89,16 @@ export function readCove(store:KeyValueStore):CoveSave|null{
     return {...data,shells:[...new Set<number>(data.shells)],rare};
   }catch{return null;}
 }
+/** Outdoor beach and jetty footing. The same limits the walk uses before anyone steps inside. */
+export function coveOpen(x:number,z:number){
+  if(z>1.82)return Math.abs(x)<.78&&z<5.81;
+  return Math.abs(x)<4.28&&z>-3.5&&!(x>.68&&x<3.6&&z< -2.25)&&Math.hypot(x+3.15,z+2.9)>.65;
+}
 export function covePath(){
   let inside=false;
   function pass(x:number,z:number){
     if(inside)return Math.abs(x)<2.18&&z<2.16&&z>-1.7&&!(Math.abs(x)<.95&&z<-.5);
-    if(z>1.82)return Math.abs(x)<.78&&z<5.81;
-    return Math.abs(x)<4.28&&z>-3.5&&!(x>.68&&x<3.6&&z< -2.25)&&Math.hypot(x+3.15,z+2.9)>.65;
+    return coveOpen(x,z);
   }
   return {
     start:{x:0,z:0},

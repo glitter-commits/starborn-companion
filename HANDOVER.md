@@ -1,6 +1,6 @@
 > **Any AI (Claude, GPT, Codex, Copilot, Gemini): read this file first, and update it at the end of your work.** Never put secret values here (token names only).
 
-# Starborn handover (updated 20/12/2026)
+# Starborn handover (updated 21/12/2026)
 
 Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.dev (Cloudflare Pages builds main by itself after every merge).
 
@@ -513,3 +513,9 @@ Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.de
 - New `.github/workflows/ios-app.yml` ("Build iPhone app"): manual run builds, signs (cloud signing via an App Store Connect API key) and uploads to TestFlight; PRs touching `ios/` get one unsigned compile check. Needs secrets APPLE_TEAM_ID, APPLE_API_KEY_ID, APPLE_API_ISSUER_ID, APPLE_API_KEY_P8 (none set yet).
 - Ruby still has to join the Apple Developer Program and do the steps in docs/IOS-RELEASE.md. Privacy page and call notices now say iPhones use Apple's speech service.
 - Not tried on a real iPhone yet: the call mic plugin on iOS, safe areas, and the 3D walks in WKWebView.
+
+### 21/12/2026 · Cursor · Night forest props and a shore rowboat (PR below)
+- Changed: eight KayKit pieces (3 trees, 3 bushes, 2 grass tufts) recolored for the night palette, plus the rowboat only from the sea pack. Draco + KTX2, 29 KB and 46 KB, licences beside them in public/models/trails/. Placed off the walkable footing on all four walks; grass is instanced. Paths, stops and Starling models are unchanged.
+- Where: src/islands/trailProps.ts, trailDressing.ts, shoreWalk.ts, coveWalk.ts, campWalk.ts; public/models/trails/; public/models/CREDITS.md.
+- Tested: npm test 1,126 passed; npm run build green. Headless walks: no console errors, and the frame rate matched the same scene without these files. Not checked on a real phone.
+- Next: Ruby's go. No merge and no deploy.

@@ -2,6 +2,8 @@ import * as T from "three";
 import { wearableSprite } from "../room/spriteArt";
 import { robedSprite } from "./robes";
 import { loadPart } from "../room/gltfParts";
+import { placeRowboat, placeTrailProps } from "./trailDressing";
+import { NATURE_MODEL, ROWBOAT_MODEL } from "./trailProps";
 import { COTTAGE_MODEL } from "./garden";
 import { runWalk } from "./runWalk";
 import { stops,covePath } from "./cove";
@@ -124,6 +126,13 @@ export async function openCove(root:HTMLElement,look:{moon:number;sun:number;rob
     path.setInside(on);room.visible=on;beach.visible=cottage.visible=!on;
   }
   inside(false);
+  let open=true;
+  // Forest tufts on the sand, and a rowboat moored beside the jetty (trailProps.ts). Neither sits on the walk.
+  void Promise.all([loadPart("./"+NATURE_MODEL), loadPart("./"+ROWBOAT_MODEL)]).then(([nature, boat])=>{
+    if(!open) return;
+    placeTrailProps(beach, nature, "cove");
+    placeRowboat(beach, boat);
+  }).catch(()=>{});
   return runWalk(root,scene,land,art,{
     ...path,title:"Cherry Cove",home:"Back to beach",reset:()=>inside(false),
     distance:()=>path.indoors()?1:1.36,
@@ -136,6 +145,7 @@ export async function openCove(root:HTMLElement,look:{moon:number;sun:number;rob
       return true;
     },
     interact,
+    dispose:()=>{ open=false; },
     animate(t,motion){
       if(!motion||path.indoors())return;
       waves.uniforms.time.value=(t*.001)%628.3;

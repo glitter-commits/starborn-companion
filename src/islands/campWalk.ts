@@ -1,5 +1,7 @@
 import * as T from "three";
 import { loadPart } from "../room/gltfParts";
+import { placeTrailProps } from "./trailDressing";
+import { NATURE_MODEL } from "./trailProps";
 import { campGems, GEM_INDEX } from "./campGems";
 import { wearableSprite } from "../room/spriteArt";
 import { robedSprite } from "./robes";
@@ -195,6 +197,12 @@ export async function openWalk(root: HTMLElement, look:{moon:number;sun:number;r
   const gemHunt=await campGems(land,elevation);
   // Lantern pools and beacons over the camp's landmarks (landmarks.ts), so the trail's stops read from afar.
   const cues=landmarkCues(outside,stops.slice(0,4).map(s=>({x:s.x,z:s.z,y:elevation(s.x,s.z),color:0xff9a4a})),{pool:.7,beaconHeight:2.6});
+  let open=true;
+  // A small night grove on the ash plain, off the ledge and the lava (trailProps.ts).
+  void loadPart("./"+NATURE_MODEL).then(kit=>{
+    if(!open) return;
+    placeTrailProps(land, kit, "camp", groundHeight);
+  }).catch(()=>{});
   return runWalk(root,scene,land,art,{
     fx:{mote:0xffb27a,dust:0x8a7680},
     title:"Mount Basquiat", home:"Back to tent", start:trailStart,
@@ -228,6 +236,6 @@ export async function openWalk(root: HTMLElement, look:{moon:number;sun:number;r
       if(i===0 || i===2) blocks[i].querySelector("button")?.click();
       return [blocks[i===5 ? 4 : i]];
     },
-    dispose:()=>{ cues.dispose(); sky.geometry.dispose(); sky.material.dispose(); smoke.dispose(); }
+    dispose:()=>{ open=false; cues.dispose(); sky.geometry.dispose(); sky.material.dispose(); smoke.dispose(); }
   });
 }
