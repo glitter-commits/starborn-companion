@@ -514,6 +514,12 @@ Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.de
 - Ruby still has to join the Apple Developer Program and do the steps in docs/IOS-RELEASE.md. Privacy page and call notices now say iPhones use Apple's speech service.
 - Not tried on a real iPhone yet: the call mic plugin on iOS, safe areas, and the 3D walks in WKWebView.
 
+### 21/12/2026 · The pocket observatory · editorial draft
+- Review https://github.com/glitter-commits/starborn-companion/compare/main...codex/pocket-observatory-copy
+- docs/pocket-observatory.md adds 267 distinct lines across 200 cues, including paired natal lines and future postcards.
+- All held for review. No runtime changes or new rewards. Exact duplicates checked. Vitest not run for prose.
+- Next verify each cue against its picker before integration.
+
 ### 21/12/2026 · Cursor · Night forest props and a shore rowboat (PR 191)
 - PR: https://github.com/glitter-commits/starborn-companion/pull/191
 - Changed: eight KayKit pieces (3 trees, 3 bushes, 2 grass tufts) recolored for the night palette, plus the rowboat only from the sea pack. Draco + KTX2, 29 KB and 46 KB, licences beside them in public/models/trails/. Placed off the walkable footing on all four walks; grass is instanced. Paths, stops and Starling models are unchanged.
