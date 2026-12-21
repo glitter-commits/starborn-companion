@@ -181,6 +181,8 @@ export function mountRosterStrip(deps: RosterStripDeps): { render(): void } {
  * under the Sky & Room card; on the hatch form it sits above the page, as before. Moving the node keeps its listeners.
  */
 export function placeRosterStrip(nav: HTMLElement, homeCard: HTMLElement, main: HTMLElement, inRoom: boolean): void {
+  // The Starlings modal is holding the strip. Leave it there until that dialog closes.
+  if (nav.closest("dialog")) return;
   if (inRoom) {
     if (nav.previousElementSibling !== homeCard) homeCard.after(nav);
   } else if (nav.nextElementSibling !== main) main.before(nav);

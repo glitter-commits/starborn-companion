@@ -539,3 +539,10 @@ Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.de
 - Where: src/islands/sceneLandmarks.ts, shoreWalk.ts, islandActivityCopy.ts, islandActivityUi.ts, src/room/gltfParts.ts; public/models/trails/sagano-bamboo-forest.glb, public/models/bazaar/windmill-timber-house.glb.
 - Tested: npm test 1,132 passed; npm run build green. Headless Chromium, dark theme, twilight: no console errors on desktop or 360px. Shots: docs/screenshots/environment-landmarks/.
 - Next: Ruby's go. No merge and no deploy.
+
+### 21/12/2026 · Cursor · Game HUD and action modals
+- PR: opened from cursor/game-hud-modals-9bc9 (link filled in after the pull request is created).
+- Changed: The companion page is a game HUD. The room is the stage, with a status plaque (portrait, name, Sun/Moon/Rising, live status) and a compact strip (what they are doing, the home line, and collection pips that open Inventory). Dress them, Care, Chart, Today's sky and Your Starlings open centred modals with a blurred backdrop, Esc, a click outside, and Close. The wardrobe has a live preview and tabs (Head, Outfit, Signs, Colours, Charms, Rooms). Inventory is a velvet slot grid with rarity marks and an item inspector. Call and Friends are the same buttons, moved into the dock. Saves and room mechanics are unchanged.
+- Where: src/hud/gameHud.ts, src/hud/gameHud.css, src/room/roomUi.ts, src/room/rosterStrip.ts, src/islands/islandActivityUi.ts, src/islands/islandMap.css, tests/game-hud.test.ts.
+- Tested: vitest unit tests 1,080 passed. All 11 browser files passed (dress them, roster, phone, centrepiece, islands, layout). npm run build green. Headless dark screenshots at 1280×800 and 360px, no console errors and no horizontal overflow. Not checked on a real phone.
+- Next: Ruby's go. No merge and no deploy.

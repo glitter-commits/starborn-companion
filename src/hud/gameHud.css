@@ -1,0 +1,653 @@
+/* Companion game HUD. Plain colours first so an older WebView that drops color-mix still shows the frame. */
+
+body.game-on:has(.home-nav:not([hidden])):has(#main:not([hidden]) #companion:not([hidden])) {
+  display: block;
+  width: min(1120px, calc(100% - 12px));
+  margin-inline: auto;
+  padding-inline: 8px;
+  grid-template-columns: none;
+}
+
+body.game-on:has(#main:not([hidden]) #companion:not([hidden])) > * {
+  grid-column: auto;
+  width: auto;
+}
+
+body.game-on:has(#main:not([hidden]) #companion:not([hidden])) > .site-header,
+body.game-on:has(#main:not([hidden]) #companion:not([hidden])) > main,
+body.game-on:has(#main:not([hidden]) #companion:not([hidden])) > .site-footer {
+  width: auto;
+  margin-inline: 0;
+}
+
+body.game-on:has(#main:not([hidden]) #companion:not([hidden])) > .home-nav {
+  position: static;
+  top: auto;
+  grid-column: auto;
+  grid-row: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 8px;
+  width: 100%;
+  max-height: none;
+  margin: 8px 0 0;
+  padding: 8px;
+  overflow: visible;
+  border: 1px solid rgba(236, 196, 114, 0.38);
+  border-radius: 18px;
+  background: #1a1028;
+  background: linear-gradient(180deg, rgba(42, 24, 64, 0.96), rgba(18, 10, 28, 0.96));
+}
+
+body.game-on:has(#main:not([hidden]) #companion:not([hidden])) #companion.layout {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  column-count: auto;
+  gap: 12px;
+  width: min(980px, 100%);
+  margin-inline: auto;
+}
+
+body.game-on:has(#companion:not([hidden])) #companion > .card.who,
+body.game-on:has(#companion:not([hidden])) #companion > .card.sky,
+body.game-on:has(#companion:not([hidden])) #companion > .card.diary,
+body.game-on:has(#companion:not([hidden])) #companion > #goalCard,
+body.game-on:has(#companion:not([hidden])) #companion > .traits-card,
+body.game-on:has(#companion:not([hidden])) #companion > .wheel-card,
+body.game-on:has(#companion:not([hidden])) #companion > .actions,
+body.game-on:has(#companion:not([hidden])) #comingSoon,
+body.game-on .home-hub,
+body.game-on .home-nav .side-extra .home-hub {
+  display: none;
+}
+
+body.game-on:has(#companion:not([hidden])) .home-head {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+body.game-on #homeCard {
+  position: relative;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  box-shadow: none;
+}
+
+body.game-on .home-stage,
+body.game-on .home-stage[data-pilot="true"] {
+  width: min(100%, 980px);
+  aspect-ratio: 4 / 3;
+  max-height: min(46vh, 440px);
+  margin-inline: auto;
+  justify-self: center;
+  border: 1px solid rgba(236, 196, 114, 0.55);
+  border-radius: 18px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(255, 236, 200, 0.12);
+}
+
+body.game-on .home-nav-sky {
+  flex: 1 1 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+body.game-on .home-nav #homeFlat {
+  width: auto;
+  max-width: 104px;
+  flex: 0 0 auto;
+  min-height: 44px;
+}
+body.game-on .home-nav .tonights-sky {
+  padding: 6px 8px;
+  border-radius: 12px;
+}
+body.game-on .home-nav .tonights-sky .ts-lines,
+body.game-on .home-nav .tonights-sky .ts-note {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+body.game-on .home-nav .home-tabs,
+body.game-on .home-nav .side-extra,
+body.game-on .home-nav .game-dock-extra {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+body.game-on .home-nav .home-tabs .button,
+body.game-on .home-nav .side-extra .hub-pic,
+body.game-on .home-nav .side-extra .islands-teaser,
+body.game-on .home-nav summary.shade-title,
+body.game-on .game-dock-btn {
+  flex: 1 1 68px;
+  max-width: 104px;
+  min-width: 0;
+  min-height: 64px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 6px 4px;
+  border-radius: 14px;
+  border: 1px solid rgba(236, 196, 114, 0.28);
+  background: rgba(255, 244, 220, 0.04);
+  color: #f6e7c2;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+body.game-on .game-dock-btn:hover,
+body.game-on .home-nav .button:hover,
+body.game-on .home-nav summary.shade-title:hover {
+  border-color: #ecc472;
+  color: #ffe6b0;
+}
+
+/* Selected Sky & Room tabs keep the plum pill so they still read as the current view. */
+body.game-on .home-nav .home-tabs .button[aria-pressed="true"] {
+  background: #452559;
+  border-color: #ecc472;
+  color: #f8effa;
+}
+
+body.game-on .home-nav .button:active,
+body.game-on .game-dock-btn:active,
+body.game-on .home-nav summary.shade-title:active {
+  transform: translateY(1px);
+}
+
+body.game-on .home-nav .pic-art,
+body.game-on .home-nav .hub-art,
+body.game-on .game-dock-btn svg,
+body.game-on .home-nav summary.shade-title::before,
+body.game-on .home-nav #islandsTab::before {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+}
+
+body.game-on .home-nav .home-tabs #inventoryTab,
+body.game-on .home-nav .home-tabs #islandsTab {
+  flex-direction: column;
+  overflow: hidden;
+  white-space: normal;
+}
+
+body.game-on .game-dock-btn svg { display: block; }
+
+body.game-on .shade-picker:not([open]) {
+  display: flex;
+  width: auto;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+body.game-on .shade-picker:not([open]) > summary.shade-title {
+  font-size: 0;
+}
+
+body.game-on .shade-picker:not([open]) > summary.shade-title::after {
+  content: "Dress up";
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+body.game-on #homeSide .shade-picker:not([open]) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+}
+
+body.game-on .home-nav .islands-teaser {
+  width: auto;
+  max-width: 104px;
+  min-width: 0;
+  flex: 1 1 68px;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  padding: 6px 4px;
+  overflow: hidden;
+}
+body.game-on .home-nav .islands-teaser-sky,
+body.game-on .home-nav .islands-teaser-sky.islands-portal {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  box-shadow: none;
+}
+body.game-on .home-nav .islands-teaser-title {
+  font-family: Inter, sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: 0;
+}
+body.game-on .home-nav .islands-teaser-kicker,
+body.game-on .home-nav .islands-teaser-line,
+body.game-on .home-nav .islands-teaser-action,
+body.game-on .home-body > .islands-teaser .islands-teaser-line {
+  display: none;
+}
+
+body.game-on .home-body > .islands-teaser {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: min(100%, 980px);
+  margin-inline: auto;
+  padding: 8px 12px;
+  border-radius: 16px;
+}
+
+body.game-on .home-facts {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+#gameStatus {
+  position: absolute;
+  z-index: 5;
+  top: 10px;
+  left: 10px;
+  right: 10px;
+  display: flex;
+  pointer-events: none;
+}
+
+.game-plaque,
+.game-portrait,
+.game-switch,
+.game-pill,
+.game-words {
+  pointer-events: auto;
+}
+
+#gameStatus {
+  align-items: flex-start;
+}
+
+.game-portrait,
+.game-words,
+.game-pill,
+.game-switch {
+  border: 1px solid rgba(236, 196, 114, 0.5);
+  background: rgba(16, 8, 26, 0.82);
+  color: #f6e7c2;
+}
+
+.game-portrait {
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  flex: none;
+}
+
+.game-portrait canvas { width: 100%; height: 100%; display: block; }
+
+.game-words {
+  min-width: 0;
+  margin-left: 8px;
+  padding: 4px 10px;
+  border-radius: 14px;
+}
+
+.game-name,
+.game-signs,
+.game-pill { margin: 0; }
+
+.game-name {
+  font-family: Cinzel, Georgia, serif;
+  font-size: 16px;
+  color: #ffe6b0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.game-signs {
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.game-pill {
+  margin-left: auto;
+  max-width: 42%;
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.game-switch {
+  margin-left: 6px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+#gameStrip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  width: min(100%, 980px);
+  margin: 8px auto 0;
+}
+
+.game-chip,
+.game-pips {
+  min-height: 36px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(236, 196, 114, 0.4);
+  background: rgba(16, 8, 26, 0.82);
+  color: #f6e7c2;
+  font-size: 12px;
+}
+
+.game-chip {
+  max-width: min(100%, 320px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.game-chip:empty { display: none; }
+
+.game-pips {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+}
+
+.game-pips i,
+.isl-inv-pips i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1px solid #ecc472;
+  background: transparent;
+}
+
+.game-pips i.is-on,
+.isl-inv-pips i.is-on {
+  background: #ecc472;
+  box-shadow: 0 0 6px rgba(236, 196, 114, 0.8);
+}
+
+.shade-picker[open] {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  width: auto;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 12px;
+  overflow: auto;
+  border: 0;
+  border-radius: 0;
+  background: rgba(8, 4, 14, 0.68);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+.shade-picker[open] > summary {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+}
+
+.wardrobe-sheet,
+.game-modal-sheet {
+  width: min(960px, 100%);
+  max-height: min(86vh, 760px);
+  overflow: auto;
+  padding: 14px;
+  border: 1px solid rgba(236, 196, 114, 0.7);
+  border-radius: 20px;
+  background: #1a1028;
+  background: linear-gradient(180deg, #2c1a42, #120a1c);
+  color: #f6e7c2;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 236, 200, 0.28);
+}
+
+.shade-picker[open] .wardrobe-sheet { animation: game-pop 0.22s ease; }
+
+.wardrobe-head,
+.game-modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.wardrobe-head h2,
+.game-modal-head h2 {
+  margin: 0;
+  font-family: Cinzel, Georgia, serif;
+  font-size: 26px;
+  font-weight: 500;
+  color: #ffe6b0;
+}
+
+.wardrobe-head .hint { margin: 4px 0 0; color: #cdbcdc; }
+
+.wardrobe-close,
+.game-modal-close {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid #ecc472;
+  background: transparent;
+  color: #ffe6b0;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.wardrobe-layout {
+  display: grid;
+  grid-template-columns: minmax(180px, 280px) minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.wardrobe-preview {
+  display: grid;
+  place-items: center;
+  min-height: 240px;
+  padding: 8px;
+  border-radius: 16px;
+  border: 1px solid rgba(236, 196, 114, 0.45);
+  background: radial-gradient(circle at 50% 28%, rgba(120, 72, 160, 0.45), rgba(12, 6, 20, 0.15) 68%), #140c1e;
+}
+
+.wardrobe-preview .outfit-preview {
+  width: 100%;
+  border: 0;
+  background: transparent;
+}
+
+.wardrobe-preview .outfit-preview-img,
+.wardrobe-preview .outfit-preview-worn {
+  width: min(240px, 64vw);
+  height: auto;
+}
+
+.wardrobe-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 10px;
+  padding: 4px;
+  border-radius: 12px;
+  border: 1px solid rgba(236, 196, 114, 0.28);
+  background: rgba(0, 0, 0, 0.28);
+}
+
+.wardrobe-tab {
+  min-height: 40px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #cdbcdc;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.wardrobe-tab[aria-selected="true"] {
+  background: #ecc472;
+  color: #1a1408;
+}
+
+.wardrobe-panels [data-tab-panel][data-shown="false"] { display: none !important; }
+
+.wardrobe-panels .mode-choice[aria-pressed="true"],
+.wardrobe-panels .charm-choice[aria-pressed="true"] {
+  border-color: #ecc472;
+  background: rgba(236, 196, 114, 0.18);
+  color: #ffe6b0;
+}
+
+dialog.game-modal {
+  width: min(960px, calc(100% - 20px));
+  max-height: min(88vh, 820px);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #f6e7c2;
+  overflow: visible;
+}
+
+dialog.game-modal::backdrop {
+  background: rgba(8, 4, 14, 0.68);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+dialog.game-modal[open] .game-modal-sheet { animation: game-pop 0.22s ease; }
+
+.game-modal-sheet { max-height: min(88vh, 820px); }
+
+.game-modal-body {
+  display: grid;
+  gap: 12px;
+}
+
+.game-modal-body > .card,
+.game-modal-body > #roster {
+  display: block;
+  margin: 0;
+  background: transparent;
+  border: 0;
+  color: inherit;
+}
+
+body.game-on #roster.roster-strip {
+  width: min(100%, 980px);
+  margin: 4px auto 18px;
+  padding: 8px 10px 10px;
+  border: 1px solid rgba(236, 196, 114, 0.32);
+  border-radius: 16px;
+  background: rgba(22, 12, 34, 0.92);
+}
+
+body.game-on .phone-dock-pill,
+body.game-on:has(#islandsTab[aria-pressed="true"]) .phone-dock-pill {
+  left: auto;
+  right: calc(12px + env(safe-area-inset-right, 0px));
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+}
+
+@keyframes game-pop {
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (max-width: 700px) {
+  .wardrobe-layout { grid-template-columns: minmax(0, 1fr); }
+  .wardrobe-preview { min-height: 0; padding: 4px; }
+  .wardrobe-preview .outfit-preview-img,
+  .wardrobe-preview .outfit-preview-worn { width: min(150px, 40vw); }
+  .wardrobe-head h2 { font-size: 22px; }
+  .game-pill { max-width: 100%; white-space: normal; }
+  #gameStatus { flex-wrap: wrap; }
+  .game-words { flex: 1 1 120px; }
+  body.game-on .home-stage,
+  body.game-on .home-stage[data-pilot="true"] { max-height: 40vh; }
+  body.game-on .home-nav { gap: 6px; padding: 6px; }
+  body.game-on .home-nav .home-tabs .button,
+  body.game-on .home-nav .side-extra .hub-pic,
+  body.game-on .home-nav .side-extra .islands-teaser,
+  body.game-on .home-nav summary.shade-title,
+  body.game-on .game-dock-btn {
+    min-height: 52px;
+    flex-basis: 60px;
+    padding: 4px 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shade-picker[open] .wardrobe-sheet,
+  dialog.game-modal[open] .game-modal-sheet { animation: none; }
+  body.game-on .home-nav .button:active,
+  body.game-on .game-dock-btn:active { transform: none; }
+}

@@ -344,18 +344,25 @@ function postcardArt(id: string, name: string, cls: string): HTMLElement {
  * The Inventory (20/12/2026 restyle from Ruby's mock-up): a header with Star Shard and island coin chips, filter pills,
  * a grid of cards with a ×N badge, and a detail bar for the picked item. Returns a redraw function, so the camp can refresh it.
  */
+function rarityLabel(item: InventoryItem): "Common" | "Uncommon" | "Rare" {
+  if (item.kind === "keepsake") return "Rare";
+  if (item.kind === "find" || item.kind === "postcard") return "Uncommon";
+  return "Common";
+}
+
 function renderInventory(root: HTMLElement, store: KeyValueStore, shards: (() => number | null) | null = null): () => void {
   const section = el("section", "isl-inventory");
   const head = el("div", "isl-inv-head");
   const chips = el("div", "isl-inv-chips");
+  const tray = el("div", "isl-inv-tray");
   head.append(el("div", undefined), chips);
-  head.firstElementChild!.append(el("h4", "isl-act-title", C.INVENTORY_TITLE), el("p", "hint", C.INVENTORY_INTRO));
+  head.firstElementChild!.append(el("h4", "isl-act-title", C.INVENTORY_TITLE), el("p", "hint", C.INVENTORY_INTRO), tray);
   const filters = el("div", "isl-inv-filters");
   filters.setAttribute("role", "group");
   filters.setAttribute("aria-label", "Show in the Inventory");
   const grid = el("ul", "isl-inv-grid");
   const empty = el("p", "hint", C.INVENTORY_EMPTY);
-  const detail = el("div", "isl-inv-detail");
+  const detail = el("div", "isl-inv-detail isl-inv-inspector");
   detail.setAttribute("aria-live", "polite");
   section.append(head, filters, grid, empty, detail);
   root.append(section);
@@ -390,29 +397,55 @@ function renderInventory(root: HTMLElement, store: KeyValueStore, shards: (() =>
     };
     filters.replaceChildren(pill("all", "All"), ...INVENTORY_FILTERS.filter((f) => kinds.has(f.kind)).map((f) => pill(f.kind, f.label)));
     filters.hidden = items.length === 0;
+    const trayCount = el("span", "isl-inv-tray-count", items.length + (items.length === 1 ? " thing kept" : " things kept"));
+    const trayPips = el("span", "isl-inv-pips");
+    trayPips.setAttribute("aria-hidden", "true");
+    for (let pip = 0; pip < 8; pip += 1) {
+      const mark = el("i");
+      if (pip < Math.min(items.length, 8)) mark.className = "is-on";
+      trayPips.append(mark);
+    }
+    tray.replaceChildren(trayCount, trayPips);
     const shown = filter === "all" ? items : items.filter((item) => item.kind === filter);
     if (!shown.some((item) => item.kind + ":" + item.id === picked)) picked = shown[0] ? shown[0].kind + ":" + shown[0].id : null;
     empty.hidden = items.length > 0;
     grid.hidden = items.length === 0;
-    grid.replaceChildren(...shown.map((item) => {
+    const cells = shown.map((item) => {
       const cell = el("li", "isl-inv-item");
       cell.dataset.kind = item.kind;
       cell.dataset.item = item.id;
+      const rarity = rarityLabel(item);
+      cell.dataset.rarity = rarity.toLowerCase();
       const key = item.kind + ":" + item.id;
       const card = button("", () => { picked = key; draw(); }, "isl-inv-card");
       card.setAttribute("aria-pressed", picked === key ? "true" : "false");
       card.setAttribute("aria-label", item.count > 1 ? C.fill(C.INVENTORY_COUNT, { name: item.name, count: item.count }) : item.name);
-      card.replaceChildren(icon(item, "isl-inv-icon"), el("span", "isl-inv-name", item.name), el("span", "isl-inv-count", "×" + item.count));
+      const badge = el("span", "isl-inv-rarity", rarity);
+      badge.dataset.rarity = rarity.toLowerCase();
+      card.replaceChildren(icon(item, "isl-inv-icon"), el("span", "isl-inv-name", item.name), el("span", "isl-inv-count", "×" + item.count), badge);
       cell.append(card);
       return cell;
-    }));
+    });
+    if (section.closest("dialog")) {
+      const target = Math.max(8, Math.ceil(cells.length / 4) * 4);
+      for (let slot = cells.length; slot < target; slot += 1) {
+        const blank = el("li", "isl-inv-item isl-inv-empty");
+        blank.setAttribute("aria-hidden", "true");
+        cells.push(blank);
+      }
+    }
+    grid.replaceChildren(...cells);
     const item = shown.find((one) => one.kind + ":" + one.id === picked);
     detail.hidden = !item;
     if (item) {
       const info = inventoryDetail(item);
+      const rarity = rarityLabel(item);
       detail.dataset.item = item.id;
+      detail.dataset.rarity = rarity.toLowerCase();
       const words = el("div", "isl-inv-detail-words");
-      words.append(el("p", "isl-inv-detail-meta", info.meta), el("p", "isl-inv-detail-title", item.name + (item.count > 1 ? " ×" + item.count : "")), el("p", "isl-inv-detail-text", info.text));
+      const badge = el("p", "isl-inv-rarity", rarity);
+      badge.dataset.rarity = rarity.toLowerCase();
+      words.append(badge, el("p", "isl-inv-detail-meta", info.meta), el("p", "isl-inv-detail-title", item.name + (item.count > 1 ? " ×" + item.count : "")), el("p", "isl-inv-detail-text", info.text));
       const art = el("div", "isl-inv-detail-art");
       art.append(icon(item, "isl-inv-icon"));
       detail.replaceChildren(art, words);
