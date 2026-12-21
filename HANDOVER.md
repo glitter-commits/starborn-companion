@@ -1,6 +1,6 @@
 > **Any AI (Claude, GPT, Codex, Copilot, Gemini): read this file first, and update it at the end of your work.** Never put secret values here (token names only).
 
-# Starborn handover (updated 20/12/2026)
+# Starborn handover (updated 21/12/2026)
 
 Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.dev (Cloudflare Pages builds main by itself after every merge).
 
@@ -514,7 +514,6 @@ Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.de
 - Ruby still has to join the Apple Developer Program and do the steps in docs/IOS-RELEASE.md. Privacy page and call notices now say iPhones use Apple's speech service.
 - Not tried on a real iPhone yet: the call mic plugin on iOS, safe areas, and the 3D walks in WKWebView.
 
-
 ### 21/12/2026 · The pocket observatory · editorial draft
 - Review https://github.com/glitter-commits/starborn-companion/compare/main...codex/pocket-observatory-copy
 - docs/pocket-observatory.md adds 267 distinct lines across 200 cues, including paired natal lines and future postcards.
@@ -526,3 +525,10 @@ Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.de
 - Wired or adapted 96 draft lines into the natal chart, daily astrology, StarNet feed and calls, diary, island activities, Cherry Cove, shopkeepers, sky and backup guidance.
 - Added targeted picker tests; production build and bundle check pass. No save schema changes, new APIs or new rewards.
 - Remaining 171 draft lines held for safe triggers and future content. No physical Android device test.
+
+### 21/12/2026 · Cursor · Night forest props and a shore rowboat (PR 191)
+- PR: https://github.com/glitter-commits/starborn-companion/pull/191
+- Changed: eight KayKit pieces (3 trees, 3 bushes, 2 grass tufts) recolored for the night palette, plus the rowboat only from the sea pack. Draco + KTX2, 29 KB and 46 KB, licences beside them in public/models/trails/. Placed off the walkable footing on all four walks; grass is instanced. Paths, stops and Starling models are unchanged.
+- Where: src/islands/trailProps.ts, trailDressing.ts, shoreWalk.ts, coveWalk.ts, campWalk.ts; public/models/trails/; public/models/CREDITS.md.
+- Tested: npm test 1,126 passed; npm run build green. Headless walks: no console errors, and the frame rate matched the same scene without these files. Not checked on a real phone.
+- Next: Ruby's go. No merge and no deploy.

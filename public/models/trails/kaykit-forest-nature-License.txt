@@ -1,0 +1,17 @@
+KayKit : Forest Nature Pack (1.0)
+
+Created/distributed by Kay Lousberg (www.kaylousberg.com)
+Creation date: 29/04/2025
+
+License: Creative Commons Zero (CC0)
+http://creativecommons.org/publicdomain/zero/1.0/
+
+This content is free to use in personal, educational and commercial projects.
+Crediting Kay Lousberg, www.kaylousberg.com, is not required, and is appreciated.
+
+Starborn keeps eight pieces from the pack in nature.glb: Tree_1_A, Tree_2_A, Tree_4_A,
+Bush_2_A, Bush_3_A, Bush_4_A, Grass_1_D and Grass_2_A. The shared texture was recolored
+for the night walks, then the file was Draco and KTX2 compressed. The rest of the pack
+is not in this repo.
+
+Patreon: http://patreon.com/kaylousberg

@@ -2,6 +2,8 @@ import * as T from "three";
 import { wearableSprite } from "../room/spriteArt";
 import { robedSprite } from "./robes";
 import { loadPart } from "../room/gltfParts";
+import { placeTrailProps } from "./trailDressing";
+import { NATURE_MODEL } from "./trailProps";
 import { COTTAGE_MODEL, WELL_MODEL } from "./garden";
 import { COTTAGE, GARDEN_PLOTS, WELL as WELL_SPOT, bedSoil, beds, market, stalls, shorePath, type ShoreWalk } from "./shorePath";
 import { runWalk } from "./runWalk";
@@ -351,6 +353,11 @@ export async function openShore(root:HTMLElement,kind:ShoreWalk,look:{moon:numbe
       d.position.set(.37+.04*Math.sin(i*2.3),-.08-k*.9,.05*Math.cos(i*1.7));
     });
   }
+  // Night-tinted trees, bushes and grass along the rim (trailProps.ts). Off the path, so the walk is unchanged.
+  void loadPart("./" + NATURE_MODEL).then((kit) => {
+    if (!alive) return;
+    placeTrailProps(outdoors, kit, garden ? "garden" : "bazaar");
+  }).catch(() => {});
   // The PR 152 air balloons drift and bob above the bazaar's harbour (leha_pu, CC-BY: credited in public/models/CREDITS.md).
   const balloons:{model:T.Group;x:number;y:number;z:number;k:number}[]=[];
   if(!garden) void loadPart("./models/bazaar/balloons.glb").then(source=>{

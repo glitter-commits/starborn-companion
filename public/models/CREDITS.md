@@ -49,6 +49,12 @@ Optimised for the web (meshes simplified, textures resized to WebP, meshopt).
 | bazaar/medieval-houses.glb | full pack stylized Medieval houses | sferix | https://sketchfab.com/3d-models/full-pack-stylized-medieval-houses-a24db68736424d3fb09caa8a96e59a06 |
 | garden/painted-forest.glb | Hand painted forest (Sketchfab Standard licence: in-app use only, no credit needed) | Pasha | https://sketchfab.com/3d-models/hand-painted-forest-8f52416156d24fefb577d6244d7aca7e |
 
+## Trail props (21/12/2026)
+
+`trails/nature.glb` (29 KB) is eight pieces from KayKit Forest Nature Pack 1.0 by Kay Lousberg, CC0: Tree_1_A, Tree_2_A, Tree_4_A, Bush_2_A, Bush_3_A, Bush_4_A, Grass_1_D, Grass_2_A. The shared texture was recolored for the night walks (lilac leaves, cedar bark, moon mist), then Draco + KTX2. Licence: `trails/kaykit-forest-nature-License.txt`. https://www.kaylousberg.com
+
+`trails/rowboat.glb` (46 KB) is the rowboat only from Low poly Sea Assets by Atomic Realm. The team colours were shifted toward cedar, dusk teal and night navy, then Draco + KTX2. The licence allows use and edits inside a project, and forbids repackaging or redistributing the asset on its own: `trails/atomic-realm-sea-License.txt`. https://atomicrealm.itch.io
+
 ## Original Starborn models (*/starborn/*.glb)
 
 Made for Starborn (generated with trimesh, from the starborn-lowpoly and starborn-hd-dioramas zips Ruby uploaded on 19/12/2026). No third-party licence. They use vertex colours and no normals, so load them with `MeshStandardMaterial({ vertexColors: true, flatShading: true })`.
