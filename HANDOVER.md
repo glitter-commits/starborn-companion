@@ -541,6 +541,7 @@ Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.de
 - Next: Ruby's go. No merge and no deploy.
 
 ### 22/12/2026 · Cursor · Five staged 3D models wired into the walks
+- PR: https://github.com/glitter-commits/starborn-companion/pull/197
 - Replaced the cut-down `camp/crystals.glb` with the full Crystal Pack, and placed the banded agate keepsake, deep-space skybox, garden foliage and bazaar cottage. All five were Draco + WebP under the scene budget.
 - Walks keep the old sky dome until the skybox loads, and skip a missing extra model without throwing. Camp classic view also peeks the agate.
 - npm test 1,134 passed; npm run build green. Headless walks at 1280×800 and 360×800: no console errors. Shots: docs/screenshots/staged-world/.
