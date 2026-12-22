@@ -177,6 +177,7 @@ export function skyDome(mood: Mood) {
         #include <colorspace_fragment>
       }`,
   }));
+  dome.name = "sky-dome";
   dome.renderOrder = -1;
   dome.frustumCulled = false;
   dome.onBeforeRender = (_r, _s, camera) => {

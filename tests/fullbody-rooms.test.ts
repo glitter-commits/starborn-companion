@@ -52,7 +52,7 @@ describe("bespoke layered Venus rooms", () => {
   it("removed the legacy shared-wall rooms, separate heads and 3D pilot models", () => {
     const all = files(path.resolve("public")).map((f) => path.relative(path.resolve("public"), f).split(path.sep).join("/"));
     expect(all.filter((f) => f.startsWith("art/pilot/") || f.startsWith("models/pilot/"))).toEqual([]);
-    expect(all.filter((f) => /\.(glb|gltf)$/i.test(f) && !/^models\/(garden|camp|bazaar|trails)\//.test(f))).toEqual(["models/crescent-moon-draco.glb"]);
+    expect(all.filter((f) => /\.(glb|gltf)$/i.test(f) && !/^models\/(garden|camp|bazaar|trails)\//.test(f))).toEqual(["models/crescent-moon-draco.glb", "models/deep_space_skybox.glb"]);
     expect(existsSync(path.resolve("src/room/companion3d.ts"))).toBe(false);
   });
 });

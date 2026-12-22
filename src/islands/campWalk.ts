@@ -6,6 +6,7 @@ import { campGems, GEM_INDEX } from "./campGems";
 import { wearableSprite } from "../room/spriteArt";
 import { robedSprite } from "./robes";
 import { CAMP_MODEL, CLIMB_CRYSTALS, CRYSTAL_MODEL } from "./camp";
+import { AGATE_MODEL, placeBandedAgate, placeCrystalPack } from "./stagedWorld";
 import { elevation, nearby, stops, trailStart, walkStep } from "./campPath";
 import { landmarkCues } from "./landmarks";
 import { runWalk } from "./runWalk";
@@ -170,10 +171,7 @@ export async function openWalk(root: HTMLElement, look:{moon:number;sun:number;r
   }
   const smoke=smokePlume();
   land.add(...smoke.puffs);
-  const crystal=gems.clone();
-  crystal.scale.multiplyScalar(.85/new T.Box3().setFromObject(crystal).getSize(new T.Vector3()).y);
-  const bounds=new T.Box3().setFromObject(crystal);
-  crystal.position.sub(bounds.getCenter(new T.Vector3())).add(new T.Vector3(2.5,.01,1.43));
+  const crystal=placeCrystalPack(gems,.01);
   const fire=new T.PointLight(0xff862e,4,4);
   fire.position.set(-1.16,.2,1.2);
   const magma=new T.PointLight(0xff6024,24,6);
@@ -202,6 +200,11 @@ export async function openWalk(root: HTMLElement, look:{moon:number;sun:number;r
   void loadPart("./"+NATURE_MODEL).then(kit=>{
     if(!open) return;
     placeTrailProps(land, kit, "camp", groundHeight);
+  }).catch(()=>{});
+  // Banded agate keepsake centrepiece beside the crystal pack (stagedWorld.ts).
+  void loadPart("./"+AGATE_MODEL).then(source=>{
+    if(!open) return;
+    outside.add(placeBandedAgate(source,.01));
   }).catch(()=>{});
   return runWalk(root,scene,land,art,{
     fx:{mote:0xffb27a,dust:0x8a7680},

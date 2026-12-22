@@ -1,6 +1,6 @@
 > **Any AI (Claude, GPT, Codex, Copilot, Gemini): read this file first, and update it at the end of your work.** Never put secret values here (token names only).
 
-# Starborn handover (updated 21/12/2026)
+# Starborn handover (updated 22/12/2026)
 
 Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.dev (Cloudflare Pages builds main by itself after every merge).
 
@@ -538,4 +538,10 @@ Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.de
 - Changed: Sagano bamboo grove behind Prosperity Gardens, and the timber windmill on the back of Jojo's Bazaar with its Take 001 sail clip. Both were Draco-compressed under the 650 KB scene cap (WebP kept). CC-BY-4.0 credits on the island cards and in public/models/CREDITS.md.
 - Where: src/islands/sceneLandmarks.ts, shoreWalk.ts, islandActivityCopy.ts, islandActivityUi.ts, src/room/gltfParts.ts; public/models/trails/sagano-bamboo-forest.glb, public/models/bazaar/windmill-timber-house.glb.
 - Tested: npm test 1,132 passed; npm run build green. Headless Chromium, dark theme, twilight: no console errors on desktop or 360px. Shots: docs/screenshots/environment-landmarks/.
+- Next: Ruby's go. No merge and no deploy.
+
+### 22/12/2026 · Cursor · Five staged 3D models wired into the walks
+- Replaced the cut-down `camp/crystals.glb` with the full Crystal Pack, and placed the banded agate keepsake, deep-space skybox, garden foliage and bazaar cottage. All five were Draco + WebP under the scene budget.
+- Walks keep the old sky dome until the skybox loads, and skip a missing extra model without throwing. Camp classic view also peeks the agate.
+- npm test 1,134 passed; npm run build green. Headless walks at 1280×800 and 360×800: no console errors. Shots: docs/screenshots/staged-world/.
 - Next: Ruby's go. No merge and no deploy.

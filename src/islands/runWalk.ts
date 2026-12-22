@@ -10,7 +10,8 @@ import { biomeShift, constellation } from "./biomes";
 import { skyCycle, skyNow } from "./skyCycle";
 import { FRAME_SECONDS, easeOut, framePose, type Point } from "./landmarks";
 import "./campWalk.css";
-import { useRenderer } from "../room/gltfParts";
+import { loadPart, useRenderer } from "../room/gltfParts";
+import { SKYBOX_MODEL, hideFallbackSky, placeSkybox } from "./stagedWorld";
 import { clampZoom, photoMode } from "./photoMode";
 import { stampPlace } from "./postcards";
 
@@ -197,6 +198,12 @@ export function runWalk(root:HTMLElement,scene:T.Scene,land:T.Group,art:HTMLCanv
   // A quiet breeze and distant waves for as long as the walk is open (sfx.ts).
   ambientStart();
   let p=trailStart, last=performance.now(), frame=0, ended=false;
+  // Cosmic night sky and planets (stagedWorld.ts). The walk's own dome stays up until this arrives, and stays if the file cannot load.
+  void loadPart("./"+SKYBOX_MODEL).then(source=>{
+    if(ended) return;
+    scene.add(placeSkybox(source));
+    hideFallbackSky(scene);
+  }).catch(()=>{});
   const keys=new Set<string>();
   let drag:{x:number;z:number;id:number}|undefined, dx=0,dz=0;
   function stop(){ drag=undefined; dx=dz=0; keys.clear(); }
