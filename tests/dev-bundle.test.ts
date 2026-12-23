@@ -40,7 +40,7 @@ describe("production bundle", () => {
       const source = readFileSync(path.resolve("dist/assets", name), "utf8")
         .replace(/models\/camp\/gems\/[a-z-]+\.glb/g, "") // Mount Basquiat gem pick-ups
         .replace(/crescent-moon-draco\.glb/g, "")
-        .replace(/models\/(garden\/[a-z0-9-]+|camp\/(camp|crystals|climb-crystals)|bazaar\/(village|balloons|windmill-timber-house)|trails\/(nature|rowboat|sagano-bamboo-forest))\.glb/g, "");
+        .replace(/models\/(garden\/[a-z0-9_-]+|camp\/(camp|crystals|climb-crystals|crystal_banded_agate)|bazaar\/(village|balloons|windmill-timber-house|medieval_house)|trails\/(nature|rowboat|sagano-bamboo-forest)|deep_space_skybox)\.glb/g, "");
       expect(source, name).not.toMatch(/\.(glb|gltf|hdr|ktx2)["'\`]|cdn\.jsdelivr|unpkg\.com/);
     }
   }, 60_000);

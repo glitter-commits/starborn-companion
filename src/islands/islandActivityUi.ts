@@ -5,7 +5,7 @@
  */
 import { coveComplete, coveKey, coveLine, landRare, rareToday, rareWaiting, readCove, shells, fishing, stops as coveStops } from "./cove";
 import type { KeyValueStore } from "../storage";
-import { CAMP_MODEL, CRATER_SKY, CRYSTAL_MODEL, FLAME, FLAME_MATERIALS, TOAST_MS, VOLCANO_ART, campSky, crackReady, loadCamp, openCrack, recordToast, saveCamp, stoke, stokedTonight, toastResult } from "./camp";
+import { AGATE_MODEL, CAMP_MODEL, CRATER_SKY, CRYSTAL_MODEL, FLAME, FLAME_MATERIALS, TOAST_MS, VOLCANO_ART, campSky, crackReady, loadCamp, openCrack, recordToast, saveCamp, stoke, stokedTonight, toastResult } from "./camp";
 import { itemGlyph } from "./itemGlyph";
 import { INVENTORY_FILTERS, grantKeepsakes, inventoryDetail, inventoryItems, loadInventory, saveInventory, type InventoryItem, type InventoryKind } from "./inventory";
 import { OPEN_INVENTORY_EVENT, watchFinds, type InventoryRequest } from "./pickupPing";
@@ -896,6 +896,8 @@ function renderCamp(root: HTMLElement, deps: ActivityDeps): () => void {
   gaze.box.style.setProperty("--sky", `url("./${CRATER_SKY}")`);
   const crystals = peekBox(C.PEEK_ALT_CRYSTALS);
   crack.box.insertBefore(crystals.node, crack.line);
+  const agate = peekBox(C.PEEK_ALT_AGATE);
+  crack.box.insertBefore(agate.node, crack.line);
   root.append(el("p", "hint isl-credit", C.CREDIT_CAMP));
   const persist = (next: typeof save): void => {
     save = next;
@@ -997,6 +999,7 @@ function renderCamp(root: HTMLElement, deps: ActivityDeps): () => void {
     fallback.hidden = false;
     showModel();
     crystals.show(CRYSTAL_MODEL);
+    agate.show(AGATE_MODEL);
   };
   const enter = button("Walk Mount Basquiat", async () => {
     enter.disabled = true;
@@ -1021,12 +1024,14 @@ function renderCamp(root: HTMLElement, deps: ActivityDeps): () => void {
     root.prepend(enter);
     peek.node.hidden = true;
     crystals.node.hidden = true;
+    agate.node.hidden = true;
   } else classic();
   return () => {
     disposed = true;
     closeWalk?.();
     stopTimer();
     crystals.dispose();
+    agate.dispose();
     peek.dispose();
   };
 }

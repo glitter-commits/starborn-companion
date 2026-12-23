@@ -8,6 +8,10 @@ Changes: all three were optimised for the web (meshes simplified, textures resiz
 | garden/backdrop.glb | Stylized Nature Diorama | nico_hartl | https://sketchfab.com/3d-models/stylized-nature-diorama-db0dcc8c16a74f17a2908b5be08beb6f |
 | garden/mushrooms.glb | Stylized mushrooms | QumoDone | https://sketchfab.com/3d-models/stylized-mushrooms-9d22e02ce2a548959b1c4c4c1d546842 |
 | camp/crystals.glb | Crystal Pack | sofyamakingart | https://sketchfab.com/3d-models/crystal-pack-1222dea1be174937a6d56640878deecf |
+| camp/crystal_banded_agate.glb | Banded agate keepsake | Starborn | |
+| deep_space_skybox.glb | Deep Space skybox (16k) with planets | Jungle Jim | https://sketchfab.com/jungle_jim |
+| garden/stylized_foliage.glb | Stylized Foliage | soidev | https://sketchfab.com/3d-models/stylized-foliage-29120d6ee48843319a4a215fcee071a3 |
+| bazaar/medieval_house.glb | Stylized Medieval House Scene by Jungle Jim | Jungle Jim | https://sketchfab.com/jungle_jim |
 | camp/climb-crystals.glb | Crystal Pack | sofyamakingart | https://sketchfab.com/3d-models/crystal-pack-1222dea1be174937a6d56640878deecf |
 | garden/well.glb | Medieval Stone Well - Game Prop | Pigcraft | https://sketchfab.com/s8819296 |
 | garden/cake.glb | Cake | charalamboscharalambous8 | https://sketchfab.com/charalamboscharalambous8 |
@@ -62,6 +66,10 @@ Both are CC-BY-4.0. Draco-compressed for the phone budget (WebP textures kept). 
 "Sagano Bamboo Forest" by Asadawut.Kaewma (https://sketchfab.com/3d-models/sagano-bamboo-forest-bb3928c27f73482cab8810f21e821a6c), licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/). File: `trails/sagano-bamboo-forest.glb`. Placed behind Prosperity Gardens.
 
 "little house (game ready)" by XiaolingPan (Célinepan) (https://sketchfab.com/3d-models/little-house-game-ready-4911387d1ca74fce83e05722cb52129e), licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/). File: `bazaar/windmill-timber-house.glb`. Placed at the back of Jojo's Bazaar.
+
+## Staged world pieces (22/12/2026)
+
+Optimised for the web (Draco, 512 px WebP). `camp/crystals.glb` is the full Crystal Pack by sofyamakingart (CC BY 4.0), replacing the earlier cut-down file. `deep_space_skybox.glb` is Jungle Jim's Deep Space skybox with planets (CC BY 4.0), used as the walk backdrop. `garden/stylized_foliage.glb` is Stylized Foliage by soidev (CC BY 4.0), placed on the garden rim. `bazaar/medieval_house.glb` is Jungle Jim's Stylized Medieval House Scene (CC BY 4.0), placed as the bazaar cottage landmark. `camp/crystal_banded_agate.glb` is the banded agate keepsake centrepiece beside the camp crystals.
 
 ## Original Starborn models (*/starborn/*.glb)
 

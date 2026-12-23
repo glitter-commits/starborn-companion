@@ -132,6 +132,7 @@ export function nightSky() {
         gl_FragColor=vec4(col,1.);
       }`,
   }));
+  dome.name = "night-sky";
   dome.renderOrder = -1;
   dome.frustumCulled = false;
   dome.onBeforeRender = (_r, _s, camera) => { dome.position.copy(camera.position); dome.updateMatrixWorld(); };

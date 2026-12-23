@@ -5,6 +5,7 @@ import { loadPart, partClips } from "../room/gltfParts";
 import { placeTrailProps } from "./trailDressing";
 import { NATURE_MODEL } from "./trailProps";
 import { BAMBOO_MODEL, WINDMILL_MODEL, placeBambooGrove, placeWindmillHouse } from "./sceneLandmarks";
+import { COTTAGE_LANDMARK_MODEL, FOLIAGE_MODEL, placeGardenFoliage, placeMedievalCottage } from "./stagedWorld";
 import { COTTAGE_MODEL, WELL_MODEL } from "./garden";
 import { COTTAGE, GARDEN_PLOTS, WELL as WELL_SPOT, bedSoil, beds, market, stalls, shorePath, type ShoreWalk } from "./shorePath";
 import { runWalk } from "./runWalk";
@@ -359,6 +360,15 @@ export async function openShore(root:HTMLElement,kind:ShoreWalk,look:{moon:numbe
     if (!alive) return;
     placeTrailProps(outdoors, kit, garden ? "garden" : "bazaar");
   }).catch(() => {});
+  // Stylized foliage on the garden rim, or the medieval cottage on the bazaar lip (stagedWorld.ts).
+  if(garden) void loadPart("./"+FOLIAGE_MODEL).then(source=>{
+    if(!alive) return;
+    placeGardenFoliage(outdoors, source);
+  }).catch(()=>{});
+  else void loadPart("./"+COTTAGE_LANDMARK_MODEL).then(source=>{
+    if(!alive) return;
+    outdoors.add(placeMedievalCottage(source));
+  }).catch(()=>{});
   // Bamboo grove behind the meadow, or the timber windmill on the back of the village (sceneLandmarks.ts).
   let sails: T.AnimationMixer | null = null;
   const landmark = garden ? BAMBOO_MODEL : WINDMILL_MODEL;

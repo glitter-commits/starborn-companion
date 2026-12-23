@@ -15,6 +15,8 @@ import { lunarPhase } from "./skyCalendar";
 
 export const CAMP_MODEL = "models/camp/camp.glb";
 export const CRYSTAL_MODEL = "models/camp/crystals.glb";
+/** Banded agate keepsake centrepiece beside the camp crystal pack. */
+export const AGATE_MODEL = "models/camp/crystal_banded_agate.glb";
 /** Six crystal clusters (silver, gold, clear, blue, purple, green) that line the climb and the lava plain. */
 export const CLIMB_CRYSTALS = "models/camp/climb-crystals.glb";
 export const VOLCANO_ART = "art/islands/aries-volcano.webp";
