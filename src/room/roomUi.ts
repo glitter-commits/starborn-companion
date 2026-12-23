@@ -69,6 +69,9 @@ export function mountRoom(deps: RoomDeps): { refresh(): void; view(): HomeView }
   const tabs = [...document.querySelectorAll<HTMLButtonElement>("[data-home-view]")];
   const flatButton = document.querySelector<HTMLButtonElement>("#homeFlat");
   const teaser = document.querySelector<HTMLButtonElement>("#islandsTeaser");
+  document.querySelector<HTMLButtonElement>("#sanctuaryBtn")?.addEventListener("click", () => {
+    void import("./sanctuary").then(({ openSanctuaries }) => openSanctuaries()).catch(() => {});
+  });
   // The Starling on screen's Star Shards, for the Inventory's chip; set each time the room paints.
   let shardsNow: (() => number | null) | undefined;
   document.querySelector<HTMLButtonElement>("#inventoryTab")?.addEventListener("click", () => requestInventory({ shards: shardsNow }));

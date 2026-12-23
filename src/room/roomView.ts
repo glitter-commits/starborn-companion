@@ -1,3 +1,4 @@
+import { headsForSign } from "./stellaCatalogue";
 import type { NatalChart } from "../chart";
 import { castChart } from "../chart";
 import { rosterStatusFor } from "../status";
@@ -247,9 +248,27 @@ function appearancePicker(devControls: boolean, scene: RoomScene, saved: Pick<Av
         plainOutfit();
       });
   };
+  const headCatalogue = el("div", "shade-group");
+  headCatalogue.dataset.tabPanel = "head";
+  const catalogueTitle = el("span", "shade-caption", "Stella head collection");
+  const catalogueStatus = el("p", "hint");
+  const catalogueList = el("ul", "stella-head-catalogue");
+  headCatalogue.append(catalogueTitle, catalogueStatus, catalogueList);
+  box.append(headCatalogue);
+  const refreshCatalogue = () => {
+    const rows = headsForSign(headSignOf(liveLook()));
+    catalogueStatus.textContent = "4 of 48 planned heads for this sign. Painted zodiac head stays active until the rigged meshes are supplied.";
+    catalogueList.replaceChildren(...rows.map(row => {
+      const item = el("li", "hint", row.DisplayName + " — mesh pending");
+      item.dataset.variantId = row.VariantID;
+      return item;
+    }));
+  };
+  refreshCatalogue();
   let previewWanted = "";
   // A head or body sign switch: refresh the wardrobe caption and the worn preview.
   refreshPreview = () => {
+    refreshCatalogue();
     outfit.dataset.outfit = PILOT_SIGNS[bodyIndex()]!;
     outfitImg.alt = fillRoom(OUTFIT_PREVIEW_ALT, previewWords());
     outfitCaption.textContent = fillRoom(OUTFIT_PREVIEW, previewWords());

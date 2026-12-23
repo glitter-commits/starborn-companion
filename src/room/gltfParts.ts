@@ -88,3 +88,8 @@ export function freeGpu(root: Object3D): void {
     }
   });
 }
+
+/** Parse a prevalidated, embedded stock GLB without adding it to the shared scene cache. */
+export async function parseEmbeddedPart(buffer: ArrayBuffer): Promise<Group> {
+  return (await loaderOnce().parseAsync(buffer, "")).scene;
+}

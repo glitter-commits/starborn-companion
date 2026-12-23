@@ -1,3 +1,4 @@
+import { stellaCatalogue } from "../room/stellaCatalogue";
 /**
  * Zodiac Starling Robe, from the Shop & Economy Bible v2. Bought at Tidepool Trade with any island coin in the collection.
  * The Starling who bought it wears its robe in the colours of one owned island coin: the lower half of the painted
@@ -10,20 +11,7 @@ export const ROBE_ID = "pearl-zodiac-robe";
 export const ROBE_KEY = "starborn.robe.v1";
 
 /** One robe theme per island coin, in zodiac order. Colours follow each coin's art. */
-export const ROBE_THEMES: readonly { sign: string; island: string; colour: string; line: string }[] = [
-  { sign: "aries", island: "Mount Basquiat", colour: "#e8552b", line: "Lava-orange silk with ember stitching." },
-  { sign: "taurus", island: "Prosperity Gardens", colour: "#6fae4f", line: "Garden green, embroidered with ladybugs." },
-  { sign: "gemini", island: "Jojo's Bazaar", colour: "#f2b84b", line: "Lantern amber with two-village trim." },
-  { sign: "cancer", island: "Cherry Cove", colour: "#d9577f", line: "Cherry blossom pink under a crescent hem." },
-  { sign: "leo", island: "Castle Freyjania", colour: "#f5c542", line: "Royal gold that catches the light indoors." },
-  { sign: "virgo", island: "Karri Tall Timbers", colour: "#8a9a5b", line: "Karri leaf green with acorn buttons." },
-  { sign: "libra", island: "Diemond Valley", colour: "#e7a9c9", line: "Rose-quartz shimmer that shifts as you turn." },
-  { sign: "scorpio", island: "Blackwood Abyss", colour: "#8e5bc9", line: "Deep amethyst, best worn after midnight." },
-  { sign: "sagittarius", island: "Sienna's Comet", colour: "#5b8fe8", line: "Comet blue with a streak of starlight." },
-  { sign: "capricorn", island: "Waratah Summit", colour: "#c8243b", line: "Waratah scarlet with snowy cuffs." },
-  { sign: "aquarius", island: "Nova Atoll", colour: "#2fd3c8", line: "Neon tide teal from the glass city." },
-  { sign: "pisces", island: "Silverfin Lagoon", colour: "#bfe3f0", line: "Opal and pearl, soft as the lagoon." },
-];
+export const ROBE_THEMES: readonly { sign: string; island: string; colour: string; line: string }[] = stellaCatalogue.robes;
 
 /** Whether this Starling has bought the robe. */
 export function ownsRobe(save: BazaarSave, companionId: string): boolean {

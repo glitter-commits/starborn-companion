@@ -559,3 +559,9 @@ Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.de
 - Brought `origin/main` into `cursor/wire-staged-3d-models-2232`. Kept PR 196 HUD glyphs and the five staged 3D models, including the replaced `camp/crystals.glb`.
 - The Shared Sky flat-view check now waits until the selected tab has the plum pill, so the full suite is not racing the HUD paint.
 - npm test 1,137 passed; npm run build green. No merge and no deploy.
+
+### 24/12/2026 · Sanctuary entry + Stella catalogue
+- Review: https://github.com/glitter-commits/starborn-companion/compare/main...codex/starborn-sanctuary-upscale
+- Added three dark sanctuary entry points, painted fallback and lazy stock GLB viewer; three requested model files absent. No new external assets.
+- Shared 48 head, 36 charm, 12 robe IDs; export CSV matches PR #194. Existing defaults, saves and inventory unchanged.
+- See docs/STELLA-SANCTUARY-PARITY.md for import, licence, size and rendering gaps; dependent UE follow-up remains unmerged.
