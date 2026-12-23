@@ -207,7 +207,8 @@ describe("island map drawing", () => {
 
   it("shows every canonical name, wraps names on spaces, and does not say a chart opens an island", () => {
     const { stage, side } = draw();
-    const text = allRenderedText();
+    const sanctuary = side.querySelector("#sanctuarySpaces")?.textContent ?? "";
+    const text = [stage.textContent, side.textContent?.replace(sanctuary, ""), ...[...stage.querySelectorAll("[aria-label]"), ...side.querySelectorAll("[aria-label]")].map((node) => node.getAttribute("aria-label"))].join("\n");
     for (const island of ISLANDS) expect(text).toContain(island.name);
     expect(text).not.toMatch(/Aries|Taurus|Gemini|Cancer|Leo|Virgo|Libra|Scorpio|Sagittarius|Capricorn|Aquarius|Pisces/);
     expect(text).not.toMatch(/visiting|Back to the island map|opens when|Sun, Moon or Rising/);

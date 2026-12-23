@@ -560,8 +560,14 @@ Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.de
 - The Shared Sky flat-view check now waits until the selected tab has the plum pill, so the full suite is not racing the HUD paint.
 - npm test 1,137 passed; npm run build green. No merge and no deploy.
 
-### 24/12/2026 · Sanctuary entry + Stella catalogue
-- Review: https://github.com/glitter-commits/starborn-companion/compare/main...codex/starborn-sanctuary-upscale
-- Added three dark sanctuary entry points, painted fallback and lazy stock GLB viewer; three requested model files absent. No new external assets.
-- Shared 48 head, 36 charm, 12 robe IDs; export CSV matches PR #194. Existing defaults, saves and inventory unchanged.
-- See docs/STELLA-SANCTUARY-PARITY.md for import, licence, size and rendering gaps; dependent UE follow-up remains unmerged.
+### 23/12/2026 · Cursor · Lazy 3D sanctuary rooms
+- PR: https://github.com/glitter-commits/starborn-companion/pull/198
+- Copied greenhouse_park.glb, gothic_library.glb and library.glb into public/models/sanctuary/. Islands now has a Sanctuary Spaces switcher; each room lazy-loads on entry with a progress card, orbit/walk + touch, and a 2D fallback if WebGL fails.
+- First page load does not fetch the GLBs. gothic_library.glb and library.glb were meshopt-compressed under 20 MiB after Cloudflare Pages rejected the 25 MiB+ originals.
+- npm test 1,140 passed; npm run build green. Headless Goth Astro Library and Astrology Reading Library at 1280×800 and 360×800: no console errors. Next: Ruby's go. No merge and no deploy.
+
+### 24/12/2026 · Stella catalogue and sanctuary reconciliation
+- Draft PR: https://github.com/glitter-commits/starborn-companion/pull/199 (reconciled with main ac71fc7; preserves PR #198's three model files and sanctuary viewer). Added build-time missing-model guard.
+- Shared 48 head, 36 charm, 12 robe IDs; export CSV matches #194. Existing defaults, saves and inventory unchanged. No new outside assets.
+- UE dependent draft https://github.com/glitter-commits/starborn-companion/pull/200 targets #194; remains unmerged. Need actual modular head meshes and UE render/build checks.
+- See docs/STELLA-SANCTUARY-PARITY.md; greenhouse's existing CC BY-NC licence needs permission for commercial use. Do not merge or deploy until Ruby's go.

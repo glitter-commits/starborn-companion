@@ -14,6 +14,7 @@ import { MAP_ARIA, MAP_INTRO, MAP_TITLE, PIN_CLOSED_ARIA, PIN_OPEN_ARIA, PIN_SOO
 import { OPENING_SOON_ISLANDS, RELEASED_ISLANDS, isIslandComingNext, isIslandReleased } from "./islandRelease";
 import { renderIslandActivity, type ActivityDeps } from "./islandActivityUi";
 import { ZONES, activityFor, shoreFor } from "./shores";
+import { renderSanctuarySwitcher } from "../sanctuary/sanctuaryEntry";
 
 export type IslandPin = {
   id: IslandId;
@@ -206,4 +207,5 @@ export function renderIslandMap(stage: HTMLElement, side: HTMLElement, model: Is
   map.append(list);
   stage.append(map);
   side.append(panel);
+  renderSanctuarySwitcher(side);
 }

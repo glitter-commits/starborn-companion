@@ -11,7 +11,7 @@ export const ROBE_ID = "pearl-zodiac-robe";
 export const ROBE_KEY = "starborn.robe.v1";
 
 /** One robe theme per island coin, in zodiac order. Colours follow each coin's art. */
-export const ROBE_THEMES: readonly { sign: string; island: string; colour: string; line: string }[] = stellaCatalogue.robes;
+export const ROBE_THEMES: readonly { sign: string; island: string; colour: string; line: string }[] = stellaCatalogue.robes.map(({ sign, island, colour, line }) => ({ sign, island, colour, line }));
 
 /** Whether this Starling has bought the robe. */
 export function ownsRobe(save: BazaarSave, companionId: string): boolean {

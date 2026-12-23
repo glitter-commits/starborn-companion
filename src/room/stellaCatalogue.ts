@@ -4,6 +4,7 @@ import catalogue from "./stellaCatalogue.json";
 export const stellaCatalogue = catalogue;
 
 export function headsForSign(sign: number) {
+  if (!Number.isInteger(sign) || sign < 0 || sign >= 12) return [];
   return catalogue.heads.slice(sign * 4, sign * 4 + 4);
 }
 

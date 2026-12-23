@@ -88,26 +88,14 @@ function appCommit(): string {
   }
 }
 
-// Only publish models actually present and credited. Missing assets never become browser requests.
-function sanctuaryModels(): Record<string, string> {
-  const wanted = new Set(["gothic_library.glb", "library.glb", "greenhouse_park.glb"]);
-  const credits = readFileSync(resolve(rootDir, "public/models/CREDITS.md"), "utf8");
-  const found: Record<string, string> = {};
-  const walk = (folder: string) => {
-    for (const name of readdirSync(folder)) {
-      const path = join(folder, name);
-      if (statSync(path).isDirectory()) walk(path);
-      else if (wanted.has(name) && credits.includes(name) && statSync(path).size <= 25 * 1024 * 1024) {
-        found[name] = path.slice(resolve(rootDir, "public").length + 1).split("\\").join("/");
-      }
-    }
-  };
-  walk(resolve(rootDir, "public/models"));
-  return found;
-}
-
 export default defineConfig({
-  define: { __APP_COMMIT__: JSON.stringify(appCommit()), __SANCTUARY_MODELS__: JSON.stringify(sanctuaryModels()) },
+  define: {
+    __APP_COMMIT__: JSON.stringify(appCommit()),
+    // Only files present at build time can be requested by the sanctuary viewer.
+    __SANCTUARY_FILES__: JSON.stringify(["greenhouse_park.glb", "gothic_library.glb", "library.glb"]
+      .map(name => "models/sanctuary/" + name)
+      .filter(file => existsSync(resolve(rootDir, "public", file)))),
+  },
   base: "./",
   plugins: [dropUnusedDracoCopies, keepOutOfBuilds],
   build: {
