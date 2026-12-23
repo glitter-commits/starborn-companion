@@ -71,6 +71,16 @@ Both are CC-BY-4.0. Draco-compressed for the phone budget (WebP textures kept). 
 
 Optimised for the web (Draco, 512 px WebP). `camp/crystals.glb` is the full Crystal Pack by sofyamakingart (CC BY 4.0), replacing the earlier cut-down file. `deep_space_skybox.glb` is Jungle Jim's Deep Space skybox with planets (CC BY 4.0), used as the walk backdrop. `garden/stylized_foliage.glb` is Stylized Foliage by soidev (CC BY 4.0), placed on the garden rim. `bazaar/medieval_house.glb` is Jungle Jim's Stylized Medieval House Scene (CC BY 4.0), placed as the bazaar cottage landmark. `camp/crystal_banded_agate.glb` is the banded agate keepsake centrepiece beside the camp crystals.
 
+## Sanctuary rooms (23/12/2026)
+
+Plain GLB 2.0 with WebP textures and mesh quantization, loaded on entry. Files: `sanctuary/greenhouse_park.glb`, `sanctuary/gothic_library.glb`, `sanctuary/library.glb`.
+
+"Greenhouse Park FBX Free" by Nicholas-3D (https://sketchfab.com/3d-models/greenhouse-park-fbx-free-b4fde1d1b8bc4cdd9002ddad4dbfb9c9), licensed under CC-BY-NC-4.0 (http://creativecommons.org/licenses/by-nc/4.0/). Used as the Greenhouse Conservatory.
+
+"Gothic library" by Virtual Museums of Malopolska (https://sketchfab.com/3d-models/gothic-library-abf15eb87b85435d9ace290b84d8d856), licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/). Used as the Goth Astro Library.
+
+"library" by Marie (https://sketchfab.com/3d-models/library-c774f443833242f9b19abcc677295886), licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/). Used as the Astrology Reading Library.
+
 ## Original Starborn models (*/starborn/*.glb)
 
 Made for Starborn (generated with trimesh, from the starborn-lowpoly and starborn-hd-dioramas zips Ruby uploaded on 19/12/2026). No third-party licence. They use vertex colours and no normals, so load them with `MeshStandardMaterial({ vertexColors: true, flatShading: true })`.

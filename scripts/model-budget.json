@@ -9,6 +9,16 @@
     "KHR_draco_mesh_compression",
     "EXT_meshopt_compression"
   ],
+  "sanctuaryMaxBytes": 34000000,
+  "sanctuaryMeshExtensions": [
+    "KHR_mesh_quantization"
+  ],
+  "_sanctuaryNote": "Sanctuary rooms (23/12/2026) ship as plain GLB 2.0 with WebP textures and KHR_mesh_quantization, loaded by stock GLTFLoader. They stay out of the first page load and stream in when a room opens.",
+  "sanctuary": [
+    "models/sanctuary/greenhouse_park.glb",
+    "models/sanctuary/gothic_library.glb",
+    "models/sanctuary/library.glb"
+  ],
   "_legacyNote": "Models shipped before the pipeline (PR 89-155) with PNG textures or no mesh compression. Left byte-for-byte as they are so they render identically; re-run them through optimize:models before changing them, then drop them from this list. Size caps still apply.",
   "legacy": [
     "models/bazaar/starborn/crate.glb",

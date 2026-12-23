@@ -5,10 +5,10 @@ import { KTX2Loader } from "three/examples/jsm/loaders/KTX2Loader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 
 /**
- * Draco, meshopt (gltfpack) and KTX2/Basis .glb loading for the lazy 3D chunks: the Shared Sky crescent (scene3d.ts), the island peeks (islands/modelPeek.ts) and the walks.
+ * Draco, meshopt (gltfpack) and KTX2/Basis .glb loading for the lazy 3D chunks: the Shared Sky crescent (scene3d.ts), the island peeks (islands/modelPeek.ts), the walks and the sanctuary rooms.
  * The decoders are served from this site, so nothing comes from a CDN and it works offline: Draco from public/draco, and the
  * KTX2/Basis transcoder from three's own copy, which Vite bundles into assets/ (always the version that matches KTX2Loader).
- * New models are made with `npm run optimize:models` (docs/3d-asset-pipeline.md).
+ * New models are made with `npm run optimize:models` (docs/3d-asset-pipeline.md). Sanctuary rooms ship as plain GLB 2.0 (WebP + mesh quantization) and load through the same GLTFLoader.
  */
 export const DRACO_PATH = "./draco/";
 
@@ -57,16 +57,32 @@ function probeOnce(): void {
 
 /** Loads a model once; the parsed scene is cached for the session. */
 export function loadPart(url: string): Promise<Group> {
+  return loadPartProgress(url);
+}
+
+/** Same cache as loadPart, with byte progress for heavy sanctuary rooms. */
+export function loadPartProgress(url: string, onProgress?: (loaded: number, total: number) => void): Promise<Group> {
   let found = parts.get(url);
   if (!found) {
     const loader = loaderOnce();
     probeOnce();
-    found = loader.loadAsync(url).then((gltf) => {
-      clips.set(url, gltf.animations);
-      return gltf.scene;
+    found = new Promise<Group>((resolve, reject) => {
+      loader.load(
+        url,
+        (gltf) => {
+          clips.set(url, gltf.animations);
+          resolve(gltf.scene);
+        },
+        (event) => {
+          onProgress?.(event.loaded, event.total);
+        },
+        (error) => reject(error),
+      );
     });
     found.catch(() => parts.delete(url));
     parts.set(url, found);
+  } else {
+    onProgress?.(1, 1);
   }
   return found;
 }

@@ -8,9 +8,13 @@ const budget = JSON.parse(readFileSync(path.resolve("scripts/model-budget.json")
   heroMaxBytes: number;
   modelMaxBytes: number;
   compressedMeshExtensions: string[];
+  sanctuaryMaxBytes: number;
+  sanctuaryMeshExtensions: string[];
+  sanctuary: string[];
   legacy: string[];
 };
 const legacy = new Set(budget.legacy);
+const sanctuary = new Set(budget.sanctuary);
 const publicDir = path.resolve("public");
 
 function listGlb(dir: string): string[] {
@@ -48,6 +52,7 @@ describe("3D model budget", () => {
       .filter((m) => {
         const json = glbJson(m.full);
         const used = json.extensionsUsed ?? [];
+        if (sanctuary.has(m.rel)) return (json.meshes?.length ?? 0) > 0 && !used.some((name) => budget.sanctuaryMeshExtensions.includes(name));
         return (json.meshes?.length ?? 0) > 0 && !used.some((name) => budget.compressedMeshExtensions.includes(name));
       })
       .map((m) => m.rel);
@@ -70,7 +75,7 @@ describe("3D model budget", () => {
 
   it("keeps every model inside its size budget (heroes and props/scenes)", () => {
     const over = models
-      .map((m) => ({ ...m, size: statSync(m.full).size, max: m.rel.startsWith(budget.heroFolder) ? budget.heroMaxBytes : budget.modelMaxBytes }))
+      .map((m) => ({ ...m, size: statSync(m.full).size, max: sanctuary.has(m.rel) ? budget.sanctuaryMaxBytes : m.rel.startsWith(budget.heroFolder) ? budget.heroMaxBytes : budget.modelMaxBytes }))
       .filter((m) => m.size > m.max)
       .map((m) => `${m.rel}: ${m.size} bytes > ${m.max}`);
     expect(over).toEqual([]);
