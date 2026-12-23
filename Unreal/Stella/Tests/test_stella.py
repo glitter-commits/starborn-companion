@@ -26,10 +26,8 @@ class Stella(unittest.TestCase):
             self.assertEqual({r['UnlockCondition'] for r in self.data if r['Sign']==sign},{'Default','Bazaar','Zodiac','Mars'})
         self.assertEqual({1,2,3,4},{int(r['RequiredMilestones']) for r in self.data if r['UnlockCondition']=='Mars'})
     def test_charm_catalogue(self):
-        import re
-        source=(root.parents[1]/'src/room/bigThreeAvatar.ts').read_text(encoding='utf-8')
-        section=source.split('export const CHARMS:')[1].split('export const CHARM_COUNT')[0]
-        expected=re.findall(r'\["([^"]+)", "([^"]+)", "([^"]+)"\]',section)
+        shared=json.loads((root.parents[1]/'src/room/stellaCatalogue.json').read_text(encoding='utf-8'))
+        expected=[r['DisplayName'] for r in shared['charms']]
         with (root/'Tools/DT_StellaCharms.csv').open(encoding='utf-8') as f:
             items=list(csv.DictReader(f))
         self.assertEqual(len(items),36)
@@ -39,9 +37,19 @@ class Stella(unittest.TestCase):
             mesh=f'SM_Stella_Charm_{sign:02d}_{variant}'
             self.assertEqual(r['Name'],f'Charm_{sign:02d}_{variant}')
             self.assertEqual(r['CharmID'],f'{sign}.{variant}')
-            self.assertEqual(r['DisplayName'],expected[sign][variant])
+            self.assertEqual(r['DisplayName'],expected[i])
             self.assertEqual(r['Mesh'],f'/Game/Characters/Stella/Charms/{mesh}.{mesh}')
             self.assertEqual((int(r['Sign']),int(r['Variant'])),(sign,variant))
+    def test_robe_catalogue(self):
+        shared=json.loads((root.parents[1]/'src/room/stellaCatalogue.json').read_text(encoding='utf-8'))
+        with (root/'Tools/DT_StellaRobes.csv').open(encoding='utf-8') as f:
+            rows=list(csv.DictReader(f))
+        self.assertEqual(len(rows),12)
+        for row,robe in zip(rows,shared['robes'],strict=True):
+            self.assertEqual(row['RobeID'],robe['sign'])
+            self.assertEqual(row['DisplayName'],robe['island'])
+            self.assertEqual(row['PrimaryRobeColour'],catalogue.colour(robe['colour']))
+            self.assertEqual(row['DefaultSunColour'],catalogue.colour(robe['defaultSunColour']))
     def test_settings(self):
         self.assertEqual(json.loads((root/'Stella.uproject').read_text())['EngineAssociation'],'5.8')
         config=configparser.ConfigParser()
