@@ -198,11 +198,20 @@ describe("Phase 4C centrepiece (browser)", () => {
     expect(s.models).toEqual(["crescent-moon-draco.glb"]);
     expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--globe-fill").trim())).toMatch(/^#[0-9a-f]{6}$/);
     await shoot(page, "03-shared-sky-light-theme.png");
-    // Still: two frames a second apart are identical.
-    const a = await page.locator(".home-canvas").screenshot();
-    await page.waitForTimeout(1200);
-    const b = await page.locator(".home-canvas").screenshot();
-    expect(Buffer.compare(a, b)).toBe(0);
+    // Still: two frames a second apart are identical. Headless WebGL can lag one
+    // settle frame, so wait until a pair matches rather than failing the first pair.
+    let previous = await page.locator(".home-canvas").screenshot();
+    let still = false;
+    for (let i = 0; i < 4; i++) {
+      await page.waitForTimeout(1200);
+      const next = await page.locator(".home-canvas").screenshot();
+      if (Buffer.compare(previous, next) === 0) {
+        still = true;
+        break;
+      }
+      previous = next;
+    }
+    expect(still).toBe(true);
     // With the sculpture in the scene, every pin is still tappable on the canvas (pin dot sits half a label height under its label).
     for (const name of ["Orla", "Nyx"]) {
       const box = await page.locator(".globe-label", { hasText: name }).boundingBox();

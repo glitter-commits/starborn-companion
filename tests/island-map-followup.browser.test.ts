@@ -220,7 +220,11 @@ describe("the Room", () => {
   it("the Tonight's sky line names no island", async () => {
     const { context, page } = await openMap(1280);
     const line = await page.locator("#tonightsSky").textContent();
-    expect(line).toMatch(/season\.$/);
+    // New and Full Moon nights add a warm note after the season sentence, so the
+    // whole line does not always end with "season."
+    const season = await page.locator("#tonightsSky .ts-season").textContent();
+    expect(season).toMatch(/season\.$/);
+    expect(line).toContain(season);
     expect(line).not.toMatch(/ season on /);
     for (const island of ISLANDS) expect(line).not.toContain(island.name);
     await context.close();

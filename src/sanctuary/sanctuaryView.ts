@@ -9,8 +9,6 @@ import { roomById, roomUrl, sanctuaryAvailable } from "./rooms";
 import type { SanctuaryRoomId } from "./sanctuaryEntry";
 import "./sanctuary.css";
 
-declare const __SANCTUARY_FILES__: readonly string[];
-
 function hasWebGL(): boolean {
   try {
     const canvas = document.createElement("canvas");

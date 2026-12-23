@@ -573,3 +573,8 @@ Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.de
 - See docs/STELLA-SANCTUARY-PARITY.md; greenhouse's existing CC BY-NC licence needs permission for commercial use. Do not merge or deploy until Ruby's go.
 - Follow-up: draw only on movement, resize or orbit damping; no render loop before the model arrives. Improved sanctuary lighting and portrait camera framing; added scripts/verify-sanctuary-ui.mjs. Build and six focused tests passed; full suite had 1,097 passes and 46 failures in nine browser files, including Chromium page crashes.
 - Targeted Chromium proof: all three GLBs rendered at 1280×800 and 360×800; zero console errors or failed requests, no pre-entry GLB fetches or horizontal overflow. Mobile wardrobe Close stays visible while scrolling. Eight screenshots captured.
+
+### 23/12/2026 · Cursor · PR 199 Starling check and serial test pass
+- PR: https://github.com/glitter-commits/starborn-companion/pull/199. Codie is not in this repo. PR 199 does not rename, remove or overwrite any Starling, companion save, painted head or roster. Stella is the Unreal catalogue name; the wardrobe Head tab lists planned Stella heads and the painted zodiac head stays active.
+- Tonight's sky browser check failed because 23/12/2026 is a Full Moon night, so a warm note follows the season sentence. The test now reads `.ts-season`. The reduced-motion Shared Sky screenshot compare can miss one settle frame; it now waits until two frames match.
+- Serial `npm test` (`--maxWorkers=1 --no-file-parallelism`): 1,143 passed, 0 failed. `npm run build` green (427 files). No merge and no deploy.
