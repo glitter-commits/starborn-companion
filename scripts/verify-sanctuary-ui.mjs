@@ -18,7 +18,7 @@ for (const width of (process.env.STARBORN_VERIFY_WIDTHS ?? "1280,360").split(","
  await page.locator('#islandsTab').click();
  const early=requests.filter(x=>x.includes('/models/sanctuary/'));
  console.log(width,'GLB requests before entry',early); if(early.length) process.exitCode=1;
- for(const id of ['gothic','reading','greenhouse']){
+ for(const id of (process.env.STARBORN_WARDROBE_ONLY==='1'?[]:['gothic','reading','greenhouse'])){
    await page.locator('.sanctuary-room[data-room='+id+']').click();
    const dialog=page.locator('.sanctuary-dialog');
    await dialog.waitFor({timeout:30000});
@@ -35,7 +35,8 @@ for (const width of (process.env.STARBORN_VERIFY_WIDTHS ?? "1280,360").split(","
  await (await proxy.isVisible()?proxy:page.locator('summary.shade-title')).click();
  await page.locator('.wardrobe-tab[data-tab=head]').click();await page.waitForTimeout(600);
  const wardrobeOverflow=await page.locator('.wardrobe-sheet').evaluate(e=>e.scrollWidth>e.clientWidth+1);
- console.log(width,'wardrobe overflow',wardrobeOverflow); if(wardrobeOverflow) process.exitCode=1;
+ const closeVisible=await page.locator('.wardrobe-close').evaluate(e=>{const r=e.getBoundingClientRect(),s=e.closest('.wardrobe-sheet').getBoundingClientRect();return r.top>=s.top&&r.bottom<=s.bottom&&r.left>=s.left&&r.right<=s.right});
+ console.log(width,'wardrobe overflow',wardrobeOverflow,'close visible',closeVisible); if(wardrobeOverflow||!closeVisible) process.exitCode=1;
  await page.screenshot({path:resolve(output,width+'-wardrobe.png')});
  if(errors.length||failed.length) process.exitCode=1;
  console.log(width,'errors',JSON.stringify(errors),'failed',JSON.stringify(failed),'GLB requests',requests.filter(x=>x.includes('/models/sanctuary/')));
