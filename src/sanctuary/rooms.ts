@@ -46,3 +46,8 @@ export function roomById(id: string): SanctuaryRoom | undefined {
 export function roomUrl(room: SanctuaryRoom): string {
   return room.url;
 }
+
+/** Missing assets fall back before making a network request. */
+export function sanctuaryAvailable(room: SanctuaryRoom, available: readonly string[]): boolean {
+  return available.includes(room.file);
+}

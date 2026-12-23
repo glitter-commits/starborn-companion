@@ -1,3 +1,4 @@
+import { stellaCatalogue } from "./stellaCatalogue";
 import { ELEMENTS, type ElementName } from "../format";
 import type { AvatarShades, BodyMode, HeadMode } from "./avatarStore";
 import { bodySignOf, headSignOf, type SignSource } from "./signSources";
@@ -697,20 +698,8 @@ function defaultCharm(sign: number): AvatarPart[] {
 export type CharmRef = { sign: number; variant: 0 | 1 | 2 };
 
 /** Variant 0 is the sign's own charm (the default). Kimi's full list, 12 Dec 2026. */
-export const CHARMS: readonly (readonly [string, string, string])[] = [
-  ["Torch spear", "Flame orb", "Spark dagger"],
-  ["Gold coin", "Cut gemstone", "Warm tea mug"],
-  ["Paired orbs", "Twin masks", "Mini paper star"],
-  ["Crescent shell", "Glowing pearl", "Moon lantern"],
-  ["Sun disc", "Mini crown", "Star wand"],
-  ["Wheat sheaf", "Herb jar", "Quill and tiny scroll"],
-  ["Tiny scales", "Hand mirror", "Blossom charm"],
-  ["Stinger dagger", "Crystal shard", "Potion vial"],
-  ["Arrow", "Compass star", "Mini bow"],
-  ["Mountain peak", "Hourglass", "Skeleton key"],
-  ["Water jug", "Lightning bolt", "Mini ringed planet"],
-  ["Two circling fish", "Glowing bubbles", "Tide glass"],
-];
+export const CHARMS: readonly (readonly [string, string, string])[] = Array.from({ length: 12 }, (_, sign) =>
+  [0, 1, 2].map(variant => stellaCatalogue.charms.find(row => row.CharmID === sign + "." + variant)!.DisplayName) as [string, string, string]);
 
 export const CHARM_COUNT = 36;
 

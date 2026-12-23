@@ -89,7 +89,13 @@ function appCommit(): string {
 }
 
 export default defineConfig({
-  define: { __APP_COMMIT__: JSON.stringify(appCommit()) },
+  define: {
+    __APP_COMMIT__: JSON.stringify(appCommit()),
+    // Only files present at build time can be requested by the sanctuary viewer.
+    __SANCTUARY_FILES__: JSON.stringify(["greenhouse_park.glb", "gothic_library.glb", "library.glb"]
+      .map(name => "models/sanctuary/" + name)
+      .filter(file => existsSync(resolve(rootDir, "public", file)))),
+  },
   base: "./",
   plugins: [dropUnusedDracoCopies, keepOutOfBuilds],
   build: {

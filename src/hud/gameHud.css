@@ -886,3 +886,14 @@ body.game-on .game-dock-btn {
   align-items: center;
   justify-content: center;
 }
+
+/* Keep the wardrobe exit accessible while browsing the longer Stella catalogue. */
+@media (max-width: 700px) {
+  .wardrobe-sheet .wardrobe-head {
+    position: sticky;
+    top: -14px;
+    z-index: 2;
+    padding: 8px 0;
+    background: #2a1840;
+  }
+}
