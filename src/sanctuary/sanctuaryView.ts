@@ -132,14 +132,14 @@ export async function openSanctuaryRoom(id: SanctuaryRoomId): Promise<void> {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, window.innerWidth < 700 ? 1.25 : 1.75));
   renderer.outputColorSpace = T.SRGBColorSpace;
   renderer.toneMapping = T.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 0.92;
+  renderer.toneMappingExposure = 1.12;
   renderer.setClearColor(0x0b0712, 1);
 
   const scene = new T.Scene();
   scene.background = new T.Color(0x0b0712);
   scene.fog = new T.FogExp2(0x0b0712, 0.035);
-  scene.add(new T.HemisphereLight(0x8a78b0, 0x1a1020, 0.55));
-  const moon = new T.DirectionalLight(0xd8c8ff, 0.85);
+  scene.add(new T.HemisphereLight(0xb6a5dc, 0x504039, 1.1));
+  const moon = new T.DirectionalLight(0xd8c8ff, 1.35);
   moon.position.set(4, 10, 3);
   scene.add(moon);
   const lamp = new T.PointLight(0xffc98a, 1.1, 18);
@@ -161,6 +161,7 @@ export async function openSanctuaryRoom(id: SanctuaryRoomId): Promise<void> {
   const stickVec = { x: 0, y: 0 };
   let radius = 8;
   let eye = 1.6;
+  let needsRender = true;
 
   const resize = (): void => {
     const w = dialog.clientWidth || window.innerWidth;
@@ -168,6 +169,7 @@ export async function openSanctuaryRoom(id: SanctuaryRoomId): Promise<void> {
     camera.aspect = w / Math.max(1, h);
     camera.updateProjectionMatrix();
     renderer.setSize(w, h, false);
+    needsRender = true;
   };
   resize();
   window.addEventListener("resize", resize);
@@ -211,6 +213,7 @@ export async function openSanctuaryRoom(id: SanctuaryRoomId): Promise<void> {
 
   modeBtn.addEventListener("click", () => {
     walkOn = !walkOn;
+    needsRender = true;
     modeBtn.textContent = walkOn ? "Orbit" : "Walk";
     walk.hidden = !walkOn;
     controls.enabled = !walkOn;
@@ -235,6 +238,7 @@ export async function openSanctuaryRoom(id: SanctuaryRoomId): Promise<void> {
       if (keys.has("s") || keys.has("arrowdown")) dz += 1;
       const len = Math.hypot(dx, dz);
       if (len > 0) {
+        needsRender = true;
         dx /= len;
         dz /= len;
         const yaw = Math.atan2(camera.position.x - controls.target.x, camera.position.z - controls.target.z);
@@ -249,12 +253,16 @@ export async function openSanctuaryRoom(id: SanctuaryRoomId): Promise<void> {
         controls.target.set(camera.position.x, eye, camera.position.z - 1.4);
         camera.lookAt(controls.target);
       }
-    } else {
-      controls.update();
+    } else if (controls.update()) {
+      needsRender = true;
     }
-    renderer.render(scene, camera);
+    // Render on movement, mode/size changes or orbit damping, not continuously
+    // while a visitor is reading or admiring a dense library scene.
+    if (needsRender) {
+      needsRender = false;
+      renderer.render(scene, camera);
+    }
   };
-  tick();
 
   // Register before awaiting the heavy GLB: closing while streaming must release
   // the renderer and listeners even if the model finishes after the modal closes.
@@ -301,15 +309,17 @@ export async function openSanctuaryRoom(id: SanctuaryRoomId): Promise<void> {
     camera.near = Math.max(0.02, radius / 400);
     camera.far = Math.max(80, radius * 8);
     camera.updateProjectionMatrix();
-    scene.fog = new T.FogExp2(0x0b0712, 1.4 / Math.max(radius, 4));
+    scene.fog = new T.FogExp2(0x0b0712, 0.45 / Math.max(radius, 4));
     lamp.distance = radius * 1.4;
     lamp.position.set(0, eye + 0.6, 0);
-    const dist = Math.max(radius * 0.55, 3.2);
+    const dist = Math.max(radius * (camera.aspect < 0.8 ? 1.05 : 0.72), 3.2);
     camera.position.set(dist * 0.35, eye + radius * 0.08, dist);
     controls.target.copy(fitted.center);
     controls.minDistance = Math.max(0.4, radius * 0.08);
     controls.maxDistance = radius * 1.6;
     controls.update();
+    needsRender = true;
+    tick();
     load.hidden = true;
     dialog.dataset.ready = "true";
   } catch {

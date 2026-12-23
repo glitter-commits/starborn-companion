@@ -16,3 +16,7 @@ Existing published assets are at public/models/sanctuary/:
 - Wardrobe head tab lists the four planned variants of the selected sign. Actual separate rigged heads are not supplied; the existing painted head remains the preview. No fake head geometry or unlocks.
 - UE follow-up: PR #200 targets draft #194, not main. Independent robe table and preview/equip; source only, UE 5.8 compilation, neck seams, morphs, extra bones and spring physics require engine validation.
 - Parity gaps: web painted/procedural vs Unreal skeletal/static; custom shades, aura visuals, head/body source overrides and equipment persistence transfer are not synchronised.
+
+## Verification and render optimisation
+
+The viewer renders on changes rather than continuously at rest, starts drawing after the model arrives, and disposes resources even if the modal closes while streaming. For desktop/mobile browser proof, use `npm run build`, start `npm run preview` and run `CHROME_PATH=/path/to/chrome node scripts/verify-sanctuary-ui.mjs`. It records actual room readiness, pre-entry GLB requests and console/network errors at 1280×800 and 360×800. Improved ambient lighting, reduced fog and widened the portrait entry camera to preserve readability while staying dark. Build passed; full suite on this environment: 1,097 passed, 46 failed in nine browser files (including Chromium page crashes). A physical GPU/mobile test is still recommended.

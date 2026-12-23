@@ -571,3 +571,4 @@ Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.de
 - Shared 48 head, 36 charm, 12 robe IDs; export CSV matches #194. Existing defaults, saves and inventory unchanged. No new outside assets.
 - UE dependent draft https://github.com/glitter-commits/starborn-companion/pull/200 targets #194; remains unmerged. Need actual modular head meshes and UE render/build checks.
 - See docs/STELLA-SANCTUARY-PARITY.md; greenhouse's existing CC BY-NC licence needs permission for commercial use. Do not merge or deploy until Ruby's go.
+- Follow-up: draw only on movement, resize or orbit damping; no render loop before the model arrives. Improved sanctuary lighting and portrait camera framing; added scripts/verify-sanctuary-ui.mjs. Build and six focused tests passed; full suite had 1,097 passes and 46 failures in nine browser files, including Chromium page crashes.
