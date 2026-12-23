@@ -73,7 +73,7 @@ Optimised for the web (Draco, 512 px WebP). `camp/crystals.glb` is the full Crys
 
 ## Sanctuary rooms (23/12/2026)
 
-Plain GLB 2.0 with WebP textures and mesh quantization, loaded on entry. Files: `sanctuary/greenhouse_park.glb`, `sanctuary/gothic_library.glb`, `sanctuary/library.glb`.
+Loaded on entry. `sanctuary/greenhouse_park.glb` stays WebP + mesh quantization. `sanctuary/gothic_library.glb` and `sanctuary/library.glb` are meshopt + WebP so each file stays under 20 MiB for Cloudflare Pages.
 
 "Greenhouse Park FBX Free" by Nicholas-3D (https://sketchfab.com/3d-models/greenhouse-park-fbx-free-b4fde1d1b8bc4cdd9002ddad4dbfb9c9), licensed under CC-BY-NC-4.0 (http://creativecommons.org/licenses/by-nc/4.0/). Used as the Greenhouse Conservatory.
 

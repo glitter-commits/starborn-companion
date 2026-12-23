@@ -9,11 +9,13 @@
     "KHR_draco_mesh_compression",
     "EXT_meshopt_compression"
   ],
-  "sanctuaryMaxBytes": 34000000,
+  "sanctuaryMaxBytes": 20971519,
   "sanctuaryMeshExtensions": [
+    "EXT_meshopt_compression",
+    "KHR_draco_mesh_compression",
     "KHR_mesh_quantization"
   ],
-  "_sanctuaryNote": "Sanctuary rooms (23/12/2026) ship as plain GLB 2.0 with WebP textures and KHR_mesh_quantization, loaded by stock GLTFLoader. They stay out of the first page load and stream in when a room opens.",
+  "_sanctuaryNote": "Sanctuary rooms (23/12/2026) stay under 20 MiB so Cloudflare Pages can host them (25 MiB file cap). gothic_library.glb and library.glb use meshopt + WebP. greenhouse_park.glb stays WebP + mesh quantization. All three load through gltfParts.ts and stream in only when a room opens.",
   "sanctuary": [
     "models/sanctuary/greenhouse_park.glb",
     "models/sanctuary/gothic_library.glb",

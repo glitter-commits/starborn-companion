@@ -8,7 +8,7 @@ import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.j
  * Draco, meshopt (gltfpack) and KTX2/Basis .glb loading for the lazy 3D chunks: the Shared Sky crescent (scene3d.ts), the island peeks (islands/modelPeek.ts), the walks and the sanctuary rooms.
  * The decoders are served from this site, so nothing comes from a CDN and it works offline: Draco from public/draco, and the
  * KTX2/Basis transcoder from three's own copy, which Vite bundles into assets/ (always the version that matches KTX2Loader).
- * New models are made with `npm run optimize:models` (docs/3d-asset-pipeline.md). Sanctuary rooms ship as plain GLB 2.0 (WebP + mesh quantization) and load through the same GLTFLoader.
+ * New models are made with `npm run optimize:models` (docs/3d-asset-pipeline.md). Sanctuary rooms load through the same GLTFLoader: greenhouse uses WebP + mesh quantization, and the two libraries use meshopt.
  */
 export const DRACO_PATH = "./draco/";
 

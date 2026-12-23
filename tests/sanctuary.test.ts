@@ -20,9 +20,11 @@ describe("sanctuary rooms", () => {
       const file = "public/" + room.file;
       expect(statSync(file).size, file).toBeGreaterThan(1_000_000);
     }
+    const limit = 20 * 1024 * 1024;
+    for (const file of ["greenhouse_park.glb", "gothic_library.glb", "library.glb"]) {
+      expect(statSync("public/models/sanctuary/" + file).size, file).toBeLessThan(limit);
+    }
     expect(statSync("public/models/sanctuary/greenhouse_park.glb").size).toBe(5564124);
-    expect(statSync("public/models/sanctuary/gothic_library.glb").size).toBe(29528228);
-    expect(statSync("public/models/sanctuary/library.glb").size).toBe(33305372);
   });
 
   it("draws the switcher on the Islands panel and keeps Three.js out of the entry", () => {
