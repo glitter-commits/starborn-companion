@@ -1,3 +1,4 @@
+import { mountGameHud } from "../hud/gameHud";
 import { mountDesktopSide } from "./desktopSide";
 import { pilotControlsHere } from "./pilotGate";
 import { tropicalLongitude, castChart } from "../chart";
@@ -267,6 +268,7 @@ export function mountRoom(deps: RoomDeps): { refresh(): void; view(): HomeView }
   window.setInterval(paintSky, 15 * 60 * 1000);
 
   mountDesktopSide();
+  mountGameHud();
   return { refresh: paint, view: () => view };
 }
 

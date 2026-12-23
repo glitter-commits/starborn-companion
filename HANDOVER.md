@@ -1,6 +1,6 @@
 > **Any AI (Claude, GPT, Codex, Copilot, Gemini): read this file first, and update it at the end of your work.** Never put secret values here (token names only).
 
-# Starborn handover (updated 22/12/2026)
+# Starborn handover (updated 23/12/2026)
 
 Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.dev (Cloudflare Pages builds main by itself after every merge).
 
@@ -540,9 +540,22 @@ Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.de
 - Tested: npm test 1,132 passed; npm run build green. Headless Chromium, dark theme, twilight: no console errors on desktop or 360px. Shots: docs/screenshots/environment-landmarks/.
 - Next: Ruby's go. No merge and no deploy.
 
+### 21/12/2026 · Cursor · Game HUD and action modals
+- PR: https://github.com/glitter-commits/starborn-companion/pull/196
+- Changed: The companion page is a game HUD. The room is the stage, with a status plaque (portrait, name, Sun/Moon/Rising, live status) and a compact strip (what they are doing, the home line, and collection pips that open Inventory). Dress them, Care, Chart, Today's sky and Your Starlings open centred modals with a blurred backdrop, Esc, a click outside, and Close. The wardrobe has a live preview and tabs (Head, Outfit, Signs, Colours, Charms, Rooms). Inventory is a velvet slot grid with rarity marks and an item inspector. Call and Friends are the same buttons, moved into the dock. Saves and room mechanics are unchanged.
+- Where: src/hud/gameHud.ts, src/hud/gameHud.css, src/room/roomUi.ts, src/room/rosterStrip.ts, src/islands/islandActivityUi.ts, src/islands/islandMap.css, tests/game-hud.test.ts.
+- Tested: vitest unit tests 1,081 passed. Browser files for dress them, roster, phone, centrepiece and layout passed (the reduced-motion sky shot differed once, then matched). npm run build green. Headless dark screenshots at 1280×800 and 360px, no console errors. Header, sky and dock fit at 1280, 1200 and 1024 with no horizontal overflow. Not checked on a real phone.
+- Follow-up on the same PR: solid modal panels, inspector under the slots, drawn glyphs, one even dock, larger Cinzel titles, hero slot art, star and coin chips, a luminous inspector, and distinct gold dock icons. The room stage is capped at 760px and centred, with the painting zoomed so the round room fills the frame instead of leaving blue side wings. The Nyx plaque and status pill sit on the frame corners and do not cover the Starling. At 520px and under, Inventory is two columns so the cards and titles are not clipped. The desktop Islands compass is the same bright gold as the other dock icons. Dress them tabs share the pill evenly (six across on desktop, three on a phone). The status chips sit centred under the framed room, and the Inventory filters sit centred over the slots.
+- Merged into main as PR 196.
+
 ### 22/12/2026 · Cursor · Five staged 3D models wired into the walks
 - PR: https://github.com/glitter-commits/starborn-companion/pull/197
 - Replaced the cut-down `camp/crystals.glb` with the full Crystal Pack, and placed the banded agate keepsake, deep-space skybox, garden foliage and bazaar cottage. All five were Draco + WebP under the scene budget.
 - Walks keep the old sky dome until the skybox loads, and skip a missing extra model without throwing. Camp classic view also peeks the agate.
 - npm test 1,134 passed; npm run build green. Headless walks at 1280×800 and 360×800: no console errors. Shots: docs/screenshots/staged-world/.
 - Next: Ruby's go. No merge and no deploy.
+
+### 23/12/2026 · Cursor · Merged main after PR 196
+- Brought `origin/main` into `cursor/wire-staged-3d-models-2232`. Kept PR 196 HUD glyphs and the five staged 3D models, including the replaced `camp/crystals.glb`.
+- The Shared Sky flat-view check now waits until the selected tab has the plum pill, so the full suite is not racing the HUD paint.
+- npm test 1,137 passed; npm run build green. No merge and no deploy.

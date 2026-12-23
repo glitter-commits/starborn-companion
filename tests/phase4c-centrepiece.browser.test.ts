@@ -143,6 +143,8 @@ describe("Phase 4C centrepiece (browser)", () => {
     await page.getByRole("button", { name: "Flat view" }).click();
     await page.locator("#globeTab").click();
     await page.locator(".home-flat svg .globe-cutout").waitFor();
+    await page.locator("#globeTab[aria-pressed='true']").waitFor();
+    await page.waitForFunction(() => getComputedStyle(document.querySelector("#globeTab")).backgroundColor === "rgb(69, 37, 89)");
     await page.waitForTimeout(800);
     expect(await page.locator(".home-flat svg .globe-cutout").getAttribute("aria-hidden")).toBe("true");
     // Pins and labels are never smaller on screen than before Phase 4C (the old 400-unit drawing filled the stage width), and every pin has a 22 px+ hit area.

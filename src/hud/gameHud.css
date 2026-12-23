@@ -1,0 +1,888 @@
+/* Companion game HUD. Plain colours first so an older WebView that drops color-mix still shows the frame. */
+
+body.game-on:has(.home-nav:not([hidden])):has(#main:not([hidden]) #companion:not([hidden])) {
+  display: block;
+  width: min(1120px, 100%);
+  max-width: 100%;
+  margin-inline: auto;
+  padding-inline: 16px;
+  overflow-x: clip;
+  grid-template-columns: none;
+}
+
+body.game-on:has(#main:not([hidden]) #companion:not([hidden])) > * {
+  grid-column: auto;
+  width: auto;
+}
+
+body.game-on:has(#main:not([hidden]) #companion:not([hidden])) > .site-header,
+body.game-on:has(#main:not([hidden]) #companion:not([hidden])) > main,
+body.game-on:has(#main:not([hidden]) #companion:not([hidden])) > .site-footer {
+  width: auto;
+  margin-inline: 0;
+}
+
+body.game-on:has(#main:not([hidden]) #companion:not([hidden])) > .home-nav {
+  position: static;
+  top: auto;
+  grid-column: auto;
+  grid-row: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 8px;
+  width: 100%;
+  max-height: none;
+  margin: 8px 0 0;
+  padding: 8px;
+  overflow: visible;
+  border: 1px solid rgba(236, 196, 114, 0.38);
+  border-radius: 18px;
+  background: #1a1028;
+  background: linear-gradient(180deg, rgba(42, 24, 64, 0.96), rgba(18, 10, 28, 0.96));
+}
+
+body.game-on:has(#main:not([hidden]) #companion:not([hidden])) #companion.layout {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  column-count: auto;
+  gap: 12px;
+  width: min(980px, 100%);
+  margin-inline: auto;
+}
+
+body.game-on:has(#companion:not([hidden])) #companion > .card.who,
+body.game-on:has(#companion:not([hidden])) #companion > .card.sky,
+body.game-on:has(#companion:not([hidden])) #companion > .card.diary,
+body.game-on:has(#companion:not([hidden])) #companion > #goalCard,
+body.game-on:has(#companion:not([hidden])) #companion > .traits-card,
+body.game-on:has(#companion:not([hidden])) #companion > .wheel-card,
+body.game-on:has(#companion:not([hidden])) #companion > .actions,
+body.game-on:has(#companion:not([hidden])) #comingSoon,
+body.game-on .home-hub,
+body.game-on .home-nav .side-extra .home-hub {
+  display: none;
+}
+
+body.game-on:has(#companion:not([hidden])) .home-head {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+body.game-on #homeCard {
+  position: relative;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  box-shadow: none;
+}
+
+body.game-on .home-stage,
+body.game-on .home-stage[data-pilot="true"] {
+  width: min(100%, 760px);
+  max-width: 760px;
+  aspect-ratio: 1 / 1;
+  max-height: min(70vh, 760px);
+  height: auto;
+  margin-inline: auto;
+  justify-self: center;
+  border: 1px solid rgba(236, 196, 114, 0.55);
+  border-radius: 18px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(255, 236, 200, 0.12);
+}
+/* The painting is 4:3. Zoom it so the round room fills a square frame instead of leaving blue wings. */
+body.game-on .home-stage[data-pilot="true"] .pr-inner {
+  inset: auto;
+  width: 142%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  left: 50%;
+  top: 54%;
+  transform: translate(-50%, -50%);
+}
+body.game-on .home-stage[data-pilot="true"][data-closeup="true"] .pr-inner {
+  transform: translate(-50%, -50%) scale(1.16);
+}
+
+body.game-on .home-nav-sky {
+  flex: 1 1 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+body.game-on .home-nav #homeFlat {
+  width: auto;
+  max-width: 104px;
+  flex: 0 0 auto;
+  min-height: 44px;
+}
+body.game-on .home-nav .tonights-sky {
+  padding: 6px 8px;
+  border-radius: 12px;
+}
+body.game-on .home-nav .tonights-sky .ts-lines,
+body.game-on .home-nav .tonights-sky .ts-note {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+body.game-on .home-nav .home-tabs,
+body.game-on .home-nav .side-extra,
+body.game-on .home-nav .game-dock-extra {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+body.game-on .home-nav .home-tabs .button,
+body.game-on .home-nav .side-extra .hub-pic,
+body.game-on .home-nav .side-extra .islands-teaser,
+body.game-on .home-nav summary.shade-title,
+body.game-on .game-dock-btn {
+  flex: 1 1 68px;
+  max-width: 104px;
+  min-width: 0;
+  min-height: 64px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 6px 4px;
+  border-radius: 14px;
+  border: 1px solid rgba(236, 196, 114, 0.28);
+  background: rgba(255, 244, 220, 0.04);
+  color: #f6e7c2;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+body.game-on .game-dock-btn:hover,
+body.game-on .home-nav .button:hover,
+body.game-on .home-nav summary.shade-title:hover {
+  border-color: #ecc472;
+  color: #ffe6b0;
+}
+
+/* Selected Sky & Room tabs keep the plum pill so they still read as the current view. */
+body.game-on .home-nav .home-tabs .button[aria-pressed="true"] {
+  background: #452559;
+  border-color: #ecc472;
+  color: #f8effa;
+}
+
+body.game-on .home-nav .button:active,
+body.game-on .game-dock-btn:active,
+body.game-on .home-nav summary.shade-title:active {
+  transform: translateY(1px);
+}
+
+body.game-on .home-nav .pic-art,
+body.game-on .home-nav .hub-art,
+body.game-on .game-dock-btn svg,
+body.game-on .home-nav summary.shade-title::before,
+body.game-on .home-nav #islandsTab::before {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+}
+
+body.game-on .home-nav .home-tabs #inventoryTab,
+body.game-on .home-nav .home-tabs #islandsTab,
+body.game-on .home-nav .home-tabs:has(.pic-btn) #islandsTab {
+  flex-direction: column;
+  grid-column: auto;
+  width: auto;
+  overflow: visible;
+  white-space: normal;
+}
+
+body.game-on .game-dock-btn svg { display: block; }
+
+body.game-on .shade-picker:not([open]) {
+  display: flex;
+  width: auto;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+body.game-on .shade-picker:not([open]) > summary.shade-title {
+  font-size: 0;
+}
+
+body.game-on .shade-picker:not([open]) > summary.shade-title::after {
+  content: "Dress up";
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+body.game-on #homeSide .shade-picker:not([open]) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+}
+
+body.game-on .home-nav .islands-teaser {
+  width: auto;
+  max-width: 104px;
+  min-width: 0;
+  flex: 1 1 68px;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  padding: 6px 4px;
+  overflow: hidden;
+}
+body.game-on .home-nav .islands-teaser-sky,
+body.game-on .home-nav .islands-teaser-sky.islands-portal {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  box-shadow: none;
+}
+body.game-on .home-nav .islands-teaser-title {
+  font-family: Inter, sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: 0;
+}
+body.game-on .home-nav .islands-teaser-kicker,
+body.game-on .home-nav .islands-teaser-line,
+body.game-on .home-nav .islands-teaser-action,
+body.game-on .home-body > .islands-teaser .islands-teaser-line {
+  display: none;
+}
+
+body.game-on .home-body > .islands-teaser {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: min(100%, 980px);
+  margin-inline: auto;
+  padding: 8px 12px;
+  border-radius: 16px;
+}
+
+body.game-on .home-facts {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+#gameStatus {
+  position: absolute;
+  z-index: 5;
+  top: 10px;
+  left: 10px;
+  right: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.game-plaque,
+.game-portrait,
+.game-switch,
+.game-pill,
+.game-words {
+  pointer-events: auto;
+}
+
+#gameStatus {
+  align-items: flex-start;
+}
+
+.game-portrait,
+.game-words,
+.game-pill,
+.game-switch {
+  border: 1px solid rgba(236, 196, 114, 0.5);
+  background: rgba(16, 8, 26, 0.82);
+  color: #f6e7c2;
+}
+
+.game-portrait {
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  flex: none;
+}
+
+.game-portrait canvas { width: 100%; height: 100%; display: block; }
+
+.game-words {
+  min-width: 0;
+  max-width: 46%;
+  margin-left: 8px;
+  padding: 4px 10px;
+  border-radius: 14px;
+}
+
+.game-name,
+.game-signs,
+.game-pill { margin: 0; }
+
+.game-name {
+  font-family: Cinzel, Georgia, serif;
+  font-size: 16px;
+  color: #ffe6b0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.game-signs {
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.game-pill {
+  margin-left: 0;
+  max-width: 38%;
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.game-switch {
+  margin-left: 6px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+#gameStrip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: min(100%, 760px);
+  margin: 8px auto 0;
+}
+
+.game-chip,
+.game-pips {
+  min-height: 36px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(236, 196, 114, 0.4);
+  background: rgba(16, 8, 26, 0.82);
+  color: #f6e7c2;
+  font-size: 12px;
+}
+
+.game-chip {
+  max-width: min(100%, 320px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.game-chip:empty { display: none; }
+
+.game-pips {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+}
+
+.game-pips i,
+.isl-inv-pips i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1px solid #ecc472;
+  background: transparent;
+}
+
+.game-pips i.is-on,
+.isl-inv-pips i.is-on {
+  background: #ecc472;
+  box-shadow: 0 0 6px rgba(236, 196, 114, 0.8);
+}
+
+.shade-picker[open] {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  width: auto;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 12px;
+  overflow: auto;
+  border: 0;
+  border-radius: 0;
+  background: rgba(8, 4, 14, 0.68);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+.shade-picker[open] > summary {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+}
+
+.wardrobe-sheet,
+.game-modal-sheet {
+  width: min(960px, 100%);
+  max-height: min(86vh, 760px);
+  overflow: auto;
+  padding: 14px;
+  border: 1px solid #ecc472;
+  border-radius: 20px;
+  opacity: 1;
+  background-color: #1a1028;
+  background-image: linear-gradient(180deg, #2a1840 0%, #140c1e 100%);
+  color: #f8effa;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 236, 200, 0.28);
+}
+
+.shade-picker[open] .wardrobe-sheet { animation: game-pop 0.22s ease; }
+
+.wardrobe-head,
+.game-modal-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  column-gap: 12px;
+  row-gap: 4px;
+  margin-bottom: 10px;
+}
+
+.wardrobe-head h2,
+.game-modal-head h2 {
+  grid-column: 1;
+  grid-row: 1;
+  margin: 0;
+  font-family: Cinzel, Georgia, serif;
+  font-size: clamp(32px, 4vw, 44px);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  color: #ffe6b0;
+  text-shadow: 0 0 18px rgba(236, 196, 114, 0.35);
+}
+
+.wardrobe-head .hint { grid-column: 1 / -1; grid-row: 2; margin: 0; color: #e6d7f2; }
+
+.wardrobe-close,
+.game-modal-close {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: end;
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid #ecc472;
+  background: #1a1028;
+  color: #ffe6b0;
+  font: inherit;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.wardrobe-layout {
+  display: grid;
+  grid-template-columns: minmax(180px, 280px) minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.wardrobe-preview {
+  display: grid;
+  place-items: center;
+  min-height: 240px;
+  padding: 8px;
+  border-radius: 16px;
+  border: 1px solid rgba(236, 196, 114, 0.45);
+  background: radial-gradient(circle at 50% 28%, rgba(120, 72, 160, 0.45), rgba(12, 6, 20, 0.15) 68%), #140c1e;
+}
+
+.wardrobe-preview .outfit-preview {
+  width: 100%;
+  border: 0;
+  background: transparent;
+}
+
+.wardrobe-preview .outfit-preview-img,
+.wardrobe-preview .outfit-preview-worn {
+  width: min(300px, 70vw);
+  height: auto;
+  filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.45));
+}
+
+.wardrobe-tabs {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px;
+  margin-bottom: 10px;
+  padding: 4px;
+  border-radius: 12px;
+  border: 1px solid rgba(236, 196, 114, 0.28);
+  background: rgba(0, 0, 0, 0.28);
+}
+
+.wardrobe-tab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  padding: 6px 4px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #cdbcdc;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+  cursor: pointer;
+}
+
+.wardrobe-tab[aria-selected="true"] {
+  background: #ecc472;
+  color: #1a1408;
+}
+
+.wardrobe-panels [data-tab-panel][data-shown="false"] { display: none !important; }
+
+.wardrobe-panels .mode-choice[aria-pressed="true"],
+.wardrobe-panels .charm-choice[aria-pressed="true"] {
+  border-color: #ecc472;
+  background: rgba(236, 196, 114, 0.18);
+  color: #ffe6b0;
+}
+
+dialog.game-modal {
+  width: min(960px, calc(100% - 20px));
+  max-height: min(88vh, 820px);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #f6e7c2;
+  overflow: visible;
+}
+
+dialog.game-modal::backdrop {
+  background: rgba(8, 4, 14, 0.68);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+dialog.game-modal[open] .game-modal-sheet { animation: game-pop 0.22s ease; }
+
+.game-modal-sheet { max-height: min(88vh, 820px); }
+
+.game-modal-body {
+  display: grid;
+  gap: 12px;
+}
+
+.game-modal-body > .card,
+.game-modal-body > #roster {
+  display: block;
+  margin: 0;
+  background: transparent;
+  border: 0;
+  color: inherit;
+}
+
+body.game-on #roster.roster-strip {
+  width: min(100%, 980px);
+  margin: 4px auto 18px;
+  padding: 8px 10px 10px;
+  border: 1px solid rgba(236, 196, 114, 0.32);
+  border-radius: 16px;
+  background: rgba(22, 12, 34, 0.92);
+}
+
+body.game-on .phone-dock-pill,
+body.game-on:has(#islandsTab[aria-pressed="true"]) .phone-dock-pill {
+  left: auto;
+  right: calc(12px + env(safe-area-inset-right, 0px));
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+}
+
+@keyframes game-pop {
+  from { transform: translateY(8px) scale(0.98); }
+  to { transform: none; }
+}
+
+@media (max-width: 700px) {
+  .wardrobe-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .wardrobe-layout { grid-template-columns: minmax(0, 1fr); }
+  .wardrobe-preview { min-height: 0; padding: 4px; }
+  .wardrobe-preview .outfit-preview-img,
+  .wardrobe-preview .outfit-preview-worn { width: min(150px, 40vw); }
+  .wardrobe-head h2 { font-size: 22px; }
+  .game-pill { max-width: 100%; white-space: normal; }
+  #gameStatus { flex-wrap: wrap; }
+  .game-words { flex: 1 1 120px; }
+  body.game-on .home-stage,
+  body.game-on .home-stage[data-pilot="true"] {
+    width: 100%;
+    max-width: 100%;
+    max-height: 92vw;
+  }
+  body.game-on .home-nav { gap: 6px; padding: 6px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shade-picker[open] .wardrobe-sheet,
+  dialog.game-modal[open] .game-modal-sheet { animation: none; }
+  body.game-on .home-nav .button:active,
+  body.game-on .game-dock-btn:active { transform: none; }
+}
+
+/* One Islands control. The portal card and the Islands tab did the same job. */
+body.game-on:has(#companion:not([hidden])) .islands-teaser { display: none; }
+
+body.game-on .home-nav #islandsTab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+/* The tab row, the dress control and the extra actions share one bar. */
+body.game-on .home-nav .home-tabs,
+body.game-on .home-nav .side-extra,
+body.game-on .home-nav .side-picker,
+body.game-on .home-nav .game-dock-extra {
+  display: contents;
+}
+
+body.game-on .home-nav .home-tabs .button,
+body.game-on .home-nav .shade-picker:not([open]),
+body.game-on .home-nav summary.shade-title,
+body.game-on .game-dock-btn {
+  box-sizing: border-box;
+  width: auto;
+  min-width: 0;
+  max-width: none;
+  height: 76px;
+  min-height: 76px;
+  max-height: 76px;
+  margin: 0;
+}
+
+@media (min-width: 900px) {
+  body.game-on:has(#main:not([hidden]) #companion:not([hidden])) > .home-nav {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    align-items: stretch;
+  }
+  body.game-on .home-nav-sky { grid-column: 1 / -1; }
+}
+
+@media (max-width: 899px) {
+  body.game-on:has(#main:not([hidden]) #companion:not([hidden])) > .home-nav {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 6px;
+  }
+  body.game-on .home-nav-sky { grid-column: 1 / -1; }
+  body.game-on .home-nav .home-tabs .button,
+  body.game-on .home-nav .shade-picker:not([open]),
+  body.game-on .home-nav summary.shade-title,
+  body.game-on .game-dock-btn {
+    width: 100%;
+    height: 72px;
+    min-height: 72px;
+    max-height: 72px;
+  }
+}
+
+/* Equal tiles: the picture buttons were keeping a 44px icon that pushed "Inventory" through the frame. */
+body.game-on:has(#companion:not([hidden])) .home-nav .home-tabs .button,
+body.game-on:has(#companion:not([hidden])) .home-nav .shade-picker:not([open]),
+body.game-on:has(#companion:not([hidden])) .home-nav .game-dock-btn {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: none;
+  overflow: visible;
+  font-size: 11px;
+  line-height: 1.15;
+}
+body.game-on:has(#companion:not([hidden])) .home-nav .shade-picker:not([open]) > summary {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  font-size: 0;
+  overflow: hidden;
+}
+body.game-on .home-nav .home-tabs .button .pic-art,
+body.game-on .home-nav .home-tabs #inventoryTab .pic-art,
+body.game-on .home-nav .game-dock-btn svg,
+body.game-on .home-nav summary.shade-title::before {
+  width: 26px;
+  height: 26px;
+  flex: 0 0 26px;
+}
+/* One gold icon language for every dock tile. The old picture thumbnails stay in the DOM for tests. */
+body.game-on .home-nav .pic-art,
+body.game-on .home-nav .game-dock-btn > svg {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+}
+body.game-on .home-nav .home-tabs .button::before,
+body.game-on .home-nav .game-dock-btn::before,
+body.game-on .home-nav summary.shade-title::before {
+  content: "";
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  background-color: #f3d48a;
+  background-image: none;
+  -webkit-mask: var(--dock-ico) center / contain no-repeat;
+  mask: var(--dock-ico) center / contain no-repeat;
+  filter: drop-shadow(0 0 5px rgba(255, 210, 120, 0.65));
+}
+body.game-on .home-nav .button[aria-pressed="true"] {
+  box-shadow: 0 0 0 1px #ecc472, 0 0 14px rgba(236, 196, 114, 0.45);
+}
+body.game-on #roomTab { --dock-ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' d='M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1z'/%3E%3C/svg%3E"); }
+body.game-on #galleryTab { --dock-ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' d='M4 5h10v8H4zm12 2h4v12H8v-4h8z'/%3E%3C/svg%3E"); }
+body.game-on #globeTab { --dock-ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' d='M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm-1 2.1A8 8 0 0 0 4.1 11H8c.2-2.4.8-4.6 3-6.9zM8 13H4.1A8 8 0 0 0 11 19.9V16c-1.6-.4-2.6-1.6-3-3zm5 6.9A8 8 0 0 0 19.9 13H16c-.4 1.4-1.4 2.6-3 3zm0-8.9h6.9A8 8 0 0 0 13 4.1V11z'/%3E%3C/svg%3E"); }
+body.game-on #inventoryTab { --dock-ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' d='M7 8V7a5 5 0 0 1 10 0v1h3v12H4V8zm2 0h6V7a3 3 0 0 0-6 0z'/%3E%3C/svg%3E"); }
+body.game-on #islandsTab { --dock-ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' d='M12 1.2 14.6 9 12 12 9.4 9zm0 21.6L9.4 15 12 12l2.6 3zM22.8 12 15 14.6 12 12l3-2.6zM1.2 12 9 9.4 12 12 9 14.6z'/%3E%3C/svg%3E"); }
+body.game-on #callBtn { --dock-ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' d='M7 3h3l1.2 4-2 .9a12 12 0 0 0 6 6l.9-2 4 1.2V17a2 2 0 0 1-2.2 2A16 16 0 0 1 5 7.2 2 2 0 0 1 7 5z'/%3E%3C/svg%3E"); }
+body.game-on #friendsBtn { --dock-ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' d='M8 11a3 3 0 1 1 0-6 3 3 0 0 1 0 6zm8 .5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5zM3.5 19c.4-3 2.5-4.5 4.5-4.5S12.1 16 12.5 19zm8.2.2c.3-1.3 1-2.4 2.1-3.1 1.5-.3 3.4.4 4.4 1.8.5.7.8 1.5.8 2.1h-7.3z'/%3E%3C/svg%3E"); }
+body.game-on .shade-picker summary.shade-title,
+body.game-on .game-dress-proxy { --dock-ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' d='M8 3h8l2.2 3.2L15 7.4V9l4.2 2.2V13H4.8v-1.8L9 9V7.4L5.8 6.2zm-1.2 11.2h10.4l.8 7.2H6zm12.6-12.6.55 1.35 1.35.55-1.35.55L19.4 5.4l-.55-1.35-1.35-.55 1.35-.55z'/%3E%3C/svg%3E"); }
+body.game-on .game-dock-today { --dock-ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' d='M12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm8 4h3v2h-3zM1 11h3v2H1zm10-8h2v3h-2zM11 18h2v3h-2zM16.2 5l2.1-2.1 1.4 1.4L17.6 6.4zM4.3 17.3 6.4 15l1.4 1.4-2.1 2.1zM18.3 17.3l2.1 2.1-1.4 1.4-2.1-2.1zM4.3 4.3 6.4 6.4 5 7.8 2.9 5.7z'/%3E%3C/svg%3E"); }
+body.game-on .game-dock-care { --dock-ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' d='M12 20s-7-4.4-7-10a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 5.6-7 10-7 10zM18 3l.7 1.6L20.4 5l-1.7.4L18 7l-.7-1.6L15.6 5l1.7-.4z'/%3E%3C/svg%3E"); }
+body.game-on .game-dock-chart { --dock-ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' fill-rule='evenodd' d='M12 2a10 10 0 1 0 .01 0zM12 5.4a6.6 6.6 0 1 1-.01 0zM11.15.6h1.7v22.8h-1.7zM.6 11.15h22.8v1.7H.6z'/%3E%3C/svg%3E"); }
+body.game-on .game-dock-starlings { --dock-ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' d='M8 3.5 9.2 7H13l-2.4 1.8.9 2.9L8 10.1 4.5 11.7l.9-2.9L3 7h3.8zm9 4 1 2.8H21l-2.2 1.6.8 2.6L17 13.2l-2.6 1.6.8-2.6L13 10.3h2.8z'/%3E%3C/svg%3E"); }
+body.game-on .site-header { width: 100%; max-width: 100%; }
+/* The desktop sidebar paints Islands with a dark picture. This wins that rule so the compass stays gold. */
+body.game-on .home-nav .home-tabs #islandsTab::before {
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  background-color: #f3d48a;
+  background-image: none;
+  -webkit-mask: var(--dock-ico) center / contain no-repeat;
+  mask: var(--dock-ico) center / contain no-repeat;
+}
+@media (min-width: 900px) {
+  body.game-on .home-nav .home-tabs .button,
+  body.game-on .home-nav .shade-picker:not([open]),
+  body.game-on .home-nav .game-dock-btn,
+  body.game-on .home-nav summary.shade-title {
+    height: 88px;
+    min-height: 88px;
+    max-height: 88px;
+  }
+}
+
+/* Centre the wardrobe choices, the dock labels, and the modal controls that were hugging the left of a wide bar. */
+.wardrobe-preview .outfit-preview,
+.wardrobe-preview figcaption {
+  text-align: center;
+  justify-items: center;
+}
+.wardrobe-panels .shade-caption,
+.wardrobe-panels .shade-group > .hint,
+.wardrobe-panels .source-hint,
+.wardrobe-panels .source-note {
+  display: block;
+  text-align: center;
+}
+.wardrobe-panels .shade-row,
+.wardrobe-panels .charm-row,
+.wardrobe-panels .charm-all-row {
+  justify-content: center;
+}
+.wardrobe-panels .mode-choice {
+  text-align: center;
+}
+.wardrobe-panels .pilot-group .mode-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.wardrobe-panels .pilot-group .mode-choice {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+@media (min-width: 700px) {
+  .wardrobe-panels .pilot-group .mode-row { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.game-modal-body .wheel { display: grid; justify-items: center; }
+.game-modal-body .wheel svg { margin-inline: auto; }
+.game-modal-body .daybar { justify-content: center; }
+body.game-on .home-nav .home-tabs .button,
+body.game-on .home-nav summary.shade-title,
+body.game-on .game-dock-btn {
+  text-align: center;
+  align-items: center;
+  justify-content: center;
+}
