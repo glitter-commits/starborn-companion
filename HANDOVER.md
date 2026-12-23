@@ -561,7 +561,7 @@ Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.de
 - npm test 1,137 passed; npm run build green. No merge and no deploy.
 
 ### 23/12/2026 · Cursor · Lazy 3D sanctuary rooms
-- PR: (filled after the pull request opens)
+- PR: https://github.com/glitter-commits/starborn-companion/pull/198
 - Copied greenhouse_park.glb, gothic_library.glb and library.glb into public/models/sanctuary/. Islands now has a Sanctuary Spaces switcher; each room lazy-loads on entry with a progress card, orbit/walk + touch, and a 2D fallback if WebGL fails.
 - First page load does not fetch the GLBs. npm test 1,140 passed; npm run build green. Headless 1280×800 and 360×800: no console errors.
 - Next: Ruby's go. No merge and no deploy. Gothic library and library.glb are over Cloudflare Pages' 25 MiB file cap, so a later shrink may be needed before deploy.
