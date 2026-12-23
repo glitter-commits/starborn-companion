@@ -40,6 +40,69 @@ TArray<FName> UStellaAppearanceComponent::Unlocked() const
     return Out;
 }
 
+FName UStellaAppearanceComponent::DefaultHeadID() const
+{
+    if (Inventory.MoonSign.IsNone()) return NAME_None;
+    for (FName ID : Unlocked())
+        if (const auto* R=Lookup(ID); R && R->Sign==Inventory.MoonSign && R->UnlockCondition==EStellaUnlock::Default) return ID;
+    return NAME_None;
+}
+
+const FStellaRobeRow* UStellaAppearanceComponent::LookupRobe(FName ID) const
+{
+    if (ID.IsNone() || !Robes || Robes->GetRowStruct()!=FStellaRobeRow::StaticStruct()) return nullptr;
+    const auto* Row=Robes->FindRow<FStellaRobeRow>(ID,TEXT("Stella robes"),false);
+    return Row && Row->RobeID==ID ? Row : nullptr;
+}
+
+bool UStellaAppearanceComponent::AllowsRobe(FName ID) const
+{
+    return ID.IsNone() || (LookupRobe(ID) && Inventory.bOwnsZodiacRobe &&
+        Inventory.OwnedProductIDs.Contains(FName(*(TEXT("token-")+ID.ToString().ToLower()))));
+}
+
+TArray<FName> UStellaAppearanceComponent::UnlockedRobes() const
+{
+    TArray<FName> Out;
+    if (Robes) for (FName ID : Robes->GetRowNames()) if (AllowsRobe(ID)) Out.Add(ID);
+    return Out;
+}
+
+bool UStellaAppearanceComponent::PreviewRobe(FName ID)
+{
+    if (!IsValid(Body) || !AllowsRobe(ID)) return false;
+    ActiveRobe=ID;
+    ApplyRobe();
+    return true;
+}
+
+void UStellaAppearanceComponent::EquipRobe()
+{
+    if (AllowsRobe(ActiveRobe)) EquippedRobe=ActiveRobe;
+}
+
+void UStellaAppearanceComponent::RevertRobe()
+{
+    PreviewRobe(EquippedRobe);
+}
+
+void UStellaAppearanceComponent::ApplyRobe()
+{
+    if (!IsValid(Body)) return;
+    const auto* R=LookupRobe(ActiveRobe.IsNone()?Inventory.SunSign:ActiveRobe);
+    if (!R) return;
+    for (int32 I=0; I<Body->GetNumMaterials(); ++I)
+    {
+        auto* M=Cast<UMaterialInstanceDynamic>(Body->GetMaterial(I));
+        if (!M || M->GetOuter()!=Body.Get()) M=Body->CreateDynamicMaterialInstance(I);
+        if (!M) continue;
+        M->SetVectorParameterValue(TEXT("PrimaryRobeColour"),ActiveRobe.IsNone()?R->DefaultSunColour:R->PrimaryRobeColour);
+        M->SetVectorParameterValue(TEXT("SecondaryTrimColour"),R->SecondaryTrimColour);
+        M->SetVectorParameterValue(TEXT("AccentGlowColour"),R->AccentGlowColour);
+        M->SetScalarParameterValue(TEXT("MetallicTrimStrength"),FMath::Clamp(R->MetallicTrimStrength,0.f,1.f));
+    }
+}
+
 void UStellaAppearanceComponent::Cancel()
 {
     ++Generation;
@@ -81,6 +144,9 @@ void UStellaAppearanceComponent::BindFullRig(USkeletalMeshComponent* Mesh)
 void UStellaAppearanceComponent::SetInventory(const FStellaInventory& Value)
 {
     Inventory = Value;
+    if (!AllowsRobe(EquippedRobe)) EquippedRobe=NAME_None;
+    if (!AllowsRobe(ActiveRobe)) ActiveRobe=EquippedRobe;
+    ApplyRobe();
     const auto IDs = Unlocked();
     if (!PendingID.IsNone() && !IDs.Contains(PendingID)) Cancel();
     if (!IDs.Contains(EquippedID)) EquippedID = NAME_None;
@@ -184,7 +250,8 @@ void UStellaAppearanceComponent::Finish(uint64 Ticket,FName ID,FSoftObjectPath M
         Head->SetOverridePostProcessAnimBP(HeadPhysicsClass,true);
     }
     else Head->SetLeaderPoseComponent(Body,true,false);
-    ApplyColours(Body,*R);
+    // The body keeps its independent Sun/owned robe, even when a new Moon head is streamed.
+    ApplyRobe();
     ApplyColours(Head,*R);
     for (const auto& Pair:FaceWeights)
         if (R->HeadMesh.Get()->FindMorphTarget(Pair.Key)) Head->SetMorphTarget(Pair.Key,Pair.Value,false);

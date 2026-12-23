@@ -556,3 +556,9 @@ Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.de
 - Blender verified 99 bones, 40,950 triangles, all vertices weighted (max four influences), three embedded images, eight deforming shapes and finite arm posing in both FBX/GLB. Five offline tests passed.
 - Full mesh has fused head/hair/robe geometry; weight-based partitions generate multiple seams. Keep source intact; need one matching neck ring and 48 actual head exports. No idle clips in package.
 - UE import, actual physics/texture fit and performance pending. Original user asset retained in Library; no binary source change or deployment.
+
+### 24/12/2026 · Stella catalogue parity (dependent draft)
+- Review https://github.com/glitter-commits/starborn-companion/compare/codex/stella-ue58...codex/stella-catalogue-parity
+- Shared 48/36/12 catalogue, robe DataTable and independent Sun robe preview/equip. Moon selects default head and Rising keeps existing charm.
+- Six Python data-contract tests pass; UE editor compile/import and actual mesh visual matching still required.
+- No merge/deploy. This review targets draft PR #194's branch, not main.

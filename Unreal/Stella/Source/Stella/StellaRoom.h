@@ -40,6 +40,7 @@ public:
 private:
     UPROPERTY(Transient) TObjectPtr<UStellaCharmComponent> Charms;
     bool bCharmTab=false;
+    bool bRobeTab=false;
     TSharedPtr<class SVerticalBox> List;
     FText Notice;
     void Refresh();

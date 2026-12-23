@@ -81,6 +81,8 @@ void AStellaModel::BeginPlay()
         Appearance->HeadPhysicsClass=LoadClass<UAnimInstance>(nullptr,TEXT("/Game/Characters/Stella/Animation/ABP_Stella_HeadPhysics.ABP_Stella_HeadPhysics_C"));
     if (!Appearance->Variants)
         Appearance->Variants=LoadObject<UDataTable>(nullptr,TEXT("/Game/Characters/Stella/DT_StellaVariants.DT_StellaVariants"));
+    if (!Appearance->Robes)
+        Appearance->Robes=LoadObject<UDataTable>(nullptr,TEXT("/Game/Characters/Stella/DT_StellaRobes.DT_StellaRobes"));
     if (!Charms->Catalogue)
         Charms->Catalogue=LoadObject<UDataTable>(nullptr,TEXT("/Game/Characters/Stella/DT_StellaCharms.DT_StellaCharms"));
     Charms->Bind(CharmMesh,RisingSign,InitialCharm);
@@ -97,7 +99,10 @@ void AStellaModel::BeginPlay()
     if (!bFull)
     {
         const auto IDs=Appearance->Unlocked();
-        if (!IDs.IsEmpty()) Appearance->Preview(IDs.Contains(InitialVariant)?InitialVariant:IDs[0]);
+        const FName MoonDefault=Appearance->DefaultHeadID();
+        if (IDs.Contains(InitialVariant)) Appearance->Preview(InitialVariant);
+        else if (!MoonDefault.IsNone()) Appearance->Preview(MoonDefault);
+        else if (InitialInventory.MoonSign.IsNone() && !IDs.IsEmpty()) Appearance->Preview(IDs[0]);
     }
 }
 
@@ -122,12 +127,28 @@ void UStellaWardrobe::CharmResult(FName ID,bool Success)
 }
 void UStellaWardrobe::Result(FName ID,bool Success)
 {
-    if (!bCharmTab) Notice=Success ? FText::GetEmpty() : FText::Format(LOCTEXT("Failed","Couldn’t preview {0}. Check the mesh, rig and materials."),FText::FromName(ID));
+    if (!bCharmTab && !bRobeTab) Notice=Success ? FText::GetEmpty() : FText::Format(LOCTEXT("Failed","Couldn’t preview {0}. Check the mesh, rig and materials."),FText::FromName(ID));
 }
 void UStellaWardrobe::Refresh()
 {
     if (!List) return;
     List->ClearChildren();
+    if (bRobeTab)
+    {
+        if (!Appearance || !Appearance->Robes) { Notice=LOCTEXT("NoRobes","Robe catalogue unavailable."); return; }
+        TArray<FName> IDs=Appearance->UnlockedRobes();
+        IDs.Insert(NAME_None,0);
+        for (FName ID:IDs)
+        {
+            const auto* Row=Appearance->LookupRobe(ID);
+            const FText Label=Row?Row->DisplayName:LOCTEXT("SunRobe","Sun sign outfit");
+            List->AddSlot().AutoHeight().Padding(0,3)
+            [ SNew(SButton).Text(Label)
+              .ButtonColorAndOpacity_Lambda([this,ID]{return Appearance && ID==Appearance->ActiveRobe ? FSlateColor(FLinearColor(.4f,.19f,.47f)) : FSlateColor(FLinearColor(.105f,.055f,.155f));})
+              .OnClicked_Lambda([this,ID]{ Notice=FText::GetEmpty(); if (!Appearance || !Appearance->PreviewRobe(ID)) Notice=LOCTEXT("RobeFailed","Robe unavailable."); return FReply::Handled();}) ];
+        }
+        return;
+    }
     if (bCharmTab)
     {
         if (!Charms || !Charms->Catalogue) { Notice=LOCTEXT("NoCharms","Charm catalogue unavailable."); return; }
@@ -190,13 +211,22 @@ TSharedRef<SWidget> UStellaWardrobe::RebuildWidget()
         +SVerticalBox::Slot().AutoHeight().Padding(0,0,0,8)
         [ SNew(SHorizontalBox)
           +SHorizontalBox::Slot().FillWidth(1)
-          [ SNew(SButton).Text(LOCTEXT("LooksTab","Looks")).OnClicked_Lambda([this]{bCharmTab=false;Notice=FText::GetEmpty();Refresh();return FReply::Handled();}) ]
+          [ SNew(SButton).Text(LOCTEXT("LooksTab","Looks")).OnClicked_Lambda([this]{bCharmTab=false;bRobeTab=false;Notice=FText::GetEmpty();Refresh();return FReply::Handled();}) ]
           +SHorizontalBox::Slot().FillWidth(1)
-          [ SNew(SButton).Text(LOCTEXT("CharmsTab","Charms")).OnClicked_Lambda([this]{bCharmTab=true;Notice=FText::GetEmpty();Refresh();return FReply::Handled();}) ] ]
+          [ SNew(SButton).Text(LOCTEXT("CharmsTab","Charms")).OnClicked_Lambda([this]{bCharmTab=true;bRobeTab=false;Notice=FText::GetEmpty();Refresh();return FReply::Handled();}) ]
+          +SHorizontalBox::Slot().FillWidth(1)
+          [ SNew(SButton).Text(LOCTEXT("RobesTab","Robes")).OnClicked_Lambda([this]{bRobeTab=true;bCharmTab=false;Notice=FText::GetEmpty();Refresh();return FReply::Handled();}) ] ]
         +SVerticalBox::Slot().FillHeight(1)
         [ SNew(SScrollBox) +SScrollBox::Slot()[SAssignNew(List,SVerticalBox)] ]
         +SVerticalBox::Slot().AutoHeight().Padding(0,10)
         [ SNew(STextBlock).AutoWrapText(true).Text_Lambda([this]{
+            if (bRobeTab)
+            {
+                if (!Appearance) return LOCTEXT("NoRobeModel","No Starling selected.");
+                if (!Notice.IsEmpty()) return Notice;
+                const auto* Row=Appearance->LookupRobe(Appearance->ActiveRobe);
+                return Row?Row->Description:LOCTEXT("RobeDefault","Sun sign outfit");
+            }
             if (bCharmTab)
             {
                 if (!Charms) return LOCTEXT("NoCharmModel","No Starling selected.");
@@ -216,11 +246,11 @@ TSharedRef<SWidget> UStellaWardrobe::RebuildWidget()
         [ SNew(SHorizontalBox)
           +SHorizontalBox::Slot().FillWidth(1).Padding(0,0,4,0)
           [ SNew(SButton).Text(LOCTEXT("Back","Revert")).HAlign(HAlign_Center)
-            .OnClicked_Lambda([this]{ Notice=FText::GetEmpty(); if (bCharmTab) { if (Charms) Charms->Revert(); } else if (Appearance) Appearance->Revert(); return FReply::Handled(); }) ]
+            .OnClicked_Lambda([this]{ Notice=FText::GetEmpty(); if (bRobeTab) { if (Appearance) Appearance->RevertRobe(); } else if (bCharmTab) { if (Charms) Charms->Revert(); } else if (Appearance) Appearance->Revert(); return FReply::Handled(); }) ]
           +SHorizontalBox::Slot().FillWidth(1)
           [ SNew(SButton).Text(LOCTEXT("Wear","Wear")).HAlign(HAlign_Center)
-            .IsEnabled_Lambda([this]{ return bCharmTab ? (Charms && Charms->PendingID.IsNone() && !Charms->ActiveID.IsNone() && Charms->ActiveID!=Charms->EquippedID) : Appearance && Appearance->PendingID.IsNone() && !Appearance->ActiveID.IsNone() && Appearance->ActiveID!=Appearance->EquippedID; })
-            .OnClicked_Lambda([this]{ if (bCharmTab) { if (Charms) Charms->Equip(); } else if (Appearance) Appearance->Equip(); return FReply::Handled(); }) ] ]
+            .IsEnabled_Lambda([this]{ return bRobeTab ? (Appearance && Appearance->ActiveRobe!=Appearance->EquippedRobe) : bCharmTab ? (Charms && Charms->PendingID.IsNone() && !Charms->ActiveID.IsNone() && Charms->ActiveID!=Charms->EquippedID) : Appearance && Appearance->PendingID.IsNone() && !Appearance->ActiveID.IsNone() && Appearance->ActiveID!=Appearance->EquippedID; })
+            .OnClicked_Lambda([this]{ if (bRobeTab) { if (Appearance) Appearance->EquipRobe(); } else if (bCharmTab) { if (Charms) Charms->Equip(); } else if (Appearance) Appearance->Equip(); return FReply::Handled(); }) ] ]
       ] ];
     Refresh();
     return Widget;

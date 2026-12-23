@@ -150,6 +150,19 @@ int32 UStellaSetupCommandlet::Main(const FString& Params)
         FAssetRegistryModule::AssetCreated(Table);
         if (!SaveAsset(Table)) return 10;
     }
+    const FString Robes=Folder+TEXT("DT_StellaRobes");
+    if (!FPackageName::DoesPackageExist(Robes))
+    {
+        FString CSV;
+        if (!FFileHelper::LoadFileToString(CSV,*(FPaths::ProjectDir()/TEXT("Tools/DT_StellaRobes.csv")))) return 11;
+        auto* Table=NewObject<UDataTable>(CreatePackage(*Robes),TEXT("DT_StellaRobes"),RF_Public|RF_Standalone);
+        Table->RowStruct=FStellaRobeRow::StaticStruct();
+        const auto Problems=Table->CreateTableFromCSVString(CSV);
+        for (const auto& Message:Problems) UE_LOG(LogTemp,Error,TEXT("%s"),*Message);
+        if (!Problems.IsEmpty() || Table->GetRowNames().Num()!=12) return 12;
+        FAssetRegistryModule::AssetCreated(Table);
+        if (!SaveAsset(Table)) return 13;
+    }
     const FString Model=Folder+TEXT("BP_Stella");
     if (!FPackageName::DoesPackageExist(Model))
     {
