@@ -16,6 +16,10 @@ import { clampZoom, photoMode } from "./photoMode";
 import { stampPlace } from "./postcards";
 
 export interface Trail {
+  navigation?: {
+    route:(start:Position,end:Position)=>Position[];
+    controls:(go:(target:Position)=>void)=>HTMLElement;
+  };
   title:string;
   home:string;
   start:Position;
@@ -196,7 +200,7 @@ export function runWalk(root:HTMLElement,scene:T.Scene,land:T.Group,art:HTMLCanv
   root.append(dialog);
   dialog.showModal();
   // A quiet breeze and distant waves for as long as the walk is open (sfx.ts).
-  ambientStart();
+  if(!trail.navigation) ambientStart();
   let p=trailStart, last=performance.now(), frame=0, ended=false;
   // Cosmic night sky and planets (stagedWorld.ts). The walk's own dome stays up until this arrives, and stays if the file cannot load.
   void loadPart("./"+SKYBOX_MODEL).then(source=>{
@@ -206,7 +210,12 @@ export function runWalk(root:HTMLElement,scene:T.Scene,land:T.Group,art:HTMLCanv
   }).catch(()=>{});
   const keys=new Set<string>();
   let drag:{x:number;z:number;id:number}|undefined, dx=0,dz=0;
-  function stop(){ drag=undefined; dx=dz=0; keys.clear(); }
+  let path:Position[]=[];
+  const go=(target:Position)=>{ path=trail.navigation?.route(p,target)??[]; };
+  const controls=trail.navigation?.controls(go);
+  if(controls) dialog.append(controls);
+  let tap: {id:number;x:number;y:number}|undefined;
+  function stop(){ path=[]; drag=undefined; dx=dz=0; keys.clear(); }
   // Free look: hold the right mouse button (or drag on the right half of a touch screen) to swing the camera round and up.
   let gaze:{x:number;y:number;id:number}|undefined;
   canvas.oncontextmenu=e=>e.preventDefault();
@@ -218,6 +227,7 @@ export function runWalk(root:HTMLElement,scene:T.Scene,land:T.Group,art:HTMLCanv
       else gaze={x:e.clientX,y:e.clientY,id:e.pointerId};
       return;
     }
+    if(trail.navigation && e.button===0) tap={id:e.pointerId,x:e.clientX,y:e.clientY};
     if(e.button===2 || (e.pointerType==="touch" && e.clientX>canvas.getBoundingClientRect().width/2)){
       gaze={x:e.clientX,y:e.clientY,id:e.pointerId};
       return;
@@ -225,6 +235,7 @@ export function runWalk(root:HTMLElement,scene:T.Scene,land:T.Group,art:HTMLCanv
     drag={x:e.clientX,z:e.clientY,id:e.pointerId};
   };
   canvas.onpointermove=e=>{
+    if(tap && Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>8) tap=undefined;
     if(photo.state.on && touches.has(e.pointerId)){
       touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
       if(pinch&&touches.size>=2){ const [a,b]=[...touches.values()]; photo.setZoom(pinch.z*pinch.d/(Math.hypot(a.x-b.x,a.y-b.y)||1)); return; }
@@ -253,7 +264,22 @@ export function runWalk(root:HTMLElement,scene:T.Scene,land:T.Group,art:HTMLCanv
   stick.onpointermove=e=>{if(stick.hasPointerCapture(e.pointerId)) steer(e);};
   stick.onpointerup=stick.onpointercancel=stick.onlostpointercapture=()=>{knob.style.transform="";stop();};
   const release=(e:PointerEvent)=>{ touches.delete(e.pointerId); if(touches.size<2) pinch=undefined; if(gaze?.id===e.pointerId) gaze=undefined; else stop(); };
-  canvas.onlostpointercapture=canvas.onpointerup=canvas.onpointercancel=release;
+  canvas.onpointercancel=canvas.onlostpointercapture=e=>{
+    if(tap?.id===e.pointerId) tap=undefined;
+    if(gaze?.id===e.pointerId||drag?.id===e.pointerId||touches.has(e.pointerId)) release(e);
+  };
+  canvas.onpointerup=e=>{
+    release(e);
+    if(tap?.id!==e.pointerId || restore || photo.state.on) return;
+    tap=undefined;
+    const r=canvas.getBoundingClientRect(), ray=new T.Raycaster();
+    ray.setFromCamera(new T.Vector2(2*(e.clientX-r.left)/r.width-1,1-2*(e.clientY-r.top)/r.height),camera);
+    const hit=new T.Vector3();
+    for(let d=.1;d<28;d+=.035){
+      ray.ray.at(d,hit);
+      if(hit.y<=elevation(hit.x,hit.z)){go({x:hit.x,z:hit.z});break;}
+    }
+  };
   window.addEventListener("blur",stop);
   // Look up: tilt the camera to gaze up the volcano (or at the sky on other walks). The button flips it, the mouse wheel fine-tunes it.
   const setTilt=(v:number,now=false)=>{
@@ -381,20 +407,30 @@ export function runWalk(root:HTMLElement,scene:T.Scene,land:T.Group,art:HTMLCanv
     // Steer relative to where the camera faces, so "up" always walks into the view.
     const ix=dx+held("d","arrowright")-held("a","arrowleft"), iz=dz+held("s","arrowdown")-held("w","arrowup");
     const oc=Math.cos(orbit), os=Math.sin(orbit);
-    if(!restore&&!photo.state.on) p=walkStep(p,ix*oc-iz*os,ix*os+iz*oc,dt);
+    if(ix||iz) path=[];
+    if(!restore&&!photo.state.on){
+      const target=path[0];
+      if(target){
+        const vx=target.x-p.x, vz=target.z-p.z;
+        const scale=Math.max(.12,Math.hypot(vx,vz));
+        p=walkStep(p,vx/scale,vz/scale,dt);
+        if(Math.hypot(target.x-p.x,target.z-p.z)<.045 || (dt>0 && p.x===old.x && p.z===old.z)) path.shift();
+      } else p=walkStep(p,ix*oc-iz*os,ix*os+iz*oc,dt);
+    }
     const {x,z}=p, y=elevation(x,z);
     const step=Math.hypot(x-old.x,z-old.z), moving=step>1e-5;
     // Face the way we are going, turning smoothly, and step in time with the ground covered.
     if(moving) facing=turnToward(facing,Math.atan2(x-old.x,z-old.z),dt*9);
     stride+=((moving?1:0)-stride)*Math.min(1,dt*10);
     phase+=step*7.5;
+    const breath=trail.navigation && motion && !moving ? .012*(1+Math.sin(t*.0028)) : 0;
     if(hero){
-      hero.group.position.set(x,y,z);
+      hero.group.position.set(x,y+breath,z);
       hero.group.rotation.y=facing;
       hero.pose(motion?phase:0,motion?stride:0);
     }else if(sprite){
       const step2=motion&&moving;
-      sprite.position.set(x,y+(step2?.085*Math.abs(Math.sin(t*.012)):0),z);
+      sprite.position.set(x,y+breath+(step2?.085*Math.abs(Math.sin(t*.012)):0),z);
       sprite.material.rotation=step2?.08*Math.sin(t*.012):0;
     }
     if(caster){

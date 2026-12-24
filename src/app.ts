@@ -100,7 +100,6 @@ function mount(): void {
 
   let cheerToastTimer = 0;
 
-  const themeButton = qs<HTMLButtonElement>("#themeToggle");
   const rosterNav = qs<HTMLElement>("#roster");
   const hatch = qs<HTMLElement>("#hatch");
   const companionSection = qs<HTMLElement>("#companion");
@@ -249,21 +248,8 @@ function mount(): void {
     return checked?.value === "custom" ? "custom" : "now";
   }
 
-  function themeName(): ThemeName {
-    return document.documentElement.dataset.theme === "light" ? "light" : "dark";
-  }
-
-  function applyTheme(theme: ThemeName, persistTheme: boolean): void {
-    document.documentElement.dataset.theme = theme;
-    themeButton.textContent = theme === "dark" ? "Light mode" : "Dark mode";
-    themeButton.setAttribute("aria-label", theme === "dark" ? "Switch to light mode" : "Switch to dark mode");
+  function applyTheme(theme: ThemeName): void {
     applyThemeMeta(theme);
-    if (!persistTheme) return;
-    try {
-      localStorage.setItem(THEME_KEY, theme);
-    } catch {
-      announce("The theme changed for this visit, and this browser did not store it.");
-    }
   }
 
   function updateWhenHint(): void {
@@ -624,10 +610,6 @@ function mount(): void {
     nameInput.focus();
   }
 
-  themeButton.addEventListener("click", () => {
-    applyTheme(themeName() === "dark" ? "light" : "dark", true);
-  });
-
   qs<HTMLButtonElement>("#useCoords").addEventListener("click", () => {
     setPlaceMode("coords");
     latInput.focus();
@@ -672,7 +654,7 @@ function mount(): void {
   dateInput.addEventListener("change", () => showDateAU("#fDate", "#fDateAU"));
   timeInput.value = `${String(clock.getHours()).padStart(2, "0")}:${String(clock.getMinutes()).padStart(2, "0")}`;
   fillTimeZones(tzSelect);
-  applyTheme(themeName(), false);
+  applyTheme("dark");
   updateWhenHint();
 
   form.addEventListener("submit", (event) => {

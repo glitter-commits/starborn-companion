@@ -1,5 +1,5 @@
 import { execSync } from "node:child_process";
-import { existsSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
@@ -49,6 +49,15 @@ const keepOutOfBuilds = {
     };
     walk(outDir);
     leaveOutUnplacedModels(outDir);
+    // Include lazy chunks, room models and local artwork on the very first online visit.
+    const worker = resolve(outDir, "sw.js");
+    if (existsSync(worker)) {
+      const files = readdirSync(outDir, {recursive:true,encoding:"utf8"})
+        .map(file => file.replaceAll("\\", "/"))
+        .filter(file => /^(assets|art|icons|draco|models)\//.test(file) || /^(privacy.html|theme-init.js|sw-register.js|camp-night.mp3|favicon.svg)$/.test(file))
+        .filter(file => statSync(resolve(outDir,file)).isFile());
+      writeFileSync(worker, readFileSync(worker,"utf8").replace("/* offline files */", JSON.stringify(files)));
+    }
   },
 };
 
@@ -97,7 +106,14 @@ export default defineConfig({
       .filter(file => existsSync(resolve(rootDir, "public", file)))),
   },
   base: "./",
-  plugins: [dropUnusedDracoCopies, keepOutOfBuilds],
+  plugins: [{
+    name: "dark-app-palette",
+    enforce: "pre",
+    // Older saves retain data-theme for compatibility. Only the dark palette ships active.
+    transform(code,id) {
+      if (id.endsWith(".css")) return code.replaceAll('[data-theme="light"]', '[data-palette="light"]');
+    },
+  }, dropUnusedDracoCopies, keepOutOfBuilds],
   build: {
     rollupOptions: {
       input: {

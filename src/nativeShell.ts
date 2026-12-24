@@ -25,7 +25,12 @@ export function consumeAndroidBack(doc: Document = document): boolean {
   }
   const open = [...doc.querySelectorAll("dialog")].filter((node): node is HTMLDialogElement => node instanceof HTMLDialogElement && dialogIsOpen(node));
   const top = open.at(-1);
-  if (!top) return false;
+  if (!top) {
+    const wardrobe = doc.querySelector<HTMLDetailsElement>(".shade-picker[open]");
+    if (!wardrobe) return false;
+    wardrobe.open = false;
+    return true;
+  }
   if (top.id === "phoneDialog") {
     const back = doc.querySelector<HTMLButtonElement>("#phoneBack");
     if (back && !back.hidden) {

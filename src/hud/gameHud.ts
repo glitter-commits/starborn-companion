@@ -151,6 +151,15 @@ export function enhanceWardrobe(picker: HTMLElement): void {
     tab.textContent = label;
     tab.setAttribute("role", "tab");
     tab.addEventListener("click", () => showWardrobeTab(picker, id));
+    tab.addEventListener("keydown", event => {
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      event.preventDefault();
+      const tabs = [...tablist.querySelectorAll("button")];
+      const step = event.key === "ArrowLeft" ? -1 : 1;
+      const next = tabs[(tabs.indexOf(tab) + step + tabs.length) % tabs.length];
+      next.click();
+      next.focus();
+    });
     tablist.append(tab);
   }
 
@@ -163,7 +172,7 @@ export function enhanceWardrobe(picker: HTMLElement): void {
     if (event.target === picker && picker instanceof HTMLDetailsElement) picker.open = false;
   });
   picker.addEventListener("toggle", () => {
-    if (picker instanceof HTMLDetailsElement && picker.open) close.focus();
+    if (picker instanceof HTMLDetailsElement && picker.open) close.focus({preventScroll:true});
   });
 }
 

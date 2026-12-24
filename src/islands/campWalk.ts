@@ -1,3 +1,5 @@
+import {campRoute, destinations, seat} from "./campRoute";
+import {nightSound} from "./campHands";
 import * as T from "three";
 import { loadPart } from "../room/gltfParts";
 import { placeTrailProps } from "./trailDressing";
@@ -141,7 +143,7 @@ function terrain(scene: T.Scene) {
   sweet.position.set(5,1.34,-1.45);
   sweet.rotation.z=-1;
   land.add(stick,sweet);
-  return {land,lava};
+  return {land,lava,sweet};
 }
 
 export async function openWalk(root: HTMLElement, look:{moon:number;sun:number;robe?:string|null}={moon:11,sun:8}, blocks:HTMLElement[]) {
@@ -156,7 +158,7 @@ export async function openWalk(root: HTMLElement, look:{moon:number;sun:number;r
   // Sun, sky bounce and rim light, with fog in the night dome's horizon colour (atmosphere.ts). The dome is the volcano's own.
   applyMood(scene,MOODS.camp,{dome:false});
   scene.add(sky);
-  const {land,lava}=terrain(scene);
+  const {land,lava,sweet}=terrain(scene);
   if(pack){
     const clusters=crystalClusters(pack);
     CLIMB_SPOTS.forEach((spot,i)=>{
@@ -182,11 +184,34 @@ export async function openWalk(root: HTMLElement, look:{moon:number;sun:number;r
   room.userData.shadow=false; // the tent's own canvas must not shade the snug inside
   land.add(room);
   scene.add(outside,fire,magma);
+  const pool=new T.Mesh(new T.CircleGeometry(.68,32),new T.MeshStandardMaterial({color:0x398b99,roughness:.18,emissive:0x123855}));
+  pool.rotation.x=-Math.PI/2;
+  pool.position.set(-2.75,.02,3.48);
+  pool.scale.y=.64;
+  const log=new T.Mesh(new T.CylinderGeometry(.14,.17,1.12,12),new T.MeshStandardMaterial({color:0x975634}));
+  log.rotation.z=Math.PI/2;
+  log.position.set(seat.x,.15,seat.z+.3);
+  outside.add(pool,log);
+  const sparks=Array.from({length:12},()=>{
+    const spark=new T.Mesh(new T.IcosahedronGeometry(.016),new T.MeshBasicMaterial({color:0xffbf5f}));
+    outside.add(spark);
+    return spark;
+  });
+  const rest=document.createElement("div");
+  rest.textContent="Tidepool · Rest on the log and watch the last embers drift out over the water.";
+  const sound=nightSound();
+  const marshmallow=blocks[1].querySelector<HTMLElement>(".camp-hold");
+  const onVisibility=()=>{ if(document.hidden) sound.stop(); };
+  document.addEventListener("visibilitychange",onVisibility);
+  const tools=document.createElement("div");
+  tools.className="camp-tools";
   shadeForShadows(outside);
   // Walking into the tent: indices 5 (Inventory, at the back) and 6 (the flap) exist only inside.
   let inside=false;
   const setInside=(value:boolean)=>{
     inside=value;
+    tools.hidden=value;
+    if(value) sound.stop();
     room.visible=value;
     outside.visible=!value;
     land.children.forEach(child=>{ if(child!==room) child.visible=!value; });
@@ -207,18 +232,31 @@ export async function openWalk(root: HTMLElement, look:{moon:number;sun:number;r
     outside.add(placeBandedAgate(source,.01));
   }).catch(()=>{});
   return runWalk(root,scene,land,art,{
+    navigation:{
+      route:(p,end)=>inside?[]:campRoute(p,end),
+      controls(go){
+        ["Fire","Tent","Toast","Lookout","Tidepool"].forEach((label,i)=>{
+          const btn=document.createElement("button");
+          btn.textContent=label;
+          btn.onclick=()=>go(destinations[i]);
+          tools.append(btn);
+        });
+        tools.append(sound.button);
+        return tools;
+      }
+    },
     fx:{mote:0xffb27a,dust:0x8a7680},
     title:"Mount Basquiat", home:"Back to tent", start:trailStart,
-    nearby:p=>inside ? (p.z<R.back+.75 ? 5 : p.z>R.front-.35 ? 6 : -1) : (gemHunt?.nearby(p) ?? -1)>=0 ? gemHunt!.nearby(p) : nearby(p),
+    nearby:p=>inside ? (p.z<R.back+.75 ? 5 : p.z>R.front-.35 ? 6 : -1) : Math.hypot(p.x-seat.x,p.z-seat.z)<.52 ? 7 : (gemHunt?.nearby(p) ?? -1)>=0 ? gemHunt!.nearby(p) : nearby(p),
     elevation:(x,z)=>inside ? 0 : elevation(x,z),
     walkStep:(p,dx,dz,dt)=>{
       if(!inside) return walkStep(p,dx,dz,dt);
       const k=Math.min(.06,Math.max(0,dt))*1.6/Math.max(1,Math.hypot(dx,dz));
       return { x:Math.min(R.x+R.halfWidth-.3,Math.max(R.x-R.halfWidth+.3,p.x+dx*k)), z:Math.min(R.front,Math.max(R.back,p.z+dz*k)) };
     },
-    label:i=>i>=GEM_INDEX?gemHunt!.label(i):i===0&&blocks[0].dataset.lit!=="true"?"Stoke fire":i===2&&blocks[2].dataset.ready==="true"?"Crack crystal":
+    label:i=>i===7?"Rest by the tidepool":i>=GEM_INDEX?gemHunt!.label(i):i===0&&blocks[0].dataset.lit!=="true"?"Stoke fire":i===2&&blocks[2].dataset.ready==="true"?"Crack crystal":
       i===4?"Go inside the tent":i===5?"Open the Inventory":i===6?"Step back outside":stops[i].label,
-    hint:({x,z})=>gemHunt?.hint() ?? (inside?"Snug in the tent · Inventory ↑ · Outside ↓":z<0?"Follow the glowing stones to the rim":x>3.5?"↑ Climb to the crater":(walkHow()==="Drag to walk"?"Drag to walk":"Drag to walk · WASD or arrows")+" · Trail →"),
+    hint:({x,z})=>gemHunt?.hint() ?? (inside?"Snug in the tent · Inventory ↑ · Outside ↓":z<0?"Follow the glowing stones to the rim":x>3.5?"↑ Climb to the crater":(walkHow()==="Drag to walk"?"Tap to walk":"Tap to walk · Drag or WASD")+" · Trail →"),
     reset:()=>setInside(false),
     transition(i,p){
       if(i>=GEM_INDEX) return gemHunt?.pick(i) ?? false;
@@ -230,15 +268,24 @@ export async function openWalk(root: HTMLElement, look:{moon:number;sun:number;r
     },
     focus:i=>i<4&&!inside?{x:stops[i].x,y:elevation(stops[i].x,stops[i].z)+.4,z:stops[i].z}:null,
     animate(t,motion,p){
+    const roast=marshmallow?.dataset.roast ?? blocks[1].dataset.toast;
+    sweet.material.color.setHex(roast==="golden"?0xe99e45:roast==="charcoal"?0x42231e:0xffefd4);
+    sparks.forEach((spark,i)=>{
+      const age=(t*.00063+i*.37)%1;
+      spark.visible=motion && blocks[0].dataset.lit==="true";
+      spark.position.set(-1.16+.15*Math.sin(i+age*4),.32+age*.85,1.2+.14*Math.cos(i));
+      spark.scale.setScalar(1-age);
+    });
     cues.update(t,p,motion);
     lava.material.uniforms.time.value=motion ? t*.00028 : 0;
     if(motion) smoke.update(t);
     fire.intensity=(blocks[0].dataset.lit==="true"?6:1)+(motion ? .5*Math.sin(t*.011) : 0);
     },
     interact(i){
-      if(i===0 || i===2) blocks[i].querySelector("button")?.click();
+      if(i===7) return [rest];
+      if(i===2) blocks[i].querySelector("button")?.click();
       return [blocks[i===5 ? 4 : i]];
     },
-    dispose:()=>{ open=false; cues.dispose(); sky.geometry.dispose(); sky.material.dispose(); smoke.dispose(); }
+    dispose:()=>{ document.removeEventListener("visibilitychange",onVisibility); sound.stop(); open=false; cues.dispose(); sky.geometry.dispose(); sky.material.dispose(); smoke.dispose(); }
   });
 }

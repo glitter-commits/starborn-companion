@@ -10,6 +10,7 @@
   } catch (error) {
     theme = "dark";
   }
+  if (!location.pathname.startsWith("/admin")) theme = "dark";
   var light = theme === "light";
   document.documentElement.setAttribute("data-theme", theme);
   var color = document.querySelector('meta[name="theme-color"]');
