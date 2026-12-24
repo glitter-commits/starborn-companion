@@ -578,3 +578,15 @@ Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.de
 - PR: https://github.com/glitter-commits/starborn-companion/pull/199. Codie is not in this repo. PR 199 does not rename, remove or overwrite any Starling, companion save, painted head or roster. Stella is the Unreal catalogue name; the wardrobe Head tab lists planned Stella heads and the painted zodiac head stays active.
 - Tonight's sky browser check failed because 23/12/2026 is a Full Moon night, so a warm note follows the season sentence. The test now reads `.ts-season`. The reduced-motion Shared Sky screenshot compare can miss one settle frame; it now waits until two frames match.
 - Serial `npm test` (`--maxWorkers=1 --no-file-parallelism`): 1,143 passed, 0 failed. `npm run build` green (427 files). No merge and no deploy.
+
+### 24/12/2026 · Mobile and Play preparation · [Draft PR 201](https://github.com/glitter-commits/starborn-companion/pull/201)
+- Centred Dress them and Colours, kept the room square, enlarged controls and added Android Back handling.
+- Settings covers device storage, private JSON export, confirmed local clearing and separate online deletion. Android uses the system document picker.
+- The live-site worker installs the static app including lazy rooms. Offline reload, chart, wardrobe and export passed in Chromium at 360, 390, 430 and 1280px.
+- Still needed before release are an Android device check, the Play Data safety review and confirmation of permissions for the existing non-commercial greenhouse asset.
+
+### 24/12/2026 · Mount Basquiat · [Draft PR 201](https://github.com/glitter-commits/starborn-companion/pull/201)
+- Tap the ground or a destination to walk. Manual steering still works. The new tidepool and log are west of the tent.
+- Drag wood to the fire, hold to toast, and tap or swipe Cassiopeia at the lookout. Campfire ambience starts off.
+- Tests cover routes, drag, timing, cancellation, tracing and sound. Chromium lit the fire at both requested sizes with zero console errors.
+- Screenshots are in docs/play-review. No merge or deploy.

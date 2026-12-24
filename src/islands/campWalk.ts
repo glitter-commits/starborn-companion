@@ -143,7 +143,7 @@ function terrain(scene: T.Scene) {
   sweet.position.set(5,1.34,-1.45);
   sweet.rotation.z=-1;
   land.add(stick,sweet);
-  return {land,lava};
+  return {land,lava,sweet};
 }
 
 export async function openWalk(root: HTMLElement, look:{moon:number;sun:number;robe?:string|null}={moon:11,sun:8}, blocks:HTMLElement[]) {
@@ -158,7 +158,7 @@ export async function openWalk(root: HTMLElement, look:{moon:number;sun:number;r
   // Sun, sky bounce and rim light, with fog in the night dome's horizon colour (atmosphere.ts). The dome is the volcano's own.
   applyMood(scene,MOODS.camp,{dome:false});
   scene.add(sky);
-  const {land,lava}=terrain(scene);
+  const {land,lava,sweet}=terrain(scene);
   if(pack){
     const clusters=crystalClusters(pack);
     CLIMB_SPOTS.forEach((spot,i)=>{
@@ -200,6 +200,9 @@ export async function openWalk(root: HTMLElement, look:{moon:number;sun:number;r
   const rest=document.createElement("div");
   rest.textContent="Tidepool · Rest on the log and watch the last embers drift out over the water.";
   const sound=nightSound();
+  const marshmallow=blocks[1].querySelector<HTMLElement>(".camp-hold");
+  const onVisibility=()=>{ if(document.hidden) sound.stop(); };
+  document.addEventListener("visibilitychange",onVisibility);
   const tools=document.createElement("div");
   tools.className="camp-tools";
   shadeForShadows(outside);
@@ -208,6 +211,7 @@ export async function openWalk(root: HTMLElement, look:{moon:number;sun:number;r
   const setInside=(value:boolean)=>{
     inside=value;
     tools.hidden=value;
+    if(value) sound.stop();
     room.visible=value;
     outside.visible=!value;
     land.children.forEach(child=>{ if(child!==room) child.visible=!value; });
@@ -264,6 +268,8 @@ export async function openWalk(root: HTMLElement, look:{moon:number;sun:number;r
     },
     focus:i=>i<4&&!inside?{x:stops[i].x,y:elevation(stops[i].x,stops[i].z)+.4,z:stops[i].z}:null,
     animate(t,motion,p){
+    const roast=marshmallow?.dataset.roast ?? blocks[1].dataset.toast;
+    sweet.material.color.setHex(roast==="golden"?0xe99e45:roast==="charcoal"?0x42231e:0xffefd4);
     sparks.forEach((spark,i)=>{
       const age=(t*.00063+i*.37)%1;
       spark.visible=motion && blocks[0].dataset.lit==="true";
@@ -280,6 +286,6 @@ export async function openWalk(root: HTMLElement, look:{moon:number;sun:number;r
       if(i===2) blocks[i].querySelector("button")?.click();
       return [blocks[i===5 ? 4 : i]];
     },
-    dispose:()=>{ sound.stop(); open=false; cues.dispose(); sky.geometry.dispose(); sky.material.dispose(); smoke.dispose(); }
+    dispose:()=>{ document.removeEventListener("visibilitychange",onVisibility); sound.stop(); open=false; cues.dispose(); sky.geometry.dispose(); sky.material.dispose(); smoke.dispose(); }
   });
 }

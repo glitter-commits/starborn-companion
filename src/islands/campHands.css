@@ -11,15 +11,21 @@
 .camp-trace button[data-state=next] {border:1px solid #ffda8c; border-radius:50%;color:white}
 .camp-trace button[data-state=lit] {color:#ffda8c; text-shadow:0 0 12px gold}
 .camp-tools {position:absolute; top:calc(max(14px,env(safe-area-inset-top)) + 62px); left:50%; transform:translateX(-50%); display:flex; gap:5px; width:min(94%,620px); justify-content:center; flex-wrap:wrap}
-.camp-tools button {min-width:44px; min-height:44px; padding:6px 10px; font-size:13px}
-.camp-tools button[aria-pressed=true] {background:#f9ca82;color:#251329}
 .camp-walk[data-busy] .camp-tools,.camp-tools[hidden] {display:none}
 .camp-walk .camp-hold,.camp-hold {display:block; min-height:48px; width:100%; margin:8px 0; border:1px solid #f1bc6b; border-radius:18px; color:#fff5e0; background:#44203b}
-.camp-hold[data-roast=golden] {background:#ffcc76; color:#331523}
-.camp-hold[data-roast=charcoal] {background:#17111e}
+.camp-walk .camp-hold[data-roast=golden],.camp-hold[data-roast=golden] {background:#ffcc76; color:#331523}
+.camp-walk .camp-hold[data-roast=charcoal],.camp-hold[data-roast=charcoal] {background:#17111e}
 .camp-wood {flex:1 1 100%}
 .camp-walk .camp-wood button {font-size:26px; padding:0; border-radius:50%}
 
 .camp-walk .camp-trace button[data-state]:active {transform:translate(-50%,-50%)}
 .camp-walk .camp-tools button {font-size:13px; min-height:44px; padding:6px 9px}
 .camp-walk .camp-tools button[aria-pressed=true] {background:#ffd184; color:#251329}
+
+.camp-hold::before {
+  content:""; display:inline-block; vertical-align:middle; width:22px; height:18px;
+  border-radius:6px; margin-right:10px; transform:rotate(-15deg);
+  background:linear-gradient(#fffdf0,#ecceb7); box-shadow:inset 0 -3px 2px #4c251928, 0 1px 4px #1b08195e;
+}
+.camp-hold[data-roast=golden]::before {background:linear-gradient(#ffd68d,#af5222)}
+.camp-hold[data-roast=charcoal]::before {background:linear-gradient(#853f27,#21181a)}

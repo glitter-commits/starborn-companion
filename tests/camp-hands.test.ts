@@ -20,6 +20,7 @@ it("walks between every pair of stops without crossing the tent or crater",()=>{
     expect(Math.hypot(end.x-p.x,end.z-p.z)).toBeLessThan(.045);
   }
   expect(campRoute(trailStart,{x:4,z:-7})).toEqual([]);
+  expect(campRoute(trailStart,{x:-1.16,z:1.2}).at(-1)).toBe(destinations[0]);
 });
 
 it("traces in order and can restart",()=>{
@@ -74,5 +75,30 @@ it("records a golden release once and cancels an interrupted hold",async()=>{
     dispose();
     root.remove();
     vi.useRealTimers();
+  }
+});
+
+it("keeps camp ambience opt-in and recovers when playback is unavailable", async()=>{
+  const {nightSound}=await import("../src/islands/campHands");
+  const play=vi.fn().mockRejectedValueOnce(new Error("offline")).mockResolvedValue(undefined);
+  class TestAudio {
+    paused=true;
+    src="";
+    pause(){this.paused=true;}
+    async play(){await play();this.paused=false;}
+  }
+  vi.stubGlobal("Audio",TestAudio);
+  try {
+    const {button,stop}=nightSound();
+    expect(play).not.toHaveBeenCalled();
+    expect(button.getAttribute("aria-pressed")).toBe("false");
+    button.click();
+    await vi.waitFor(()=>expect(button.textContent).toContain("Retry"));
+    button.click();
+    await vi.waitFor(()=>expect(button.getAttribute("aria-pressed")).toBe("true"));
+    stop();
+    expect(button.getAttribute("aria-pressed")).toBe("false");
+  } finally {
+    vi.unstubAllGlobals();
   }
 });

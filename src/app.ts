@@ -100,7 +100,6 @@ function mount(): void {
 
   let cheerToastTimer = 0;
 
-
   const rosterNav = qs<HTMLElement>("#roster");
   const hatch = qs<HTMLElement>("#hatch");
   const companionSection = qs<HTMLElement>("#companion");

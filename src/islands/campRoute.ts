@@ -18,8 +18,11 @@ function clear(a:Position,b:Position) {
   return true;
 }
 
-export function campRoute(start:Position,end:Position):Position[] {
-  if(!onTrail(end.x,end.z)) return [];
+export function campRoute(start:Position,target:Position):Position[] {
+  // A tap on the prop itself should take you to its approach, not into its mesh.
+  const end = onTrail(target.x,target.z) ? target :
+    destinations.find(stop => distance(stop,target) < 1.35);
+  if(!end) return [];
   if(clear(start,end)) return [end];
   const nodes=[start,...bends,end];
   const costs=nodes.map(()=>Infinity), parent:number[]=[];
