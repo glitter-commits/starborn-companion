@@ -590,3 +590,9 @@ Repo: glitter-commits/starborn-companion. Live site: starborn-companion.pages.de
 - Drag wood to the fire, hold to toast, and tap or swipe Cassiopeia at the lookout. Campfire ambience starts off.
 - Tests cover routes, drag, timing, cancellation, tracing and sound. Chromium lit the fire at both requested sizes with zero console errors.
 - Screenshots are in docs/play-review. No merge or deploy.
+
+### 24/12/2026 · Claude · All twelve islands and the rainbow portal
+- PR: https://github.com/glitter-commits/starborn-companion/pull/202
+- The game HUD (PR 196) squeezed the island map into the square room frame, so phones showed 3 of 12 coins in full. The map and the gallery now grow to fit.
+- The rainbow "Step through the portal" card is back: under the room on phones, last row of the bar on desktop. Ruby loves it, so do not remove it as a duplicate of the Islands tab.
+- 1,095 non-browser tests, 34 browser tests in five files and the build pass. Not checked on a real phone. Next: Ruby's go. No merge and no deploy.
