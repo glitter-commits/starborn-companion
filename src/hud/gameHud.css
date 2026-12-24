@@ -695,9 +695,6 @@ body.game-on:has(#islandsTab[aria-pressed="true"]) .phone-dock-pill {
   body.game-on .game-dock-btn:active { transform: none; }
 }
 
-/* One Islands control. The portal card and the Islands tab did the same job. */
-body.game-on:has(#companion:not([hidden])) .islands-teaser { display: none; }
-
 body.game-on .home-nav #islandsTab {
   display: flex;
   flex-direction: column;
@@ -897,3 +894,42 @@ body.game-on .game-dock-btn {
     background: #2a1840;
   }
 }
+
+/* The square frame is for the room and the globe. The island map and the gallery grow to show everything,
+   so no coin is cut off under the edge of the frame. */
+body.game-on .home-stage[data-view="islands"],
+body.game-on .home-stage[data-view="gallery"] {
+  aspect-ratio: auto;
+  max-height: none;
+}
+
+/* The rainbow portal stays, next to the Islands tab: a full-width card under the room on phones,
+   and a full-width row in the bar on desktop. Ruby asked for it back on 24/12/2026, so do not fold it into the tab. */
+body.game-on .home-body > .islands-teaser:not([hidden]),
+body.game-on .home-nav .side-extra .islands-teaser:not([hidden]) {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 14px;
+  width: 100%;
+  max-width: none;
+  margin-inline: auto;
+  padding: 12px 16px;
+  text-align: left;
+}
+body.game-on .islands-teaser[hidden] { display: none; }
+/* Last in the bar, so it does not split the row of tiles. */
+body.game-on .home-nav .side-extra .islands-teaser { grid-column: 1 / -1; order: 1; border: 2px solid var(--gold); }
+body.game-on .islands-teaser .islands-teaser-sky.islands-portal {
+  width: 68px;
+  height: 68px;
+  flex: 0 0 68px;
+  box-shadow: 0 0 18px rgba(185, 140, 255, 0.55), inset 0 0 12px #000;
+}
+body.game-on .islands-teaser .islands-teaser-title {
+  font-family: Cinzel, Georgia, serif;
+  font-size: 22px;
+}
+body.game-on .islands-teaser .islands-teaser-kicker { display: block; }
+body.game-on .islands-teaser .islands-teaser-action { display: inline-flex; }

@@ -138,6 +138,28 @@ describe("island map coins", () => {
   }
 });
 
+describe("the way to the islands", () => {
+  for (const width of [390, 1280]) {
+    it("shows the rainbow portal in the Room and all twelve coins inside the map frame at " + width + "px", async () => {
+      const { context, page } = await openMap(width);
+      await page.locator("#roomTab").click();
+      const portal = page.locator("#islandsTeaser");
+      await portal.locator(".islands-portal-swirl").waitFor({ state: "visible" });
+      await portal.click();
+      await page.locator(".isl-pin").first().waitFor();
+      const map = await page.evaluate(() => {
+        const stage = document.querySelector("#homeStage");
+        const frame = stage.getBoundingClientRect();
+        const inside = [...document.querySelectorAll(".isl-pin")].filter((pin) => pin.getBoundingClientRect().bottom <= frame.bottom + 1).length;
+        return { inside, hidden: stage.scrollHeight - stage.clientHeight };
+      });
+      expect(map.inside).toBe(12);
+      expect(map.hidden).toBeLessThanOrEqual(1);
+      await context.close();
+    }, 60_000);
+  }
+});
+
 describe("island release list in the browser", () => {
   it("only released coins are lit, the rest dimmed the same way, and a saved open island or choices change nothing", async () => {
     const { context, page } = await openMap(1280, { islands: { version: 1, opened: { aries: { by: "hatch", at: "2026-12-01T00:00:00.000Z" }, leo: { by: "goal", at: "2026-12-02T00:00:00.000Z" } }, goalsCounted: { a: 2 }, choices: 2 } });
