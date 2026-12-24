@@ -21,11 +21,9 @@
     (function () {
       try {
         var stored = localStorage.getItem("starborn.theme");
-        var theme = stored === "light" || stored === "dark"
-          ? stored
-          : (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
-        document.documentElement.setAttribute("data-theme", theme);
-        var light = theme === "light";
+        // Retain the legacy preference as metadata for older saves.
+        document.documentElement.dataset.theme = stored === "light" ? "light" : "dark";
+        var light = false;
         var color = document.querySelector('meta[name="theme-color"]');
         if (color) color.setAttribute("content", light ? "#f3effa" : "#150c1f");
         var scheme = document.querySelector('meta[name="color-scheme"]');
@@ -48,7 +46,7 @@
         <a href="./">Hatchery</a>
         <a href="./changelog.html" aria-current="page">Changelog</a>
       </nav>
-      <button type="button" class="button" id="themeToggle">Light mode</button>
+
     </div>
   </header>
   <p id="status" class="visually-hidden" aria-live="polite"></p>

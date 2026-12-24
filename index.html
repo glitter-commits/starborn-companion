@@ -21,11 +21,9 @@
     (function () {
       try {
         var stored = localStorage.getItem("starborn.theme");
-        var theme = stored === "light" || stored === "dark"
-          ? stored
-          : (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
-        document.documentElement.setAttribute("data-theme", theme);
-        var light = theme === "light";
+        // Retain the legacy preference as metadata for older saves.
+        document.documentElement.dataset.theme = stored === "light" ? "light" : "dark";
+        var light = false;
         var color = document.querySelector('meta[name="theme-color"]');
         if (color) color.setAttribute("content", light ? "#f3effa" : "#150c1f");
         var scheme = document.querySelector('meta[name="color-scheme"]');
@@ -47,7 +45,7 @@
       </div>
     </div>
     <div class="header-tools">
-      <button type="button" class="button" id="themeToggle">Light mode</button>
+      <button type="button" class="button" id="settingsBtn" aria-haspopup="dialog">Settings</button>
     </div>
   </header>
   <section class="home-nav" id="homeNav" aria-label="Sky &amp; Room controls">

@@ -7,7 +7,10 @@ import { installNativeShell } from "./nativeShell";
 import { installIphoneHint } from "./iphoneHint";
 import { installSfx } from "./sfx";
 
+import { installSettings } from "./settings";
+
 startApp();
+installSettings();
 installNativeShell();
 installIphoneHint();
 installSfx();

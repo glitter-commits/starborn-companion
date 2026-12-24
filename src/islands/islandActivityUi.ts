@@ -1,3 +1,4 @@
+import { driftwood, traceSky } from "./campHands";
 /**
  * The card under the map for an open island: its shore description, its zone, and its activity (the garden on Taurus,
  * the camp on Aries). Builds DOM and reads or writes only its own small saves (garden.ts, camp.ts).
@@ -913,7 +914,8 @@ function renderCamp(root: HTMLElement, deps: ActivityDeps): () => void {
     fire.box.dataset.lit = lit ? "true" : "false";
     fire.line.textContent = C.fill(lit ? C.FIRE_LIT : C.FIRE_UNLIT, { flame: flame.name, sign: sky.moonSign }) +
       " " + C.campCosyLine(today()) + (extra ? " " + extra : "");
-    fire.actions.replaceChildren(...(lit ? [] : [button(C.FIRE_STOKE, () => {
+    const light = () => {
+      if (stokedTonight(save, today())) return;
       persist(stoke(save, today()));
       announceTended("stoke");
       const found = grantOnce(store, "aries");
@@ -921,7 +923,8 @@ function renderCamp(root: HTMLElement, deps: ActivityDeps): () => void {
       drawFire(found);
       drawCrack();
       if (!fallback.hidden) showModel();
-    })]));
+    };
+    fire.actions.replaceChildren(...(lit ? [] : [button(C.FIRE_STOKE, light), driftwood(light)]));
   };
 
   // Marshmallows on the lava: a meter fills while it toasts; pull it out in the golden window.
@@ -944,7 +947,13 @@ function renderCamp(root: HTMLElement, deps: ActivityDeps): () => void {
   const drawTally = (): void => {
     tally.textContent = save.golden || save.charcoal ? C.fill(C.TOAST_TALLY, { golden: save.golden, charcoal: save.charcoal }) : "";
   };
+  const hold = button("Hold to toast · Release on gold", () => {}, "camp-hold");
+  toast.actions.before(hold);
+  let finger: number | undefined;
   const pull = (): void => {
+    finger = undefined;
+    hold.textContent = "Hold to toast · Release on gold";
+    delete hold.dataset.roast;
     const result = toastResult(progress());
     stopTimer();
     persist(recordToast(save, result));
@@ -956,6 +965,7 @@ function renderCamp(root: HTMLElement, deps: ActivityDeps): () => void {
   };
   function start(): void {
     started = Date.now();
+    fill.style.width = "0%";
     meter.hidden = false;
     delete toast.box.dataset.toast;
     toast.line.textContent = "";
@@ -963,6 +973,8 @@ function renderCamp(root: HTMLElement, deps: ActivityDeps): () => void {
     stopTimer();
     timer = setInterval(() => {
       const p = progress();
+      hold.dataset.roast = toastResult(p);
+      hold.textContent = p < .55 ? "Warming…" : p <= .82 ? "Golden! Release now" : "Getting smoky…";
       fill.style.width = Math.round(p * 100) + "%";
       meter.setAttribute("aria-valuenow", String(Math.round(p * 100)));
       if (!meter.isConnected || p >= 1) {
@@ -971,6 +983,23 @@ function renderCamp(root: HTMLElement, deps: ActivityDeps): () => void {
       }
     }, 80);
   }
+  hold.onpointerdown = e => {
+    if (timer || e.button !== 0) return;
+    finger = e.pointerId;
+    hold.setPointerCapture(finger);
+    start();
+  };
+  hold.onpointerup = e => { if (finger === e.pointerId) pull(); };
+  hold.onlostpointercapture = hold.onpointercancel = e => {
+    if (finger !== e.pointerId) return;
+    finger = undefined;
+    stopTimer();
+    meter.hidden = true;
+    hold.textContent = "Hold to toast · Release on gold";
+    delete hold.dataset.roast;
+    toast.actions.replaceChildren(button(C.TOAST_START, start));
+  };
+  hold.onclick = e => { if (e.detail === 0) timer ? pull() : start(); };
   toast.actions.append(button(C.TOAST_START, start));
   drawTally();
 
@@ -987,6 +1016,7 @@ function renderCamp(root: HTMLElement, deps: ActivityDeps): () => void {
     })] : []));
   }
 
+  gaze.box.append(traceSky());
   // Stargazing from the crater rim: the real sky tonight.
   gaze.line.textContent = C.fill(C.GAZE_MOON, { phase: moonPhrase(sky.phase), sign: sky.moonSign }) + " " +
     (sky.retrograde.length ? C.fill(C.GAZE_RETRO, { planets: sky.retrograde.join(", ") }) : C.GAZE_NO_RETRO);

@@ -1,36 +1,12 @@
 import "./fonts.css";
 import "./style.css";
 import "./chrome.css";
-import { THEME_KEY } from "./storage";
+
 import { applyThemeMeta } from "./theme";
 
 type ThemeName = "light" | "dark";
 
-const themeButton = document.querySelector<HTMLButtonElement>("#themeToggle");
-const status = document.querySelector<HTMLElement>("#status");
-
-function themeName(): ThemeName {
-  return document.documentElement.dataset.theme === "light" ? "light" : "dark";
-}
-
-function applyTheme(theme: ThemeName, persistTheme: boolean): void {
-  document.documentElement.dataset.theme = theme;
-  const toLight = theme === "dark";
-  if (themeButton) {
-    themeButton.textContent = toLight ? "Light mode" : "Dark mode";
-    themeButton.setAttribute("aria-label", toLight ? "Switch to light mode" : "Switch to dark mode");
-  }
+function applyTheme(theme: ThemeName): void {
   applyThemeMeta(theme);
-  if (!persistTheme) return;
-  try {
-    localStorage.setItem(THEME_KEY, theme);
-  } catch {
-    if (status) status.textContent = "The theme changed for this visit, and this browser did not store it.";
-  }
 }
-
-themeButton?.addEventListener("click", () => {
-  applyTheme(themeName() === "dark" ? "light" : "dark", true);
-});
-
-applyTheme(themeName(), false);
+applyTheme("dark");

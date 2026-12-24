@@ -1,0 +1,25 @@
+.camp-wood,.camp-trace {background:#100d22; color:#ffe7b6; border:1px solid #795377; border-radius:18px; margin:10px 0; user-select:none}
+.camp-wood {display:flex; align-items:center; justify-content:space-between; padding:6px; font-size:14px}
+.camp-wood span,.camp-wood button {font-size:28px; min-width:52px; min-height:52px; display:grid; place-items:center; border-radius:50%; padding:0}
+.camp-wood span {background:radial-gradient(#ff971877,transparent 70%)}
+.camp-wood button,.camp-hold,.camp-trace {touch-action:none; -webkit-touch-callout:none; user-select:none}
+.camp-wood button {cursor:grab; background:#341f32; border:1px solid #eab871; z-index:1}
+.camp-trace {position:relative; height:165px; background:linear-gradient(#130d2755,#150823aa),var(--sky) center/cover}
+.camp-trace svg {width:100%; height:100%; pointer-events:none}
+.camp-trace small {position:absolute; bottom:5px; left:0; width:100%; text-align:center; font-size:12px}
+.camp-trace button[data-state] {position:absolute; transform:translate(-50%,-50%); width:44px; height:44px; min-height:44px; color:#c2b3da; padding:0; font-size:24px; background:none; border:0}
+.camp-trace button[data-state=next] {border:1px solid #ffda8c; border-radius:50%;color:white}
+.camp-trace button[data-state=lit] {color:#ffda8c; text-shadow:0 0 12px gold}
+.camp-tools {position:absolute; top:calc(max(14px,env(safe-area-inset-top)) + 62px); left:50%; transform:translateX(-50%); display:flex; gap:5px; width:min(94%,620px); justify-content:center; flex-wrap:wrap}
+.camp-tools button {min-width:44px; min-height:44px; padding:6px 10px; font-size:13px}
+.camp-tools button[aria-pressed=true] {background:#f9ca82;color:#251329}
+.camp-walk[data-busy] .camp-tools,.camp-tools[hidden] {display:none}
+.camp-walk .camp-hold,.camp-hold {display:block; min-height:48px; width:100%; margin:8px 0; border:1px solid #f1bc6b; border-radius:18px; color:#fff5e0; background:#44203b}
+.camp-hold[data-roast=golden] {background:#ffcc76; color:#331523}
+.camp-hold[data-roast=charcoal] {background:#17111e}
+.camp-wood {flex:1 1 100%}
+.camp-walk .camp-wood button {font-size:26px; padding:0; border-radius:50%}
+
+.camp-walk .camp-trace button[data-state]:active {transform:translate(-50%,-50%)}
+.camp-walk .camp-tools button {font-size:13px; min-height:44px; padding:6px 9px}
+.camp-walk .camp-tools button[aria-pressed=true] {background:#ffd184; color:#251329}
